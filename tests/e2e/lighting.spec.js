@@ -19,7 +19,7 @@ test('雨夜街道：黑暗層、路燈與窗戶光源、提燈、霧、四周�
   await page.goto(TEST_URL);
   await loadSlot(g);
   const lit = (await page.evaluate(() => window.__SL.map())).lighting;
-  expect(lit).toMatchObject({ map: 'street', lantern: true, vignette: true, fog: 2 });
+  expect(lit).toMatchObject({ map: 'street', lantern: true, vignette: true, fog: 1 });
   expect(lit.dark).toBeGreaterThan(0.5);
   expect(lit.lights).toBeGreaterThanOrEqual(4); // 兩盞路燈＋窗戶（暖色光合併後）
   expect(lit.holes).toBeGreaterThanOrEqual(lit.lights); // 黑暗層每盞光源各挖一個洞

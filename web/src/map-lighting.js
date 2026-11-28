@@ -82,13 +82,11 @@ export class MapLighting {
     this.holes = this.lights;
     this.lights = clusterLights(this.lights);
 
-    // 霧：兩層不同速度的平鋪霧（在黑暗層下面）
+    // 霧：一層平鋪的霧（在黑暗層下面）。只用一層：每多一層就多一次全地圖的繪製，低階手機的填充率有限
     if (this.preset.fog > 0) {
-      for (const [i, a] of [[0, 1], [1, 0.6]]) {
-        const f = scene.add.tileSprite(0, 0, mw, mh, 'fx:fog').setOrigin(0).setDepth(FOG_DEPTH + i)
-          .setAlpha(this.preset.fog * a).setTileScale(1.5 + i, 1.5 + i);
-        this.fogs.push(f);
-      }
+      const f = scene.add.tileSprite(0, 0, mw, mh, 'fx:fog').setOrigin(0).setDepth(FOG_DEPTH)
+        .setAlpha(Math.min(0.5, this.preset.fog * 1.3)).setTileScale(1.8, 1.8);
+      this.fogs.push(f);
     }
 
     // 黑暗層：比地圖大一圈（世界座標），用平滑縮放，地圖鏡頭放大 3 倍後仍然柔和
@@ -139,7 +137,7 @@ export class MapLighting {
   update(time, delta) {
     if (!this.preset) return;
     if (!TEST_MODE) {
-      for (const [i, f] of this.fogs.entries()) f.tilePositionX += (delta / 1000) * (6 + i * 5);
+      for (const f of this.fogs) f.tilePositionX += (delta / 1000) * 7;
       const k = (phase) => 1 - FLICKER.depth * (0.5 + 0.5 * Math.sin((time / FLICKER.periodMs) * Math.PI * 2 + phase));
       for (const w of this.warm) w.img.setAlpha(w.img.baseAlpha * k(w.light.phase));
     }

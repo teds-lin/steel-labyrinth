@@ -74,10 +74,27 @@ test('正常模式（打字機開啟）只用 tap 全程通關：新遊戲 → �
   await g.waitScene('Map');
   await g.waitDialogue();
 
-  // 打字中點對話框：快轉而非跳句
-  const d0 = await g.dlg();
-  await g.tap(180, 560);
-  expect((await g.dlg()).text).toBe(d0.text);
+  // 打字中點對話框：快轉而非跳句。
+  // 點之前先確認這句還在打字、而且至少還剩 10 個字（不然點擊送到時剛好打完，就變成「下一句」，測的不是快轉）；
+  // 這句已經快打完就換下一句再試。
+  const typingState = () => page.evaluate(async () => {
+    const { game: phaser } = await window.__slImport('./src/main.js');
+    const box = phaser.scene.getScene('UI')?.dialogue;
+    return box ? { text: window.__SL.dialogue()?.text ?? null, typing: !!box.typing, left: (box.chars?.length ?? 0) - (box.shown ?? 0) } : null;
+  });
+  let checked = false;
+  for (let i = 0; i < 8 && !checked && (await g.dlg()); i++) {
+    const before = await typingState();
+    if (before?.typing && before.left >= 10) {
+      await g.tap(180, 560);
+      expect((await g.dlg()).text).toBe(before.text);
+      checked = true;
+    } else {
+      await g.tap(180, 560);
+      await sleep(150);
+    }
+  }
+  expect(checked, '找不到還在打字的句子可以測快轉').toBe(true);
   await g.finishDialogue();
 
   // 鑰匙路線（全觸控）

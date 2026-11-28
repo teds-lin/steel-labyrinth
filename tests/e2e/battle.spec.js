@@ -156,7 +156,7 @@ const itemDesc = (label) => ITEM_DEFS.find((x) => label.startsWith(x.name))?.des
 
 test.describe('M2 戰鬥', () => {
   test('主線：序章存檔 → 第一章（靈劑、教學戰、艾妲入隊）→ 第二章霧行者 → 存檔', async ({ page }, testInfo) => {
-    test.setTimeout(240_000);
+    test.setTimeout(360_000); // 手機模擬（M7 的 2 倍畫布＋光影）跑完要 3.5 分鐘左右
     const touch = isTouch(testInfo);
     await seedSaves(page, { 1: prologueDoneSave() });
     const g = game(page, { touch });
