@@ -15,7 +15,7 @@ const INTRO = '把存檔放到雲端，換一台裝置也能用轉移碼接續�
 const CODE_FORMAT_HINT = '轉移碼是 8 個英文字母或數字（例如 ABCD-EFGH）';
 
 /** 雲端總覽的版面（邏輯座標）。 */
-const BLOCK = { top: 146, h: 108, step: 112, x: 24, w: WIDTH - 48 };
+const BLOCK = { top: 146, h: 114, step: 118, x: 24, w: WIDTH - 48 }; // 高 114：三行摘要的第三行才不會超出下緣
 const COL = { local: 32, cloud: 186, w: 142 };
 
 /** 摘要欄位可能是 null（版本較新的雲端存檔，API.md 補充 4）：一律顯示「—」。 */
@@ -187,6 +187,7 @@ export const cloudPages = {
     this.list.buttons.forEach((b) => b.setDepth(3));
     const st = this.keep(addText(this, WIDTH / 2, 130, '', { fontSize: '13px', color: '#ffe2b0' }).setOrigin(0.5));
     fitText(st, statusText, WIDTH - 48);
+    let overflow = -Infinity; // 文字超出格子下緣多少 px（給 E2E 檢查；負數＝還有空間）
     SLOTS.forEach((slot, i) => {
       const top = BLOCK.top + i * BLOCK.step;
       const g = this.keep(this.add.graphics().setDepth(1));
@@ -195,17 +196,18 @@ export const cloudPages = {
       g.lineBetween(181, top + 52, 181, top + BLOCK.h - 8);
       this.keep(addText(this, 36, top + 26, `存檔 ${slot}`, { fontSize: '16px', fontStyle: 'bold', color: '#f0d2a0' }).setOrigin(0, 0.5).setDepth(2));
       const col = (x, head, lines) => {
-        this.keep(addText(this, x, top + 58, head, { fontSize: '13px', color: COLORS.textGas }).setOrigin(0, 0.5).setDepth(2));
+        this.keep(addText(this, x, top + 56, head, { fontSize: '13px', color: COLORS.textGas }).setOrigin(0, 0.5).setDepth(2));
         lines.forEach((line, j) => {
-          const t = this.keep(addText(this, x, top + 74 + j * 15, '', { fontSize: '13px', color: COLORS.text }).setOrigin(0, 0.5).setDepth(2));
+          const t = this.keep(addText(this, x, top + 72 + j * 15, '', { fontSize: '13px', color: COLORS.text }).setOrigin(0, 0.5).setDepth(2));
           fitText(t, line, COL.w);
+          overflow = Math.max(overflow, t.getBounds().bottom - (top + BLOCK.h));
         });
       };
       col(COL.local, '本機', localLines(locals[i]));
       col(COL.cloud, '雲端', cloudLines(slots ? slots[i] : null));
     });
     this.backAction = () => this.showMain();
-    this.cloudView = { page: 'cloud', enabled: true, status: statusText, slots: view };
+    this.cloudView = { page: 'cloud', enabled: true, status: statusText, slots: view, textOverflow: overflow };
   },
 
   cloudUpload(slot) {

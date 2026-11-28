@@ -1,12 +1,31 @@
 // M7 地圖光影：黑暗層（RenderTexture，平滑縮放）＋光源挖亮＋主角提燈＋飄動的霧＋鏡頭四周變暗。
 // 設定來自 lighting.js（依環境音）；夢境地圖不套用。只加在地圖鏡頭上，介面不受影響。
 // 測試模式（?test=1）：霧不飄、燈不搖曳，畫面可重現。
-import { TILE, TEST_MODE, COLORS } from './config.js';
+import { TILE, TEST_MODE, COLORS, MAP_VIEW } from './config.js';
 import { lightingFor, lightSource, clusterLights, FLICKER } from './lighting.js';
 import { mapSize, tileIdAt } from './core/grid.js';
 
 /** 黑暗層的深度：在地磚、物件、主角之上，在夢境霧（20）之下。 */
 export const DARK_DEPTH = 15;
+
+/** Canvas 用的暗角貼圖（中央透明、四周變暗；寬高比和地圖可視範圍相同，平滑縮放，拉伸也看不出來）。 */
+export const CANVAS_VIGNETTE = Object.freeze({ w: 240, h: Math.round((240 * MAP_VIEW.h) / MAP_VIEW.w), alpha: 0.3 });
+function vignetteTexture(scene) {
+  const key = 'fx:map-vignette';
+  if (!scene.textures.exists(key)) {
+    const { w, h } = CANVAS_VIGNETTE;
+    const tex = scene.textures.createCanvas(key, w, h);
+    const ctx = tex.getContext();
+    const g = ctx.createRadialGradient(w / 2, h / 2, Math.min(w, h) * 0.3, w / 2, h / 2, Math.hypot(w, h) / 2);
+    g.addColorStop(0, 'rgba(0,0,0,0)');
+    g.addColorStop(1, `rgba(0,0,0,${CANVAS_VIGNETTE.alpha})`);
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, w, h);
+    tex.refresh();
+    tex.setFilter(Phaser.Textures.FilterMode.LINEAR); // 遊戲預設像素風（最近鄰）：放大後漸層會變色塊
+  }
+  return key;
+}
 export const FOG_DEPTH = 12; // 霧在黑暗層下面：暗處的霧被壓暗，燈旁的霧被照亮
 const WARM_DEPTH = DARK_DEPTH + 1; // 暖色光（疊加）在黑暗層上面，照出地上的光圈
 /** 黑暗層超出地圖的邊界（世界座標）：地圖比畫面小時，邊緣漸漸沒入背景色，不會硬切。 */
@@ -102,8 +121,8 @@ export class MapLighting {
       ? scene.make.image({ key: LIGHT_KEY, add: false }).setDisplaySize(this.preset.lanternR * 2, this.preset.lanternR * 2).setAlpha(0.9)
       : null;
     this.webgl = scene.renderer?.type === Phaser.WEBGL;
-    // 邊緣淡出用漸層，Canvas 渲染器不支援 fillGradientStyle（會畫成硬邊色帶），所以只在 WebGL 畫
-    this.edges = this.webgl ? this.makeEdges(mw, mh) : null;
+    // 邊緣淡出：WebGL 用 Graphics 的漸層；Canvas 渲染器不支援 fillGradientStyle（會畫成硬邊色帶），改用 2D 漸層畫成貼圖
+    this.edges = this.webgl ? this.makeEdges(mw, mh) : this.makeEdgesTexture(mw, mh);
 
     // 暖色光：每個光源一團疊加的光（顏色依光源），照出地上的光圈
     for (const l of this.lights) {
@@ -122,6 +141,13 @@ export class MapLighting {
       // 記住鏡頭：場景關閉時 Phaser 會先銷毀鏡頭（cameras.main 變成 undefined），之後才輪到 clear()，
       // 要用這個參考才移除得掉；沒移除的後製特效會留著全畫布的緩衝區（GPU 記憶體洩漏）
       this.vignetteCam = cam;
+    } else {
+      // Canvas：沒有後製特效，改用放射漸層的貼圖蓋在鏡頭可視範圍上。
+      // 跟著鏡頭：在鏡頭算完這一格的位置之後（FOLLOW_UPDATE）才擺，不會慢一格；場景 update 時的 worldView 是上一格的
+      this.vignetteImg = scene.add.image(0, 0, vignetteTexture(scene)).setDepth(WARM_DEPTH + 1);
+      this.followCam = cam;
+      cam.on(Phaser.Cameras.Scene2D.Events.FOLLOW_UPDATE, this.followCamera, this);
+      this.followCamera();
     }
 
     this.drawn = null;
@@ -143,6 +169,60 @@ export class MapLighting {
     }
     const p = this.scene.player;
     if (this.preset.lantern && p && (!this.drawn || this.drawn.x !== p.x || this.drawn.y !== p.y)) this.redraw();
+    this.followCamera();
+  }
+
+  /** Canvas 的暗角貼圖：蓋滿鏡頭目前看得到的範圍。 */
+  followCamera() {
+    const v = this.scene.cameras.main?.worldView;
+    if (this.vignetteImg && v && v.width > 0) this.vignetteImg.setPosition(v.centerX, v.centerY).setDisplaySize(v.width, v.height);
+  }
+
+  /** Canvas 用的邊緣淡出：和 makeEdges 一樣的形狀，用 2D 漸層畫進貼圖。 */
+  makeEdgesTexture(mw, mh) {
+    const W = mw + MARGIN * 2;
+    const H = mh + MARGIN * 2;
+    const key = `fx:edges:${W}x${H}`;
+    this.edgesKey = key; // clear() 時移除（每張地圖大小不同，留著會越積越多）
+    if (!this.scene.textures.exists(key)) {
+      const tex = this.scene.textures.createCanvas(key, W, H);
+      const ctx = tex.getContext();
+      const c = Phaser.Display.Color.IntegerToColor(COLORS.bg);
+      const rgba = (a) => `rgba(${c.red},${c.green},${c.blue},${a})`;
+      const band = (x, y, w, h, x0, y0, x1, y1) => {
+        const g = ctx.createLinearGradient(x0, y0, x1, y1);
+        g.addColorStop(0, rgba(1));
+        g.addColorStop(1, rgba(0));
+        ctx.fillStyle = g;
+        ctx.fillRect(x, y, w, h);
+      };
+      const x0 = MARGIN - FEATHER;
+      const y0 = MARGIN - FEATHER;
+      const x1 = MARGIN + mw;
+      const y1 = MARGIN + mh;
+      band(MARGIN, y0, mw, FEATHER, 0, y0, 0, MARGIN); // 上：外側不透明 → 地圖邊透明
+      band(MARGIN, y1, mw, FEATHER, 0, y1 + FEATHER, 0, y1); // 下
+      band(x0, MARGIN, FEATHER, mh, x0, 0, MARGIN, 0); // 左
+      band(x1, MARGIN, FEATHER, mh, x1 + FEATHER, 0, x1, 0); // 右
+      const corner = (cx, cy, x, y) => {
+        const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, FEATHER);
+        g.addColorStop(0, rgba(0));
+        g.addColorStop(1, rgba(1));
+        ctx.fillStyle = g;
+        ctx.fillRect(x, y, FEATHER, FEATHER);
+      };
+      corner(MARGIN, MARGIN, x0, y0);
+      corner(x1, MARGIN, x1, y0);
+      corner(MARGIN, y1, x0, y1);
+      corner(x1, y1, x1, y1);
+      ctx.fillStyle = rgba(1);
+      ctx.fillRect(0, 0, W, y0);
+      ctx.fillRect(0, y1 + FEATHER, W, H - y1 - FEATHER);
+      ctx.fillRect(0, y0, x0, y1 + FEATHER - y0);
+      ctx.fillRect(x1 + FEATHER, y0, W - x1 - FEATHER, y1 + FEATHER - y0);
+      tex.refresh();
+    }
+    return this.scene.make.image({ key, add: false }).setOrigin(0);
   }
 
   /** 地圖四周的淡出：從地圖邊緣往外 FEATHER 內由透明漸變成背景色，再往外全是背景色（畫進黑暗層，座標已加上 MARGIN）。 */
@@ -202,6 +282,14 @@ export class MapLighting {
     this.warm = [];
     this.edges?.destroy();
     this.edges = null;
+    if (this.edgesKey) {
+      try { if (this.scene.textures.exists(this.edgesKey)) this.scene.textures.remove(this.edgesKey); } catch { /* 移除失敗也不影響遊戲 */ }
+      this.edgesKey = null;
+    }
+    try { this.followCam?.off(Phaser.Cameras.Scene2D.Events.FOLLOW_UPDATE, this.followCamera, this); } catch { /* 鏡頭已銷毀 */ }
+    this.followCam = null;
+    this.vignetteImg?.destroy();
+    this.vignetteImg = null;
     this.lights = [];
     this.holes = [];
     if (this.vignette) {
@@ -217,7 +305,7 @@ export class MapLighting {
     if (!this.preset) return null;
     return {
       map: this.mapId, dark: this.preset.dark, lights: this.lights.length, holes: this.holes.length, lantern: this.preset.lantern,
-      fog: this.fogs.length, vignette: !!this.vignette, depth: DARK_DEPTH, redraws: this.redraws ?? 0,
+      fog: this.fogs.length, vignette: !!this.vignette || !!this.vignetteImg, edges: !!this.edges, renderer: this.webgl ? 'webgl' : 'canvas', depth: DARK_DEPTH, redraws: this.redraws ?? 0,
     };
   }
 }

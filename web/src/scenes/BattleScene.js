@@ -16,7 +16,7 @@ import {
 } from '../core/battle/engine.js';
 import { battleSpriteKey, battleSpriteSize, bgKey, spriteKey, BG_H } from '../textures.js';
 import {
-  unitLabels, shortLabel, formatIntent, revealedIntent, describe, costText, reasonText, rewardLines, STATUS_NAMES, STAT_NAMES, OUTCOME_TITLE,
+  unitLabels, shortLabel, formatIntent, revealedIntent, describe, costText, reasonText, rewardLines, STATUS_NAMES, STAT_NAMES, OUTCOME_TITLE, statusPages, STATUS_PAGE_MS,
   commandPrompt, skillSub, itemSub, helpText, HELP_BOX, listLayout, menuTitle, shouldFocusFirst, subWithHint,
 } from '../battle-view.js';
 
@@ -38,6 +38,7 @@ const skillIndex = (id) => (session.data?.skills ?? []).findIndex((s) => s?.id =
 const HISTORY_MAX = 300;
 const DEPTH = { field: 1, units: 5, fx: 20, ui: 30, overlay: 40, cmd: 45 };
 const MS = (ms) => (TEST_MODE ? 0 : ms);
+const STATUS_W = 88; // 隊伍列狀態文字的寬度上限
 
 export class BattleScene extends Phaser.Scene {
   constructor() { super('Battle'); }
@@ -50,7 +51,16 @@ export class BattleScene extends Phaser.Scene {
     this.retry = data?.retry?.retry === true ? data.retry : null;
   }
 
+  /** 隊伍列狀態輪播到第幾頁（測試模式固定第 0 頁，畫面可預測）。選目標時暫停，畫面不會在玩家挑人時跳動。 */
+  nextStatusPage() {
+    if (this.mode === 'target') return;
+    this.statusPage += 1;
+    for (const u of this.b?.units ?? []) if (u.side !== 'enemy' && (this.unitViews?.get(u.uid)?.pages?.length ?? 0) > 1) this.refreshUnit(u);
+  }
+
   create() {
+    this.statusPage = 0;
+    if (!TEST_MODE) this.time.addEvent({ delay: STATUS_PAGE_MS, loop: true, callback: () => this.nextStatusPage() });
     session.scene = 'Battle';
     // 場景物件會被重複使用（每場戰鬥都是同一個 BattleScene），所有狀態都要在這裡重設
     this.ended = false;
@@ -225,13 +235,17 @@ export class BattleScene extends Phaser.Scene {
     this.refreshResources();
   }
 
-  statusLine(u) {
+  statusParts(u) {
     const parts = Object.entries(u.status ?? {}).filter(([, t]) => t > 0).map(([k, t]) => `${STATUS_NAMES[k] ?? k}${t}`);
     for (const [key, m] of Object.entries(u.mods ?? {})) {
       const [kind, stat] = key.split(':');
       parts.push(`${STAT_NAMES[stat] ?? stat}${kind === 'buff' ? '↑' : '↓'}`);
     }
-    return parts.join(' ');
+    return parts;
+  }
+
+  statusLine(u) {
+    return this.statusParts(u).join(' ');
   }
 
   refreshUnit(u) {
@@ -264,7 +278,14 @@ export class BattleScene extends Phaser.Scene {
       g.lineStyle(actor ? 2 : 1, actor ? COLORS.gas : COLORS.line, 1).strokeRoundedRect(PARTY.x, -PARTY.h / 2 + 1, PARTY.w, PARTY.h - 2, 5);
       fitText(v.name, this.labels[u.uid], 92);
       v.name.setColor(u.alive ? (actor ? '#ffe2b0' : COLORS.text) : COLORS.textDisabled);
-      fitText(v.status, u.alive ? this.statusLine(u) : '倒下', 88); // 名字左側到 HP 條（x=136）之間只有 92px，13px 字放不下三個狀態
+      // 名字左側到 HP 條（x=136）之間只有 92px，13px 字放不下三個狀態：放不下時分頁輪播（每頁結尾「›」），不再把後面的狀態截掉
+      if (!u.alive) {
+        v.pages = null;
+        fitText(v.status, '倒下', STATUS_W);
+      } else {
+        v.pages = statusPages(this.statusParts(u), (t) => { v.status.setText(t); return v.status.width <= STATUS_W; });
+        fitText(v.status, v.pages[this.statusPage % v.pages.length], STATUS_W);
+      }
       const bx = 136;
       const bw = 94;
       v.bar.clear();
@@ -1029,7 +1050,7 @@ export class BattleScene extends Phaser.Scene {
         return {
           uid: u.uid, side: u.side, id: u.id, name: u.name, label: labels[u.uid], hp: u.hp, maxHp: u.stats.hp, sp: u.sp, maxSp: u.stats.sp,
           alive: u.alive, status: { ...u.status }, intent: u.side === 'enemy' && u.revealed && u.intent ? { ...u.intent } : null,
-          intentText: v?.intentStr ?? null, rect,
+          intentText: v?.intentStr ?? null, rect, statusPages: v?.pages ?? null, statusShown: v?.status?.text ?? null,
           textRects: v && u.side === 'enemy' ? Object.fromEntries(['name', 'status', 'intent'].map((k) => {
             const t = v[k];
             if (!v.c.visible || !t.visible || !t.text) return [k, null];

@@ -2,6 +2,7 @@
 import { describe, it, expect } from 'vitest';
 import { loadDir, M5_FIXTURE_DIR } from './load-fixture.js';
 import { investigateFacing, echoFacing } from '../../web/src/adapters.js';
+import { NOTHING_HERE_MESSAGE } from '../../web/src/core/interact.js';
 
 const data = loadDir(M5_FIXTURE_DIR);
 const room = data.maps.find((m) => m.id === 'fx_room');
@@ -52,5 +53,28 @@ describe('殘響鍵（解鎖鍵）：鎖不吃 trace 時，自動改用可用的
   it('有鑰匙也不會用殘響鍵開（殘響鍵只用標籤）', () => {
     const r = echoFacing(room, shadowDoor({ items: { old_key: 1 } }), data);
     expect(r.state.flags.fx5_shadow_open).toBeUndefined();
+  });
+});
+
+describe('對空地調查：給一句提示，不是毫無反應', () => {
+  const s = at(2, 2, 'right');
+  const empty = { ...room, objects: [] };
+  it('面前沒有物件 → 「這裡沒什麼特別的」，不改 state', () => {
+    const r = investigateFacing(empty, s, data);
+    expect(r.message).toBe(NOTHING_HERE_MESSAGE);
+    expect(r.dialogues).toEqual([]);
+    expect(r.state).toBe(s);
+  });
+  it('面前的物件沒有任何可看的內容 → 同樣的提示', () => {
+    const bare = { ...room, objects: [{ id: 'obj_bare', x: 3, y: 2, sprite: 'crate' }] };
+    expect(investigateFacing(bare, s, data).message).toBe(NOTHING_HERE_MESSAGE);
+  });
+  it('面前是出口（門口、樓梯）→ 不給提示（走過去就會換地圖）', () => {
+    const withExit = { ...empty, exits: [{ x: 3, y: 2, to: 'fx_room', spawn: 'start' }] };
+    expect(investigateFacing(withExit, s, data).message).toBeNull();
+  });
+  it('有對話的物件不給提示', () => {
+    const r = investigateFacing(room, voiceDoor({ lineage: { id: 'trace', rank: 8 } }), data);
+    expect(r.message).toBeNull();
   });
 });

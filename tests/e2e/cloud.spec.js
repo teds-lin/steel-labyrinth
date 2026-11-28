@@ -327,6 +327,8 @@ test.describe('M3 雲端存檔（客戶端，模擬 API）', () => {
     await u.loadFromTitle(1);
     await u.openCloudMenu();
     await u.waitCloud('cloud');
+    // M7 待觀察：每個存檔格的三行摘要都在格子裡（原本第三行超出下緣 2px）
+    expect((await u.menu()).cloud.textOverflow).toBeLessThanOrEqual(0);
     await u.pick('down1');
     await u.waitCloud('confirm-download');
     expect((await u.menu()).note).toBe('下載會覆蓋本機的存檔 1，確定嗎？');

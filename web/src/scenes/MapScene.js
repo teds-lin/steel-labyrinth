@@ -292,6 +292,7 @@ export class MapScene extends Phaser.Scene {
 
   update(_t, delta) {
     this.lighting?.update(_t, delta);
+    this.signature?.update(); // Canvas 的替代色層跟著鏡頭
     // 遊戲時間：地圖場景執行中（含對話）都累加；選單開啟時本場景暫停，不累加
     session.elapsed += delta / 1000;
     if (session.elapsed >= 1 && !session.inDialogue) session.foldPlaytime();

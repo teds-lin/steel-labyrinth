@@ -1,6 +1,6 @@
 // 畫面層與 core 之間的小型轉接：把【調查】【殘響】按鈕（對「面前那一格」）轉成 core 的呼叫。
 // 調查／殘響的規則全部在 core（investigate、echo、echoAvailable），這裡只負責找出面前的物件。
-import { facingTarget, investigate, echo, echoAvailable, NO_TRACE_MESSAGE, NO_CHARGE_MESSAGE } from './core/interact.js';
+import { facingTarget, investigate, echo, echoAvailable, NO_TRACE_MESSAGE, NO_CHARGE_MESSAGE, NOTHING_HERE_MESSAGE, facingExit } from './core/interact.js';
 import { ECHO_TAG } from './core/echo.js';
 
 /** core 回報的 unlock（{ via, tag }）→ 畫面要播標籤演出時的 { tag }；用道具、或用 trace（殘響本身已有演出）時 null。 */
@@ -12,14 +12,18 @@ const tagUnlock = (u) => (u && u.via === 'tag' && typeof u.tag === 'string' && u
  */
 export function investigateFacing(map, state, data) {
   const obj = facingTarget(map, state, data);
-  if (!obj) return { state, dialogues: [], message: null, battle: null, dream: null, guest: null, unlock: null };
+  // 面前沒有東西：給一句提示（M6 審查留下的「對空地調查沒有任何回饋」）；面前是出口就不提示（走過去就會換地圖）
+  if (!obj) return { state, dialogues: [], message: facingExit(map, state) ? null : NOTHING_HERE_MESSAGE, battle: null, dream: null, guest: null, unlock: null };
   const r = investigate(obj, state, data);
-  return {
+  const out = {
     unlock: r.unlock?.via === 'tag' ? { tag: r.unlock.tag } : null,
     state: r.state, dialogues: r.dialogues ?? [], message: null, battle: typeof r.battle === 'string' ? r.battle : null,
     dream: r.dream ?? null, // 鐘塔之夢：播完後問「入夢」
     guest: typeof r.guest === 'string' ? r.guest : null,
   };
+  // 物件本身沒有任何可看的內容（沒有對話、戰鬥、入夢、夢客、也沒解鎖）：同樣給提示，不要毫無反應
+  if (!out.dialogues.length && !out.battle && !out.dream && !out.guest && !out.unlock) out.message = NOTHING_HERE_MESSAGE;
+  return out;
 }
 
 /**

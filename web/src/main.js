@@ -1,5 +1,5 @@
 // 進入點：建立 Phaser 遊戲、註冊場景、測試模式掛勾。
-import { CANVAS_W, CANVAS_H, COLORS, TEST_MODE, TEST_REAL_AUDIO } from './config.js';
+import { CANVAS_W, CANVAS_H, COLORS, TEST_MODE, TEST_REAL_AUDIO, TEST_CANVAS } from './config.js';
 import { installRenderScale, renderReport } from './render.js';
 import { session } from './session.js';
 import { BootScene } from './scenes/BootScene.js';
@@ -24,7 +24,7 @@ const SCENES = [BootScene, TitleScene, NameScene, MapScene, UIScene, BattleScene
 installRenderScale(SCENES);
 
 const game = new Phaser.Game({
-  type: Phaser.AUTO,
+  type: TEST_CANVAS ? Phaser.CANVAS : Phaser.AUTO,
   parent: 'game',
   width: CANVAS_W,
   height: CANVAS_H,

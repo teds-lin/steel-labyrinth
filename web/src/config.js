@@ -56,6 +56,15 @@ export const TEST_MODE = (() => {
   }
 })();
 
+/** ?test=1&renderer=canvas：強制用 Canvas 渲染器（測 WebGL 不能用的裝置；只在測試模式有效）。 */
+export const TEST_CANVAS = TEST_MODE && (() => {
+  try {
+    return new URLSearchParams(window.location.search).get('renderer') === 'canvas';
+  } catch {
+    return false;
+  }
+})();
+
 /**
  * ?test=1&audio=1：測試模式下改用真實的 WebAudio 後端（只給真實音訊 smoke 測試用，見 tests/e2e/audio-real.spec.js）。
  * 其餘測試模式行為（逐字顯示、__SL 等）照舊。沒有 test=1 時這個參數無效。

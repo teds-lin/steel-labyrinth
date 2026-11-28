@@ -7,6 +7,8 @@ import { isDreamMap, dreamTarget } from './dream.js';
 
 export const NO_TRACE_MESSAGE = '沒有殘留痕跡';
 export const NO_CHARGE_MESSAGE = '殘響次數已用盡';
+/** 【調查】面前沒有東西（或物件沒有任何可看的內容）時的提示。 */
+export const NOTHING_HERE_MESSAGE = '這裡沒什麼特別的';
 
 /** 解析 lock.fallback；目前只支援 item:<id>。 */
 export function parseFallback(fallback) {
@@ -21,6 +23,14 @@ export function facingTarget(map, state, data) {
   if (typeof loc?.dir !== 'string' || !Object.hasOwn(DIRS, loc.dir)) return null;
   const d = DIRS[loc.dir];
   return objectsAt(map, state, loc.x + d.dx, loc.y + d.dy)[0] ?? null;
+}
+
+/** 玩家面前那一格是不是出口（門口、樓梯：走過去就換地圖）。 */
+export function facingExit(map, state) {
+  const loc = state.location;
+  if (typeof loc?.dir !== 'string' || !Object.hasOwn(DIRS, loc.dir)) return false;
+  const d = DIRS[loc.dir];
+  return (map.exits ?? []).some((e) => e.x === loc.x + d.dx && e.y === loc.y + d.dy);
 }
 
 /** 【調查】：回傳要播放的對話 id（沒有則 null），不改 state。 */

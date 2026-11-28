@@ -4,6 +4,25 @@ import { graphemes } from './core/name.js';
 
 export const STATUS_NAMES = Object.freeze({ sleep: '睡眠', confuse: '混亂', taunt: '嘲諷', guard: '防禦', bind: '影縛', silence: '禁聲' });
 export const STAT_NAMES = Object.freeze({ atk: '攻擊', def: '防禦', spd: '速度', will: '意志', eva: '閃避', hp: '生命', sp: '靈性' });
+/** 隊伍列的狀態放不下時分頁輪播：每頁盡量多放，結尾加「›」表示還有下一頁。fits(text) 回傳放不放得下。 */
+export const STATUS_MORE = ' ›';
+export const STATUS_PAGE_MS = 1600;
+export function statusPages(parts, fits) {
+  if (!parts.length) return [''];
+  const all = parts.join(' ');
+  if (fits(all)) return [all];
+  const pages = [];
+  let cur = [];
+  for (const p of parts) {
+    if (cur.length && !fits([...cur, p].join(' ') + STATUS_MORE)) {
+      pages.push(cur.join(' ') + STATUS_MORE);
+      cur = [p];
+    } else cur.push(p);
+  }
+  if (cur.length) pages.push(cur.join(' ') + STATUS_MORE);
+  return pages.length > 1 ? pages : [all]; // 只有一頁（單一狀態就放不下）：沒有下一頁，不加「›」，交給畫面截斷
+}
+
 export const REASON_TEXT = Object.freeze({ sp: '靈性不足', ammo: '子彈不足', no_target: '沒有可選的目標', silence: '禁聲中，無法使用' });
 export const OUTCOME_TITLE = Object.freeze({ victory: '勝利', defeat: '戰敗', lost_control: '失控', fled: '成功逃脫' });
 
