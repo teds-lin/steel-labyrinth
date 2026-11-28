@@ -21,6 +21,11 @@ test('畫布是 720×1280；標題畫面的鏡頭放大 2 倍、以左上角為�
   const title = await sceneReport(page, 'Title');
   expect(title.cams[0]).toMatchObject({ zoom: 2, originX: 0, originY: 0, x: 0, y: 0, w: 720, h: 1280 });
   expect(title.offenders).toEqual([]);
+  // 畫布最後縮放到螢幕用平滑縮放（不是 Phaser pixelArt 預設的 pixelated）
+  expect(await page.evaluate(() => getComputedStyle(document.querySelector('canvas')).imageRendering)).toBe('auto');
+  // 標題用的像素字型真的載入了（不是退回系統字型）
+  expect(await page.evaluate(() => document.fonts.check('18px "SL Pixel"', '鋼鐵迷都'))).toBe(true);
+  expect(await page.evaluate(() => [...document.fonts].some((f) => f.family.replace(/"/g, '') === 'SL Pixel' && f.status === 'loaded'))).toBe(true);
 });
 
 test('地圖鏡頭放大 3 倍（1.5 × 2），可視範圍是 MAP_VIEW × 2；HUD 放大 2 倍；像素圖都是整數倍', async ({ page }) => {
@@ -97,4 +102,30 @@ test('名字輸入框（DOM）仍在邏輯座標 (180, 230) 的位置', async ({
   const cy = ((ib.y + ib.height / 2 - box.y) / box.height) * 640;
   expect(Math.abs(cx - 180)).toBeLessThan(2);
   expect(Math.abs(cy - 230)).toBeLessThan(2);
+});
+
+test('像素字遇到沒收錄的字（例如玩家自取的名字）整段改用一般字型，換回收錄的字又用回像素字型', async ({ page }) => {
+  const g = game(page);
+  await page.goto(TEST_URL);
+  await g.waitScene('Title', 15_000);
+  const r = await page.evaluate(async () => {
+    const { game: phaser } = await window.__slImport('./src/main.js');
+    const { addPixelText } = await window.__slImport('./src/ui/widgets.js');
+    const sc = phaser.scene.getScene('Title');
+    const t = addPixelText(sc, 0, 0, '龘', { n: 3, outline: '#000000' });
+    const fam = () => t.style.fontFamily;
+    const filter = () => t.texture.source[0].scaleMode; // 0＝LINEAR、1＝NEAREST
+    const a = { fam: fam(), filter: filter() };
+    t.setText('鋼鐵迷都');
+    const b = { fam: fam(), filter: filter() };
+    t.setText('艾琳與龘');
+    const c = { fam: fam(), filter: filter() };
+    t.destroy();
+    return { a, b, c };
+  });
+  expect(r.a.fam).not.toMatch(/SL Pixel/);
+  expect(r.a.filter).toBe(0);
+  expect(r.b.fam).toMatch(/^"SL Pixel"/);
+  expect(r.b.filter).toBe(1);
+  expect(r.c.fam).not.toMatch(/SL Pixel/);
 });

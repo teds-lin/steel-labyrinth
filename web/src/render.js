@@ -1,12 +1,25 @@
 // 畫布倍率（M7）：每個場景建立前，把主鏡頭設成以左上角為原點、放大 RENDER_SCALE 倍，
 // 讓場景照舊用 360×640 的邏輯座標排版，實際卻畫在 RENDER_SCALE 倍的畫布上。
 // 地圖場景會在自己的 create 裡另外設定可視範圍與放大倍率（見 MapScene）。
-import { RENDER_SCALE } from './config.js';
+import { RENDER_SCALE, WIDTH } from './config.js';
 
 /** 像素圖的實際放大倍率是否為整數（容許浮點誤差；負數是翻轉，看絕對值）。 */
 export function isIntegerScale(s) {
   const a = Math.abs(s);
   return a >= 0.5 && Math.abs(a - Math.round(a)) < 1e-6;
+}
+
+/**
+ * 鏡頭震動的強度換算：Phaser 的震動位移是「強度 × 鏡頭寬 × zoom」，又放進已經乘過 zoom 的矩陣，
+ * 所以畫布 2 倍、鏡頭 zoom 2 之後會變成原本的 4 倍。換算成「和原本 360 寬、zoom 1 時一樣的邏輯位移」。
+ */
+export function shakeIntensity(cam, intensity) {
+  return (intensity * WIDTH * RENDER_SCALE) / (cam.width * cam.zoom * cam.zoom);
+}
+/** 震動鏡頭（強度沿用原本 360×640 時的數值）。 */
+export function shakeCamera(scene, duration, intensity) {
+  const cam = scene.cameras.main;
+  cam.shake(duration, shakeIntensity(cam, intensity));
 }
 
 /** 介面場景的主鏡頭：左上角為原點、放大 RENDER_SCALE 倍。 */
@@ -35,7 +48,7 @@ export function installRenderScale(sceneClasses) {
 
 /**
  * E2E 用的報告：畫布尺寸、每個顯示中場景的鏡頭，以及放大倍率不是整數的像素圖（NEAREST 貼圖）。
- * 文字（LINEAR）、光暈等平滑貼圖不檢查；旋轉中的物件不檢查。
+ * 一般文字（LINEAR）、光暈等平滑貼圖不檢查；像素字型的文字（NEAREST）要檢查；旋轉中的物件不檢查。
  */
 export function renderReport(game) {
   const scenes = game.scene.scenes
@@ -43,6 +56,7 @@ export function renderReport(game) {
     .map((scene) => {
       const cams = scene.cameras.cameras.map((c) => ({
         zoom: c.zoom, originX: c.originX, originY: c.originY, x: c.x, y: c.y, w: c.width, h: c.height,
+        fx: c.postPipelines?.length ?? 0, // 後製特效數量（光影的四周變暗只加在地圖鏡頭；postFX 的特效掛在 postPipelines，不在 postFX.list）
       }));
       const cam = scene.cameras.main;
       const offenders = [];
@@ -50,9 +64,9 @@ export function renderReport(game) {
         for (const o of list) {
           if (typeof o.willRender === 'function' && !o.willRender(cam)) continue;
           if (o.list) { walk(o.list); continue; }
-          if (o.type === 'Text' || !o.texture || !o.frame) continue;
+          if (!o.texture || !o.frame) continue;
           const src = o.texture.source?.[0];
-          if (!src || src.scaleMode !== 1) continue; // 只看 NEAREST（像素圖）
+          if (!src || src.scaleMode !== 1) continue; // 只看 NEAREST（像素圖與像素字；一般文字是 LINEAR）
           if (o.texture.key === '__DEFAULT' || o.texture.key === '__MISSING' || o.texture.key === '__WHITE') continue;
           const m = o.getWorldTransformMatrix?.();
           if (!m || Math.abs(m.rotationNormalized ?? m.rotation ?? 0) > 1e-6) continue;

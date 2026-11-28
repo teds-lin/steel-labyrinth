@@ -146,7 +146,7 @@ describe('第 5 節：官方客戶端產生的秘密不會被低熵檢查誤殺'
       if (!n || !isAcceptableTransferCode(n)) rejected++;
     }
     expect(rejected).toBe(0);
-  });
+  }, 30_000); // 10 萬組：機器忙的時候（例如同時跑 E2E）會超過預設的 5 秒
 
   it('客戶端與伺服器用同一套判斷（邊界）', () => {
     expect(isLowEntropyToken('A'.repeat(43))).toBe(true);

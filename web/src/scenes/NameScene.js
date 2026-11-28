@@ -1,7 +1,7 @@
 // 輸入主角名字：DOM <input> 覆蓋在畫布上，即時顯示 sanitizeName 後的結果與字數。
 import { WIDTH, COLORS } from '../config.js';
 import { session } from '../session.js';
-import { addText, Button } from '../ui/widgets.js';
+import { addText, Button, addPixelText } from '../ui/widgets.js';
 import { DEFAULT_NAME, MAX_NAME_LENGTH, sanitizeName, nameLength } from '../core/name.js';
 import { newGame } from '../core/state.js';
 import { enterMap } from '../core/grid.js';
@@ -17,7 +17,7 @@ export class NameScene extends Phaser.Scene {
     this.input.keyboard.disableGlobalCapture();
     this.events.once('shutdown', () => this.input.keyboard.enableGlobalCapture());
 
-    addText(this, WIDTH / 2, 120, '你的名字是？', { fontSize: '24px', fontStyle: 'bold', color: '#f0d2a0' }).setOrigin(0.5);
+    addPixelText(this, WIDTH / 2, 120, '你的名字是？', { n: 4, color: '#f0d2a0' }).setOrigin(0.5);
     addText(this, WIDTH / 2, 160, `最多 ${MAX_NAME_LENGTH} 個字，不能使用 < > 等符號`, {
       fontSize: '13px', color: COLORS.textDim,
     }).setOrigin(0.5);

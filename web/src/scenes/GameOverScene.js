@@ -3,7 +3,7 @@
 // 「回標題」結束這次遊戲。地圖與 UI 場景在戰鬥期間是睡眠狀態，重新挑戰時維持睡眠，回標題時一併停止。
 import { WIDTH, COLORS, TEST_MODE, battleSeed } from '../config.js';
 import { session, claimKey } from '../session.js';
-import { addText, ButtonList } from '../ui/widgets.js';
+import { addText, ButtonList, addPixelText, fitPixel } from '../ui/widgets.js';
 import { sanitizeLoadedState } from '../core/save.js';
 import { prepareRetry, retryOptions } from '../core/battle/engine.js';
 
@@ -28,7 +28,8 @@ export class GameOverScene extends Phaser.Scene {
     this.cameras.main.setBackgroundColor(0x07090c);
     const t = TEXTS[this.outcome];
     this.texts = t;
-    this.title = addText(this, WIDTH / 2, 200, t.title, { fontSize: '40px', fontStyle: 'bold', color: this.outcome === 'lost_control' ? '#d080d0' : '#e07a5a' }).setOrigin(0.5);
+    this.title = addPixelText(this, WIDTH / 2, 200, t.title, { n: 6, color: this.outcome === 'lost_control' ? '#d080d0' : '#e07a5a', outline: '#1a0c10' }).setOrigin(0.5);
+    fitPixel(this.title, WIDTH - 32, { max: 6, min: 3 });
     addText(this, WIDTH / 2, 268, t.body, { fontSize: '15px', color: COLORS.textDim, align: 'center', lineSpacing: 6 }).setOrigin(0.5);
     this.note = addText(this, WIDTH / 2, 340, '', { fontSize: '13px', color: '#ffe2b0', align: 'center', wordWrap: { width: WIDTH - 48, useAdvancedWrap: true } }).setOrigin(0.5);
     this.list = new ButtonList(this, {

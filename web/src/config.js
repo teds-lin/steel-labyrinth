@@ -43,7 +43,7 @@ export const COLORS = {
   text: '#e8e2d4',
   textDim: '#9aa6b4',
   textGas: '#f0a848',
-  textDisabled: '#5c6573',
+  textDisabled: '#808a98', // 對比 ≥ 4.5:1（面板上 4.7）；停用狀態另外靠框線與底色區分
   danger: 0xc0563a,
 };
 

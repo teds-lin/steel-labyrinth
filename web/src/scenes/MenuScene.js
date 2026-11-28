@@ -6,7 +6,7 @@
 // 雲端存檔的各頁面在 cloud-pages.js（mixin）。
 import { WIDTH, HEIGHT, COLORS, GAME_VERSION } from '../config.js';
 import { session, claimKey, formatPlaytime } from '../session.js';
-import { addText, Button, ButtonList, panel, fitPart, fitText } from '../ui/widgets.js';
+import { addText, Button, ButtonList, panel, fitPart, fitText, addPixelText } from '../ui/widgets.js';
 import { SETTINGS_LABEL, settingsRows, settingsNote, settingsAction, MUTED_MARK, soundStatus } from '../ui/audio-view.js';
 import { audio } from '../audio/index.js';
 import { fieldItems, useFieldItem } from '../core/items.js';
@@ -68,7 +68,7 @@ export class MenuScene extends Phaser.Scene {
     // 壓暗並擋住下層（HUD、觸控區、地圖）的點擊
     this.dim = this.add.rectangle(0, 0, WIDTH, HEIGHT, 0x05070a, 0.78).setOrigin(0).setInteractive();
     panel(this, 16, 70, WIDTH - 32, HEIGHT - 140);
-    this.title = addText(this, WIDTH / 2, 104, '', { fontSize: '20px', fontStyle: 'bold', color: '#f0d2a0' }).setOrigin(0.5);
+    this.title = addPixelText(this, WIDTH / 2, 104, '', { n: 3, color: '#f0d2a0' }).setOrigin(0.5);
     this.note = addText(this, WIDTH / 2, 136, '', {
       fontSize: '13px', color: COLORS.textDim, align: 'center', wordWrap: { width: WIDTH - 72, useAdvancedWrap: true },
     }).setOrigin(0.5, 0);
@@ -234,7 +234,7 @@ export class MenuScene extends Phaser.Scene {
       const row = this.list.buttons[i];
       const bar = addText(this, SET_COL.bar, 0, '', { fontSize: '15px' }).setOrigin(0, 0.5);
       const value = addText(this, SET_COL.value, 0, '', { fontSize: '16px' }).setOrigin(0, 0.5);
-      const mark = addText(this, SET_COL.name, 13, MUTED_MARK, { fontSize: '11px', color: COLORS.textDim }).setOrigin(0, 0.5);
+      const mark = addText(this, SET_COL.name, 13, MUTED_MARK, { fontSize: '13px', color: COLORS.textDim }).setOrigin(0, 0.5);
       row.add([bar, value, mark]);
       this.settingsCols.push({ row: r.id, btn: row, bar, value, mark });
       for (const [dir, x, glyph, action] of [['-', SET_ARROW.minus, '◀', 'left'], ['+', SET_ARROW.plus, '▶', 'right']]) {
@@ -320,7 +320,7 @@ export class MenuScene extends Phaser.Scene {
     }).setOrigin(0.5, 0);
     this.extra.push(this.reportStatus);
     // 隱私提示：固定在面板最下方
-    this.reportPrivacy = addText(this, WIDTH / 2, 552, REPORT_PRIVACY, { fontSize: '11px', color: COLORS.textDim }).setOrigin(0.5);
+    this.reportPrivacy = addText(this, WIDTH / 2, 552, REPORT_PRIVACY, { fontSize: '13px', color: COLORS.textDim }).setOrigin(0.5);
     this.extra.push(this.reportPrivacy);
     if (copy?.kind === 'fallback') {
       y += this.reportStatus.height + 8;

@@ -27,6 +27,9 @@
       -webkit-tap-highlight-color: transparent;
     }
     #game canvas { touch-action: none; display: block; }
+    /* M7：畫布內的像素圖已經是整數倍放大（2 倍畫布），最後縮放到螢幕時多半不是整數倍（例如 720→1170），
+       用最近鄰會掉像素、格子大小不一，改用平滑縮放。Phaser 的 pixelArt 會在 canvas 寫 inline 的 pixelated，所以要 !important。 */
+    #game canvas { image-rendering: auto !important; }
     /* 名字輸入框（由 Phaser DOM 容器縮放） */
     .sl-name-input {
       width: 260px; height: 48px; padding: 0 12px;
@@ -51,13 +54,13 @@
     .sl-msg { width: fit-content; max-width: 82%; margin: 0 0 10px; padding: 7px 11px; border-radius: 10px; white-space: pre-wrap; overflow-wrap: anywhere; }
     .sl-msg-guest { margin-right: auto; background: #1d2a48; border: 1px solid #3c5288; border-top-left-radius: 2px; }
     .sl-msg-player { margin-left: auto; background: #3a3020; border: 1px solid #b8692a; color: #f4e6cc; border-top-right-radius: 2px; }
-    .sl-msg-who { font-size: 11px; color: #9fb4e6; margin-bottom: 2px; font-weight: 700; }
+    .sl-msg-who { font-size: 13px; color: #9fb4e6; margin-bottom: 2px; font-weight: 700; }
     /* 預寫台詞（伺服器 source: scripted、或連線失敗時的 fallback）：斜體、淡色 */
     .sl-msg-scripted { background: #172036; border-style: dashed; border-color: #34446a; }
     .sl-msg-scripted .sl-msg-text { font-style: italic; color: #a9b6d2; }
     .sl-msg-greeting .sl-msg-text { color: #c8d4ee; }
     .sl-msg-unsent { opacity: 0.6; border-style: dashed; }
-    .sl-msg-note { font-size: 11px; color: #f0a848; margin-top: 2px; }
+    .sl-msg-note { font-size: 13px; color: #f0a848; margin-top: 2px; }
     .sl-msg-waiting { letter-spacing: 4px; color: #9fb4e6; animation: sl-wait 1.1s ease-in-out infinite; }
     @keyframes sl-wait { 0%, 100% { opacity: 0.35; } 50% { opacity: 1; } }
     .sl-chat-input {

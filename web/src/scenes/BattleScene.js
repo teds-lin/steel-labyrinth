@@ -4,9 +4,10 @@
 // 流程：create → startBattle（開場 log）→ 迴圈 { 我方：選指令 → act；敵方：advanceEnemy（一次一個） }
 //      → 結束：勝利／逃脫／教學戰戰敗（on_lose: continue）→ 結果畫面 →「繼續」回地圖；
 //              戰敗／失控（retry）→ GameOver 場景。
+import { shakeCamera } from '../render.js';
 import { WIDTH, HEIGHT, COLORS, TEST_MODE } from '../config.js';
 import { session, claimKey } from '../session.js';
-import { addText, Button, panel, fitText } from '../ui/widgets.js';
+import { addText, Button, panel, fitText, addPixelText } from '../ui/widgets.js';
 import { DialogueBox } from '../ui/DialogueBox.js';
 import { audio } from '../audio/index.js';
 import { battleEventKey } from '../audio/events.js';
@@ -133,7 +134,7 @@ export class BattleScene extends Phaser.Scene {
     g.fillRect(0, 0, WIDTH, FIELD_TOP);
     g.lineStyle(1, COLORS.gasDeep, 1);
     g.lineBetween(0, FIELD_TOP - 0.5, WIDTH, FIELD_TOP - 0.5);
-    addText(this, 8, ORDER.y, '順序', { fontSize: '12px', color: COLORS.textDim }).setOrigin(0, 0.5).setDepth(DEPTH.ui);
+    addText(this, 8, ORDER.y, '順序', { fontSize: '13px', color: COLORS.textDim }).setOrigin(0, 0.5).setDepth(DEPTH.ui);
     // 下半部底板
     const lowTop = FIELD_TOP + BG_H;
     g.fillStyle(0x0d1015, 0.97);
@@ -168,11 +169,11 @@ export class BattleScene extends Phaser.Scene {
     const c = this.add.container(WIDTH / 2, ENEMY_Y).setDepth(DEPTH.units);
     const shadow = this.add.ellipse(0, size / 2 - 2, size * 0.8, 10, 0x000000, 0.35);
     const img = this.add.image(0, 0, key).setDisplaySize(size, size);
-    const name = addText(this, 0, -size / 2 - 24, '', { fontSize: '12px', color: COLORS.text, stroke: '#0d1015', strokeThickness: 3 }).setOrigin(0.5);
+    const name = addText(this, 0, -size / 2 - 24, '', { fontSize: '13px', color: COLORS.text, stroke: '#0d1015', strokeThickness: 3 }).setOrigin(0.5);
     const bar = this.add.graphics();
-    const status = addText(this, 0, size / 2 + 8, '', { fontSize: '11px', color: '#b4c8e0', stroke: '#0d1015', strokeThickness: 3 }).setOrigin(0.5);
+    const status = addText(this, 0, size / 2 + 8, '', { fontSize: '13px', color: '#b4c8e0', stroke: '#0d1015', strokeThickness: 3 }).setOrigin(0.5);
     const intent = addText(this, 0, size / 2 + 24, '', {
-      fontSize: '12px', color: '#ffd08a', align: 'center', stroke: '#0d1015', strokeThickness: 3, wordWrap: { width: 112, useAdvancedWrap: true },
+      fontSize: '13px', color: '#ffd08a', align: 'center', stroke: '#0d1015', strokeThickness: 3, wordWrap: { width: 112, useAdvancedWrap: true },
     }).setOrigin(0.5, 0);
     const cursor = addText(this, 0, -size / 2 - 42, '▼', { fontSize: '16px', color: '#ffd08a', stroke: '#0d1015', strokeThickness: 3 }).setOrigin(0.5).setVisible(false);
     const hitW = Math.max(size, 72);
@@ -188,10 +189,10 @@ export class BattleScene extends Phaser.Scene {
     const frame = this.add.graphics();
     const icon = this.add.image(PARTY.x + 18, 0, this.textures.exists(spriteKey(u.sprite)) ? spriteKey(u.sprite) : spriteKey('unknown'));
     const name = addText(this, PARTY.x + 36, -7, '', { fontSize: '13px', color: COLORS.text }).setOrigin(0, 0.5);
-    const status = addText(this, PARTY.x + 36, 9, '', { fontSize: '10px', color: '#b4c8e0' }).setOrigin(0, 0.5);
+    const status = addText(this, PARTY.x + 36, 9, '', { fontSize: '13px', color: '#b4c8e0' }).setOrigin(0, 0.5);
     const bar = this.add.graphics();
-    const hpText = addText(this, 236, -6, '', { fontSize: '12px', color: COLORS.text }).setOrigin(0, 0.5);
-    const spText = addText(this, 236, 9, '', { fontSize: '11px', color: '#9ec3e6' }).setOrigin(0, 0.5);
+    const hpText = addText(this, 236, -6, '', { fontSize: '13px', color: COLORS.text }).setOrigin(0, 0.5);
+    const spText = addText(this, 236, 9, '', { fontSize: '13px', color: '#9ec3e6' }).setOrigin(0, 0.5);
     const cursor = addText(this, PARTY.x + PARTY.w - 10, 0, '◀', { fontSize: '14px', color: '#ffd08a' }).setOrigin(1, 0.5).setVisible(false);
     const hit = this.add.rectangle(WIDTH / 2, 0, PARTY.w, PARTY.h - 2, 0x000000, 0).setInteractive({ useHandCursor: true });
     hit.on('pointerup', () => this.onUnitTap(u.uid));
@@ -263,7 +264,7 @@ export class BattleScene extends Phaser.Scene {
       g.lineStyle(actor ? 2 : 1, actor ? COLORS.gas : COLORS.line, 1).strokeRoundedRect(PARTY.x, -PARTY.h / 2 + 1, PARTY.w, PARTY.h - 2, 5);
       fitText(v.name, this.labels[u.uid], 92);
       v.name.setColor(u.alive ? (actor ? '#ffe2b0' : COLORS.text) : COLORS.textDisabled);
-      v.status.setText(u.alive ? this.statusLine(u) : '倒下');
+      fitText(v.status, u.alive ? this.statusLine(u) : '倒下', 88); // 名字左側到 HP 條（x=136）之間只有 92px，13px 字放不下三個狀態
       const bx = 136;
       const bw = 94;
       v.bar.clear();
@@ -562,7 +563,7 @@ export class BattleScene extends Phaser.Scene {
         if (ev.amount > 0) {
           this.floatText(this.b.units.find((u) => u.side === 'party')?.uid, `崩解 +${ev.amount}`, '#d080d0', 15);
           if (!TEST_MODE) {
-            this.cameras.main.shake(260, 0.006 + Math.min(0.01, ev.amount / 1000));
+            shakeCamera(this, 260, 0.006 + Math.min(0.01, ev.amount / 1000));
             this.vignette.setAlpha(0);
             this.tweens.add({ targets: this.vignette, alpha: Math.min(0.9, 0.35 + ev.total / 140), duration: 160, yoyo: true, hold: 220 });
           }
@@ -628,7 +629,7 @@ export class BattleScene extends Phaser.Scene {
       case 'confused':
       case 'retarget':
         this.setMessage(msg);
-        if (ev.type === 'lost_control' && !TEST_MODE) this.cameras.main.shake(500, 0.02);
+        if (ev.type === 'lost_control' && !TEST_MODE) shakeCamera(this, 500, 0.02);
         await this.wait(ev.type === 'retarget' || ev.type === 'confused' ? 360 : 520);
         return;
       default:
@@ -955,7 +956,7 @@ export class BattleScene extends Phaser.Scene {
       const dim = this.add.rectangle(0, 0, WIDTH, HEIGHT, 0x05070a, 0.55).setOrigin(0).setDepth(DEPTH.overlay).setInteractive();
       objs.push(dim, panel(this, 40, 190, WIDTH - 80, 250).setDepth(DEPTH.overlay));
       const title = res.outcome === 'defeat' ? '戰鬥結束' : OUTCOME_TITLE[res.outcome] ?? '戰鬥結束';
-      objs.push(addText(this, WIDTH / 2, 226, title, { fontSize: '26px', fontStyle: 'bold', color: '#f0d2a0' }).setOrigin(0.5).setDepth(DEPTH.overlay));
+      objs.push(addPixelText(this, WIDTH / 2, 226, title, { n: 4, color: '#f0d2a0' }).setOrigin(0.5).setDepth(DEPTH.overlay));
       const lines = rewardLines(res.rewards, session.data);
       let body;
       if (res.outcome === 'victory') body = lines.length ? `取得：\n${lines.join('\n')}` : '沒有取得任何東西';

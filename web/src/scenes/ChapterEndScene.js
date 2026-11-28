@@ -2,7 +2,7 @@
 // M5：終章判定了結局（state.ending）時改成結局畫面：結局名稱、end_screen.title（第一部完）、副標、致謝 → 存檔／回標題。
 import { WIDTH, HEIGHT, COLORS, TEST_MODE } from '../config.js';
 import { session, claimKey } from '../session.js';
-import { addText, ButtonList } from '../ui/widgets.js';
+import { addText, ButtonList, addPixelText, fitPixel } from '../ui/widgets.js';
 import { enterMap } from '../core/grid.js';
 import { cloud } from '../cloud-client.js';
 import { endingScreen } from '../ui/m5-view.js';
@@ -79,10 +79,8 @@ export class ChapterEndScene extends Phaser.Scene {
 
     this.texts = this.screenTexts();
     if (this.texts.ending) { this.createEnding(fade); return; }
-    const t1 = addText(this, WIDTH / 2, 230, this.texts.title, {
-      fontSize: '34px', fontStyle: 'bold', color: '#f0d2a0',
-    }).setOrigin(0.5).setAlpha(0);
-    if (t1.width > WIDTH - 32) t1.setScale((WIDTH - 32) / t1.width);
+    const t1 = addPixelText(this, WIDTH / 2, 230, this.texts.title, { n: 6, color: '#f0d2a0', outline: '#2a1a0c' }).setOrigin(0.5).setAlpha(0);
+    fitPixel(t1, WIDTH - 32, { max: 6, min: 3 });
     const t2 = addText(this, WIDTH / 2, 290, this.texts.subtitle, {
       fontSize: '18px', color: COLORS.textDim, align: 'center', wordWrap: { width: WIDTH - 48, useAdvancedWrap: true },
     }).setOrigin(0.5).setAlpha(0);
@@ -112,11 +110,11 @@ export class ChapterEndScene extends Phaser.Scene {
     const t = this.texts;
     const slow = TEST_MODE ? fade : fade * 1.6;
     const label = addText(this, WIDTH / 2, 92, '結局', { fontSize: '14px', color: COLORS.textDim }).setOrigin(0.5).setAlpha(0);
-    const name = addText(this, WIDTH / 2, 140, t.ending.title, { fontSize: '36px', fontStyle: 'bold', color: '#f0d2a0' }).setOrigin(0.5).setAlpha(0);
-    if (name.width > WIDTH - 32) name.setScale((WIDTH - 32) / name.width);
+    const name = addPixelText(this, WIDTH / 2, 140, t.ending.title, { n: 6, color: '#f0d2a0', outline: '#2a1a0c' }).setOrigin(0.5).setAlpha(0);
+    fitPixel(name, WIDTH - 32, { max: 6, min: 3 });
     const line = this.add.rectangle(WIDTH / 2, 182, 200, 1, COLORS.gas, 0.8).setAlpha(0).setScale(0, 1);
-    const part = addText(this, WIDTH / 2, 214, t.title, { fontSize: '20px', color: '#e8e2d4' }).setOrigin(0.5).setAlpha(0);
-    if (part.width > WIDTH - 32) part.setScale((WIDTH - 32) / part.width);
+    const part = addPixelText(this, WIDTH / 2, 214, t.title, { n: 3, color: '#e8e2d4' }).setOrigin(0.5).setAlpha(0);
+    fitPixel(part, WIDTH - 32, { max: 3, min: 2 });
     const sub = addText(this, WIDTH / 2, 250, t.subtitle, {
       fontSize: '14px', color: COLORS.textDim, align: 'center', wordWrap: { width: WIDTH - 48, useAdvancedWrap: true },
     }).setOrigin(0.5, 0).setAlpha(0);
@@ -158,7 +156,7 @@ export class ChapterEndScene extends Phaser.Scene {
     items.push({ label: '存檔', onSelect: () => this.openSave() });
     items.push({ label: '回標題', onSelect: () => this.scene.start('Title') });
     this.list = new ButtonList(this, { x: WIDTH / 2, y: 418, w: 220, h: 52, gap: 12, items });
-    addText(this, WIDTH / 2, HEIGHT - 40, '感謝遊玩', { fontSize: '12px', color: COLORS.textDisabled }).setOrigin(0.5);
+    addText(this, WIDTH / 2, HEIGHT - 40, '感謝遊玩', { fontSize: '13px', color: COLORS.textDisabled }).setOrigin(0.5);
   }
 
   /** 進下一章：移到 continue 的地圖與 spawn，章節改成 manifest 的下一章，播 on_enter 與 continue.dialogue。 */

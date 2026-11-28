@@ -185,7 +185,7 @@ export const cloudPages = {
     const statusText = status ?? (slots ? blockedNote : MSG.unavailable);
     this.setPage('cloud', '雲端存檔', '', items);
     this.list.buttons.forEach((b) => b.setDepth(3));
-    const st = this.keep(addText(this, WIDTH / 2, 130, '', { fontSize: '12px', color: '#ffe2b0' }).setOrigin(0.5));
+    const st = this.keep(addText(this, WIDTH / 2, 130, '', { fontSize: '13px', color: '#ffe2b0' }).setOrigin(0.5));
     fitText(st, statusText, WIDTH - 48);
     SLOTS.forEach((slot, i) => {
       const top = BLOCK.top + i * BLOCK.step;
@@ -195,9 +195,9 @@ export const cloudPages = {
       g.lineBetween(181, top + 52, 181, top + BLOCK.h - 8);
       this.keep(addText(this, 36, top + 26, `存檔 ${slot}`, { fontSize: '16px', fontStyle: 'bold', color: '#f0d2a0' }).setOrigin(0, 0.5).setDepth(2));
       const col = (x, head, lines) => {
-        this.keep(addText(this, x, top + 58, head, { fontSize: '11px', color: COLORS.textGas }).setOrigin(0, 0.5).setDepth(2));
+        this.keep(addText(this, x, top + 58, head, { fontSize: '13px', color: COLORS.textGas }).setOrigin(0, 0.5).setDepth(2));
         lines.forEach((line, j) => {
-          const t = this.keep(addText(this, x, top + 74 + j * 15, '', { fontSize: '12px', color: COLORS.text }).setOrigin(0, 0.5).setDepth(2));
+          const t = this.keep(addText(this, x, top + 74 + j * 15, '', { fontSize: '13px', color: COLORS.text }).setOrigin(0, 0.5).setDepth(2));
           fitText(t, line, COL.w);
         });
       };
@@ -258,7 +258,7 @@ export const cloudPages = {
       g.lineStyle(1, COLORS.line, 1).strokeRoundedRect(x, top, 150, 128, 6);
       this.keep(addText(this, x + 10, top + 16, head, { fontSize: '14px', fontStyle: 'bold', color: COLORS.textGas }).setOrigin(0, 0.5));
       rows.forEach((row, j) => {
-        const t = this.keep(addText(this, x + 10, top + 42 + j * 24, '', { fontSize: '12px', color: COLORS.text }).setOrigin(0, 0.5));
+        const t = this.keep(addText(this, x + 10, top + 42 + j * 24, '', { fontSize: '13px', color: COLORS.text }).setOrigin(0, 0.5));
         fitText(t, row, 132);
       });
     };
@@ -311,7 +311,7 @@ export const cloudPages = {
       ? `新的轉移碼還沒有收到伺服器確認，請按「重試確認新轉移碼」。\n確認前請不要使用這組碼；原本的 ${confirmed ?? '—'} 可能仍然有效。`
       : '在新裝置的標題畫面選「用轉移碼接續」並輸入這組碼。\n接續後會換成新的轉移碼，這台裝置的雲端連結也會失效。';
     this.keep(addText(this, WIDTH / 2, 282, explain, {
-      fontSize: '12px', color: COLORS.textDim, align: 'center', wordWrap: { width: WIDTH - 72, useAdvancedWrap: true }, lineSpacing: 4,
+      fontSize: '13px', color: COLORS.textDim, align: 'center', wordWrap: { width: WIDTH - 72, useAdvancedWrap: true }, lineSpacing: 4,
     }).setOrigin(0.5, 0));
     if (note) {
       const n = this.keep(addText(this, WIDTH / 2, 368, '', { fontSize: '13px', color: '#ffe2b0' }).setOrigin(0.5));

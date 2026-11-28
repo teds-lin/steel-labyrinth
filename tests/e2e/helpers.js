@@ -113,9 +113,12 @@ export function game(page, { touch = false, data = 'data/' } = {}) {
     if (prev === null) { await sleep(40); return false; }
     const changed = await page.waitForFunction((p) => {
       const s = window.__SL.dialogueSeq();
-      return s.seq !== p ? s : false;
+      if (s.seq !== p) return s;
+      // 對話中喝下靈劑會先播晉升演出：序號不會變，要由呼叫端關掉演出（m5-fixture.js 的 dismissPromotionFx）
+      return window.__SL.hud?.()?.promotion ? { promotion: true } : false;
     }, prev, { timeout: 3_000 });
     const s1 = await changed.jsonValue();
+    if (s1.promotion) throw new Error('對話途中出現晉升演出：請改用 advanceToChoice／選項逐步推進，並用 dismissPromotionFx 關掉演出');
     if (s1.closeSeq <= prev) return false; // 換到下一句（沒有關閉）
     // 關閉了：等遊戲時間過了 CHAIN_MS，或已經接上新的對話
     const settled = await page.waitForFunction(([closeSeq, chain]) => {
@@ -507,7 +510,7 @@ export function game(page, { touch = false, data = 'data/' } = {}) {
   }
 
   return {
-    st, scene, dlg, key, sleep, tap, pointAt, tapChoice, advanceToChoice, press, act, waitScene, waitDialogue, finishDialogue, newGame,
+    page, st, scene, dlg, key, sleep, tap, pointAt, tapChoice, advanceToChoice, press, act, waitScene, waitDialogue, finishDialogue, newGame,
     stepDir, goTo, faceObject, useOn, takeExit, mapData, noHScroll, pickMenu, pickChapterEnd,
     bt, battleWait, battleButton, battleTarget, battleCommand, fightBattle,
   };

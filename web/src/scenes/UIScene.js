@@ -1,7 +1,7 @@
 // UI 場景（疊在 Map 上方）：HUD、對話框、觸控按鈕、提示訊息，以及鍵盤動作的統一分派。
 import { WIDTH, HUD_H, PANEL_Y, HEIGHT, COLORS, TEST_MODE } from '../config.js';
 import { session, claimKey } from '../session.js';
-import { addText, Button } from '../ui/widgets.js';
+import { addText, Button, addPixelText, fitPixel } from '../ui/widgets.js';
 import { DialogueBox } from '../ui/DialogueBox.js';
 import { COLLAPSE_MAX } from '../core/echo.js';
 import { echoAvailable } from '../core/interact.js';
@@ -46,17 +46,17 @@ export class UIScene extends Phaser.Scene {
     g.fillRect(0, 0, WIDTH, HUD_H);
     g.lineStyle(1, COLORS.gasDeep, 1);
     g.lineBetween(0, HUD_H - 0.5, WIDTH, HUD_H - 0.5);
-    this.mapName = addText(this, 10, 12, '', { fontSize: '14px', color: '#f0d2a0' }).setOrigin(0, 0.5).setDepth(11);
+    this.mapName = addPixelText(this, 10, 12, '', { n: 3, color: '#f0d2a0' }).setOrigin(0, 0.5).setDepth(11);
     // 夢境中：地圖名稱旁的標籤
     this.dreamTag = addText(this, 0, 12, '夢境中', {
-      fontSize: '11px', color: '#dfe8ff', backgroundColor: '#34477a', padding: { x: 5, y: 2 },
+      fontSize: '13px', color: '#dfe8ff', backgroundColor: '#34477a', padding: { x: 5, y: 2 },
     }).setOrigin(0, 0.5).setDepth(11).setVisible(false);
     this.echoText = addText(this, WIDTH - 10, 12, '', { fontSize: '13px', color: COLORS.text }).setOrigin(1, 0.5).setDepth(11);
-    this.infoText = addText(this, 10, 31, '', { fontSize: '12px', color: COLORS.textDim }).setOrigin(0, 0.5).setDepth(11);
-    this.collapseText = addText(this, WIDTH - 10, 31, '', { fontSize: '11px', color: COLORS.textDim }).setOrigin(1, 0.5).setDepth(11);
+    this.infoText = addText(this, 10, 31, '', { fontSize: '13px', color: COLORS.textDim }).setOrigin(0, 0.5).setDepth(11);
+    this.collapseText = addText(this, WIDTH - 10, 31, '', { fontSize: '13px', color: COLORS.textDim }).setOrigin(1, 0.5).setDepth(11);
     this.collapseBar = this.add.graphics().setDepth(11);
     this.partyBars = this.add.graphics().setDepth(11);
-    this.partyTexts = [0, 1, 2].map((i) => addText(this, 10 + i * 118, 50, '', { fontSize: '11px', color: COLORS.text }).setOrigin(0, 0.5).setDepth(11));
+    this.partyTexts = [0, 1, 2].map((i) => addText(this, 10 + i * 118, 50, '', { fontSize: '13px', color: COLORS.text }).setOrigin(0, 0.5).setDepth(11));
   }
 
   refreshHud() {
@@ -64,7 +64,8 @@ export class UIScene extends Phaser.Scene {
     if (!s) return;
     this.mapName.setText(session.mapName(s.location?.map));
     this.inDream = isDreamMap(session.mapById(s.location?.map));
-    this.mapName.setColor(this.inDream ? '#c8d8ff' : '#f0d2a0');
+    const nameColor = this.inDream ? '#c8d8ff' : '#f0d2a0';
+    if (this.mapName.style.color !== nameColor) this.mapName.setColor(nameColor); // setColor 每次都會重畫，顏色沒變就跳過
     // 殘響：依 core 的 echoAvailable（譜系提供 trace 時免費）；數值異常時由 echoHud 防呆
     let view;
     try {
@@ -129,7 +130,7 @@ export class UIScene extends Phaser.Scene {
     // 地圖名稱太長時避免壓到右邊
     const tagW = this.inDream ? this.dreamTag.width + 6 : 0;
     const room = WIDTH - 10 - this.echoText.width - 16 - 10 - tagW;
-    this.mapName.setScale(this.mapName.width > room ? room / this.mapName.width : 1);
+    fitPixel(this.mapName, room, { max: 3, min: 2 }); // 像素字只換整數字級，不用非整數縮放
     this.dreamTag.setVisible(this.inDream).setX(10 + this.mapName.displayWidth + 6);
   }
 
@@ -207,7 +208,7 @@ export class UIScene extends Phaser.Scene {
     if (!this.veil) {
       this.veil = this.add.rectangle(0, 0, WIDTH, HEIGHT, 0xaab6c6, 1).setOrigin(0).setDepth(60).setAlpha(0).setVisible(false);
       this.veilFog = this.add.image(WIDTH / 2, HEIGHT / 2, 'fx:fog').setScale(4, 8).setDepth(61).setAlpha(0).setVisible(false);
-      this.bellText = addText(this, WIDTH / 2, HEIGHT / 2, '——噹。', { fontSize: '22px', color: '#2a3550', fontStyle: 'bold' })
+      this.bellText = addPixelText(this, WIDTH / 2, HEIGHT / 2, '——噹。', { n: 4, color: '#2a3550' })
         .setOrigin(0.5).setDepth(62).setAlpha(0).setVisible(false);
     }
     const d = TEST_MODE ? 60 : (cover ? 700 : 900);

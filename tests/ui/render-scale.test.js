@@ -52,3 +52,24 @@ describe('isIntegerScale：判斷像素圖的實際放大倍率', () => {
     expect(isIntegerScale(0)).toBe(false);
   });
 });
+
+describe('shakeIntensity：鏡頭震動換算（Phaser 的位移＝強度 × 鏡頭寬 × zoom²，畫布 2 倍後會變 4 倍）', () => {
+  it('介面鏡頭（寬 720、zoom 2）：換算後的實際位移（邏輯像素）和原本 360 寬、zoom 1 時一樣', () => {
+    const { shakeIntensity } = render;
+    const { WIDTH, RENDER_SCALE } = config;
+    const ui = { width: WIDTH * RENDER_SCALE, zoom: RENDER_SCALE };
+    const i = 0.02;
+    const j = shakeIntensity(ui, i);
+    const logical = (j * ui.width * ui.zoom * ui.zoom) / RENDER_SCALE; // 畫布像素 ÷ 倍率
+    expect(logical).toBeCloseTo(i * WIDTH, 6);
+    expect(j).toBeCloseTo(i / 4, 9);
+  });
+
+  it('web/src 裡沒有直接呼叫 cameras.main.shake（一律經過 shakeCamera 換算）', () => {
+    const files = ['ui/promotion-fx.js', 'scenes/BattleScene.js', 'scenes/MapScene.js', 'scenes/UIScene.js'];
+    for (const f of files) {
+      const src = readFileSync(fileURLToPath(new URL(`../../web/src/${f}`, import.meta.url)), 'utf8');
+      expect(src, f).not.toMatch(/cameras\.main\.shake\(/);
+    }
+  });
+});

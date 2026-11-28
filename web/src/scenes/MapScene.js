@@ -1,6 +1,7 @@
 // 地圖：繪製地形與物件、主角格子移動（補間）、鏡頭跟隨、出口／觸發點／互動。
 // 劇情流程（對話 → pending 的 battle／goto → 戰鬥 → on_win 對話 → …）都在這裡依序 await。
 import { TILE, MAP_ZOOM, MAP_VIEW, RENDER_SCALE, COLORS, TEST_MODE, battleSeed } from '../config.js';
+import { MapLighting } from '../map-lighting.js';
 import { session } from '../session.js';
 import { step, enterMap, mapSize, tileIdAt, objectVisible, isUnlocked, fleeBackLocation } from '../core/grid.js';
 import { takePending } from '../core/effects.js';
@@ -47,6 +48,8 @@ export class MapScene extends Phaser.Scene {
     this.objLayer = this.add.container(0, 0);
     this.player = this.add.image(0, 0, heroKey('down')).setDepth(10);
     this.fogLayer = this.add.container(0, 0).setDepth(20); // 夢境的霧
+    this.lighting = new MapLighting(this); // M7：現實地圖的黑暗、光源、提燈、霧
+    this.events.once('shutdown', () => this.lighting.clear());
     this.buildMap();
 
     if (!this.scene.isActive('UI')) this.scene.launch('UI');
@@ -92,6 +95,7 @@ export class MapScene extends Phaser.Scene {
     return {
       glows: this.glowCount ?? 0, map: this.currentMapId ?? null,
       dream: this.dreamView ?? null, // 夢境視覺：{ fog, clock, tinted }；現實地圖為 null
+      lighting: this.lighting?.info() ?? null, // M7 光影：{ map, dark, lights, lantern, fog, vignette, depth }；夢境地圖為 null
       tagFx: this.tagFxView ?? null, // 最近一次探索標籤（借聲、換影…）解鎖的演出：{ tag, label, target, toast }
     };
   }
@@ -149,6 +153,7 @@ export class MapScene extends Phaser.Scene {
     }
     this.refreshObjects();
     this.applyDreamLook(map, width * TILE, height * TILE);
+    this.lighting.build(map);
 
     // 鏡頭：地圖比畫面小時置中，否則跟隨主角
     const cam = this.cameras.main;
@@ -248,6 +253,7 @@ export class MapScene extends Phaser.Scene {
   }
 
   update(_t, delta) {
+    this.lighting?.update(_t, delta);
     // 遊戲時間：地圖場景執行中（含對話）都累加；選單開啟時本場景暫停，不累加
     session.elapsed += delta / 1000;
     if (session.elapsed >= 1 && !session.inDialogue) session.foldPlaytime();

@@ -8,7 +8,7 @@ const BASE_URL = REMOTE || `http://localhost:${PORT}/`;
 export default defineConfig({
   testDir: 'tests/e2e',
   testIgnore: 'cloud-live.spec.js', // 需要真的 Worker：用 npm run e2e:cloud（playwright.cloud.config.js）
-  timeout: 120_000,
+  timeout: 180_000, // M7：畫布 2 倍（像素量 4 倍）後，無頭瀏覽器跑長流程（例如第三章夢境，手機約 1.6 分鐘）較慢；各步驟仍有自己的等待上限
   expect: { timeout: 8_000 },
   fullyParallel: false,
   workers: 2,

@@ -1,6 +1,7 @@
 // 共用介面元件：文字、按鈕、可用鍵盤操作的按鈕清單。
 // 所有字串一律經 Phaser Text 的 setText 顯示（不經過 HTML）。
-import { FONT, COLORS, TEXT_RESOLUTION } from '../config.js';
+import { FONT, COLORS, TEXT_RESOLUTION, RENDER_SCALE } from '../config.js';
+import { PIXEL_FONT, pixelSize, crispen, hexRgb, pixelCovers } from './pixel-font.js';
 import { graphemes } from '../core/name.js';
 import { audio } from '../audio/index.js';
 
@@ -61,6 +62,92 @@ export function addText(scene, x, y, str, style = {}) {
   return t;
 }
 
+/**
+ * 像素字型的文字（標題、地名、章節名）：n＝每個字型像素格佔幾個畫布像素（見 pixelSize）。
+ * 每次重畫後：貼圖用 NEAREST、二值化去掉半透明邊緣；有 outline 時加上 1 個字型像素寬的方正外框。
+ * 像素字型沒有粗體，傳進來的 fontStyle 會被忽略（瀏覽器的假粗體會把像素格弄糊）。
+ * 字串有像素字型沒收錄的字（例如玩家自取的名字）時，整段改用一般字型、平滑縮放、不做二值化，外框改用描邊。
+ */
+export function addPixelText(scene, x, y, str, { n = 3, color = COLORS.text, outline = null, ...style } = {}) {
+  delete style.fontStyle;
+  delete style.fontSize;
+  delete style.stroke;
+  delete style.strokeThickness;
+  let cell = n;
+  const padFor = (k) => (outline ? k / RENDER_SCALE : 0); // 外框寬 1 個字型像素格＝k 個畫布像素＝k ÷ 倍率 個邏輯像素
+  const pad = padFor(n);
+  const t = scene.add.text(x, y, str, {
+    fontFamily: PIXEL_FONT,
+    fontSize: pixelSize(n),
+    color,
+    resolution: TEXT_RESOLUTION,
+    padding: { x: pad, y: pad },
+    ...style,
+  });
+  const rgb = outline ? hexRgb(outline) : null;
+  let pixel = true;
+  let switching = false;
+  /** 依目前字串決定字型；需要換字型時回傳 true（換字型本身會再觸發一次重畫）。 */
+  const chooseFamily = () => {
+    const want = pixelCovers(t._text);
+    if (want === pixel) return false;
+    pixel = want;
+    switching = true;
+    if (outline) t.style.setStroke(pixel ? '#000' : outline, pixel ? 0 : Math.max(2, cell / RENDER_SCALE));
+    t.style.setFontFamily(pixel ? PIXEL_FONT : FONT); // 會呼叫 updateText（switching 時直接畫）
+    switching = false;
+    return true;
+  };
+  const post = () => {
+    if (!pixel) {
+      try { t.texture?.setFilter?.(Phaser.Textures.FilterMode.LINEAR); } catch { /* Canvas 模式不需要 */ }
+      return;
+    }
+    const c = t.canvas;
+    if (c?.width && c.height) {
+      const ctx = t.context;
+      const img = ctx.getImageData(0, 0, c.width, c.height);
+      crispen(img.data, c.width, c.height, { radius: outline ? cell : 0, outline: rgb });
+      ctx.putImageData(img, 0, 0);
+      try { t.frame?.source?.update?.(); } catch { /* Canvas 模式不需要重新上傳 */ }
+    }
+    try { t.texture?.setFilter?.(Phaser.Textures.FilterMode.NEAREST); } catch { /* Canvas 模式不需要 */ }
+  };
+  const orig = t.updateText;
+  t.updateText = function patchedUpdateText(...args) {
+    if (!switching && chooseFamily()) return this;
+    const r = orig.apply(this, args);
+    post();
+    return r;
+  };
+  /** 換字級（n 同 addPixelText），外框寬度跟著變。字級沒變就不重畫；有變也只重畫一次（先改 padding 再改字級）。 */
+  t.setPixelN = (k) => {
+    if (k === cell) return t;
+    cell = k;
+    const p = padFor(k);
+    Object.assign(t.padding, { left: p, right: p, top: p, bottom: p });
+    t.setFontSize(pixelSize(k));
+    return t;
+  };
+  t.getPixelN = () => cell;
+  if (!chooseFamily()) post(); // 建立時 Phaser 已經用像素字型畫過一次：有缺字就換字型重畫，否則做後處理
+  return t;
+}
+
+/**
+ * 像素字的寬度超過 maxW 時，改用較小的整數 n（不用 setScale，非整數倍縮放會把像素格弄糊）。
+ * 連 min 都放不下時才退回等比縮小（盡量避免：資料裡的名稱應該控制長度）。
+ */
+export function fitPixel(t, maxW, { max, min = 2 }) {
+  if (t.getPixelN() === max && t.width <= maxW) { if (t.scaleX !== 1) t.setScale(1); return t; } // 最常見：最大字級就放得下，不必重畫
+  for (let k = max; k >= min; k--) {
+    t.setPixelN(k);
+    if (t.width <= maxW) { t.setScale(1); return t; }
+  }
+  t.setScale(maxW / t.width);
+  return t;
+}
+
 /** 按鈕：圓角底板＋文字（可有第二行小字）。onClick 在放開時觸發；觸發時播 sfx 指定的介面音（M6）。 */
 export class Button extends Phaser.GameObjects.Container {
   constructor(scene, x, y, w, h, label, { onClick, sub = null, fontSize = 17, align = 'center', sfx = 'confirm' } = {}) {
@@ -84,7 +171,7 @@ export class Button extends Phaser.GameObjects.Container {
     const labelY = sub === null ? 0 : (subLines > 1 ? -8 * subLines + 2 : -9);
     this.label = addText(scene, tx, labelY, label, { fontSize: `${fontSize}px` }).setOrigin(ox, 0.5);
     this.sub = sub !== null
-      ? addText(scene, tx, subLines > 1 ? labelY + 12 : 12, sub, { fontSize: '12px', color: COLORS.textDim, lineSpacing: 3, align: align === 'left' ? 'left' : 'center' })
+      ? addText(scene, tx, subLines > 1 ? labelY + 12 : 12, sub, { fontSize: '13px', color: COLORS.textDim, lineSpacing: 3, align: align === 'left' ? 'left' : 'center' })
         .setOrigin(ox, subLines > 1 ? 0 : 0.5)
       : null;
     this.add([this.bg, this.hit, this.label]);

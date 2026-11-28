@@ -8,9 +8,9 @@
 // - 一次送出最多重新驗證通行證 1 次，之後顯示錯誤並停止（防止裝置時鐘不準等情況下無限重新驗證）。
 // - 今日剩餘句數是 0（通行證回應或上一次 chat）→ 開啟時就鎖住並顯示額度用完。
 // - 夢客回覆的 sig 原樣存進紀錄，送 history 時帶上（buildHistory 只送有 sig 的夢客回覆）。
-import { WIDTH, HEIGHT, TEST_MODE } from '../config.js';
+import { WIDTH, HEIGHT, TEST_MODE, COLORS } from '../config.js';
 import { session } from '../session.js';
-import { addText, Button, fitText } from '../ui/widgets.js';
+import { addText, Button, fitText, addPixelText } from '../ui/widgets.js';
 import { audio } from '../audio/index.js';
 import { spriteKey } from '../textures.js';
 import { guestFor, pickScripted } from '../core/dream.js';
@@ -143,10 +143,10 @@ export class DreamChatScene extends Phaser.Scene {
   buildHeader() {
     const sprite = typeof this.guest.sprite === 'string' && this.textures.exists(spriteKey(this.guest.sprite)) ? spriteKey(this.guest.sprite) : spriteKey('unknown');
     this.add.circle(34, 34, 24, 0x1d2840).setStrokeStyle(2, 0x6f86b8);
-    this.avatar = this.add.image(34, 34, sprite).setScale(1.6);
-    this.nameText = addText(this, 66, 22, '', { fontSize: '18px', fontStyle: 'bold', color: '#d8e4ff' }).setOrigin(0, 0.5);
+    this.avatar = this.add.image(34, 34, sprite).setScale(1.5); // × 畫布 2 倍＝3 倍，整數倍才不會格子大小不一
+    this.nameText = addPixelText(this, 66, 22, '', { n: 3, color: '#d8e4ff' }).setOrigin(0, 0.5);
     fitText(this.nameText, this.guest.name, 150);
-    this.remainText = addText(this, 66, 48, '', { fontSize: '12px', color: '#9fb0cf' }).setOrigin(0, 0.5);
+    this.remainText = addText(this, 66, 48, '', { fontSize: '13px', color: '#9fb0cf' }).setOrigin(0, 0.5);
     this.leaveBtn = new Button(this, 306, 34, 84, 42, '離開', { fontSize: 16, sfx: 'cancel', onClick: () => this.leave() });
   }
 
@@ -163,9 +163,9 @@ export class DreamChatScene extends Phaser.Scene {
 
   buildInput() {
     this.statusText = addText(this, 12, 506, '', {
-      fontSize: '12px', color: '#9fb0cf', wordWrap: { width: 250, useAdvancedWrap: true },
+      fontSize: '13px', color: '#9fb0cf', wordWrap: { width: 250, useAdvancedWrap: true },
     }).setOrigin(0, 0.5);
-    this.countText = addText(this, WIDTH - 12, 506, '', { fontSize: '12px', color: '#9fb0cf' }).setOrigin(1, 0.5);
+    this.countText = addText(this, WIDTH - 12, 506, '', { fontSize: '13px', color: '#9fb0cf' }).setOrigin(1, 0.5);
     const input = document.createElement('input');
     input.type = 'text';
     input.className = 'sl-chat-input';
@@ -188,7 +188,7 @@ export class DreamChatScene extends Phaser.Scene {
     this.inputEl = input;
     this.add.dom(8 + 128, INPUT_Y, input);
     this.sendBtn = new Button(this, 308, INPUT_Y, 88, 46, '送出', { fontSize: 17, onClick: () => this.submit() });
-    this.hint = addText(this, WIDTH / 2, 606, '按 Enter 或「送出」。對話內容不會被保存。', { fontSize: '11px', color: '#6c7a96' }).setOrigin(0.5);
+    this.hint = addText(this, WIDTH / 2, 606, '按 Enter 或「送出」。對話內容不會被保存。', { fontSize: '13px', color: COLORS.textDisabled }).setOrigin(0.5); // 對比 ≥ 4.5:1
   }
 
   /** 人機驗證面板（蓋在對話紀錄中間）。 */

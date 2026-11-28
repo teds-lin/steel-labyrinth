@@ -425,6 +425,9 @@ test.describe('M4 鐘塔之夢（客戶端）', () => {
     await g.waitDialogue();
     await g.finishDialogue([0]);
     await u.waitChat();
+    // M7：聊天畫面的像素圖（夢客頭像等）都用整數倍放大
+    const chatScene = (await g.page.evaluate(() => window.__SL.render())).scenes.find((x) => x.key === 'DreamChat');
+    expect(chatScene?.offenders).toEqual([]);
   }
   /** 只送出、不等回覆。 */
   async function sendOnly(page, u, touch, text) {

@@ -2,7 +2,7 @@ import { titleFooter, TITLE_KEY_HINT } from '../ui/m5-view.js';
 // 標題畫面：遊戲名稱、新遊戲、繼續（沒有可讀存檔時停用）、用轉移碼接續（雲端存檔）、設定（聲音，M6）、意見回饋、霧氣飄動。
 import { WIDTH, HEIGHT, COLORS, TEST_MODE } from '../config.js';
 import { session, claimKey } from '../session.js';
-import { addText, ButtonList } from '../ui/widgets.js';
+import { addText, ButtonList, addPixelText } from '../ui/widgets.js';
 import { FEEDBACK_LABEL } from '../ui/feedback.js';
 import { SETTINGS_LABEL } from '../ui/audio-view.js';
 
@@ -16,10 +16,7 @@ export class TitleScene extends Phaser.Scene {
     this.drawBackdrop();
     this.drawFog();
 
-    addText(this, WIDTH / 2, 170, '鋼鐵迷都', {
-      fontSize: '44px', fontStyle: 'bold', color: '#f0d2a0',
-      stroke: '#2a1a0c', strokeThickness: 6,
-    }).setOrigin(0.5);
+    addPixelText(this, WIDTH / 2, 170, '鋼鐵迷都', { n: 8, color: '#f0d2a0', outline: '#2a1a0c' }).setOrigin(0.5);
     addText(this, WIDTH / 2, 222, '蒸汽與迷霧交織的城市', { fontSize: '15px', color: COLORS.textDim }).setOrigin(0.5);
 
     // 只要有任何非空的存檔槽（包含損壞、版本較新）就可以按「繼續」，在讀取選單裡看到狀態
@@ -41,14 +38,15 @@ export class TitleScene extends Phaser.Scene {
         { label: FEEDBACK_LABEL, onSelect: () => this.openFeedback() },
       ],
     });
-    this.keyHint = addText(this, WIDTH / 2, HEIGHT - 52, TITLE_KEY_HINT, {
-      fontSize: '11px', color: COLORS.textDisabled,
+    // 操作說明分兩行（13px 一行放不下；等比縮小會讓字變回 11px 左右）：最後一個按鈕下緣 572，兩行約 578～612
+    this.keyHint = addText(this, WIDTH / 2, HEIGHT - 45, TITLE_KEY_HINT.replace('　E ', '\nE '), {
+      fontSize: '13px', color: COLORS.textDisabled, align: 'center', lineSpacing: 2,
     }).setOrigin(0.5);
-    // 操作說明太寬（字型不同時寬度會變）就等比縮小，左右各留 8
+    // 字型不同時寬度會變：真的還放不下才等比縮小，左右各留 8
     if (this.keyHint.width > WIDTH - 16) this.keyHint.setScale((WIDTH - 16) / this.keyHint.width);
     const footer = titleFooter(session.data);
     if (footer) {
-      addText(this, WIDTH / 2, HEIGHT - 30, footer, { fontSize: '11px', color: COLORS.textDisabled }).setOrigin(0.5);
+      addText(this, WIDTH / 2, HEIGHT - 15, footer, { fontSize: '13px', color: COLORS.textDisabled }).setOrigin(0.5);
     }
 
     // 橫向手機（高度不夠）：本版沒有橫向版面，提示改用直向

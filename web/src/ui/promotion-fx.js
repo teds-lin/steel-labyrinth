@@ -1,8 +1,9 @@
 // 喝下靈劑的演出（M5）：畫面暗下 → 鏡面浮現（映出主角）→ 霧氣 → 新階位名稱與獲得的能力。
 // 硬喝（共鳴不足）時鏡面泛紅、出現裂痕、畫面震動，並顯示崩解提示。點畫面或按確認鍵關閉。
 // 內容（文字）由 m5-view.js 的 promotionFxView 算好，這裡只負責畫。
+import { shakeCamera } from '../render.js';
 import { WIDTH, HEIGHT, COLORS, TEST_MODE } from '../config.js';
-import { addText } from './widgets.js';
+import { addText, addPixelText, fitPixel } from './widgets.js';
 import { heroKey } from '../textures.js';
 
 const DEPTH = 70;
@@ -91,10 +92,10 @@ export class PromotionFx {
     const head = add(addText(scene, WIDTH / 2, 82, view.title ?? '晉升', {
       fontSize: '15px', color: forced ? '#f0a0a8' : '#c8d8ff', fontStyle: 'bold',
     }).setOrigin(0.5).setDepth(DEPTH + 6).setAlpha(0));
-    const name = add(addText(scene, WIDTH / 2, 342, view.name ?? '', {
-      fontSize: '32px', fontStyle: 'bold', color: forced ? '#ffb0b8' : '#f0d2a0',
+    const name = add(addPixelText(scene, WIDTH / 2, 342, view.name ?? '', {
+      n: 6, color: forced ? '#ffb0b8' : '#f0d2a0', outline: '#1a1206',
     }).setOrigin(0.5).setDepth(DEPTH + 6).setAlpha(0));
-    if (name.width > WIDTH - 32) name.setScale((WIDTH - 32) / name.width);
+    fitPixel(name, WIDTH - 32, { max: 6, min: 3 });
     const rank = add(addText(scene, WIDTH / 2, 378, Number.isInteger(view.rank) ? `階 ${view.rank}` : '', {
       fontSize: '14px', color: COLORS.textDim,
     }).setOrigin(0.5).setDepth(DEPTH + 6).setAlpha(0));
@@ -122,7 +123,7 @@ export class PromotionFx {
       tw.add({ targets: shine, alpha: 1, x: m.x + m.w, duration: 900, delay: intro * 0.5, repeat: -1, repeatDelay: 1600 });
       for (const f of fogs) tw.add({ targets: f, x: f.x + 24, duration: 4000, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
       if (forced) {
-        scene.time.delayedCall(intro * 0.4, () => scene.cameras.main.shake(380, 0.012));
+        scene.time.delayedCall(intro * 0.4, () => shakeCamera(scene, 380, 0.012));
         tw.add({ targets: hero, alpha: 0.25, duration: 120, yoyo: true, repeat: -1, repeatDelay: 700, delay: intro });
       }
     }

@@ -1,0 +1,202 @@
+// M7 地圖光影：黑暗層（RenderTexture，平滑縮放）＋光源挖亮＋主角提燈＋飄動的霧＋鏡頭四周變暗。
+// 設定來自 lighting.js（依環境音）；夢境地圖不套用。只加在地圖鏡頭上，介面不受影響。
+// 測試模式（?test=1）：霧不飄、燈不搖曳，畫面可重現。
+import { TILE, TEST_MODE, COLORS } from './config.js';
+import { lightingFor, lightSource, LANTERN_RADIUS, FLICKER } from './lighting.js';
+import { mapSize, tileIdAt } from './core/grid.js';
+
+/** 黑暗層的深度：在地磚、物件、主角之上，在夢境霧（20）之下。 */
+export const DARK_DEPTH = 15;
+const FOG_DEPTH = 12; // 霧在黑暗層下面：暗處的霧被壓暗，燈旁的霧被照亮
+const WARM_DEPTH = DARK_DEPTH + 1; // 暖色光（疊加）在黑暗層上面，照出地上的光圈
+/** 黑暗層超出地圖的邊界（世界座標）：地圖比畫面小時，邊緣漸漸沒入背景色，不會硬切。 */
+const MARGIN = TILE * 3;
+const FEATHER = TILE * 2;
+const LIGHT_KEY = 'fx:light';
+
+/** 白色的放射狀漸層筆刷（挖亮黑暗用），只產生一次。 */
+function ensureLightTexture(scene) {
+  if (scene.textures.exists(LIGHT_KEY)) return;
+  const size = 128;
+  const tex = scene.textures.createCanvas(LIGHT_KEY, size, size);
+  const ctx = tex.getContext();
+  const g = ctx.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
+  g.addColorStop(0, 'rgba(255,255,255,1)');
+  g.addColorStop(0.45, 'rgba(255,255,255,0.85)');
+  g.addColorStop(1, 'rgba(255,255,255,0)');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, size, size);
+  tex.refresh();
+  tex.setFilter(Phaser.Textures.FilterMode.LINEAR);
+}
+
+export class MapLighting {
+  constructor(scene) {
+    this.scene = scene;
+    this.preset = null;
+    this.rt = null;
+    this.brush = null;
+    this.fogs = [];
+    this.lights = [];
+    this.warm = [];
+    this.edges = null;
+    this.vignette = null;
+    this.mapId = null;
+  }
+
+  /** 換地圖時重建。map：地圖定義；回傳是否有套用光影。 */
+  build(map) {
+    this.clear();
+    this.mapId = map?.id ?? null;
+    this.preset = lightingFor(map);
+    if (!this.preset) return false;
+    const scene = this.scene;
+    ensureLightTexture(scene);
+    const { width, height } = mapSize(map);
+    const mw = width * TILE;
+    const mh = height * TILE;
+
+    // 光源：glow 地形的格子中心偏上（燈罩的位置）
+    for (let y = 0; y < height; y++) {
+      for (let x = 0; x < width; x++) {
+        const src = lightSource(tileIdAt(map, x, y));
+        if (src) this.lights.push({ x: x * TILE + TILE / 2, y: y * TILE + TILE / 3, ...src, phase: (x * 7 + y * 13) % 10 });
+      }
+    }
+
+    // 霧：兩層不同速度的平鋪霧（在黑暗層下面）
+    if (this.preset.fog > 0) {
+      for (const [i, a] of [[0, 1], [1, 0.6]]) {
+        const f = scene.add.tileSprite(0, 0, mw, mh, 'fx:fog').setOrigin(0).setDepth(FOG_DEPTH + i)
+          .setAlpha(this.preset.fog * a).setTileScale(1.5 + i, 1.5 + i);
+        this.fogs.push(f);
+      }
+    }
+
+    // 黑暗層：比地圖大一圈（世界座標），用平滑縮放，地圖鏡頭放大 3 倍後仍然柔和
+    this.mw = mw;
+    this.mh = mh;
+    this.rt = scene.add.renderTexture(-MARGIN, -MARGIN, mw + MARGIN * 2, mh + MARGIN * 2).setOrigin(0).setDepth(DARK_DEPTH);
+    try { this.rt.texture.setFilter(Phaser.Textures.FilterMode.LINEAR); } catch { /* Canvas 模式不需要 */ }
+    this.brush = scene.make.image({ key: LIGHT_KEY, add: false });
+    this.webgl = scene.renderer?.type === Phaser.WEBGL;
+    // 邊緣淡出用漸層，Canvas 渲染器不支援 fillGradientStyle（會畫成硬邊色帶），所以只在 WebGL 畫
+    this.edges = this.webgl ? this.makeEdges(mw, mh) : null;
+
+    // 暖色光：每個光源一團疊加的光（顏色依光源），照出地上的光圈
+    for (const l of this.lights) {
+      const g = scene.add.image(l.x, l.y + TILE / 3, LIGHT_KEY).setDepth(WARM_DEPTH).setTint(l.color)
+        .setBlendMode(Phaser.BlendModes.ADD).setDisplaySize(l.r * 1.8, l.r * 1.5);
+      g.baseAlpha = Math.min(0.6, 0.32 * l.strength * this.preset.warm);
+      g.setAlpha(g.baseAlpha);
+      this.warm.push({ img: g, light: l });
+    }
+
+    // 鏡頭四周變暗（只在 WebGL）：後製特效的座標是整張畫布，中心要換算到地圖可視範圍的中心
+    const cam = scene.cameras.main;
+    if (this.webgl && cam.postFX) {
+      const W = scene.renderer.width;
+      const H = scene.renderer.height;
+      this.vignette = cam.postFX.addVignette((cam.x + cam.width / 2) / W, (cam.y + cam.height / 2) / H, 0.62, 0.32);
+    }
+
+    this.drawn = null;
+    this.redraws = 0;
+    this.redraw();
+    return true;
+  }
+
+  /**
+   * 每個畫格呼叫：霧飄動、暖色光搖曳（只改透明度，很便宜）；黑暗層只在主角移動時重畫（提燈跟著走）。
+   * 測試模式：霧不飄、燈不搖曳。
+   */
+  update(time, delta) {
+    if (!this.preset) return;
+    if (!TEST_MODE) {
+      for (const [i, f] of this.fogs.entries()) f.tilePositionX += (delta / 1000) * (6 + i * 5);
+      const k = (phase) => 1 - FLICKER.depth * (0.5 + 0.5 * Math.sin((time / FLICKER.periodMs) * Math.PI * 2 + phase));
+      for (const w of this.warm) w.img.setAlpha(w.img.baseAlpha * k(w.light.phase));
+    }
+    const p = this.scene.player;
+    if (this.preset.lantern && p && (!this.drawn || this.drawn.x !== p.x || this.drawn.y !== p.y)) this.redraw();
+  }
+
+  /** 地圖四周的淡出：從地圖邊緣往外 FEATHER 內由透明漸變成背景色，再往外全是背景色（畫進黑暗層，座標已加上 MARGIN）。 */
+  makeEdges(mw, mh) {
+    const g = this.scene.make.graphics({ add: false });
+    const bg = COLORS.bg;
+    const W = mw + MARGIN * 2;
+    const H = mh + MARGIN * 2;
+    const x0 = MARGIN - FEATHER;
+    const y0 = MARGIN - FEATHER;
+    const x1 = MARGIN + mw;
+    const y1 = MARGIN + mh;
+    // 漸層帶（貼著地圖外緣）
+    g.fillGradientStyle(bg, bg, bg, bg, 1, 1, 0, 0).fillRect(MARGIN, y0, mw, FEATHER); // 上
+    g.fillGradientStyle(bg, bg, bg, bg, 0, 0, 1, 1).fillRect(MARGIN, y1, mw, FEATHER); // 下
+    g.fillGradientStyle(bg, bg, bg, bg, 1, 0, 1, 0).fillRect(x0, MARGIN, FEATHER, mh); // 左
+    g.fillGradientStyle(bg, bg, bg, bg, 0, 1, 0, 1).fillRect(x1, MARGIN, FEATHER, mh); // 右
+    g.fillGradientStyle(bg, bg, bg, bg, 1, 1, 1, 0).fillRect(x0, y0, FEATHER, FEATHER); // 四個角
+    g.fillGradientStyle(bg, bg, bg, bg, 1, 1, 0, 1).fillRect(x1, y0, FEATHER, FEATHER);
+    g.fillGradientStyle(bg, bg, bg, bg, 1, 0, 1, 1).fillRect(x0, y1, FEATHER, FEATHER);
+    g.fillGradientStyle(bg, bg, bg, bg, 0, 1, 1, 1).fillRect(x1, y1, FEATHER, FEATHER);
+    // 漸層帶外面：全是背景色
+    g.fillStyle(bg, 1);
+    g.fillRect(0, 0, W, y0).fillRect(0, y1 + FEATHER, W, H - y1 - FEATHER);
+    g.fillRect(0, y0, x0, y1 + FEATHER - y0).fillRect(x1 + FEATHER, y0, W - x1 - FEATHER, y1 + FEATHER - y0);
+    return g;
+  }
+
+  /**
+   * 重畫黑暗層：填滿黑暗 → 所有光源與提燈合成一批一次挖掉（batchDraw ＋ endDraw(true)）→ 邊緣淡出。
+   * 每次只有 3 輪繪製，不會隨光源數量增加（逐一 erase 每次都要整張複製一次）。
+   */
+  redraw() {
+    const { rt, brush, preset } = this;
+    if (!rt) return;
+    rt.clear();
+    rt.fill(preset.color, preset.dark);
+    rt.beginDraw();
+    for (const l of this.lights) {
+      brush.setPosition(l.x + MARGIN, l.y + MARGIN).setDisplaySize(l.r * 2, l.r * 2).setAlpha(1);
+      rt.batchDraw(brush);
+    }
+    const p = this.scene.player;
+    if (preset.lantern && p) {
+      brush.setPosition(p.x + MARGIN, p.y + MARGIN).setDisplaySize(LANTERN_RADIUS * 2, LANTERN_RADIUS * 2).setAlpha(0.9);
+      rt.batchDraw(brush);
+    }
+    rt.endDraw(true);
+    if (this.edges) rt.draw(this.edges);
+    this.redraws = (this.redraws ?? 0) + 1;
+    this.drawn = p ? { x: p.x, y: p.y } : { x: null, y: null };
+  }
+
+  clear() {
+    this.rt?.destroy();
+    this.rt = null;
+    this.brush?.destroy();
+    this.brush = null;
+    for (const f of this.fogs) f.destroy();
+    this.fogs = [];
+    for (const w of this.warm) w.img.destroy();
+    this.warm = [];
+    this.edges?.destroy();
+    this.edges = null;
+    this.lights = [];
+    if (this.vignette) {
+      try { this.scene.cameras.main.postFX.remove(this.vignette); } catch { /* 鏡頭已經不在 */ }
+      this.vignette = null;
+    }
+    this.preset = null;
+  }
+
+  /** E2E 用的摘要。 */
+  info() {
+    if (!this.preset) return null;
+    return {
+      map: this.mapId, dark: this.preset.dark, lights: this.lights.length, lantern: this.preset.lantern,
+      fog: this.fogs.length, vignette: !!this.vignette, depth: DARK_DEPTH, redraws: this.redraws ?? 0,
+    };
+  }
+}

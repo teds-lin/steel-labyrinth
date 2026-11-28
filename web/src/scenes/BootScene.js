@@ -4,6 +4,7 @@ import { loadBundle } from '../data-loader.js';
 import { generateTextures } from '../textures.js';
 import { session } from '../session.js';
 import { addText } from '../ui/widgets.js';
+import { loadPixelFont } from '../ui/pixel-font.js';
 
 async function waitFonts(timeoutMs = 2500) {
   if (!document.fonts?.load) return;
@@ -13,6 +14,7 @@ async function waitFonts(timeoutMs = 2500) {
       Promise.all([
         document.fonts.load(`16px ${FONT}`, '鋼鐵迷都存檔讀取'),
         document.fonts.load(`bold 16px ${FONT}`, '鋼鐵迷都'),
+        loadPixelFont(timeoutMs),
       ]),
       timeout,
     ]);
