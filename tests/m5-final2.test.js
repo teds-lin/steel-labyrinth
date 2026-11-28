@@ -11,7 +11,7 @@ import { newGame } from '../web/src/core/state.js';
 import { validateBundle } from '../web/src/core/validate.js';
 import { applyBattleEffect } from '../web/src/core/battle/effects.js';
 import { makeEnemyUnit } from '../web/src/core/battle/units.js';
-import { enemyDef } from '../web/src/core/battle/stat.js';
+import { enemyDef } from '../web/src/core/battle/statcalc.js';
 import { Sim } from './lib/sim.js';
 import { unit, mkBattle } from './core/battle/helpers.js';
 

@@ -2,7 +2,7 @@
 // 意圖（下一次行動的技能與目標）在戰鬥開始時、以及每次行動後立刻決定並記在 unit.intent，
 // 所以預兆揭露的內容必定成真。
 import { nextFloat, nextInt } from '../rng.js';
-import { hpRatio, hasStatus, BATTLE_STATUSES, skillDef, enemyDef, unitOf } from './stat.js';
+import { hpRatio, hasStatus, BATTLE_STATUSES, skillDef, enemyDef, unitOf } from './statcalc.js';
 
 const isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 const isNum = (v) => typeof v === 'number' && Number.isFinite(v);

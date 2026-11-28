@@ -3,7 +3,7 @@
 // 未知的 type 或欄位型別錯誤一律丟錯。
 import { nextFloat, chance } from '../rng.js';
 import { HERO_ID } from '../stats.js';
-import { effectiveStat, hpRatio, hasStatus, BATTLE_STATUSES, MOD_STATS, enemyDef, unitOf } from './stat.js';
+import { effectiveStat, hpRatio, hasStatus, BATTLE_STATUSES, MOD_STATS, enemyDef, unitOf } from './statcalc.js';
 import { makeEnemyUnit } from './units.js';
 import { decideIntentMut } from './ai.js';
 

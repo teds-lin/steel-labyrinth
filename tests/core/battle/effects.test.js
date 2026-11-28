@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import {
   checkBattleEffect, applyBattleEffect, damageAmount, hitChance, statusChance, collapseAmount, BATTLE_STATUSES,
 } from '../../../web/src/core/battle/effects.js';
-import { effectiveStat } from '../../../web/src/core/battle/stat.js';
+import { effectiveStat } from '../../../web/src/core/battle/statcalc.js';
 import { createRng } from '../../../web/src/core/rng.js';
 import { battleData } from './fixture.js';
 import { unit, mkBattle, byUid } from './helpers.js';

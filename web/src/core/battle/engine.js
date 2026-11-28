@@ -14,7 +14,7 @@ import { CT_THRESHOLD, nextActor, previewOrder } from './turnorder.js';
 import { applyEffectMut, hitChance, ONCE_PER_ACTION } from './effects.js';
 import { decideIntentMut, targetsFor, chooseTarget } from './ai.js';
 import { makePartyUnit, makeEnemyUnit } from './units.js';
-import { findIn, skillDef, enemyDef, unitOf, hasStatus, hpRatio } from './stat.js';
+import { findIn, skillDef, enemyDef, unitOf, hasStatus, hpRatio } from './statcalc.js';
 import { deriveStats } from '../stats.js';
 
 export const BATTLE_VERSION = 1;

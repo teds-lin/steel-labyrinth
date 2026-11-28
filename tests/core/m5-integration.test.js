@@ -7,7 +7,7 @@ import { loadDir, M5_FIXTURE_DIR } from '../ui/load-fixture.js';
 import { applyEffect, takePending } from '../../web/src/core/effects.js';
 import { investigate, echo } from '../../web/src/core/interact.js';
 import { validateBundle } from '../../web/src/core/validate.js';
-import { BATTLE_STATUSES } from '../../web/src/core/battle/stat.js';
+import { BATTLE_STATUSES } from '../../web/src/core/battle/statcalc.js';
 import { startBattle, commands, act, advanceEnemy } from '../../web/src/core/battle/engine.js';
 import { applyBattleEffect, statusChance } from '../../web/src/core/battle/effects.js';
 import { decideIntent } from '../../web/src/core/battle/ai.js';

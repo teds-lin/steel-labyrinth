@@ -2,7 +2,7 @@
 // 最先達到 100 的人行動，行動後 ct −＝ 100（由 engine 扣）。
 // 同時有多人 ≥ 100：ct 高者先；再平手時我方先於敵方；同陣營依 units 陣列順序（＝隊伍順序／遭遇順序）。
 // 睡眠中的人照樣累積 ct（輪到時由 engine 跳過）。純函式，不修改輸入。
-import { effectiveStat } from './stat.js';
+import { effectiveStat } from './statcalc.js';
 
 export const CT_THRESHOLD = 100;
 /** 一次預覽／推進最多跳幾次（防呆：速度至少 1，所以 100 跳內必定有人達標）。 */

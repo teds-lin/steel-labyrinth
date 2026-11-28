@@ -2,7 +2,7 @@
 // 策略只讀戰鬥狀態與 commands() 給的合法指令，不碰 battle.rng（不影響戰鬥亂數序列）。
 import { basicPolicy } from '../../web/src/core/battle/engine.js';
 import { chooseTarget } from '../../web/src/core/battle/ai.js';
-import { unitOf, hpRatio, hasStatus, findIn } from '../../web/src/core/battle/stat.js';
+import { unitOf, hpRatio, hasStatus, findIn } from '../../web/src/core/battle/statcalc.js';
 
 export { basicPolicy };
 
