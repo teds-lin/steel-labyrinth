@@ -1,5 +1,6 @@
 // 進入點：建立 Phaser 遊戲、註冊場景、測試模式掛勾。
-import { WIDTH, HEIGHT, COLORS, TEST_MODE, TEST_REAL_AUDIO } from './config.js';
+import { CANVAS_W, CANVAS_H, COLORS, TEST_MODE, TEST_REAL_AUDIO } from './config.js';
+import { installRenderScale, renderReport } from './render.js';
 import { session } from './session.js';
 import { BootScene } from './scenes/BootScene.js';
 import { TitleScene } from './scenes/TitleScene.js';
@@ -18,11 +19,15 @@ import { initAudio, audioDebugInfo } from './audio/index.js';
 
 loadAnalytics();
 
+const SCENES = [BootScene, TitleScene, NameScene, MapScene, UIScene, BattleScene, GameOverScene, DreamChatScene, MenuScene, ChapterEndScene];
+// 畫布用 RENDER_SCALE 倍解析度繪製：每個場景建立前先把鏡頭放大（見 render.js）
+installRenderScale(SCENES);
+
 const game = new Phaser.Game({
   type: Phaser.AUTO,
   parent: 'game',
-  width: WIDTH,
-  height: HEIGHT,
+  width: CANVAS_W,
+  height: CANVAS_H,
   backgroundColor: COLORS.bg,
   pixelArt: true,
   dom: { createContainer: true },
@@ -31,7 +36,7 @@ const game = new Phaser.Game({
   // ?test=1：完全不建立 AudioContext（聲音改用 NullBackend，只記錄要求播放了什麼）；?test=1&audio=1 才用真實後端
   audio: TEST_MODE && !TEST_REAL_AUDIO ? { noAudio: true } : {},
   // 順序＝繪製順序：Battle 蓋在（睡眠中的）Map／UI 上，Menu 一律 bringToTop
-  scene: [BootScene, TitleScene, NameScene, MapScene, UIScene, BattleScene, GameOverScene, DreamChatScene, MenuScene, ChapterEndScene],
+  scene: SCENES,
 });
 
 // 告訴 index.html 的載入監看（非 module 的小腳本）：模組圖已連結、執行到這裡且 Phaser 已建立，不必顯示「載入失敗」。
@@ -76,6 +81,14 @@ if (TEST_MODE) {
       return s ? deepFreeze(structuredClone(s)) : null;
     },
     currentScene: () => session.scene,
+    /**
+     * 對話節點的序號與時間（E2E 確認按鍵已生效、分辨接續的對話用）：seq 每換一句或關閉就加 1；closeSeq 是最近一次關閉時的 seq；
+     * openAt／closeAt 是最近一次顯示、關閉的遊戲時間；now 是目前的遊戲時間（毫秒）。
+     */
+    dialogueSeq: () => ({
+      seq: session.dialogueSeq, closeSeq: session.dialogueCloseSeq,
+      openAt: session.dialogueOpenAt, closeAt: session.dialogueCloseAt, now: game.loop.time,
+    }),
     dialogue: () => (session.dialogueView ? deepFreeze(structuredClone(session.dialogueView)) : null),
     /** 標題選單各項是否可用、是否顯示橫向提示。不在標題畫面時為 null。 */
     title: () => ro(activeScene('Title')?.debugInfo()),
@@ -105,6 +118,8 @@ if (TEST_MODE) {
      * real（?test=1&audio=1 的真實後端：context 狀態、master 增益、已載入的 buffer 數；NullBackend 時 null） }。
      */
     audio: () => ro(audioDebugInfo()),
+    /** 畫布倍率（M7）：畫布尺寸、各場景鏡頭、放大倍率不是整數的像素圖。 */
+    render: () => ro(renderReport(game)),
     /** 地圖場景的唯讀資訊（目前地圖、夢境視覺）。 */
     map: () => ro(activeScene('Map')?.debugInfo()),
     /** Game Over 畫面（標題、按鈕位置）。不在該畫面時為 null。 */

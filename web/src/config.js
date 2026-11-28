@@ -4,6 +4,15 @@ import { API_BASE_DEFAULT, resolveApiBase } from './cloud/endpoint.js';
 export const WIDTH = 360;
 export const HEIGHT = 640;
 
+/**
+ * 畫布倍率（M7）：畫布實際用 WIDTH×HEIGHT 的 RENDER_SCALE 倍繪製，各場景鏡頭再放大同樣倍數，
+ * 所以遊戲邏輯（座標、版面、點擊）照舊用 360×640，文字、光影卻能用高解析度畫。
+ * 必須是整數，而且 MAP_ZOOM × RENDER_SCALE 也要是整數（像素圖才會用整數倍放大）。
+ */
+export const RENDER_SCALE = 2;
+export const CANVAS_W = WIDTH * RENDER_SCALE;
+export const CANVAS_H = HEIGHT * RENDER_SCALE;
+
 /** 地圖格子大小（像素）與地圖鏡頭縮放。 */
 export const TILE = 24;
 export const MAP_ZOOM = 1.5;
@@ -59,8 +68,8 @@ export const TEST_REAL_AUDIO = TEST_MODE && (() => {
   }
 })();
 
-/** 文字貼圖解析度：避免高解析度螢幕上中文字模糊。 */
-export const TEXT_RESOLUTION = Math.min(3, Math.max(2, Math.ceil(window.devicePixelRatio || 1)));
+/** 文字貼圖解析度：剛好等於畫布倍率，文字貼圖的每個像素對上畫布的一個像素（再高就會被縮小一次而變糊）。 */
+export const TEXT_RESOLUTION = RENDER_SCALE;
 
 /**
  * 戰鬥亂數種子：?test=1&seed=N 時固定為 N（E2E 重現用）；否則每場戰鬥由時間＋亂數產生。

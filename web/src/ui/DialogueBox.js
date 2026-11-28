@@ -115,6 +115,8 @@ export class DialogueBox {
 
   show() {
     const node = this.runner.current();
+    session.dialogueSeq += 1;
+    session.dialogueOpenAt = this.scene.game.loop.time;
     session.dialogueView = {
       speaker: node.speaker ?? null,
       text: node.text ?? null,
@@ -242,6 +244,9 @@ export class DialogueBox {
     this.clearChoices();
     if (this.runner) session.setState(this.runner.state);
     this.runner = null;
+    session.dialogueSeq += 1;
+    session.dialogueCloseSeq = session.dialogueSeq;
+    session.dialogueCloseAt = this.scene.game.loop.time;
     session.dialogueView = null;
     session.dialogueBusy = false;
     this.setVisible(false);

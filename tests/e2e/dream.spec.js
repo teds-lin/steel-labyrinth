@@ -494,7 +494,8 @@ test.describe('M4 鐘塔之夢（客戶端）', () => {
     const { mock, g, u, touch } = await openTower(page, testInfo);
     await openGuestChat(g, u);
     await u.waitReady();
-    mock.fail(isPost(/^\/api\/dream\/chat$/), { delay: 3000 });
+    // 延遲要夠長：離開再重進（含對話）時請求必須還在路上；兩個瀏覽器同時跑時這段流程可能超過 3 秒
+    mock.fail(isPost(/^\/api\/dream\/chat$/), { delay: 6000 });
     await sendOnly(page, u, touch, '第一句');
     await page.waitForFunction(() => window.__SL.chat()?.waiting === true);
     await u.tapButton('leave');
@@ -508,7 +509,7 @@ test.describe('M4 鐘塔之夢（客戶端）', () => {
     expect(c.buttons.send.enabled).toBe(false);
     expect(await page.evaluate(() => document.querySelectorAll('.sl-msg-waiting').length)).toBe(1);
     // 回覆到了：出現在重新開啟的畫面上、解除鎖定
-    await page.waitForFunction(() => { const x = window.__SL.chat(); return x && !x.waiting && !x.busy && x.inputEnabled; }, null, { timeout: 8_000 });
+    await page.waitForFunction(() => { const x = window.__SL.chat(); return x && !x.waiting && !x.busy && x.inputEnabled; }, null, { timeout: 12_000 });
     const greeting = '你來了。這裡是測試用的夢。';
     c = await u.chat();
     expect(c.messages.map((m) => m.text)).toEqual([greeting, '第一句', '「第一句」……我聽見了。']);

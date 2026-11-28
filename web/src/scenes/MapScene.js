@@ -1,6 +1,6 @@
 // 地圖：繪製地形與物件、主角格子移動（補間）、鏡頭跟隨、出口／觸發點／互動。
 // 劇情流程（對話 → pending 的 battle／goto → 戰鬥 → on_win 對話 → …）都在這裡依序 await。
-import { TILE, MAP_ZOOM, MAP_VIEW, COLORS, TEST_MODE, battleSeed } from '../config.js';
+import { TILE, MAP_ZOOM, MAP_VIEW, RENDER_SCALE, COLORS, TEST_MODE, battleSeed } from '../config.js';
 import { session } from '../session.js';
 import { step, enterMap, mapSize, tileIdAt, objectVisible, isUnlocked, fleeBackLocation } from '../core/grid.js';
 import { takePending } from '../core/effects.js';
@@ -31,8 +31,11 @@ export class MapScene extends Phaser.Scene {
     this.triggerFrom = null;
     this.ended = false;
     const cam = this.cameras.main;
-    cam.setViewport(MAP_VIEW.x, MAP_VIEW.y, MAP_VIEW.w, MAP_VIEW.h);
-    cam.setZoom(MAP_ZOOM);
+    // 畫布是 RENDER_SCALE 倍：可視範圍換成畫布像素，放大倍率也乘上去（實際 1.5 × 2 ＝ 3，整數倍才不會格子大小不一）。
+    // 鏡頭要跟著主角置中，所以原點維持在中心（介面場景是左上角，見 render.js）。
+    cam.setOrigin(0.5, 0.5);
+    cam.setViewport(MAP_VIEW.x * RENDER_SCALE, MAP_VIEW.y * RENDER_SCALE, MAP_VIEW.w * RENDER_SCALE, MAP_VIEW.h * RENDER_SCALE);
+    cam.setZoom(MAP_ZOOM * RENDER_SCALE);
     cam.setBackgroundColor(COLORS.bg);
     cam.setRoundPixels(true);
 

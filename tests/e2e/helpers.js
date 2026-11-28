@@ -97,6 +97,35 @@ export function game(page, { touch = false, data = 'data/' } = {}) {
     await page.mouse.click(box.x + (lx * box.width) / 360, box.y + (ly * box.height) / 640);
     await sleep(60);
   }
+  /** 關閉後多久（遊戲時間，毫秒）內接上的對話算同一次互動；轉場的淡入淡出在測試模式至少 60ms。 */
+  const CHAIN_MS = 30;
+  /** 對話節點序號 { seq, closeSeq }（遊戲每換一句或關閉就加 1）；觀測墊片沒有提供時為 null。 */
+  const dialogueSeq = () => page.evaluate(() => (typeof window.__SL?.dialogueSeq === 'function' ? window.__SL.dialogueSeq().seq : null));
+  /**
+   * 按鍵後等對話真的換句或關閉，回傳這段互動的對話是否已經結束。
+   * 只睡固定時間的話：畫面較慢時按鍵還沒生效就會再按一次；或是對話關閉後、轉場完出現的下一段對話（例如入夢後的開場）
+   * 被當成同一段繼續播。改用遊戲記錄的序號與遊戲時間判斷：
+   * - 關閉後 CHAIN_MS（遊戲時間）內接上的對話（例如看完枕頭立刻問要不要入夢）算同一次互動，繼續播；
+   * - 轉場（淡入淡出至少 60ms）後才出現的對話算下一段，在這裡停下。
+   * 沒有序號可用時（正常模式的觀測墊片）退回固定等待，由呼叫端照舊看對話是否還在。
+   */
+  async function waitAdvance(prev) {
+    if (prev === null) { await sleep(40); return false; }
+    const changed = await page.waitForFunction((p) => {
+      const s = window.__SL.dialogueSeq();
+      return s.seq !== p ? s : false;
+    }, prev, { timeout: 3_000 });
+    const s1 = await changed.jsonValue();
+    if (s1.closeSeq <= prev) return false; // 換到下一句（沒有關閉）
+    // 關閉了：等遊戲時間過了 CHAIN_MS，或已經接上新的對話
+    const settled = await page.waitForFunction(([closeSeq, chain]) => {
+      const s = window.__SL.dialogueSeq();
+      return s.seq > closeSeq || s.now - s.closeAt >= chain ? s : false;
+    }, [s1.closeSeq, CHAIN_MS], { timeout: 3_000 });
+    const s2 = await settled.jsonValue();
+    const chained = s2.seq > s1.closeSeq && s2.closeSeq === s1.closeSeq && s2.openAt - s2.closeAt < CHAIN_MS;
+    return !chained;
+  }
   /** 等選項按鈕出現後，點第 i 個（可見選項索引）的中心。 */
   async function tapChoice(i) {
     await page.waitForFunction(() => (window.__SL.choiceRects?.() ?? []).length > 0, null, { timeout: 3_000 });
@@ -113,8 +142,9 @@ export function game(page, { touch = false, data = 'data/' } = {}) {
       const d = await dlg();
       if (d === null) throw new Error('對話在出現選項前就結束了');
       if (d.choices) return d;
+      const seq = await dialogueSeq();
       if (touch) await tap(...DIALOGUE_TAP); else await key('Space');
-      await sleep(40);
+      if (await waitAdvance(seq)) throw new Error('對話在出現選項前就結束了');
     }
   }
   /** 方向輸入：手機用觸控十字鍵，桌機用鍵盤。 */
@@ -146,6 +176,7 @@ export function game(page, { touch = false, data = 'data/' } = {}) {
     while ((await dlg()) !== null) {
       if (++guard > 300) throw new Error('對話跑不完');
       const d = await dlg();
+      const seq = await dialogueSeq();
       if (d.choices) {
         const i = queue.shift();
         if (i === undefined) throw new Error(`出現未預期的選項：${JSON.stringify(d)}`);
@@ -161,7 +192,7 @@ export function game(page, { touch = false, data = 'data/' } = {}) {
         transcript.push(`${d.speaker ?? '(旁白)'}：${d.text}`);
         if (touch) await tap(...DIALOGUE_TAP); else await key('Space');
       }
-      await sleep(40);
+      if (await waitAdvance(seq)) break; // 這段對話已經關閉：接著出現的對話屬於下一段，不在這裡播
     }
     await sleep(150);
     return transcript;

@@ -94,7 +94,7 @@ function cloudUi(page, g) {
     await box.waitFor();
     if (touch) {
       await box.tap();
-      await p.keyboard.press('Control+A');
+      await p.keyboard.press('ControlOrMeta+A'); // macOS 的全選是 Meta+A
       await p.keyboard.press('Backspace');
       await p.keyboard.type(text);
     } else {

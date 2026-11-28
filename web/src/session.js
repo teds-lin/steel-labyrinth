@@ -40,6 +40,13 @@ export const session = {
   },
   /** 對話進行中的目前節點（由對話框維護）；沒有對話時為 null。 */
   dialogueView: null,
+  /** 對話節點每換一次（含關閉）就加 1：E2E 用來確認按鍵已經生效，避免同一句按兩次。 */
+  dialogueSeq: 0,
+  /** 最近一次對話關閉時的 dialogueSeq，以及最近一次顯示、關閉的遊戲時間（game.loop.time，毫秒）。
+   *  E2E 用來分辨「關閉後立刻接上的對話（同一次互動）」和「轉場後才出現的下一段對話」，與電腦快慢無關。 */
+  dialogueCloseSeq: 0,
+  dialogueOpenAt: 0,
+  dialogueCloseAt: 0,
   get inDialogue() { return this.dialogueView !== null || this.dialogueBusy; },
   dialogueBusy: false,
   /** 尚未併入 state.playtime_s 的秒數（對話進行中 state 由對話執行器持有，先暫存）。 */
