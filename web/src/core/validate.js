@@ -58,6 +58,13 @@ function indexById(list, where, label, errors) {
   return map;
 }
 
+/** M7 對話頭像的形狀錯誤清單（瀏覽器端載入時用：有錯就不用頭像，但不擋遊戲）。 */
+export function portraitErrors(list) {
+  const errors = [];
+  checkPortraits(list, errors);
+  return errors;
+}
+
 /** M7 對話頭像：[{ id, speakers: [原始講者字串] }]；圖檔尺寸由 build-data 檢查。 */
 function checkPortraits(list, errors) {
   if (list === undefined) return;

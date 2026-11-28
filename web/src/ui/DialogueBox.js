@@ -18,7 +18,8 @@ const DEPTH = { catcher: 15, box: 20, choices: 25 };
 const SPEAKER_STYLE = { fontSize: '15px', fontStyle: 'bold', color: '#1a1206' };
 
 export class DialogueBox {
-  constructor(scene) {
+  /** portraits：是否顯示對話頭像（戰鬥畫面關掉：頭像的位置會蓋住隊伍列的 HP／SP）。 */
+  constructor(scene, { portraits = true } = {}) {
     this.scene = scene;
     this.runner = null;
     this.resolve = null;
@@ -54,6 +55,7 @@ export class DialogueBox {
     // M7 對話頭像：放在框的後面（先加入），底部被框的上緣蓋住，看起來像站在框後面
     const pp = portraitPosition(BOX);
     this.portrait = scene.add.image(pp.x, pp.y, '__DEFAULT').setOrigin(0).setScale(PORTRAIT_SCALE).setVisible(false);
+    this.portraits = portraits;
     this.portraitIdx = null;
     this.root.add([this.portrait, g, this.plate, this.speaker, this.text, this.next]);
     this.blink = scene.tweens.add({ targets: this.next, alpha: 0.2, duration: 450, yoyo: true, repeat: -1 });
@@ -128,7 +130,7 @@ export class DialogueBox {
       choices: node.choices ? node.choices.map((c) => c.text) : null,
     };
     // 頭像：依代入名字前的原始講者對應；選項節點不顯示（選項按鈕會疊在頭像上）
-    this.portraitIdx ??= indexPortraits(session.data?.portraits);
+    this.portraitIdx ??= indexPortraits(this.portraits ? session.data?.portraits : []);
     const pid = node.choices ? null : portraitIdFor(node.speakerKey, this.portraitIdx);
     const pkey = pid ? portraitKey(pid) : null;
     const showPortrait = !!pkey && this.scene.textures.exists(pkey);

@@ -1,6 +1,6 @@
 // 瀏覽器端組 bundle：格式與 tools/lib/bundle.mjs 相同（manifest＋files 列出的檔案＋戰鬥資料四個固定檔）。
 // 讀檔層級的問題（缺檔、JSON 壞、檔名與 id 不符）收進 errors，內容規則交給 core/validate.js。
-import { validateBundle } from './core/validate.js';
+import { validateBundle, portraitErrors } from './core/validate.js';
 import { assetUrl } from './asset-url.js';
 
 /** 戰鬥資料的固定檔名（manifest.files 不列，與 tools/lib/bundle.mjs 的 BATTLE_FILES 相同）；不存在時視為空陣列。 */
@@ -52,11 +52,13 @@ export async function loadBundle(baseUrl = new URL('data/', document.baseURI)) {
     loadKind('maps'),
     loadKind('story'),
     ...BATTLE_FILES.map((kind) => fetchJson(baseUrl, `${kind}.json`, errors, { optional: true })),
-    fetchJson(baseUrl, 'portraits.json', errors, { optional: true }), // M7 對話頭像（沒有就是空陣列）
+    fetchJson(baseUrl, 'portraits.json', [], { optional: true }), // M7 對話頭像：出錯只是沒有頭像，不擋遊戲（錯誤不計入 errors）
   ]);
   const bundle = { manifest, tiles, items, lineages, maps, story };
   BATTLE_FILES.forEach((kind, i) => { bundle[kind] = battle[i] ?? []; });
-  bundle.portraits = battle[BATTLE_FILES.length] ?? [];
+  const portraits = battle[BATTLE_FILES.length];
   if (errors.length === 0) errors.push(...validateBundle(bundle));
+  // 頭像在驗證之後才掛上：形狀不對時（validate 會報錯）改成空陣列，不讓整個遊戲載入失敗
+  bundle.portraits = Array.isArray(portraits) && portraitErrors(portraits).length === 0 ? portraits : [];
   return { bundle, errors };
 }

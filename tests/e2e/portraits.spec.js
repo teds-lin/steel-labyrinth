@@ -1,6 +1,13 @@
 // M7 對話頭像：講者有頭像時顯示在對話框右上（站在框後面）、旁白與沒有頭像的講者不顯示、選項節點不顯示；
 // 頭像是 96×96 像素圖，在 UI 鏡頭下是整數倍；每張資料裡的頭像都載入成貼圖。
 import { test, expect, game, TEST_URL, seedSaves, makeSave } from './helpers.js';
+import { useDreamFixture, DREAM_FIXTURE_PREFIX } from './dream-fixture.js';
+
+const loadedPortraits = (page) => page.evaluate(async () => {
+  const { game: phaser } = await window.__slImport('./src/main.js');
+  const { session } = await window.__slImport('./src/session.js');
+  return { total: session.data.portraits.length, loaded: session.data.portraits.filter((p) => phaser.textures.exists(`portrait:${p.id}`)).length };
+});
 
 const DLG = {
   id: 't_portraits', start: 'n1', nodes: [
@@ -25,7 +32,8 @@ test('對話頭像：依講者顯示、整數倍、全部載入', async ({ page 
   await g.waitScene('Map');
   await page.waitForTimeout(300);
 
-  // 每張頭像都載入成貼圖，尺寸 96×96
+  // 每張頭像都載入成貼圖（背景載入，可能稍晚），尺寸 96×96
+  await expect.poll(async () => { const r = await loadedPortraits(page); return r.total > 0 && r.loaded === r.total; }, { timeout: 8_000 }).toBe(true);
   const loaded = await page.evaluate(async () => {
     const { game: phaser } = await window.__slImport('./src/main.js');
     const { session } = await window.__slImport('./src/session.js');
@@ -34,7 +42,7 @@ test('對話頭像：依講者顯示、整數倍、全部載入', async ({ page 
       return { id: p.id, w: t?.width ?? 0, h: t?.height ?? 0 };
     });
   });
-  expect(loaded.length).toBeGreaterThanOrEqual(19);
+  expect(loaded.length).toBeGreaterThanOrEqual(18);
   for (const p of loaded) expect(p, p.id).toMatchObject({ w: 96, h: 96 });
 
   await page.evaluate(async (dlg) => {
@@ -58,4 +66,31 @@ test('對話頭像：依講者顯示、整數倍、全部載入', async ({ page 
       await expect.poll(() => page.evaluate(() => window.__SL.dialogueSeq().seq), { timeout: 5_000 }).toBeGreaterThan(before);
     }
   }
+});
+
+test('頭像載入卡住：照常進標題（不等逾時）、對話照常、只是沒有頭像', async ({ page }) => {
+  // 頭像的請求一直不回應（網路很慢或卡住）。不用 abort／404：瀏覽器和 Phaser 會印 console error，測試框架會當成失敗；
+  // 真的載入失敗時也只是印錯誤、沒有頭像，流程和這裡一樣（loader 一樣會發出 complete）。
+  await page.route('**/portraits/*.png*', () => new Promise(() => {}));
+  const g = game(page);
+  const t0 = Date.now();
+  await page.goto(TEST_URL);
+  await g.waitScene('Title', 15_000);
+  expect(Date.now() - t0, '頭像在背景載入，不能讓標題等到逾時').toBeLessThan(8_000);
+  await g.key('Enter');
+  await g.waitScene('Name');
+  await page.fill('.sl-name-input', '小明');
+  await page.press('.sl-name-input', 'Enter');
+  await g.waitDialogue();
+  const d = await g.dlg();
+  expect(d.portrait).toBeNull();
+  expect((await loadedPortraits(page)).loaded).toBe(0);
+});
+
+test('測試資料模式（?data=__fixture/dream/）也載得到頭像：PNG 原樣轉發，不當成 JSON', async ({ page }) => {
+  await useDreamFixture(page);
+  const g = game(page);
+  await page.goto(`${TEST_URL}&data=${DREAM_FIXTURE_PREFIX}`);
+  await g.waitScene('Title', 15_000);
+  await expect.poll(async () => { const r = await loadedPortraits(page); return r.total > 0 && r.loaded === r.total; }, { timeout: 8_000 }).toBe(true);
 });

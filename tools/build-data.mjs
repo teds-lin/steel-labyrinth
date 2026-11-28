@@ -5,7 +5,7 @@
 import { readFileSync, writeFileSync, mkdirSync, readdirSync, existsSync, rmSync, copyFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { stripPrivate } from './lib/strip.mjs';
-import { pngSize } from './lib/png.mjs';
+import { pngSize, pngChunks, PNG_IMAGE_CHUNKS } from './lib/png.mjs';
 
 /** 對話頭像的尺寸（像素）：對話框上以 1 倍邏輯尺寸顯示，畫布 2 倍＝每格 2×2 實體像素。 */
 const PORTRAIT_SIZE = 96;
@@ -59,10 +59,16 @@ for (const chapter of release.unlocked) {
     const rows = readJson(pp);
     if (!Array.isArray(rows)) fail(`${pp} 必須是陣列`);
     for (const row of rows) {
-      const png = join(dir, 'portraits', `${row?.id}.png`);
-      if (!existsSync(png)) fail(`頭像 ${row?.id} 缺少圖檔：${png}`);
-      const size = pngSize(readFileSync(png));
-      if (!size || size.w !== PORTRAIT_SIZE || size.h !== PORTRAIT_SIZE) fail(`頭像 ${row?.id} 必須是 ${PORTRAIT_SIZE}×${PORTRAIT_SIZE} 的 PNG（${png}）`);
+      // id 也是檔名：先驗證，避免「../」之類的路徑把別章（未開放）的圖帶出來
+      if (typeof row?.id !== 'string' || !/^[a-z0-9_]+$/.test(row.id)) fail(`頭像 id「${row?.id}」只能用小寫英數與底線（${pp}）`);
+      const png = join(dir, 'portraits', `${row.id}.png`);
+      if (!existsSync(png)) fail(`頭像 ${row.id} 缺少圖檔：${png}`);
+      const buf = readFileSync(png);
+      const size = pngSize(buf);
+      if (!size || size.w !== PORTRAIT_SIZE || size.h !== PORTRAIT_SIZE) fail(`頭像 ${row.id} 必須是 ${PORTRAIT_SIZE}×${PORTRAIT_SIZE} 的 PNG（${png}）`);
+      const chunks = pngChunks(buf);
+      const extra = chunks ? chunks.filter((t) => !PNG_IMAGE_CHUNKS.has(t)) : ['（格式錯誤）'];
+      if (extra.length) fail(`頭像 ${row.id} 夾帶影像以外的區塊 ${[...new Set(extra)].join('、')}，請重新輸出（${png}）`);
       if (!Array.isArray(row.speakers) || row.speakers.length === 0 || row.speakers.some((x) => typeof x !== 'string' || !x)) fail(`頭像 ${row?.id} 的 speakers 必須是非空字串陣列（${pp}）`);
       put('portraits', row.id, { ...row, _png: png }, pp);
     }
@@ -73,6 +79,25 @@ for (const chapter of release.unlocked) {
 }
 if (!manifest) fail('沒有任何章節提供 manifest.json');
 
+// 頭像的講者檢查（寫出前就檢查，失敗時不會清掉 web/data）：
+// 1. 同一個講者只能對到一張。
+// 2. 每個講者都要真的出現在已開放章節的劇情裡：未開放章節才出現的稱呼（例如揭露身分後的名字）
+//    寫進早期章節的 portraits.json 時，會跟著早期章節公開，所以一律擋下。
+const openSpeakers = new Set();
+for (const story of merged.story.values()) {
+  for (const dlg of Array.isArray(story?.dialogues) ? story.dialogues : []) {
+    for (const node of Array.isArray(dlg?.nodes) ? dlg.nodes : []) if (typeof node?.speaker === 'string') openSpeakers.add(node.speaker);
+  }
+}
+const speakerOwner = new Map();
+for (const row of merged.portraits.values()) {
+  for (const sp of row.speakers) {
+    if (speakerOwner.has(sp)) fail(`講者「${sp}」同時對到頭像 ${speakerOwner.get(sp)} 和 ${row.id}`);
+    if (!openSpeakers.has(sp)) fail(`頭像 ${row.id} 的講者「${sp}」沒有出現在已開放章節的劇情裡（可能是未開放章節才有的稱呼，或是寫錯）`);
+    speakerOwner.set(sp, row.id);
+  }
+}
+
 // 寫出前清空 web/data/，確保舊的（可能是未開放的）檔案不會殘留。
 rmSync(out, { recursive: true, force: true });
 for (const kind of ['maps', 'story', 'lineages']) mkdirSync(join(out, kind), { recursive: true });
@@ -80,14 +105,6 @@ const write = (p, data) => writeFileSync(join(out, p), JSON.stringify(stripPriva
 
 for (const kind of ROOT_FILES) write(`${kind}.json`, [...merged[kind].values()]);
 for (const kind of ['maps', 'story', 'lineages']) for (const [id, data] of merged[kind]) write(`${kind}/${id}.json`, data);
-// 頭像：同一個講者只能對到一張
-const speakerOwner = new Map();
-for (const row of merged.portraits.values()) {
-  for (const sp of row.speakers) {
-    if (speakerOwner.has(sp)) fail(`講者「${sp}」同時對到頭像 ${speakerOwner.get(sp)} 和 ${row.id}`);
-    speakerOwner.set(sp, row.id);
-  }
-}
 write('portraits.json', [...merged.portraits.values()]);
 if (merged.portraits.size) mkdirSync(join(out, 'portraits'), { recursive: true });
 for (const row of merged.portraits.values()) copyFileSync(row._png, join(out, 'portraits', `${row.id}.png`));

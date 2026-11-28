@@ -39,6 +39,7 @@ export async function useDreamFixture(page) {
     if (own && existsSync(own) && rel !== 'overlay.json') { await json(route, readJson(own)); return; }
     const real = safeJoin(WEB_DATA, rel);
     if (!real || !existsSync(real)) { await route.fulfill({ status: 404, body: 'not found' }); return; }
+    if (!rel.endsWith('.json')) { await route.fulfill({ path: real }); return; } // 頭像 PNG 等非 JSON：原樣回傳
     const data = readJson(real);
     const m = /^maps\/([a-z0-9_]+)\.json$/.exec(rel);
     if (m && overlay.objects[m[1]]) data.objects = [...(data.objects ?? []), ...overlay.objects[m[1]]];
@@ -59,6 +60,7 @@ export async function useDataDir(page, dir) {
     const rel = decodeURIComponent(new URL(route.request().url()).pathname.split(`/${DATA_DIR_PREFIX}`)[1] ?? '');
     const p = safeJoin(dir, rel);
     if (!p || !existsSync(p)) { await route.fulfill({ status: 404, body: 'not found' }); return; }
+    if (!rel.endsWith('.json')) { await route.fulfill({ path: p }); return; } // 頭像 PNG 等非 JSON：原樣回傳
     await json(route, readJson(p));
   });
 }

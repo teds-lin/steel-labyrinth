@@ -87,7 +87,7 @@ export class BattleScene extends Phaser.Scene {
     }
 
     this.drawStatic();
-    this.dialogue = new DialogueBox(this);
+    this.dialogue = new DialogueBox(this, { portraits: false }); // 頭像會蓋住隊伍列
     this.toastText = addText(this, WIDTH / 2, FIELD_TOP + 8, '', {
       fontSize: '14px', color: '#ffe2b0', backgroundColor: '#1a1f28ee', padding: { x: 12, y: 6 },
     }).setOrigin(0.5, 0).setDepth(60).setVisible(false);

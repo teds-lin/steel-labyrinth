@@ -6,7 +6,7 @@ import { spawnSync } from 'node:child_process';
 import { loadBundle } from '../../tools/lib/bundle.mjs';
 import { collectStrings, assertUniqueIds } from '../../tools/lib/strings.mjs';
 import { stripPrivate } from '../../tools/lib/strip.mjs';
-import { pngSize } from '../../tools/lib/png.mjs';
+import { pngSize, pngChunks } from '../../tools/lib/png.mjs';
 import { makePng } from '../lib/png.js';
 
 const ROOT = resolve(import.meta.dirname, '../..');
@@ -311,11 +311,13 @@ describe('M7：build-data 頭像', () => {
     w('prologue', 'manifest.json', { start: { map: 'attic', spawn: 'default' } });
     w('prologue', 'tiles.json', [{ id: 'floor', solid: false }]);
     w('prologue', 'maps/attic.json', { id: 'attic', name: '閣樓', tiles: ['.'], legend: { '.': 'floor' }, spawns: [{ id: 'default', x: 0, y: 0 }] });
-    w('prologue', 'story/prologue.json', { id: 'prologue', dialogues: [] });
+    w('prologue', 'story/prologue.json', { id: 'prologue', dialogues: [{ id: 'd0', start: 'a', nodes: [
+      { id: 'a', speaker: '{name}', text: 'x', next: 'b' }, { id: 'b', speaker: '葛林太太', text: 'y', next: 'END' }] }] });
     w('prologue', 'portraits.json', [{ id: 'hero', speakers: ['{name}'], _prompt: '外觀描述（私有）' }, { id: 'landlady', speakers: ['葛林太太'] }]);
     w('prologue', 'portraits/hero.png', makePng(96, 96));
     w('prologue', 'portraits/landlady.png', makePng(96, 96));
-    w('chapter1', 'story/chapter1.json', { id: 'chapter1', dialogues: [] });
+    w('chapter1', 'story/chapter1.json', { id: 'chapter1', dialogues: [{ id: 'd1', start: 'a', nodes: [
+      { id: 'a', speaker: '馬洛', text: 'z', next: 'END' }] }] });
     w('chapter1', 'portraits.json', [{ id: 'marlo', speakers: ['馬洛'] }]);
     w('chapter1', 'portraits/marlo.png', makePng(96, 96));
     return { design, w };
@@ -327,9 +329,12 @@ describe('M7：build-data 頭像', () => {
       { encoding: 'utf8', env: { ...process.env, DESIGN_DIR: design, OUT_DIR: out, RELEASE_FILE: release } });
   };
 
-  it('pngSize 讀 PNG 的寬高；不是 PNG 回 null', () => {
+  it('pngSize 讀 PNG 的寬高；pngChunks 列出區塊；不是 PNG 回 null', () => {
     expect(pngSize(makePng(96, 48))).toEqual({ w: 96, h: 48 });
     expect(pngSize(Buffer.from('not a png'))).toBeNull();
+    expect(pngChunks(makePng(4, 4))).toEqual(['IHDR', 'IDAT', 'IEND']);
+    expect(pngChunks(makePng(4, 4, { text: 'prompt' }))).toEqual(['IHDR', 'tEXt', 'IDAT', 'IEND']);
+    expect(pngChunks(makePng(4, 4).subarray(0, 40))).toBeNull();
   });
 
   it('只輸出開放章節的頭像：portraits.json（剝除私有欄位）＋ portraits/<id>.png', () => {
@@ -357,8 +362,10 @@ describe('M7：build-data 頭像', () => {
     expect(JSON.parse(readFileSync(join(dir, 'out-bare', 'portraits.json'), 'utf8'))).toEqual([]);
   });
 
-  it('擋下：缺圖、尺寸不是 96×96、id 重複、同一個講者對到兩張頭像', () => {
+  it('擋下：缺圖、尺寸不是 96×96、id 重複、同一個講者對到兩張頭像、id 含路徑、PNG 夾帶文字區塊', () => {
     const cases = [
+      [(w) => w('chapter1', 'portraits.json', [{ id: '../prologue/portraits/hero', speakers: ['馬洛'] }]), /\.\.\/prologue/],
+      [(w) => w('chapter1', 'portraits/marlo.png', makePng(96, 96, { text: 'a man in a black hat' })), /marlo.*tEXt/],
       [(w) => w('chapter1', 'portraits.json', [{ id: 'ghost', speakers: ['某人'] }]), /ghost/],
       [(w) => w('chapter1', 'portraits/marlo.png', makePng(64, 64)), /marlo.*96/],
       [(w) => w('chapter1', 'portraits.json', [{ id: 'hero', speakers: ['馬洛'] }]), /hero/],
@@ -372,5 +379,25 @@ describe('M7：build-data 頭像', () => {
       expect(r.stderr, `case ${i}`).toMatch(re);
     });
   });
-});
+  it('講者必須出現在已開放章節的劇情裡：未開放章節才有的稱呼寫進早期章節時擋下（不然會跟著早期章節公開）', () => {
+    const { design, w } = setup();
+    w('prologue', 'portraits.json', [{ id: 'hero', speakers: ['{name}'] }, { id: 'landlady', speakers: ['葛林太太', '馬洛'] }]);
+    w('chapter1', 'portraits.json', []);
+    const r = build(design, ['prologue'], join(dir, 'out-alias'));
+    expect(r.status).toBe(1);
+    expect(r.stderr).toMatch(/馬洛.*已開放/);
+    // 第一章開放後，「馬洛」出現在劇情裡，就可以
+    expect(build(design, ['prologue', 'chapter1'], join(dir, 'out-alias2')).status).toBe(0);
+  });
 
+  it('頭像檢查失敗時不清掉原本的輸出目錄（檢查在寫出之前）', () => {
+    const { design, w } = setup();
+    const out = join(dir, 'out-keep');
+    mkdirSync(out, { recursive: true });
+    writeFileSync(join(out, 'manifest.json'), '{"keep":true}');
+    w('chapter1', 'portraits.json', [{ id: 'marlo', speakers: ['葛林太太'] }]);
+    const r = build(design, ['prologue', 'chapter1'], out);
+    expect(r.status).toBe(1);
+    expect(readFileSync(join(out, 'manifest.json'), 'utf8')).toBe('{"keep":true}');
+  });
+});

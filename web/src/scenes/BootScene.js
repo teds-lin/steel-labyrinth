@@ -50,8 +50,9 @@ export class BootScene extends Phaser.Scene {
       this.showError([`產生貼圖失敗：${e?.message ?? e}`]);
       return;
     }
-    // M7 對話頭像：載入失敗或逾時只是沒有頭像，不影響遊戲
-    try { await loadPortraits(this, session.data.portraits, { base: dataBase() }); } catch { /* 略過 */ }
+    // M7 對話頭像：在背景載入，不擋標題畫面（要到地圖上的對話才用得到）。晚到的仍會進貼圖快取，
+    // 對話框每一句都會重新檢查；載入失敗只是沒有頭像。
+    try { loadPortraits(this, session.data.portraits, { base: dataBase() }).catch(() => {}); } catch { /* 略過 */ }
     this.scene.start('Title');
   }
 
