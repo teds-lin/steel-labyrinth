@@ -66,6 +66,7 @@ export function startDialogue(dlg, initialState, data) {
       return {
         id: node.id,
         speaker: fill(node.speaker ?? null, state),
+        speakerKey: node.speaker ?? null, // M7：代入名字前的原始講者（頭像依它對應，例如「{name}」＝主角）
         text: hasText(node) ? fill(node.text, state) : null,
         choices: Array.isArray(node.choices)
           ? visibleChoices(node).map(({ c }, index) => ({ index, text: fill(c.text, state) }))

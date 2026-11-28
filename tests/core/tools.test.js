@@ -6,6 +6,8 @@ import { spawnSync } from 'node:child_process';
 import { loadBundle } from '../../tools/lib/bundle.mjs';
 import { collectStrings, assertUniqueIds } from '../../tools/lib/strings.mjs';
 import { stripPrivate } from '../../tools/lib/strip.mjs';
+import { pngSize } from '../../tools/lib/png.mjs';
+import { makePng } from '../lib/png.js';
 
 const ROOT = resolve(import.meta.dirname, '../..');
 const run = (script, args) => spawnSync(process.execPath, [join(ROOT, 'tools', script), ...args], { encoding: 'utf8' });
@@ -296,3 +298,79 @@ describe('M2：build-data 多章合併', () => {
     expect(JSON.parse(readFileSync(join(out, 'characters.json'), 'utf8'))).toEqual([]);
   });
 });
+
+// ───────────── M7：對話頭像（AI 生成，放在私有 repo 的章節資料夾，跟著開放章節一起輸出） ─────────────
+describe('M7：build-data 頭像', () => {
+  const setup = () => {
+    const design = join(dir, 'design');
+    const w = (chapter, rel, data) => {
+      const p = join(design, 'story', chapter, rel);
+      mkdirSync(join(p, '..'), { recursive: true });
+      writeFileSync(p, Buffer.isBuffer(data) ? data : JSON.stringify(data));
+    };
+    w('prologue', 'manifest.json', { start: { map: 'attic', spawn: 'default' } });
+    w('prologue', 'tiles.json', [{ id: 'floor', solid: false }]);
+    w('prologue', 'maps/attic.json', { id: 'attic', name: '閣樓', tiles: ['.'], legend: { '.': 'floor' }, spawns: [{ id: 'default', x: 0, y: 0 }] });
+    w('prologue', 'story/prologue.json', { id: 'prologue', dialogues: [] });
+    w('prologue', 'portraits.json', [{ id: 'hero', speakers: ['{name}'], _prompt: '外觀描述（私有）' }, { id: 'landlady', speakers: ['葛林太太'] }]);
+    w('prologue', 'portraits/hero.png', makePng(96, 96));
+    w('prologue', 'portraits/landlady.png', makePng(96, 96));
+    w('chapter1', 'story/chapter1.json', { id: 'chapter1', dialogues: [] });
+    w('chapter1', 'portraits.json', [{ id: 'marlo', speakers: ['馬洛'] }]);
+    w('chapter1', 'portraits/marlo.png', makePng(96, 96));
+    return { design, w };
+  };
+  const build = (design, unlocked, out) => {
+    const release = join(dir, `release-${unlocked.length}.json`);
+    writeFileSync(release, JSON.stringify({ unlocked }));
+    return spawnSync(process.execPath, [join(ROOT, 'tools', 'build-data.mjs')],
+      { encoding: 'utf8', env: { ...process.env, DESIGN_DIR: design, OUT_DIR: out, RELEASE_FILE: release } });
+  };
+
+  it('pngSize 讀 PNG 的寬高；不是 PNG 回 null', () => {
+    expect(pngSize(makePng(96, 48))).toEqual({ w: 96, h: 48 });
+    expect(pngSize(Buffer.from('not a png'))).toBeNull();
+  });
+
+  it('只輸出開放章節的頭像：portraits.json（剝除私有欄位）＋ portraits/<id>.png', () => {
+    const { design } = setup();
+    const out = join(dir, 'out-p');
+    const r = build(design, ['prologue'], out);
+    expect(r.status, r.stderr).toBe(0);
+    expect(JSON.parse(readFileSync(join(out, 'portraits.json'), 'utf8'))).toEqual([
+      { id: 'hero', speakers: ['{name}'] }, { id: 'landlady', speakers: ['葛林太太'] }]);
+    expect(existsSync(join(out, 'portraits', 'hero.png'))).toBe(true);
+    expect(existsSync(join(out, 'portraits', 'marlo.png'))).toBe(false); // 第一章沒開放：不能出現在公開 repo
+    const r2 = build(design, ['prologue', 'chapter1'], join(dir, 'out-p2'));
+    expect(r2.status, r2.stderr).toBe(0);
+    expect(existsSync(join(dir, 'out-p2', 'portraits', 'marlo.png'))).toBe(true);
+  });
+
+  it('沒有任何頭像時輸出空陣列', () => {
+    const bare = join(dir, 'bare');
+    const p = join(bare, 'story', 'prologue');
+    mkdirSync(join(p, 'maps'), { recursive: true }); mkdirSync(join(p, 'story'), { recursive: true });
+    writeFileSync(join(p, 'manifest.json'), JSON.stringify({ start: { map: 'attic', spawn: 'default' } }));
+    writeFileSync(join(p, 'story', 'prologue.json'), JSON.stringify({ id: 'prologue', dialogues: [] }));
+    const r3 = build(bare, ['prologue'], join(dir, 'out-bare'));
+    expect(r3.status, r3.stderr).toBe(0);
+    expect(JSON.parse(readFileSync(join(dir, 'out-bare', 'portraits.json'), 'utf8'))).toEqual([]);
+  });
+
+  it('擋下：缺圖、尺寸不是 96×96、id 重複、同一個講者對到兩張頭像', () => {
+    const cases = [
+      [(w) => w('chapter1', 'portraits.json', [{ id: 'ghost', speakers: ['某人'] }]), /ghost/],
+      [(w) => w('chapter1', 'portraits/marlo.png', makePng(64, 64)), /marlo.*96/],
+      [(w) => w('chapter1', 'portraits.json', [{ id: 'hero', speakers: ['馬洛'] }]), /hero/],
+      [(w) => { w('chapter1', 'portraits.json', [{ id: 'marlo', speakers: ['葛林太太'] }]); }, /葛林太太/],
+    ];
+    cases.forEach(([mutate, re], i) => {
+      const { design, w } = setup();
+      mutate(w);
+      const r = build(design, ['prologue', 'chapter1'], join(dir, `out-bad${i}`));
+      expect(r.status, `case ${i}`).toBe(1);
+      expect(r.stderr, `case ${i}`).toMatch(re);
+    });
+  });
+});
+

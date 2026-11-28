@@ -52,9 +52,11 @@ export async function loadBundle(baseUrl = new URL('data/', document.baseURI)) {
     loadKind('maps'),
     loadKind('story'),
     ...BATTLE_FILES.map((kind) => fetchJson(baseUrl, `${kind}.json`, errors, { optional: true })),
+    fetchJson(baseUrl, 'portraits.json', errors, { optional: true }), // M7 對話頭像（沒有就是空陣列）
   ]);
   const bundle = { manifest, tiles, items, lineages, maps, story };
   BATTLE_FILES.forEach((kind, i) => { bundle[kind] = battle[i] ?? []; });
+  bundle.portraits = battle[BATTLE_FILES.length] ?? [];
   if (errors.length === 0) errors.push(...validateBundle(bundle));
   return { bundle, errors };
 }

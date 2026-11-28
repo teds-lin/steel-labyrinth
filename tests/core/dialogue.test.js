@@ -13,10 +13,11 @@ describe('對話執行器：基本流程', () => {
       { id: 'n1', speaker: null, text: '桌上有一個空藥瓶。', next: 'n2' },
       { id: 'n2', speaker: '{name}', text: '{name}喝的？', next: 'END' },
     ]), st());
-    expect(r.current()).toEqual({ id: 'n1', speaker: null, text: '桌上有一個空藥瓶。', choices: null });
+    expect(r.current()).toEqual({ id: 'n1', speaker: null, speakerKey: null, text: '桌上有一個空藥瓶。', choices: null });
     expect(r.done).toBe(false);
     r.advance();
     expect(r.current()).toMatchObject({ speaker: '艾琳', text: '艾琳喝的？' });
+    expect(r.current().speakerKey).toBe('{name}'); // M7：頭像依原始講者（代入名字前）對應
     r.advance();
     expect(r.done).toBe(true);
     expect(r.current()).toBeNull();
@@ -80,7 +81,7 @@ describe('選項', () => {
   });
   it('選項節點沒有 text 仍要顯示（不能自動跳過）', () => {
     const r = startDialogue(dlg([{ id: 'c', choices: [{ text: '走', next: 'END' }] }]), st());
-    expect(r.current()).toEqual({ id: 'c', speaker: null, text: null, choices: [{ index: 0, text: '走' }] });
+    expect(r.current()).toEqual({ id: 'c', speaker: null, speakerKey: null, text: null, choices: [{ index: 0, text: '走' }] });
   });
 });
 

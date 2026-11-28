@@ -58,6 +58,24 @@ function indexById(list, where, label, errors) {
   return map;
 }
 
+/** M7 對話頭像：[{ id, speakers: [原始講者字串] }]；圖檔尺寸由 build-data 檢查。 */
+function checkPortraits(list, errors) {
+  if (list === undefined) return;
+  const ids = indexById(list, 'portraits.json', '頭像', errors);
+  const owner = new Map();
+  for (const p of ids.values()) {
+    if (!/^[a-z0-9_]+$/.test(p.id)) errors.push(`portraits.json：頭像 id「${p.id}」只能用小寫英數與底線（也是檔名）`);
+    if (!Array.isArray(p.speakers) || p.speakers.length === 0 || p.speakers.some((x) => !isStr(x) || !x)) {
+      errors.push(`portraits.json：頭像「${p.id}」的 speakers 必須是非空字串陣列`);
+      continue;
+    }
+    for (const sp of p.speakers) {
+      if (owner.has(sp)) errors.push(`portraits.json：說話者「${sp}」同時對到頭像「${owner.get(sp)}」和「${p.id}」`);
+      else owner.set(sp, p.id);
+    }
+  }
+}
+
 function run(bundle, errors) {
   if (!isObj(bundle)) {
     errors.push('bundle：必須是物件');
@@ -100,6 +118,7 @@ function run(bundle, errors) {
   ctx.free = analyzeFree(bundle, ctx);
 
   checkManifest(bundle.manifest, ctx, storyIds, lineages);
+  checkPortraits(bundle.portraits, errors);
   for (const tile of tiles.values()) {
     if (!isBool(tile.solid)) errors.push(`tiles.json：地形「${tile.id}」的 solid 必須是 true/false`);
     if (tile.glow !== undefined && !isBool(tile.glow)) errors.push(`tiles.json：地形「${tile.id}」的 glow 必須是 true/false`);

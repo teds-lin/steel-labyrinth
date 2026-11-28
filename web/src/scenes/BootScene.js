@@ -5,6 +5,7 @@ import { generateTextures } from '../textures.js';
 import { session } from '../session.js';
 import { addText } from '../ui/widgets.js';
 import { loadPixelFont } from '../ui/pixel-font.js';
+import { loadPortraits } from '../ui/portraits.js';
 
 async function waitFonts(timeoutMs = 2500) {
   if (!document.fonts?.load) return;
@@ -49,6 +50,8 @@ export class BootScene extends Phaser.Scene {
       this.showError([`產生貼圖失敗：${e?.message ?? e}`]);
       return;
     }
+    // M7 對話頭像：載入失敗或逾時只是沒有頭像，不影響遊戲
+    try { await loadPortraits(this, session.data.portraits, { base: dataBase() }); } catch { /* 略過 */ }
     this.scene.start('Title');
   }
 

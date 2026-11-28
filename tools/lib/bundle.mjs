@@ -49,5 +49,6 @@ export function loadBundle(dataDir) {
     story: loadKind('story'),
   };
   for (const kind of BATTLE_FILES) bundle[kind] = readOptionalJson(dataDir, `${kind}.json`, errors);
+  bundle.portraits = readOptionalJson(dataDir, 'portraits.json', errors); // M7 對話頭像
   return { bundle, errors };
 }

@@ -1,0 +1,117 @@
+[
+  {
+    "id": "hero",
+    "speakers": [
+      "{name}"
+    ]
+  },
+  {
+    "id": "marlo",
+    "speakers": [
+      "馬洛",
+      "白燈的男人"
+    ]
+  },
+  {
+    "id": "landlady",
+    "speakers": [
+      "葛林太太"
+    ]
+  },
+  {
+    "id": "herb",
+    "speakers": [
+      "老賀伯"
+    ]
+  },
+  {
+    "id": "ada",
+    "speakers": [
+      "艾妲"
+    ]
+  },
+  {
+    "id": "foreman",
+    "speakers": [
+      "工頭"
+    ]
+  },
+  {
+    "id": "lina",
+    "speakers": [
+      "莉娜"
+    ]
+  },
+  {
+    "id": "guest_nine",
+    "speakers": [
+      "九點"
+    ]
+  },
+  {
+    "id": "guest_three",
+    "speakers": [
+      "三點"
+    ]
+  },
+  {
+    "id": "florist",
+    "speakers": [
+      "黛西"
+    ]
+  },
+  {
+    "id": "usher",
+    "speakers": [
+      "招待員"
+    ]
+  },
+  {
+    "id": "patrolman",
+    "speakers": [
+      "霍布斯"
+    ]
+  },
+  {
+    "id": "newsboy",
+    "speakers": [
+      "彼得"
+    ]
+  },
+  {
+    "id": "matilda",
+    "speakers": [
+      "瑪蒂達"
+    ]
+  },
+  {
+    "id": "boatman",
+    "speakers": [
+      "寇比"
+    ]
+  },
+  {
+    "id": "oswald",
+    "speakers": [
+      "修士歐斯華"
+    ]
+  },
+  {
+    "id": "inspector",
+    "speakers": [
+      "歐德莉"
+    ]
+  },
+  {
+    "id": "owen",
+    "speakers": [
+      "歐文"
+    ]
+  },
+  {
+    "id": "tide_priest",
+    "speakers": [
+      "伊格納"
+    ]
+  }
+]

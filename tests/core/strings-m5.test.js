@@ -97,6 +97,7 @@ const HIDDEN = [
   /\.(if|requires|not|all|any)(\.|\[|$)/, // 條件子樹
   /\.(effects|field_effects|battle_effects|add_ai)\[\]/, // 效果、AI 規則
   /^items\[\]\.target$/,
+  /^portraits\[\]\.speakers\[\]$/, // M7 對話頭像：講者只用來對應頭像（顯示的名字在劇情的 speaker）
   /^lineages\[\]\.source$/, /^lineages\[\]\.ranks\[\]\.(field|skills)\[\]$/, /^lineages\[\]\.ranks\[\]\.potion\.materials\[\]\.item$/,
   /^maps\[\]\.(tiles\[\]|legend\.\*|on_enter)$/, /^maps\[\]\.spawns\[\]\.dir$/,
   /^maps\[\]\.(bgm|amb)$/, /^story\[\]\.endings\[\]\.bgm$/, // 聲音 cue id（M6 P3）

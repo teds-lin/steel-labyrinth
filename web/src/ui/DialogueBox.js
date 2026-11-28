@@ -4,6 +4,7 @@ import { session } from '../session.js';
 import { startDialogue } from '../core/dialogue.js';
 import { graphemes } from '../core/name.js';
 import { addText, ButtonList, fitText } from './widgets.js';
+import { indexPortraits, portraitIdFor, portraitKey, portraitPosition, PORTRAIT_SCALE } from './portraits.js';
 import { audio } from '../audio/index.js';
 import { createTypingTicker } from '../audio/typing.js';
 import { promotionFxView } from './m5-view.js';
@@ -50,7 +51,11 @@ export class DialogueBox {
       wordWrap: { width: BOX.w - 32, useAdvancedWrap: true },
     });
     this.next = addText(scene, BOX.x + BOX.w - 22, BOX.y + BOX.h - 18, '▼', { fontSize: '13px', color: COLORS.textGas }).setOrigin(0.5);
-    this.root.add([g, this.plate, this.speaker, this.text, this.next]);
+    // M7 對話頭像：放在框的後面（先加入），底部被框的上緣蓋住，看起來像站在框後面
+    const pp = portraitPosition(BOX);
+    this.portrait = scene.add.image(pp.x, pp.y, '__DEFAULT').setOrigin(0).setScale(PORTRAIT_SCALE).setVisible(false);
+    this.portraitIdx = null;
+    this.root.add([this.portrait, g, this.plate, this.speaker, this.text, this.next]);
     this.blink = scene.tweens.add({ targets: this.next, alpha: 0.2, duration: 450, yoyo: true, repeat: -1 });
     this.setVisible(false);
   }
@@ -122,6 +127,14 @@ export class DialogueBox {
       text: node.text ?? null,
       choices: node.choices ? node.choices.map((c) => c.text) : null,
     };
+    // 頭像：依代入名字前的原始講者對應；選項節點不顯示（選項按鈕會疊在頭像上）
+    this.portraitIdx ??= indexPortraits(session.data?.portraits);
+    const pid = node.choices ? null : portraitIdFor(node.speakerKey, this.portraitIdx);
+    const pkey = pid ? portraitKey(pid) : null;
+    const showPortrait = !!pkey && this.scene.textures.exists(pkey);
+    if (showPortrait) this.portrait.setTexture(pkey);
+    this.portrait.setVisible(showPortrait);
+    session.dialogueView.portrait = showPortrait ? pid : null;
     // 名牌
     this.plate.clear();
     if (node.speaker) {

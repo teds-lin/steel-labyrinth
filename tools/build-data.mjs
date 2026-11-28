@@ -2,9 +2,13 @@
 // 用法：npm run build:data   （企劃 repo 路徑可用環境變數 DESIGN_DIR 覆寫；輸出目錄可用 OUT_DIR 覆寫，測試用；
 //       開放章節清單預設 tools/release.json，可用 RELEASE_FILE 指定另一份，例如在暫存目錄實測多章合併）
 // 輸出前會遞迴剝除所有 `_` 開頭的私有欄位（見 lib/strip.mjs）。
-import { readFileSync, writeFileSync, mkdirSync, readdirSync, existsSync, rmSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, readdirSync, existsSync, rmSync, copyFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { stripPrivate } from './lib/strip.mjs';
+import { pngSize } from './lib/png.mjs';
+
+/** 對話頭像的尺寸（像素）：對話框上以 1 倍邏輯尺寸顯示，畫布 2 倍＝每格 2×2 實體像素。 */
+const PORTRAIT_SIZE = 96;
 
 const repo = resolve(new URL('..', import.meta.url).pathname);
 const designDir = resolve(process.env.DESIGN_DIR || join(repo, '..', 'steel-labyrinth-design'));
@@ -23,7 +27,7 @@ if (!existsSync(designDir)) fail(`找不到企劃 repo：${designDir}`);
 // 合併各章的資料；同類資料 id 重複就中止（不靜默覆蓋）。
 // 根層陣列檔（tiles、items、四個戰鬥檔）與資料夾（maps、story、lineages）。
 const ROOT_FILES = ['tiles', 'items', 'characters', 'skills', 'enemies', 'encounters'];
-const merged = Object.fromEntries([...ROOT_FILES, 'maps', 'story', 'lineages'].map((k) => [k, new Map()]));
+const merged = Object.fromEntries([...ROOT_FILES, 'maps', 'story', 'lineages', 'portraits'].map((k) => [k, new Map()]));
 let manifest = null;
 const put = (kind, id, value, src) => {
   if (typeof id !== 'string' || !id) fail(`${src} 缺少 id`);
@@ -49,6 +53,20 @@ for (const chapter of release.unlocked) {
       put(kind, data.id, data, p);
     }
   }
+  // M7 對話頭像：story/<章>/portraits.json ＋ portraits/<id>.png，跟著章節一起開放（未開放章節的角色長相不會出現在公開 repo）
+  const pp = join(dir, 'portraits.json');
+  if (existsSync(pp)) {
+    const rows = readJson(pp);
+    if (!Array.isArray(rows)) fail(`${pp} 必須是陣列`);
+    for (const row of rows) {
+      const png = join(dir, 'portraits', `${row?.id}.png`);
+      if (!existsSync(png)) fail(`頭像 ${row?.id} 缺少圖檔：${png}`);
+      const size = pngSize(readFileSync(png));
+      if (!size || size.w !== PORTRAIT_SIZE || size.h !== PORTRAIT_SIZE) fail(`頭像 ${row?.id} 必須是 ${PORTRAIT_SIZE}×${PORTRAIT_SIZE} 的 PNG（${png}）`);
+      if (!Array.isArray(row.speakers) || row.speakers.length === 0 || row.speakers.some((x) => typeof x !== 'string' || !x)) fail(`頭像 ${row?.id} 的 speakers 必須是非空字串陣列（${pp}）`);
+      put('portraits', row.id, { ...row, _png: png }, pp);
+    }
+  }
   // manifest 只取有 manifest.json 的章節；起始點以第一個提供 manifest 的開放章節為準（新遊戲從最早的章節開始）。
   const mp = join(dir, 'manifest.json');
   if (existsSync(mp) && !manifest) manifest = readJson(mp);
@@ -62,9 +80,20 @@ const write = (p, data) => writeFileSync(join(out, p), JSON.stringify(stripPriva
 
 for (const kind of ROOT_FILES) write(`${kind}.json`, [...merged[kind].values()]);
 for (const kind of ['maps', 'story', 'lineages']) for (const [id, data] of merged[kind]) write(`${kind}/${id}.json`, data);
+// 頭像：同一個講者只能對到一張
+const speakerOwner = new Map();
+for (const row of merged.portraits.values()) {
+  for (const sp of row.speakers) {
+    if (speakerOwner.has(sp)) fail(`講者「${sp}」同時對到頭像 ${speakerOwner.get(sp)} 和 ${row.id}`);
+    speakerOwner.set(sp, row.id);
+  }
+}
+write('portraits.json', [...merged.portraits.values()]);
+if (merged.portraits.size) mkdirSync(join(out, 'portraits'), { recursive: true });
+for (const row of merged.portraits.values()) copyFileSync(row._png, join(out, 'portraits', `${row.id}.png`));
 write('manifest.json', {
   ...manifest,
   chapters: [...release.unlocked],
   files: { maps: [...merged.maps.keys()], story: [...merged.story.keys()], lineages: [...merged.lineages.keys()] },
 });
-console.log(`✓ 已輸出 ${release.unlocked.join('、')} 到 ${out}（地圖 ${merged.maps.size}、劇情 ${merged.story.size}、道具 ${merged.items.size}）`);
+console.log(`✓ 已輸出 ${release.unlocked.join('、')} 到 ${out}（地圖 ${merged.maps.size}、劇情 ${merged.story.size}、道具 ${merged.items.size}、頭像 ${merged.portraits.size}）`);
