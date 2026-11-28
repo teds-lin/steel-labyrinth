@@ -1,7 +1,7 @@
 // 共用介面元件：文字、按鈕、可用鍵盤操作的按鈕清單。
 // 所有字串一律經 Phaser Text 的 setText 顯示（不經過 HTML）。
 import { FONT, COLORS, TEXT_RESOLUTION, RENDER_SCALE } from '../config.js';
-import { PIXEL_FONT, pixelSize, crispen, hexRgb, pixelCovers } from './pixel-font.js';
+import { PIXEL_FONT, pixelSize, crispen, hexRgb, pixelCovers, pixelFontReady } from './pixel-font.js';
 import { graphemes } from '../core/name.js';
 import { audio } from '../audio/index.js';
 
@@ -66,7 +66,7 @@ export function addText(scene, x, y, str, style = {}) {
  * 像素字型的文字（標題、地名、章節名）：n＝每個字型像素格佔幾個畫布像素（見 pixelSize）。
  * 每次重畫後：貼圖用 NEAREST、二值化去掉半透明邊緣；有 outline 時加上 1 個字型像素寬的方正外框。
  * 像素字型沒有粗體，傳進來的 fontStyle 會被忽略（瀏覽器的假粗體會把像素格弄糊）。
- * 字串有像素字型沒收錄的字（例如玩家自取的名字）時，整段改用一般字型、平滑縮放、不做二值化，外框改用描邊。
+ * 字串有像素字型沒收錄的字（例如玩家自取的名字），或像素字型還沒載入完成時，整段改用一般字型、平滑縮放、不做二值化，外框改用描邊。
  */
 export function addPixelText(scene, x, y, str, { n = 3, color = COLORS.text, outline = null, ...style } = {}) {
   delete style.fontStyle;
@@ -89,7 +89,7 @@ export function addPixelText(scene, x, y, str, { n = 3, color = COLORS.text, out
   let switching = false;
   /** 依目前字串決定字型；需要換字型時回傳 true（換字型本身會再觸發一次重畫）。 */
   const chooseFamily = () => {
-    const want = pixelCovers(t._text);
+    const want = pixelFontReady() && pixelCovers(t._text); // 字型還沒載入（逾時、離線）也改用一般字型
     if (want === pixel) return false;
     pixel = want;
     switching = true;

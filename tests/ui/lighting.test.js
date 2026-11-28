@@ -53,3 +53,60 @@ describe('閃爍規範（光敏性安全）', () => {
     expect(L.FLICKER.depth).toBeLessThanOrEqual(0.15);
   });
 });
+
+describe('clusterLights：相鄰的同種光源合併成一盞（不然疊加的暖色光會過曝成白色）', () => {
+  it('同種、距離 ≤ 1.5 格的光源合併；位置取平均、半徑略增但不超過 1.6 倍；不同種不合併', () => {
+    const lamp = { r: 60, color: 0xffb060, strength: 1, kind: 'lamp_lens' };
+    const out = L.clusterLights([
+      { ...lamp, x: 0, y: 0 }, { ...lamp, x: 24, y: 0 }, { ...lamp, x: 48, y: 0 },
+      { ...lamp, x: 300, y: 0 },
+      { r: 30, color: 0xffc070, strength: 0.45, kind: 'window', x: 12, y: 0 },
+    ]);
+    const lens = out.filter((l) => l.kind === 'lamp_lens').sort((a, b) => a.x - b.x);
+    expect(lens).toHaveLength(2);
+    expect(lens[0].x).toBe(24);
+    expect(lens[0].r).toBeGreaterThan(60);
+    expect(lens[0].r).toBeLessThanOrEqual(96);
+    expect(lens[0].strength).toBeLessThanOrEqual(1);
+    expect(out.filter((l) => l.kind === 'window')).toHaveLength(1);
+  });
+
+  it('真實地圖：合併後每張地圖的暖色光不會在同一處疊超過 2 層（避免過曝）', () => {
+    for (const m of maps) {
+      if (L.isDreamLike(m)) continue;
+      const raw = [];
+      const rows = m.tiles;
+      rows.forEach((row, y) => [...row].forEach((ch, x) => {
+        const src = L.lightSource(m.legend?.[ch]);
+        if (src) raw.push({ ...src, kind: m.legend[ch], x: x * 24 + 12, y: y * 24 + 8 });
+      }));
+      const lights = L.clusterLights(raw);
+      for (const a of lights) {
+        const near = lights.filter((b) => b !== a && b.kind === a.kind && Math.hypot(a.x - b.x, a.y - b.y) < 36);
+        expect(near.length, `${m.id} ${a.kind} @${a.x},${a.y}`).toBe(0);
+      }
+    }
+  });
+});
+
+describe('個別地圖', () => {
+  it('燈塔一樓不會暗到看不見（≤ 0.45）；下水道的提燈比較大', () => {
+    const by = (id) => L.lightingFor(maps.find((m) => m.id === id));
+    expect(by('lighthouse').dark).toBeLessThanOrEqual(0.45);
+    expect(by('sewer_entry').lanternR).toBeGreaterThan(by('street').lanternR);
+  });
+});
+
+describe('vignetteParams：四周變暗的參數（後製特效的 uv 座標，y 從畫面底部往上算）', () => {
+  it('中心對準地圖可視範圍的中心（y 翻轉）；可視範圍四角都在半徑內（超出半徑會變全黑硬邊）', async () => {
+    const { vignetteParams } = await import('../../web/src/map-lighting.js');
+    const cam = { x: 0, y: 124, width: 720, height: 816 };
+    const p = vignetteParams(cam, 720, 1280);
+    expect(p.x).toBeCloseTo(0.5, 6);
+    expect(p.y).toBeCloseTo(1 - (124 + 408) / 1280, 6);
+    for (const [cx, cy] of [[0, 124], [720, 124], [0, 940], [720, 940]]) {
+      const d = Math.hypot(cx / 720 - p.x, (1 - cy / 1280) - p.y);
+      expect(d, `${cx},${cy}`).toBeLessThan(p.radius);
+    }
+  });
+});

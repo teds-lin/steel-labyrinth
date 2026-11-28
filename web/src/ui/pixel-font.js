@@ -82,6 +82,9 @@ export function hexRgb(hex) {
  * （發布工具不改寫 <style> 裡的網址；重新抽字後也不會讀到快取裡的舊字型）。
  */
 let pixelFontPromise = null;
+let pixelFontLoaded = false;
+/** 像素字型是否已經載入完成（還沒好或載入失敗時，像素文字改用一般字型，不要把系統字二值化成斷筆）。 */
+export const pixelFontReady = () => pixelFontLoaded;
 export function loadPixelFont(timeoutMs = 2500) {
   if (!pixelFontPromise) {
     pixelFontPromise = (async () => {
@@ -90,6 +93,7 @@ export function loadPixelFont(timeoutMs = 2500) {
         const face = new FontFace(PIXEL_FAMILY, `url(${JSON.stringify(assetUrl('fonts/sl-pixel.woff2'))}) format("woff2")`, { display: 'block' });
         document.fonts.add(face);
         await face.load();
+        pixelFontLoaded = true;
         return true;
       } catch {
         return false;

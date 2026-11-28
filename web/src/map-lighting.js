@@ -2,7 +2,7 @@
 // 設定來自 lighting.js（依環境音）；夢境地圖不套用。只加在地圖鏡頭上，介面不受影響。
 // 測試模式（?test=1）：霧不飄、燈不搖曳，畫面可重現。
 import { TILE, TEST_MODE, COLORS } from './config.js';
-import { lightingFor, lightSource, LANTERN_RADIUS, FLICKER } from './lighting.js';
+import { lightingFor, lightSource, clusterLights, FLICKER } from './lighting.js';
 import { mapSize, tileIdAt } from './core/grid.js';
 
 /** 黑暗層的深度：在地磚、物件、主角之上，在夢境霧（20）之下。 */
@@ -30,12 +30,25 @@ function ensureLightTexture(scene) {
   tex.setFilter(Phaser.Textures.FilterMode.LINEAR);
 }
 
+/**
+ * 四周變暗（Phaser Vignette）的參數。後製特效畫在整張畫布上，uv 的 y 從畫面底部往上算，
+ * 所以中心要換算成「地圖可視範圍的中心」並翻轉 y。shader 在距離超過 radius 的地方直接全黑（硬邊），
+ * 所以半徑要比可視範圍四角到中心的距離再大一點。
+ */
+export function vignetteParams(cam, W, H, strength = 0.24) {
+  const x = (cam.x + cam.width / 2) / W;
+  const y = 1 - (cam.y + cam.height / 2) / H;
+  const corner = Math.hypot(cam.width / 2 / W, cam.height / 2 / H);
+  return { x, y, radius: corner * 1.12, strength };
+}
+
 export class MapLighting {
   constructor(scene) {
     this.scene = scene;
     this.preset = null;
     this.rt = null;
     this.brush = null;
+    this.brushes = [];
     this.fogs = [];
     this.lights = [];
     this.warm = [];
@@ -59,10 +72,12 @@ export class MapLighting {
     // 光源：glow 地形的格子中心偏上（燈罩的位置）
     for (let y = 0; y < height; y++) {
       for (let x = 0; x < width; x++) {
-        const src = lightSource(tileIdAt(map, x, y));
-        if (src) this.lights.push({ x: x * TILE + TILE / 2, y: y * TILE + TILE / 3, ...src, phase: (x * 7 + y * 13) % 10 });
+        const kind = tileIdAt(map, x, y);
+        const src = lightSource(kind);
+        if (src) this.lights.push({ x: x * TILE + TILE / 2, y: y * TILE + TILE / 3, ...src, kind, phase: (x * 7 + y * 13) % 10 });
       }
     }
+    this.lights = clusterLights(this.lights); // 一整排燈罩、彩繪玻璃合併成一盞，暖色光才不會疊到過曝
 
     // 霧：兩層不同速度的平鋪霧（在黑暗層下面）
     if (this.preset.fog > 0) {
@@ -78,7 +93,13 @@ export class MapLighting {
     this.mh = mh;
     this.rt = scene.add.renderTexture(-MARGIN, -MARGIN, mw + MARGIN * 2, mh + MARGIN * 2).setOrigin(0).setDepth(DARK_DEPTH);
     try { this.rt.texture.setFilter(Phaser.Textures.FilterMode.LINEAR); } catch { /* Canvas 模式不需要 */ }
-    this.brush = scene.make.image({ key: LIGHT_KEY, add: false });
+    // 每個光源一支筆刷（位置、大小固定），提燈一支（跟著主角）：整批交給 rt.erase([...])，只做一輪繪製，
+    // 而且 erase() 在 WebGL 與 Canvas 下都會用擦除模式（beginDraw／batchDraw 在 Canvas 下不會擦除）
+    this.brushes = this.lights.map((l) => scene.make.image({ key: LIGHT_KEY, add: false })
+      .setPosition(l.x + MARGIN, l.y + MARGIN).setDisplaySize(l.r * 2, l.r * 2));
+    this.brush = this.preset.lantern
+      ? scene.make.image({ key: LIGHT_KEY, add: false }).setDisplaySize(this.preset.lanternR * 2, this.preset.lanternR * 2).setAlpha(0.9)
+      : null;
     this.webgl = scene.renderer?.type === Phaser.WEBGL;
     // 邊緣淡出用漸層，Canvas 渲染器不支援 fillGradientStyle（會畫成硬邊色帶），所以只在 WebGL 畫
     this.edges = this.webgl ? this.makeEdges(mw, mh) : null;
@@ -87,7 +108,7 @@ export class MapLighting {
     for (const l of this.lights) {
       const g = scene.add.image(l.x, l.y + TILE / 3, LIGHT_KEY).setDepth(WARM_DEPTH).setTint(l.color)
         .setBlendMode(Phaser.BlendModes.ADD).setDisplaySize(l.r * 1.8, l.r * 1.5);
-      g.baseAlpha = Math.min(0.6, 0.32 * l.strength * this.preset.warm);
+      g.baseAlpha = Math.min(0.42, 0.32 * l.strength * this.preset.warm); // 上限：疊加的光再強也不會變成白色
       g.setAlpha(g.baseAlpha);
       this.warm.push({ img: g, light: l });
     }
@@ -95,9 +116,8 @@ export class MapLighting {
     // 鏡頭四周變暗（只在 WebGL）：後製特效的座標是整張畫布，中心要換算到地圖可視範圍的中心
     const cam = scene.cameras.main;
     if (this.webgl && cam.postFX) {
-      const W = scene.renderer.width;
-      const H = scene.renderer.height;
-      this.vignette = cam.postFX.addVignette((cam.x + cam.width / 2) / W, (cam.y + cam.height / 2) / H, 0.62, 0.32);
+      const v = vignetteParams(cam, scene.renderer.width, scene.renderer.height);
+      this.vignette = cam.postFX.addVignette(v.x, v.y, v.radius, v.strength);
     }
 
     this.drawn = null;
@@ -148,25 +168,18 @@ export class MapLighting {
   }
 
   /**
-   * 重畫黑暗層：填滿黑暗 → 所有光源與提燈合成一批一次挖掉（batchDraw ＋ endDraw(true)）→ 邊緣淡出。
+   * 重畫黑暗層：填滿黑暗 → 所有光源與提燈一次擦掉（rt.erase 一整批）→ 邊緣淡出。
    * 每次只有 3 輪繪製，不會隨光源數量增加（逐一 erase 每次都要整張複製一次）。
    */
   redraw() {
-    const { rt, brush, preset } = this;
+    const { rt, preset } = this;
     if (!rt) return;
     rt.clear();
     rt.fill(preset.color, preset.dark);
-    rt.beginDraw();
-    for (const l of this.lights) {
-      brush.setPosition(l.x + MARGIN, l.y + MARGIN).setDisplaySize(l.r * 2, l.r * 2).setAlpha(1);
-      rt.batchDraw(brush);
-    }
     const p = this.scene.player;
-    if (preset.lantern && p) {
-      brush.setPosition(p.x + MARGIN, p.y + MARGIN).setDisplaySize(LANTERN_RADIUS * 2, LANTERN_RADIUS * 2).setAlpha(0.9);
-      rt.batchDraw(brush);
-    }
-    rt.endDraw(true);
+    const list = [...this.brushes];
+    if (this.brush && p) list.push(this.brush.setPosition(p.x + MARGIN, p.y + MARGIN));
+    if (list.length) rt.erase(list);
     if (this.edges) rt.draw(this.edges);
     this.redraws = (this.redraws ?? 0) + 1;
     this.drawn = p ? { x: p.x, y: p.y } : { x: null, y: null };
@@ -177,6 +190,8 @@ export class MapLighting {
     this.rt = null;
     this.brush?.destroy();
     this.brush = null;
+    for (const b of this.brushes ?? []) b.destroy();
+    this.brushes = [];
     for (const f of this.fogs) f.destroy();
     this.fogs = [];
     for (const w of this.warm) w.img.destroy();
