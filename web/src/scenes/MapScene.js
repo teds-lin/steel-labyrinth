@@ -7,7 +7,9 @@ import { session } from '../session.js';
 import { step, enterMap, mapSize, tileIdAt, objectVisible, isUnlocked, fleeBackLocation } from '../core/grid.js';
 import { takePending } from '../core/effects.js';
 import { facingTarget } from '../core/interact.js';
-import { tileKey, spriteKey, heroKey } from '../textures.js';
+import { tileKey, spriteKey, walkKey, ensureWalker } from '../textures.js';
+import { walkFrameName } from '../doll.js';
+import { ACTOR_ORIGIN_Y, actorDepth, faceToward, nextFoot, NPC_DEFAULT_DIR, STAND_AFTER } from '../actor-view.js';
 import { investigateFacing, echoFacing, loadNotice } from '../adapters.js';
 import { isDreamMap, enterDream, wakeUp, guestFor, dreamChoiceDialogue, notOpenDialogue } from '../core/dream.js';
 import { resolveEnding } from '../core/ending.js';
@@ -47,7 +49,10 @@ export class MapScene extends Phaser.Scene {
     this.backdrop = this.add.container(0, 0).setDepth(-5); // 夢境的鐘面背景
     this.layer = this.add.container(0, 0);
     this.objLayer = this.add.container(0, 0);
-    this.player = this.add.image(0, 0, heroKey('down')).setDepth(10);
+    // M7：主角與 NPC 是 24×32 的走路圖，位置是格子中心、腳底對齊格子底部，深度依 y 排序（見 actor-view.js）
+    this.player = this.add.image(0, 0, walkKey('hero'), walkFrameName('down', 0)).setOrigin(0.5, ACTOR_ORIGIN_Y).setDepth(actorDepth(0));
+    this.foot = 2;
+    this.actors = [];
     this.fogLayer = this.add.container(0, 0).setDepth(20); // 夢境的霧
     this.lighting = new MapLighting(this); // M7：現實地圖的黑暗、光源、提燈、霧
     this.events.once('shutdown', () => this.lighting.clear());
@@ -104,6 +109,11 @@ export class MapScene extends Phaser.Scene {
       lighting: this.lighting?.info() ?? null, // M7 光影：{ map, dark, lights, lantern, fog, vignette, depth }；夢境地圖為 null
       signature: this.signature?.info() ?? null, // M7 招牌畫面：{ saturation（崩解褪色）, collapseFx, pulses（殘響觸發次數） }
       tagFx: this.tagFxView ?? null, // 最近一次探索標籤（借聲、換影…）解鎖的演出：{ tag, label, target, toast }
+      // M7 走路角色：主角的貼圖、格名、深度與位置；NPC（有走路圖的）目前的格名與深度
+      actors: this.player ? {
+        player: { key: this.player.texture.key, frame: this.player.frame?.name ?? null, depth: this.player.depth, x: this.player.x, y: this.player.y, originY: this.player.originY, foot: this.foot },
+        npcs: Object.fromEntries([...(this.objSprites ?? new Map())].filter(([, e]) => e.walker).map(([id, e]) => [id, { frame: e.img.frame?.name ?? null, depth: e.img.depth, visible: e.img.visible, tinted: e.img.isTinted }])),
+      } : null,
     };
   }
 
@@ -153,10 +163,21 @@ export class MapScene extends Phaser.Scene {
       }
     }
     this.objSprites = new Map();
+    for (const a of this.actors) a.destroy();
+    this.actors = [];
     for (const o of map.objects ?? []) {
-      const img = this.add.image(o.x * TILE, o.y * TILE, spriteKey(o.sprite ?? 'unknown')).setOrigin(0);
-      this.objLayer.add(img);
-      this.objSprites.set(o.id, { obj: o, img });
+      const walker = ensureWalker(this, o.sprite); // 第一次進到有這個 NPC 的地圖時才產生走路圖
+      let img;
+      if (walker) {
+        // 人物不放進物件層（容器不會依深度排序）：直接放在場景上，和主角一起依 y 排前後
+        const cy = o.y * TILE + TILE / 2;
+        img = this.add.image(o.x * TILE + TILE / 2, cy, walkKey(o.sprite), walkFrameName(NPC_DEFAULT_DIR, 0)).setOrigin(0.5, ACTOR_ORIGIN_Y).setDepth(actorDepth(cy));
+        this.actors.push(img);
+      } else {
+        img = this.add.image(o.x * TILE, o.y * TILE, spriteKey(o.sprite ?? 'unknown')).setOrigin(0);
+        this.objLayer.add(img);
+      }
+      this.objSprites.set(o.id, { obj: o, img, walker });
     }
     this.refreshObjects();
     this.applyDreamLook(map, width * TILE, height * TILE);
@@ -184,6 +205,7 @@ export class MapScene extends Phaser.Scene {
     this.fogLayer.removeAll(true);
     this.tweens.killTweensOf(this.fogLayer.list);
     if (!isDreamMap(map)) {
+      for (const a of this.actors) a.clearTint();
       cam.setBackgroundColor(COLORS.bg);
       this.dreamView = null;
       return;
@@ -192,6 +214,7 @@ export class MapScene extends Phaser.Scene {
     const cold = 0x9fb2dc;
     for (const img of this.layer.list) if (img.setTint && img.blendMode !== Phaser.BlendModes.ADD) img.setTint(cold);
     for (const img of this.objLayer.list) img.setTint?.(0xc4d2f0);
+    for (const a of this.actors) a.setTint(0xc4d2f0); // 夢裡的人物和物件一樣偏冷（主角不上色）
     // 鐘面：比地圖大一圈，畫在地圖後面（地圖外露出的部分看得到）
     const cx = mw / 2;
     const cy = mh / 2;
@@ -224,17 +247,24 @@ export class MapScene extends Phaser.Scene {
   placePlayer() {
     const loc = session.state.location;
     this.player.setPosition(loc.x * TILE + TILE / 2, loc.y * TILE + TILE / 2);
-    this.player.setTexture(heroKey(loc.dir ?? 'down'));
+    this.setPlayerFrame(loc.dir ?? 'down', 0);
+  }
+
+  /** 主角的走路圖：方向加格數（0 站立、1 左腳、2 右腳）；順便依 y 更新深度。 */
+  setPlayerFrame(dir, frame) {
+    const name = walkFrameName(dir, frame);
+    if (this.player.texture.key !== walkKey('hero') || this.player.frame.name !== name) this.player.setTexture(walkKey('hero'), name);
+    this.player.setDepth(actorDepth(this.player.y));
   }
 
   /** 依 state 更新物件：if 不成立的不畫，已解開的門畫成開啟。 */
   refreshObjects() {
     const s = session.state;
     if (!s || !this.objSprites) return;
-    for (const { obj, img } of this.objSprites.values()) {
+    for (const { obj, img, walker } of this.objSprites.values()) {
       const vis = objectVisible(obj, s);
       img.setVisible(vis);
-      if (vis && obj.lock) {
+      if (vis && obj.lock && !walker) { // 走路角色沒有「開啟」的圖，不換貼圖
         const key = spriteKey(obj.sprite ?? 'unknown', isUnlocked(obj, s));
         if (img.texture.key !== key && this.textures.exists(key)) img.setTexture(key);
       }
@@ -277,19 +307,24 @@ export class MapScene extends Phaser.Scene {
     const before = session.state.location;
     const r = step(map, session.state, dir, session.data);
     session.setState(r.state);
-    this.player.setTexture(heroKey(dir));
     if (!r.moved) {
+      this.setPlayerFrame(dir, 0);
       if (r.event?.type === 'blocked' && r.event.dialogue) this.runDialogue(r.event.dialogue);
       return;
     }
     this.moving = true;
     const loc = r.state.location;
+    // 走路動畫：前半段踏步（左右腳輪流）、後半段站立
+    this.foot = nextFoot(this.foot);
+    this.setPlayerFrame(dir, this.foot);
     this.tweens.add({
       targets: this.player,
       x: loc.x * TILE + TILE / 2,
       y: loc.y * TILE + TILE / 2,
       duration: MOVE_MS,
+      onUpdate: (tw) => this.setPlayerFrame(dir, tw.progress >= STAND_AFTER ? 0 : this.foot),
       onComplete: () => {
+        this.setPlayerFrame(dir, 0);
         this.moving = false;
         this.handleEvent(r.event, before);
       },
@@ -366,8 +401,25 @@ export class MapScene extends Phaser.Scene {
     // M7：殘響真的發動（面前有可互動的對象）才泛舊照片色；沒對象、次數用完時只有提示，不給矛盾的視覺回饋
     if (name === 'echo' && hit) this.signature.echoPulse();
     const extra = { dream: r.dream ?? null, guest: r.guest ?? null, tagFx: r.unlock ? { tag: r.unlock.tag, obj: target } : null };
-    if (r.dialogues.length || r.battle || extra.dream || extra.guest || extra.tagFx) this.runDialogues(r.dialogues, r.battle ?? null, extra);
-    else if (r.message) this.ui.toast(r.message);
+    if (r.dialogues.length || r.battle || extra.dream || extra.guest || extra.tagFx) {
+      // M7：跟 NPC 說話時 NPC 轉向主角，這一串對話（含之後的戰鬥）結束後轉回預設方向
+      const npc = r.dialogues.length ? this.turnNpcToPlayer() : null;
+      const run = this.runDialogues(r.dialogues, r.battle ?? null, extra);
+      if (npc) run.finally(() => this.resetNpcFacing(npc));
+    } else if (r.message) this.ui.toast(r.message);
+  }
+
+  /** 面前那一格如果是有走路圖的 NPC，轉向主角；回傳它的 objSprites 項目（沒有就是 null）。 */
+  turnNpcToPlayer() {
+    const entry = this.objSprites?.get(this.facingObject()?.id);
+    if (!entry?.walker || !entry.img.active) return null;
+    entry.img.setFrame(walkFrameName(faceToward(session.state?.location?.dir), 0));
+    return entry;
+  }
+
+  /** 對話結束：轉回預設方向（地圖已經重建、圖片已銷毀時什麼都不做）。 */
+  resetNpcFacing(entry) {
+    if (entry?.img?.active && this.objSprites?.get(entry.obj.id) === entry) entry.img.setFrame(walkFrameName(NPC_DEFAULT_DIR, 0));
   }
 
   /** 面前那一格的物件（標籤演出的目標；只用來畫，不影響規則）。 */
@@ -402,7 +454,7 @@ export class MapScene extends Phaser.Scene {
         done.push(tween({ targets: ring, x: tx, y: ty, radius: 16, alpha: 0, delay: TEST_MODE ? 0 : i * 160, duration: ms, onDone: () => ring.destroy() }));
       }
     } else if (tag === 'shadow') {
-      const ghost = this.add.image(px, py, this.player.texture.key).setTint(0x000000).setAlpha(0.65).setDepth(9);
+      const ghost = this.add.image(px, py, this.player.texture.key, this.player.frame.name).setOrigin(this.player.originX, this.player.originY).setTint(0x000000).setAlpha(0.65).setDepth(9);
       done.push(tween({ targets: ghost, x: tx, y: ty, alpha: 0.2, duration: ms, ease: 'Sine.easeInOut', onDone: () => ghost.destroy() }));
       const img = obj ? this.objSprites?.get(obj.id)?.img : null;
       if (img) done.push(tween({ targets: img, alpha: 0.3, duration: ms / 3, yoyo: true, repeat: 1, delay: ms / 2 }));

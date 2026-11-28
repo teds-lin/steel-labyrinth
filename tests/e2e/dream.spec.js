@@ -670,6 +670,10 @@ test.describe('M4 鐘塔之夢（客戶端）', () => {
     expect((await page.evaluate(() => window.__SL.hud())).dream).toBe('夢境中');
     expect((await page.evaluate(() => window.__SL.art())).missingTextures).toEqual([]);
     if (touch) await shot(page, testInfo, 'ch3-clocktower');
+    // M7 走路角色：夢裡的人物和物件一樣偏冷，主角不上色
+    const dreamActors = (await page.evaluate(() => window.__SL.map())).actors;
+    expect(dreamActors.npcs.obj_guest_three.tinted).toBe(true);
+    expect(dreamActors.npcs.obj_guest_nine.tinted).toBe(true);
     await g.faceObject('obj_guest_three');
     const t = await u.investigate([0]);
     expect(t.some((x) => x.startsWith('三點：') && /雲端存檔/.test(x))).toBe(true);
@@ -680,6 +684,8 @@ test.describe('M4 鐘塔之夢（客戶端）', () => {
     await u.waitMap('office_ch3');
     expect((await g.st()).location).toEqual(spot);
     expect((await g.st()).dream_return).toBeNull();
+    const realActors = (await page.evaluate(() => window.__SL.map())).actors;
+    expect(Object.values(realActors.npcs).filter((n) => n.tinted)).toEqual([]);
 
     // 再次調查沙發：look（again）之後，引擎問「入夢」，文字取自沙發的 dream.prompt／yes
     await g.faceObject('obj_ch3_sofa');

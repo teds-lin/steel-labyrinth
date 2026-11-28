@@ -12,7 +12,7 @@ import { ChapterEndScene } from './scenes/ChapterEndScene.js';
 import { BattleScene } from './scenes/BattleScene.js';
 import { GameOverScene } from './scenes/GameOverScene.js';
 import { DreamChatScene } from './scenes/DreamChatScene.js';
-import { artReport } from './textures.js';
+import { artReport, walkKey, hasWalker } from './textures.js';
 import { cloud, cloudApiBase } from './cloud-client.js';
 import { loadAnalytics } from './analytics.js';
 import { initAudio, audioDebugInfo } from './audio/index.js';
@@ -130,12 +130,16 @@ if (TEST_MODE) {
       const tex = game.textures;
       const sprites = new Set();
       for (const m of session.data?.maps ?? []) for (const o of m.objects ?? []) if (typeof o.sprite === 'string') sprites.add(o.sprite);
+      const hereMap = (session.data?.maps ?? []).find((m) => m.id === session.state?.location?.map);
+      const here = (hereMap?.objects ?? []).map((o) => o.sprite);
       const fighters = [...(session.data?.characters ?? []), ...(session.data?.enemies ?? [])].map((c) => c.sprite ?? c.id);
       const missingTextures = [
         ...[...sprites, ...fighters].filter((n) => !tex.exists(`spr:${n}`)).map((n) => `spr:${n}`),
         ...fighters.filter((n) => !tex.exists(`bspr:${n}`)).map((n) => `bspr:${n}`),
         ...(session.data?.tiles ?? []).filter((t) => !tex.exists(`tile:${t.id}`)).map((t) => `tile:${t.id}`),
         ...(session.data?.encounters ?? []).filter((e) => e.bg && !tex.exists(`bg:${e.bg}`)).map((e) => `bg:${e.bg}`),
+        // M7 走路角色：主角，以及目前這張地圖上有設定的 NPC（NPC 的走路圖在進地圖時才產生）
+        ...['hero', ...here].filter((n) => hasWalker(n) && !tex.exists(walkKey(n))).map(walkKey),
       ];
       return ro({ ...rep, missingTextures });
     },

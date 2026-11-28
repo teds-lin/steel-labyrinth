@@ -1,6 +1,9 @@
 // 程式產生所有像素貼圖（不下載外部素材）。
-// 地形：依 tiles.json 的 color 畫 24×24 格子＋紋理；物件與主角：12×12 點陣放大 2 倍。
+// 地形：依 tiles.json 的 color 畫 24×24 格子＋紋理；物件：12×12 點陣放大 2 倍；地圖上的人物：24×32 的走路圖（doll.js）。
 import { TILE } from './config.js';
+import { PAL } from './palette.js';
+import { dollPixels, walkFrameName, DOLL_W, DOLL_H, DOLL_DIRS, DOLL_FRAMES } from './doll.js';
+import { DOLL_CAST } from './doll-cast.js';
 
 // ---------- 顏色工具 ----------
 function hexToRgb(hex) {
@@ -528,17 +531,6 @@ function paintTile(ctx, tile) {
 }
 
 // ---------- 點陣圖示（12×12，放大 2 倍） ----------
-const PAL = {
-  k: '#15171c', K: '#2a2e38', h: '#3b2c24', p: '#e2bc98', c: '#3e4c63', C: '#2c3646',
-  o: '#f0a848', O: '#b8692a', w: '#e8e2d4', s: '#a9b6c2', S: '#6f7e8c', m: '#7a5636',
-  M: '#4f3824', b: '#6f8296', y: '#d9c99a', r: '#8a3b2e', v: '#d8ecf6',
-  // M2 起新增
-  g: '#7d8996', G: '#5a6470', l: '#c8d0d8', f: '#a4aeb8', a: '#6a4f7a', A: '#4a3658', d: '#7a2e2a',
-  u: '#4f6f8f', e: '#5f7f4a', q: '#9a7350', x: '#f4f1e8', z: '#ffd870',
-  // M5 起新增：海水、潮沫、燈鏡冷光、彩繪玻璃、鐘銅、閉口者的灰白皮膚、霧鰻、花
-  n: '#3f6066', N: '#22343a', j: '#0c1418', i: '#bfe0e8', t: '#d7cfe0', T: '#7a6aa0',
-  B: '#a08040', F: '#e9efe9', P: '#b8b4ac', U: '#8aa4b0', R: '#c86a7a', Y: '#e8d060',
-};
 
 const ICONS = {
   hero_down: [
@@ -969,6 +961,10 @@ function paintGenericOpen(ctx) {
 export const tileKey = (id) => `tile:${id}`;
 export const spriteKey = (name, open = false) => `spr:${name}${open ? ':open' : ''}`;
 export const heroKey = (dir) => `hero:${dir}`;
+/** M7 走路角色：每個角色一張 72×128 的圖（3 格 × 4 方向），格名見 doll.js 的 walkFrameName。 */
+export const walkKey = (name) => `walk:${name}`;
+/** 有走路圖的角色（地圖上改畫 24×32、腳底對齊格子底部）。 */
+export const hasWalker = (name) => typeof name === 'string' && Object.hasOwn(DOLL_CAST, name);
 /** 戰鬥畫面用的放大立繪（同一張 12×12 點陣，放大到 60 像素以上）。 */
 export const battleSpriteKey = (name) => `bspr:${name}`;
 /** 戰鬥背景。 */
@@ -1293,6 +1289,45 @@ export function artLint() {
   return problems;
 }
 
+/** 畫一張走路圖（72×128：3 格 × 4 方向）。 */
+function paintWalker(scene, name) {
+  const w = DOLL_W * DOLL_FRAMES;
+  const { tex, ctx } = makeCanvas(scene, walkKey(name), w, DOLL_H * DOLL_DIRS.length);
+  const img = ctx.createImageData(w, DOLL_H * DOLL_DIRS.length); // 一次寫入整張（逐點 fillRect 太慢）
+  DOLL_DIRS.forEach((dir, row) => {
+    for (let f = 0; f < DOLL_FRAMES; f++) {
+      const ox = f * DOLL_W;
+      const oy = row * DOLL_H;
+      dollPixels(DOLL_CAST[name], dir, f).forEach((line, y) => line.forEach((c, x) => {
+        if (!c) return;
+        const n = parseInt(c.slice(1), 16);
+        const i = ((oy + y) * w + ox + x) * 4;
+        img.data[i] = n >> 16; img.data[i + 1] = (n >> 8) & 255; img.data[i + 2] = n & 255; img.data[i + 3] = 255;
+      }));
+      tex.add(walkFrameName(dir, f), 0, ox, oy, DOLL_W, DOLL_H);
+    }
+  });
+  ctx.putImageData(img, 0, 0);
+  tex.refresh();
+}
+
+const failedWalkers = new Set(); // 產生失敗過的不再重試（每次進地圖都重畫、重印錯誤沒有意義）
+/** 走路圖還沒產生就產生；回傳這個名稱能不能用走路圖（沒有設定、或產生失敗過的回傳 false）。 */
+export function ensureWalker(scene, name) {
+  if (!hasWalker(name) || failedWalkers.has(name)) return false;
+  if (scene.textures.exists(walkKey(name))) return true;
+  try {
+    paintWalker(scene, name);
+    return true;
+  } catch (err) {
+    // 進地圖時才產生，出錯不能讓整張地圖建到一半：這個 NPC 退回舊的物件圖
+    failedWalkers.add(name);
+    console.error(`走路圖「${name}」產生失敗，改用物件圖`, err);
+    if (scene.textures.exists(walkKey(name))) scene.textures.remove(walkKey(name));
+    return false;
+  }
+}
+
 /** 產生全部貼圖。 */
 export function generateTextures(scene, data) {
   for (const tile of data.tiles ?? []) {
@@ -1331,6 +1366,8 @@ export function generateTextures(scene, data) {
     paintBg(ctx, '__default');
     tex.refresh();
   }
+  // 走路角色：開機只產生主角；NPC 在進入地圖時才產生（ensureWalker，省下低階手機的開機時間）
+  paintWalker(scene, 'hero');
   for (const dir of ['up', 'down', 'left', 'right']) {
     const { tex, ctx } = makeCanvas(scene, heroKey(dir), S, S);
     paintIcon(ctx, ICONS[`hero_${dir}`]);

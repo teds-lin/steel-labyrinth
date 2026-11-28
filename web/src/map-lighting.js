@@ -7,7 +7,7 @@ import { mapSize, tileIdAt } from './core/grid.js';
 
 /** 黑暗層的深度：在地磚、物件、主角之上，在夢境霧（20）之下。 */
 export const DARK_DEPTH = 15;
-const FOG_DEPTH = 12; // 霧在黑暗層下面：暗處的霧被壓暗，燈旁的霧被照亮
+export const FOG_DEPTH = 12; // 霧在黑暗層下面：暗處的霧被壓暗，燈旁的霧被照亮
 const WARM_DEPTH = DARK_DEPTH + 1; // 暖色光（疊加）在黑暗層上面，照出地上的光圈
 /** 黑暗層超出地圖的邊界（世界座標）：地圖比畫面小時，邊緣漸漸沒入背景色，不會硬切。 */
 const MARGIN = TILE * 3;
