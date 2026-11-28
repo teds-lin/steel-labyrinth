@@ -32,25 +32,23 @@ export function portraitPosition(box) {
 }
 
 /**
- * 開機時載入全部頭像（Phaser loader；base＝遊戲資料的目錄，和 portraits.json 同一層）。載入失敗的略過（對話照常、只是沒有頭像），不會讓遊戲卡住。
- * 回傳 Promise，resolve 成功載入的 id 陣列。
+ * 開機時在背景載入全部頭像（base＝遊戲資料的目錄，和 portraits.json 同一層）。
+ * 不用場景的 Phaser loader：BootScene 一結束，loader 會清掉還沒送出的佇列（同時最多 32 個請求），
+ * 頭像一多就會有載不到的。這裡直接用 Image 載入、加進全域貼圖，和場景的生命週期無關。
+ * 載入失敗只是沒有頭像；對話框每一句都會重新檢查貼圖在不在。回傳 Promise，resolve 成功載入的 id 陣列。
  */
-export function loadPortraits(scene, list, { base, timeoutMs = 4000 } = {}) {
+export function loadPortraits(scene, list, { base } = {}) {
+  const textures = scene.sys.game.textures;
   const ids = [...new Set((Array.isArray(list) ? list : []).map((p) => p?.id).filter((id) => typeof id === 'string' && /^[a-z0-9_]+$/.test(id)))]
-    .filter((id) => !scene.textures.exists(portraitKey(id)));
-  if (ids.length === 0) return Promise.resolve([]);
-  return new Promise((resolve) => {
-    let done = false;
-    const finish = () => {
-      if (done) return;
-      done = true;
-      const ok = ids.filter((id) => scene.textures.exists(portraitKey(id)));
-      for (const id of ok) scene.textures.get(portraitKey(id)).setFilter(Phaser.Textures.FilterMode.NEAREST);
-      resolve(ok);
+    .filter((id) => !textures.exists(portraitKey(id)));
+  const root = base ?? new URL('data/', document.baseURI);
+  return Promise.all(ids.map((id) => new Promise((resolve) => {
+    const img = new Image();
+    img.onload = () => {
+      if (!textures.exists(portraitKey(id))) textures.addImage(portraitKey(id), img);
+      resolve(id);
     };
-    for (const id of ids) scene.load.image(portraitKey(id), assetUrl(new URL(`portraits/${id}.png`, base ?? new URL('data/', document.baseURI))));
-    scene.load.once('complete', finish);
-    scene.time.delayedCall(timeoutMs, finish);
-    scene.load.start();
-  });
+    img.onerror = () => resolve(null);
+    img.src = assetUrl(new URL(`portraits/${id}.png`, root));
+  }))).then((r) => r.filter(Boolean));
 }

@@ -75,7 +75,12 @@ describe('同源資源載入點盤點', () => {
   it('沒有其他會載入同源檔案的寫法（new Image、XMLHttpRequest、Phaser Loader、import.meta.url）', () => {
     for (const [file, src] of Object.entries(sources())) {
       const code = stripComments(src);
-      expect(code, file).not.toMatch(/new Image\b|XMLHttpRequest|this\.load\.\w+\(|import\.meta\.url/);
+      // 例外：M7 對話頭像用 Image 載入（不能用場景的 loader，見 ui/portraits.js），網址一律經過 assetUrl（下一題檢查）
+      const allowed = file === 'ui/portraits.js' ? code.replace(/new Image\(\)/g, '') : code;
+      expect(allowed, file).not.toMatch(/new Image\b|XMLHttpRequest|this\.load\.\w+\(|\.load\.image\(|import\.meta\.url/);
     }
+  });
+  it('對話頭像的網址經過 assetUrl', () => {
+    expect(stripComments(sources()['ui/portraits.js'])).toMatch(/img\.src = assetUrl\(/);
   });
 });
