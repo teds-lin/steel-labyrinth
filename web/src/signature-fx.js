@@ -28,10 +28,13 @@ export class SignatureFx {
     this.saturation = 0;
     this.lastPulse = null;
     this.pulses = 0;
+    // 記住鏡頭：場景關閉時 Phaser 會先銷毀鏡頭（cameras.main 變成 undefined），之後才輪到 clear()，
+    // 要用這個參考才移除得掉後製特效（不然全畫布的緩衝區會洩漏）
+    this.cam = scene.cameras.main;
   }
 
   get enabled() {
-    return this.scene.renderer?.type === Phaser.WEBGL && !!this.scene.cameras.main.postFX;
+    return this.scene.renderer?.type === Phaser.WEBGL && !!this.cam?.postFX;
   }
 
   /** 依目前的崩解值更新褪色（數值沒變就不動）。 */
@@ -45,9 +48,8 @@ export class SignatureFx {
       this.collapseFx = null;
       return;
     }
-    if (!this.collapseFx) this.collapseFx = this.scene.cameras.main.postFX.addColorMatrix();
-    this.collapseFx.reset();
-    this.collapseFx.saturate(s);
+    if (!this.collapseFx) this.collapseFx = this.cam.postFX.addColorMatrix();
+    this.collapseFx.saturate(s); // saturate 不疊加時會先 reset（alpha 也回到 1）
   }
 
   /** 殘響發動：畫面短暫泛成舊照片色（太密集時略過）。 */
@@ -58,7 +60,7 @@ export class SignatureFx {
     this.pulses += 1;
     if (!this.enabled || TEST_MODE) return true;
     if (!this.echoFx) {
-      this.echoFx = this.scene.cameras.main.postFX.addColorMatrix();
+      this.echoFx = this.cam.postFX.addColorMatrix();
       this.echoFx.sepia();
     }
     const fx = this.echoFx;
@@ -71,12 +73,19 @@ export class SignatureFx {
         { alpha: ECHO_PULSE.alpha, duration: ECHO_PULSE.holdMs },
         { alpha: 0, duration: ECHO_PULSE.outMs, ease: 'Sine.easeIn' },
       ],
+      // 淡出後移除：即使 alpha 0，後製特效仍然每個畫格做一次全畫布繪製
+      onComplete: () => {
+        if (this.echoFx === fx) {
+          this.remove(fx);
+          this.echoFx = null;
+        }
+      },
     });
     return true;
   }
 
   remove(fx) {
-    try { this.scene.cameras.main.postFX.remove(fx); } catch { /* 鏡頭已經不在 */ }
+    try { this.cam?.postFX?.remove(fx); } catch { /* 移除失敗也不影響遊戲 */ }
   }
 
   clear() {

@@ -11,6 +11,7 @@ import { PromotionFx } from '../ui/promotion-fx.js';
 import { partyStatus } from '../core/stats.js';
 import { isDreamMap } from '../core/dream.js';
 import { playBell } from '../ui/bell.js';
+import { onPixelFontReady } from '../ui/pixel-font.js';
 
 const DIR_KEYS = {
   ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down',
@@ -22,6 +23,9 @@ export class UIScene extends Phaser.Scene {
 
   create() {
     this.buildHud();
+    // 像素字型晚到時，地名換成像素字型後寬度會變：重新排版 HUD（重新 fit 地名、夢境標籤位置）
+    const offFont = onPixelFontReady(() => { if (this.sys.isActive()) this.refreshHud(); });
+    this.events.once('shutdown', offFont);
     this.buildPanel();
     this.dialogue = new DialogueBox(this);
     this.toastText = addText(this, WIDTH / 2, HUD_H + 8, '', {

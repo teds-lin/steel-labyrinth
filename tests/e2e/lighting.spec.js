@@ -73,11 +73,14 @@ test('招牌畫面：崩解高時地圖褪色（介面不受影響）；殘響�
   expect(sig.saturation).toBeLessThan(-0.3);
   const r = await page.evaluate(() => window.__SL.render());
   expect(r.scenes.find((s) => s.key === 'UI').cams[0].fx).toBe(0);
-  // 殘響：按一次觸發一次；馬上再按不會再觸發（光敏性安全：兩次之間至少 1.2 秒）
+  // 殘響：面前沒有可互動的對象時，只有提示，不泛舊照片色（不給和規則矛盾的視覺回饋）。
+  // 兩次之間至少 1.2 秒的節流由 tests/ui/signature-fx.test.js 的 canPulse 檢查。
+  const before = (await g.st()).echo?.charges;
   await g.act('echo');
-  await g.act('echo'); // 兩次按鍵相隔約 60ms（遠小於 1.2 秒）
+  await g.sleep(200);
+  const used = (await g.st()).echo?.charges !== before || (await g.dlg()) !== null; // 殘響有發動：扣次數或播出對話
   const after = (await page.evaluate(() => window.__SL.map())).signature;
-  expect(after.pulses).toBe(1);
+  expect(after.pulses).toBe(used ? 1 : 0);
   if (await g.dlg()) await g.finishDialogue(Array(5).fill(0));
 });
 
@@ -87,4 +90,28 @@ test('崩解 0 時不褪色', async ({ page }) => {
   await page.goto(TEST_URL);
   await loadSlot(g);
   expect((await page.evaluate(() => window.__SL.map())).signature).toMatchObject({ saturation: 0, collapseFx: false });
+});
+
+test('反覆讀檔不會洩漏後製特效（地圖場景關閉時釋放暗角、褪色的緩衝區）', async ({ page }) => {
+  await seedSaves(page, { 1: makeSave({ location: { map: 'street', x: 6, y: 3, dir: 'down' }, collapse: 80, flags: { 'enter:attic': true, 'enter:hallway': true, 'enter:street': true } }) });
+  const g = game(page);
+  await page.goto(TEST_URL);
+  const wrappers = () => page.evaluate(async () => {
+    const { game: phaser } = await window.__slImport('./src/main.js');
+    return phaser.renderer.glTextureWrappers.length;
+  });
+  const cycle = async () => {
+    await loadSlot(g);
+    await g.key('Escape');
+    await g.waitScene('Menu');
+    await g.pickMenu('回標題');
+    if ((await g.scene()) !== 'Title') await g.pickMenu('回標題');
+    await g.waitScene('Title');
+    await g.sleep(300);
+  };
+  await cycle();
+  const base = await wrappers();
+  for (let i = 0; i < 3; i++) await cycle();
+  // 每次進地圖會建 2 個全畫布的後製緩衝區（暗角＋褪色）：沒釋放的話 3 次後至少多 6 個
+  expect(await wrappers()).toBeLessThanOrEqual(base + 2);
 });

@@ -131,19 +131,24 @@ test('像素字遇到沒收錄的字（例如玩家自取的名字）整段改�
 });
 
 test('像素字型晚到（超過 BootScene 的 2.5 秒）：標題先用一般字型，字型載入後自動換回像素字型', async ({ page }) => {
+  // 字型請求先扣住，由測試確認標題用的是一般字型之後才放行（不靠猜延遲多久：開了 route 之後資料載入也會變慢）
+  let release;
+  const held = new Promise((r) => { release = r; });
   await page.route(/fonts\/sl-pixel\.woff2/, async (route) => {
-    await new Promise((r) => setTimeout(r, 4000));
+    await held;
     await route.continue();
   });
   const g = game(page);
-  await page.goto(TEST_URL);
-  await g.waitScene('Title', 15_000);
+  await page.goto(TEST_URL, { waitUntil: 'commit' }); // 字型被扣住時 load 事件不會觸發
+  await g.waitScene('Title', 20_000);
   const fam = () => page.evaluate(async () => {
     const { game: phaser } = await window.__slImport('./src/main.js');
     const logo = phaser.scene.getScene('Title').children.list.find((o) => o.type === 'Text' && o.text === '鋼鐵迷都');
     return logo ? logo.style.fontFamily : null;
   });
+  expect(await page.evaluate(async () => (await window.__slImport('./src/ui/pixel-font.js')).pixelFontReady())).toBe(false);
   expect(await fam()).not.toMatch(/SL Pixel/);
-  await page.waitForFunction(() => document.fonts.check('18px "SL Pixel"', '鋼鐵迷都') && [...document.fonts].some((f) => f.family.replace(/"/g, '') === 'SL Pixel' && f.status === 'loaded'), null, { timeout: 10_000 });
+  release();
+  await page.waitForFunction(() => [...document.fonts].some((f) => f.family.replace(/"/g, '') === 'SL Pixel' && f.status === 'loaded'), null, { timeout: 20_000 });
   await expect.poll(fam, { timeout: 3_000 }).toMatch(/^"SL Pixel"/);
 });

@@ -349,7 +349,6 @@ export class MapScene extends Phaser.Scene {
       return;
     }
     if (!this.canAct()) return;
-    if (name === 'echo') this.signature.echoPulse(); // M7：殘響發動時畫面短暫泛成舊照片色
     const fn = name === 'echo' ? echoFacing : investigateFacing;
     let r;
     try {
@@ -364,6 +363,8 @@ export class MapScene extends Phaser.Scene {
     // 觸發原因交給探索音效判斷（audio/events.js）：面前有可互動的對象（hit）才響調查／殘響音
     const hit = r.dialogues.length > 0 || !!r.battle || !!r.dream || !!r.guest || !!r.unlock;
     session.setState(r.state, { cause: name === 'echo' ? 'echo' : 'investigate', hit });
+    // M7：殘響真的發動（面前有可互動的對象）才泛舊照片色；沒對象、次數用完時只有提示，不給矛盾的視覺回饋
+    if (name === 'echo' && hit) this.signature.echoPulse();
     const extra = { dream: r.dream ?? null, guest: r.guest ?? null, tagFx: r.unlock ? { tag: r.unlock.tag, obj: target } : null };
     if (r.dialogues.length || r.battle || extra.dream || extra.guest || extra.tagFx) this.runDialogues(r.dialogues, r.battle ?? null, extra);
     else if (r.message) this.ui.toast(r.message);

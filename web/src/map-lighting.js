@@ -49,6 +49,7 @@ export class MapLighting {
     this.rt = null;
     this.brush = null;
     this.brushes = [];
+    this.holes = [];
     this.fogs = [];
     this.lights = [];
     this.warm = [];
@@ -120,6 +121,9 @@ export class MapLighting {
     if (this.webgl && cam.postFX) {
       const v = vignetteParams(cam, scene.renderer.width, scene.renderer.height);
       this.vignette = cam.postFX.addVignette(v.x, v.y, v.radius, v.strength);
+      // 記住鏡頭：場景關閉時 Phaser 會先銷毀鏡頭（cameras.main 變成 undefined），之後才輪到 clear()，
+      // 要用這個參考才移除得掉；沒移除的後製特效會留著全畫布的緩衝區（GPU 記憶體洩漏）
+      this.vignetteCam = cam;
     }
 
     this.drawn = null;
@@ -203,8 +207,9 @@ export class MapLighting {
     this.lights = [];
     this.holes = [];
     if (this.vignette) {
-      try { this.scene.cameras.main.postFX.remove(this.vignette); } catch { /* 鏡頭已經不在 */ }
+      try { this.vignetteCam?.postFX?.remove(this.vignette); } catch { /* 移除失敗也不影響遊戲 */ }
       this.vignette = null;
+      this.vignetteCam = null;
     }
     this.preset = null;
   }
