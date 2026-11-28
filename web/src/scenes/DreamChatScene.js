@@ -287,15 +287,19 @@ export class DreamChatScene extends Phaser.Scene {
     return new Promise((res) => {
       this.stopTyping();
       this.typingDone = res;
-      this.typing = this.time.addEvent({
+      const timer = this.time.addEvent({
         delay: CHAR_MS, loop: true,
         callback: () => {
+          // Phaser 的 loop 計時器在掉幀時一幀補觸發多次，在回呼裡 remove() 之後下一幀仍會多觸發一次
+          // （見 DialogueBox）：不是目前這支計時器就不理會，免得停掉下一則訊息的計時器。
+          if (this.typing !== timer) return;
           n += 1;
           body.textContent = chars.slice(0, n).join('');
           this.scrollLog();
           if (n >= chars.length) this.stopTyping();
         },
       });
+      this.typing = timer;
     });
   }
 
