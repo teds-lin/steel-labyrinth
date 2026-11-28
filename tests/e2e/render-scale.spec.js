@@ -129,3 +129,21 @@ test('像素字遇到沒收錄的字（例如玩家自取的名字）整段改�
   expect(r.b.filter).toBe(1);
   expect(r.c.fam).not.toMatch(/SL Pixel/);
 });
+
+test('像素字型晚到（超過 BootScene 的 2.5 秒）：標題先用一般字型，字型載入後自動換回像素字型', async ({ page }) => {
+  await page.route(/fonts\/sl-pixel\.woff2/, async (route) => {
+    await new Promise((r) => setTimeout(r, 4000));
+    await route.continue();
+  });
+  const g = game(page);
+  await page.goto(TEST_URL);
+  await g.waitScene('Title', 15_000);
+  const fam = () => page.evaluate(async () => {
+    const { game: phaser } = await window.__slImport('./src/main.js');
+    const logo = phaser.scene.getScene('Title').children.list.find((o) => o.type === 'Text' && o.text === '鋼鐵迷都');
+    return logo ? logo.style.fontFamily : null;
+  });
+  expect(await fam()).not.toMatch(/SL Pixel/);
+  await page.waitForFunction(() => document.fonts.check('18px "SL Pixel"', '鋼鐵迷都') && [...document.fonts].some((f) => f.family.replace(/"/g, '') === 'SL Pixel' && f.status === 'loaded'), null, { timeout: 10_000 });
+  await expect.poll(fam, { timeout: 3_000 }).toMatch(/^"SL Pixel"/);
+});

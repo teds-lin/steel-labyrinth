@@ -85,6 +85,12 @@ let pixelFontPromise = null;
 let pixelFontLoaded = false;
 /** 像素字型是否已經載入完成（還沒好或載入失敗時，像素文字改用一般字型，不要把系統字二值化成斷筆）。 */
 export const pixelFontReady = () => pixelFontLoaded;
+/** 字型載入完成時要通知的對象（addPixelText 建立的文字；字型晚到時讓它們換回像素字型）。 */
+const readyListeners = new Set();
+export function onPixelFontReady(fn) {
+  readyListeners.add(fn);
+  return () => readyListeners.delete(fn);
+}
 export function loadPixelFont(timeoutMs = 2500) {
   if (!pixelFontPromise) {
     pixelFontPromise = (async () => {
@@ -94,6 +100,8 @@ export function loadPixelFont(timeoutMs = 2500) {
         document.fonts.add(face);
         await face.load();
         pixelFontLoaded = true;
+        for (const fn of [...readyListeners]) { try { fn(); } catch { /* 個別文字失敗不影響其他 */ } }
+        readyListeners.clear();
         return true;
       } catch {
         return false;

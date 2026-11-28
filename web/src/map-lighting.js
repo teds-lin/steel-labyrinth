@@ -77,7 +77,9 @@ export class MapLighting {
         if (src) this.lights.push({ x: x * TILE + TILE / 2, y: y * TILE + TILE / 3, ...src, kind, phase: (x * 7 + y * 13) % 10 });
       }
     }
-    this.lights = clusterLights(this.lights); // 一整排燈罩、彩繪玻璃合併成一盞，暖色光才不會疊到過曝
+    // 黑暗層每盞光源各挖一個洞（一整排窗戶每扇都亮）；暖色光才合併（一整排燈罩、彩繪玻璃疊加的暖色光會過曝）
+    this.holes = this.lights;
+    this.lights = clusterLights(this.lights);
 
     // 霧：兩層不同速度的平鋪霧（在黑暗層下面）
     if (this.preset.fog > 0) {
@@ -95,7 +97,7 @@ export class MapLighting {
     try { this.rt.texture.setFilter(Phaser.Textures.FilterMode.LINEAR); } catch { /* Canvas 模式不需要 */ }
     // 每個光源一支筆刷（位置、大小固定），提燈一支（跟著主角）：整批交給 rt.erase([...])，只做一輪繪製，
     // 而且 erase() 在 WebGL 與 Canvas 下都會用擦除模式（beginDraw／batchDraw 在 Canvas 下不會擦除）
-    this.brushes = this.lights.map((l) => scene.make.image({ key: LIGHT_KEY, add: false })
+    this.brushes = this.holes.map((l) => scene.make.image({ key: LIGHT_KEY, add: false })
       .setPosition(l.x + MARGIN, l.y + MARGIN).setDisplaySize(l.r * 2, l.r * 2));
     this.brush = this.preset.lantern
       ? scene.make.image({ key: LIGHT_KEY, add: false }).setDisplaySize(this.preset.lanternR * 2, this.preset.lanternR * 2).setAlpha(0.9)
@@ -199,6 +201,7 @@ export class MapLighting {
     this.edges?.destroy();
     this.edges = null;
     this.lights = [];
+    this.holes = [];
     if (this.vignette) {
       try { this.scene.cameras.main.postFX.remove(this.vignette); } catch { /* 鏡頭已經不在 */ }
       this.vignette = null;
@@ -210,7 +213,7 @@ export class MapLighting {
   info() {
     if (!this.preset) return null;
     return {
-      map: this.mapId, dark: this.preset.dark, lights: this.lights.length, lantern: this.preset.lantern,
+      map: this.mapId, dark: this.preset.dark, lights: this.lights.length, holes: this.holes.length, lantern: this.preset.lantern,
       fog: this.fogs.length, vignette: !!this.vignette, depth: DARK_DEPTH, redraws: this.redraws ?? 0,
     };
   }

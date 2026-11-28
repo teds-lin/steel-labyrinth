@@ -2,6 +2,7 @@
 // 劇情流程（對話 → pending 的 battle／goto → 戰鬥 → on_win 對話 → …）都在這裡依序 await。
 import { TILE, MAP_ZOOM, MAP_VIEW, RENDER_SCALE, COLORS, TEST_MODE, battleSeed } from '../config.js';
 import { MapLighting } from '../map-lighting.js';
+import { SignatureFx } from '../signature-fx.js';
 import { session } from '../session.js';
 import { step, enterMap, mapSize, tileIdAt, objectVisible, isUnlocked, fleeBackLocation } from '../core/grid.js';
 import { takePending } from '../core/effects.js';
@@ -50,12 +51,17 @@ export class MapScene extends Phaser.Scene {
     this.fogLayer = this.add.container(0, 0).setDepth(20); // 夢境的霧
     this.lighting = new MapLighting(this); // M7：現實地圖的黑暗、光源、提燈、霧
     this.events.once('shutdown', () => this.lighting.clear());
+    this.signature = new SignatureFx(this); // M7：崩解越高越褪色、殘響的舊照片色
+    this.events.once('shutdown', () => this.signature.clear());
     this.buildMap();
 
     if (!this.scene.isActive('UI')) this.scene.launch('UI');
     this.scene.bringToTop('UI');
 
-    const onState = () => this.refreshObjects();
+    const onState = () => {
+      this.refreshObjects();
+      this.signature.setCollapse(session.state?.collapse);
+    };
     session.events.on('state', onState);
     this.events.once('shutdown', () => {
       session.events.off('state', onState);
@@ -96,6 +102,7 @@ export class MapScene extends Phaser.Scene {
       glows: this.glowCount ?? 0, map: this.currentMapId ?? null,
       dream: this.dreamView ?? null, // 夢境視覺：{ fog, clock, tinted }；現實地圖為 null
       lighting: this.lighting?.info() ?? null, // M7 光影：{ map, dark, lights, lantern, fog, vignette, depth }；夢境地圖為 null
+      signature: this.signature?.info() ?? null, // M7 招牌畫面：{ saturation（崩解褪色）, collapseFx, pulses（殘響觸發次數） }
       tagFx: this.tagFxView ?? null, // 最近一次探索標籤（借聲、換影…）解鎖的演出：{ tag, label, target, toast }
     };
   }
@@ -154,6 +161,7 @@ export class MapScene extends Phaser.Scene {
     this.refreshObjects();
     this.applyDreamLook(map, width * TILE, height * TILE);
     this.lighting.build(map);
+    this.signature?.setCollapse(session.state?.collapse);
 
     // 鏡頭：地圖比畫面小時置中，否則跟隨主角
     const cam = this.cameras.main;
@@ -341,6 +349,7 @@ export class MapScene extends Phaser.Scene {
       return;
     }
     if (!this.canAct()) return;
+    if (name === 'echo') this.signature.echoPulse(); // M7：殘響發動時畫面短暫泛成舊照片色
     const fn = name === 'echo' ? echoFacing : investigateFacing;
     let r;
     try {

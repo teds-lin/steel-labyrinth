@@ -1,7 +1,7 @@
 // 共用介面元件：文字、按鈕、可用鍵盤操作的按鈕清單。
 // 所有字串一律經 Phaser Text 的 setText 顯示（不經過 HTML）。
 import { FONT, COLORS, TEXT_RESOLUTION, RENDER_SCALE } from '../config.js';
-import { PIXEL_FONT, pixelSize, crispen, hexRgb, pixelCovers, pixelFontReady } from './pixel-font.js';
+import { PIXEL_FONT, pixelSize, crispen, hexRgb, pixelCovers, pixelFontReady, onPixelFontReady } from './pixel-font.js';
 import { graphemes } from '../core/name.js';
 import { audio } from '../audio/index.js';
 
@@ -131,6 +131,11 @@ export function addPixelText(scene, x, y, str, { n = 3, color = COLORS.text, out
   };
   t.getPixelN = () => cell;
   if (!chooseFamily()) post(); // 建立時 Phaser 已經用像素字型畫過一次：有缺字就換字型重畫，否則做後處理
+  // 字型還沒載入（BootScene 等了 2.5 秒仍沒好）：載入完成時重新判斷，換回像素字型
+  if (!pixelFontReady()) {
+    const off = onPixelFontReady(() => { if (t.active) t.updateText(); });
+    t.once('destroy', off);
+  }
   return t;
 }
 

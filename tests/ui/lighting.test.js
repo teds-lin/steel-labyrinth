@@ -8,9 +8,11 @@ const MAPS = fileURLToPath(new URL('../../web/data/maps/', import.meta.url));
 const maps = readdirSync(MAPS).filter((f) => f.endsWith('.json')).map((f) => JSON.parse(readFileSync(join(MAPS, f), 'utf8')));
 
 let L;
+let grid;
 beforeAll(async () => {
   globalThis.window ??= { location: { search: '', hostname: 'localhost' }, devicePixelRatio: 1 };
   L = await import('../../web/src/lighting.js');
+  grid = await import('../../web/src/core/grid.js');
 });
 
 describe('lightingFor', () => {
@@ -75,11 +77,14 @@ describe('clusterLights：相鄰的同種光源合併成一盞（不然疊加的
     for (const m of maps) {
       if (L.isDreamLike(m)) continue;
       const raw = [];
-      const rows = m.tiles;
-      rows.forEach((row, y) => [...row].forEach((ch, x) => {
-        const src = L.lightSource(m.legend?.[ch]);
-        if (src) raw.push({ ...src, kind: m.legend[ch], x: x * 24 + 12, y: y * 24 + 8 });
-      }));
+      const { width, height } = grid.mapSize(m); // 和執行期一樣用 mapSize／tileIdAt 讀地圖
+      for (let y = 0; y < height; y++) {
+        for (let x = 0; x < width; x++) {
+          const kind = grid.tileIdAt(m, x, y);
+          const src = L.lightSource(kind);
+          if (src) raw.push({ ...src, kind, x: x * 24 + 12, y: y * 24 + 8 });
+        }
+      }
       const lights = L.clusterLights(raw);
       for (const a of lights) {
         const near = lights.filter((b) => b !== a && b.kind === a.kind && Math.hypot(a.x - b.x, a.y - b.y) < 36);

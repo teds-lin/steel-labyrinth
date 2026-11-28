@@ -21,7 +21,8 @@ test('雨夜街道：黑暗層、路燈與窗戶光源、提燈、霧、四周�
   const lit = (await page.evaluate(() => window.__SL.map())).lighting;
   expect(lit).toMatchObject({ map: 'street', lantern: true, vignette: true, fog: 2 });
   expect(lit.dark).toBeGreaterThan(0.5);
-  expect(lit.lights).toBeGreaterThanOrEqual(4); // 兩盞路燈＋窗戶
+  expect(lit.lights).toBeGreaterThanOrEqual(4); // 兩盞路燈＋窗戶（暖色光合併後）
+  expect(lit.holes).toBeGreaterThanOrEqual(lit.lights); // 黑暗層每盞光源各挖一個洞
   const r = await page.evaluate(() => window.__SL.render());
   const cam = (k) => r.scenes.find((s) => s.key === k).cams[0];
   expect(cam('Map').fx).toBeGreaterThan(0);
@@ -60,4 +61,30 @@ test('夢境地圖不套光影（沿用夢境效果），地圖鏡頭也沒有�
   expect(m.lighting).toBeNull();
   const r = await page.evaluate(() => window.__SL.render());
   expect(r.scenes.find((s) => s.key === 'Map').cams[0].fx).toBe(0);
+});
+
+test('招牌畫面：崩解高時地圖褪色（介面不受影響）；殘響發動有舊照片色，連按不會連續觸發', async ({ page }) => {
+  await seedSaves(page, { 1: makeSave({ location: { map: 'street', x: 6, y: 3, dir: 'down' }, collapse: 80, flags: { 'enter:attic': true, 'enter:hallway': true, 'enter:street': true } }) });
+  const g = game(page);
+  await page.goto(TEST_URL);
+  await loadSlot(g);
+  const sig = (await page.evaluate(() => window.__SL.map())).signature;
+  expect(sig.collapseFx).toBe(true);
+  expect(sig.saturation).toBeLessThan(-0.3);
+  const r = await page.evaluate(() => window.__SL.render());
+  expect(r.scenes.find((s) => s.key === 'UI').cams[0].fx).toBe(0);
+  // 殘響：按一次觸發一次；馬上再按不會再觸發（光敏性安全：兩次之間至少 1.2 秒）
+  await g.act('echo');
+  await g.act('echo'); // 兩次按鍵相隔約 60ms（遠小於 1.2 秒）
+  const after = (await page.evaluate(() => window.__SL.map())).signature;
+  expect(after.pulses).toBe(1);
+  if (await g.dlg()) await g.finishDialogue(Array(5).fill(0));
+});
+
+test('崩解 0 時不褪色', async ({ page }) => {
+  await seedSaves(page, { 1: makeSave({ location: { map: 'street', x: 6, y: 3, dir: 'down' }, collapse: 0, flags: { 'enter:attic': true, 'enter:hallway': true, 'enter:street': true } }) });
+  const g = game(page);
+  await page.goto(TEST_URL);
+  await loadSlot(g);
+  expect((await page.evaluate(() => window.__SL.map())).signature).toMatchObject({ saturation: 0, collapseFx: false });
 });
