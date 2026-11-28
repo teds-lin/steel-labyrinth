@@ -75,25 +75,32 @@ test('正常模式（打字機開啟）只用 tap 全程通關：新遊戲 → �
   await g.waitDialogue();
 
   // 打字中點對話框：快轉而非跳句。
-  // 點之前先確認這句還在打字、而且至少還剩 10 個字（不然點擊送到時剛好打完，就變成「下一句」，測的不是快轉）；
-  // 這句已經快打完就換下一句再試。
+  // 檢查期間把對話場景的時鐘放慢 10 倍（每字約 280ms），點擊一定落在打字途中，不受機器快慢影響；點擊本身仍是真的觸控。
+  const setTimeScale = (k) => page.evaluate(async (v) => {
+    const { game: phaser } = await window.__slImport('./src/main.js');
+    phaser.scene.getScene('UI').time.timeScale = v;
+  }, k);
   const typingState = () => page.evaluate(async () => {
     const { game: phaser } = await window.__slImport('./src/main.js');
     const box = phaser.scene.getScene('UI')?.dialogue;
     return box ? { text: window.__SL.dialogue()?.text ?? null, typing: !!box.typing, left: (box.chars?.length ?? 0) - (box.shown ?? 0) } : null;
   });
+  await setTimeScale(0.1);
   let checked = false;
   for (let i = 0; i < 8 && !checked && (await g.dlg()); i++) {
     const before = await typingState();
-    if (before?.typing && before.left >= 10) {
+    if (before?.typing && before.left >= 3) {
       await g.tap(180, 560);
-      expect((await g.dlg()).text).toBe(before.text);
+      const after = await typingState();
+      expect(after.text).toBe(before.text);
+      expect(after.typing).toBe(false); // 快轉：整句已經顯示
       checked = true;
     } else {
       await g.tap(180, 560);
       await sleep(150);
     }
   }
+  await setTimeScale(1);
   expect(checked, '找不到還在打字的句子可以測快轉').toBe(true);
   await g.finishDialogue();
 

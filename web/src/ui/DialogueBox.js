@@ -146,15 +146,20 @@ export class DialogueBox {
       this.next.setVisible(false);
       this.typeTimer?.remove();
       const tick = createTypingTicker(); // 對話送字音：每 3 個字響一次，空白與標點不響（M6）
-      this.typeTimer = this.scene.time.addEvent({
+      const timer = this.scene.time.addEvent({
         delay: CHAR_MS, loop: true,
         callback: () => {
+          // Phaser 的 loop 計時器在掉幀時一幀補觸發多次；若在回呼裡 remove()，下一幀仍會多觸發一次
+          // （Clock 補觸發迴圈結束後把 hasDispatched 設回 false）。已經打完、換了下一句或對話已關閉就不理會，
+          // 不然會把快轉後的整句截回打到一半，或在對話關閉後讀到 runner 為 null。
+          if (!this.typing || this.typeTimer !== timer) return;
           this.shown += 1;
           if (tick(this.chars[this.shown - 1])) audio.sfx('text_tick');
           this.text.setText(this.chars.slice(0, this.shown).join(''));
           if (this.shown >= this.chars.length) this.finishTyping();
         },
       });
+      this.typeTimer = timer;
     }
   }
 
@@ -162,7 +167,9 @@ export class DialogueBox {
     this.typeTimer?.remove();
     this.typeTimer = null;
     this.typing = false;
+    this.shown = this.chars.length;
     this.text.setText(this.chars.join(''));
+    if (!this.runner) return; // 對話已經關閉（例如掉幀時計時器多觸發一次）
     const node = this.runner.current();
     if (node.choices) {
       this.next.setVisible(false);

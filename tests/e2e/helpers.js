@@ -29,7 +29,7 @@ export const test = base.extend({
     page.on('console', (m) => {
       if (m.type() === 'error' && !/GL Driver Message/.test(m.text())) errors.push(`[console.error] ${m.text()}`);
     });
-    page.on('pageerror', (e) => errors.push(`[pageerror] ${e.message}`));
+    page.on('pageerror', (e) => errors.push(`[pageerror] ${e.message}${e.stack ? `\n${e.stack.split('\n').slice(1, 6).join('\n')}` : ''}`));
     await use(page);
     expect(errors, '測試過程中不應有 console error 或 pageerror').toEqual([]);
   },
