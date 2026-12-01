@@ -1,0 +1,68 @@
+{
+  "id": "herb_lane",
+  "name": "上城・苦艾街",
+  "amb": "amb_wind",
+  "tiles": [
+    "FFFFFFFFFFFFFFFFFF",
+    "FFFFF+FFFFFFFFFFFF",
+    "..................",
+    "....g.......g.....",
+    "..................",
+    "..................",
+    "..................",
+    "..................",
+    "....g.......g.....",
+    "..................",
+    "..................",
+    "WWWWWWWWWWWWWWWWWW"
+  ],
+  "legend": {
+    "F": "facade",
+    "+": "front_door",
+    ".": "cobblestone",
+    "g": "gas_lamp",
+    "W": "warehouse_wall"
+  },
+  "spawns": [
+    {
+      "id": "tram",
+      "x": 1,
+      "y": 6,
+      "dir": "right"
+    },
+    {
+      "id": "shop",
+      "x": 5,
+      "y": 2,
+      "dir": "down"
+    }
+  ],
+  "exits": [
+    {
+      "x": 5,
+      "y": 1,
+      "to": "apothecary",
+      "spawn": "door"
+    }
+  ],
+  "triggers": [],
+  "objects": [
+    {
+      "id": "obj_p2c3_neighbor",
+      "x": 10,
+      "y": 5,
+      "sprite": "neighbor",
+      "solid": true,
+      "look": "dlg_p2c3_neighbor"
+    },
+    {
+      "id": "obj_p2c3_washed_door",
+      "x": 6,
+      "y": 2,
+      "sprite": "washed_door",
+      "solid": true,
+      "look": "dlg_p2c3_door_look",
+      "echo": "dlg_p2c3_door_echo"
+    }
+  ]
+}

@@ -1,0 +1,498 @@
+{
+  "id": "apothecary_cellar",
+  "name": "溫特藥材行・地窖",
+  "amb": "amb_sewer",
+  "tiles": [
+    "##############",
+    "#xx......xx.P#",
+    "#............#",
+    "#............#",
+    "#xx..........#",
+    "#............#",
+    "#........xx..#",
+    "#............#",
+    "#............#",
+    "#............#",
+    "#u...........+",
+    "##############"
+  ],
+  "legend": {
+    "#": "wall",
+    ".": "stone_floor",
+    "x": "crate",
+    "P": "medicine_cabinet",
+    "u": "stairs_up",
+    "+": "front_door"
+  },
+  "spawns": [
+    {
+      "id": "stairs",
+      "x": 1,
+      "y": 9,
+      "dir": "right"
+    }
+  ],
+  "exits": [],
+  "triggers": [
+    {
+      "id": "trg_p2c3_cellar1_1",
+      "x": 4,
+      "y": 1,
+      "dialogue": "dlg_p2c3_cellar_1",
+      "if": {
+        "not_flag": "p2c3_cellar_1_won"
+      }
+    },
+    {
+      "id": "trg_p2c3_cellar1_2",
+      "x": 4,
+      "y": 2,
+      "dialogue": "dlg_p2c3_cellar_1",
+      "if": {
+        "not_flag": "p2c3_cellar_1_won"
+      }
+    },
+    {
+      "id": "trg_p2c3_cellar1_3",
+      "x": 4,
+      "y": 3,
+      "dialogue": "dlg_p2c3_cellar_1",
+      "if": {
+        "not_flag": "p2c3_cellar_1_won"
+      }
+    },
+    {
+      "id": "trg_p2c3_cellar1_4",
+      "x": 4,
+      "y": 4,
+      "dialogue": "dlg_p2c3_cellar_1",
+      "if": {
+        "not_flag": "p2c3_cellar_1_won"
+      }
+    },
+    {
+      "id": "trg_p2c3_cellar1_5",
+      "x": 4,
+      "y": 5,
+      "dialogue": "dlg_p2c3_cellar_1",
+      "if": {
+        "not_flag": "p2c3_cellar_1_won"
+      }
+    },
+    {
+      "id": "trg_p2c3_cellar1_6",
+      "x": 4,
+      "y": 6,
+      "dialogue": "dlg_p2c3_cellar_1",
+      "if": {
+        "not_flag": "p2c3_cellar_1_won"
+      }
+    },
+    {
+      "id": "trg_p2c3_cellar1_7",
+      "x": 4,
+      "y": 7,
+      "dialogue": "dlg_p2c3_cellar_1",
+      "if": {
+        "not_flag": "p2c3_cellar_1_won"
+      }
+    },
+    {
+      "id": "trg_p2c3_cellar1_8",
+      "x": 4,
+      "y": 8,
+      "dialogue": "dlg_p2c3_cellar_1",
+      "if": {
+        "not_flag": "p2c3_cellar_1_won"
+      }
+    },
+    {
+      "id": "trg_p2c3_cellar1_9",
+      "x": 4,
+      "y": 9,
+      "dialogue": "dlg_p2c3_cellar_1",
+      "if": {
+        "not_flag": "p2c3_cellar_1_won"
+      }
+    },
+    {
+      "id": "trg_p2c3_cellar1_10",
+      "x": 4,
+      "y": 10,
+      "dialogue": "dlg_p2c3_cellar_1",
+      "if": {
+        "not_flag": "p2c3_cellar_1_won"
+      }
+    },
+    {
+      "id": "trg_p2c3_cellar2_1",
+      "x": 7,
+      "y": 1,
+      "dialogue": "dlg_p2c3_cellar_2",
+      "if": {
+        "all": [
+          {
+            "flag": "p2c3_cellar_1_won"
+          },
+          {
+            "not_flag": "p2c3_cellar_2_won"
+          }
+        ]
+      }
+    },
+    {
+      "id": "trg_p2c3_cellar2_2",
+      "x": 7,
+      "y": 2,
+      "dialogue": "dlg_p2c3_cellar_2",
+      "if": {
+        "all": [
+          {
+            "flag": "p2c3_cellar_1_won"
+          },
+          {
+            "not_flag": "p2c3_cellar_2_won"
+          }
+        ]
+      }
+    },
+    {
+      "id": "trg_p2c3_cellar2_3",
+      "x": 7,
+      "y": 3,
+      "dialogue": "dlg_p2c3_cellar_2",
+      "if": {
+        "all": [
+          {
+            "flag": "p2c3_cellar_1_won"
+          },
+          {
+            "not_flag": "p2c3_cellar_2_won"
+          }
+        ]
+      }
+    },
+    {
+      "id": "trg_p2c3_cellar2_4",
+      "x": 7,
+      "y": 4,
+      "dialogue": "dlg_p2c3_cellar_2",
+      "if": {
+        "all": [
+          {
+            "flag": "p2c3_cellar_1_won"
+          },
+          {
+            "not_flag": "p2c3_cellar_2_won"
+          }
+        ]
+      }
+    },
+    {
+      "id": "trg_p2c3_cellar2_5",
+      "x": 7,
+      "y": 5,
+      "dialogue": "dlg_p2c3_cellar_2",
+      "if": {
+        "all": [
+          {
+            "flag": "p2c3_cellar_1_won"
+          },
+          {
+            "not_flag": "p2c3_cellar_2_won"
+          }
+        ]
+      }
+    },
+    {
+      "id": "trg_p2c3_cellar2_6",
+      "x": 7,
+      "y": 6,
+      "dialogue": "dlg_p2c3_cellar_2",
+      "if": {
+        "all": [
+          {
+            "flag": "p2c3_cellar_1_won"
+          },
+          {
+            "not_flag": "p2c3_cellar_2_won"
+          }
+        ]
+      }
+    },
+    {
+      "id": "trg_p2c3_cellar2_7",
+      "x": 7,
+      "y": 7,
+      "dialogue": "dlg_p2c3_cellar_2",
+      "if": {
+        "all": [
+          {
+            "flag": "p2c3_cellar_1_won"
+          },
+          {
+            "not_flag": "p2c3_cellar_2_won"
+          }
+        ]
+      }
+    },
+    {
+      "id": "trg_p2c3_cellar2_8",
+      "x": 7,
+      "y": 8,
+      "dialogue": "dlg_p2c3_cellar_2",
+      "if": {
+        "all": [
+          {
+            "flag": "p2c3_cellar_1_won"
+          },
+          {
+            "not_flag": "p2c3_cellar_2_won"
+          }
+        ]
+      }
+    },
+    {
+      "id": "trg_p2c3_cellar2_9",
+      "x": 7,
+      "y": 9,
+      "dialogue": "dlg_p2c3_cellar_2",
+      "if": {
+        "all": [
+          {
+            "flag": "p2c3_cellar_1_won"
+          },
+          {
+            "not_flag": "p2c3_cellar_2_won"
+          }
+        ]
+      }
+    },
+    {
+      "id": "trg_p2c3_cellar2_10",
+      "x": 7,
+      "y": 10,
+      "dialogue": "dlg_p2c3_cellar_2",
+      "if": {
+        "all": [
+          {
+            "flag": "p2c3_cellar_1_won"
+          },
+          {
+            "not_flag": "p2c3_cellar_2_won"
+          }
+        ]
+      }
+    },
+    {
+      "id": "trg_p2c3_boss_3",
+      "x": 3,
+      "y": 4,
+      "dialogue": "dlg_p2c3_boss_start",
+      "if": {
+        "all": [
+          {
+            "flag": "p2c3_clue_ledger"
+          },
+          {
+            "not_flag": "p2c3_boss_done"
+          }
+        ]
+      }
+    },
+    {
+      "id": "trg_p2c3_boss_4",
+      "x": 4,
+      "y": 4,
+      "dialogue": "dlg_p2c3_boss_start",
+      "if": {
+        "all": [
+          {
+            "flag": "p2c3_clue_ledger"
+          },
+          {
+            "not_flag": "p2c3_boss_done"
+          }
+        ]
+      }
+    },
+    {
+      "id": "trg_p2c3_boss_5",
+      "x": 5,
+      "y": 4,
+      "dialogue": "dlg_p2c3_boss_start",
+      "if": {
+        "all": [
+          {
+            "flag": "p2c3_clue_ledger"
+          },
+          {
+            "not_flag": "p2c3_boss_done"
+          }
+        ]
+      }
+    },
+    {
+      "id": "trg_p2c3_boss_6",
+      "x": 6,
+      "y": 4,
+      "dialogue": "dlg_p2c3_boss_start",
+      "if": {
+        "all": [
+          {
+            "flag": "p2c3_clue_ledger"
+          },
+          {
+            "not_flag": "p2c3_boss_done"
+          }
+        ]
+      }
+    },
+    {
+      "id": "trg_p2c3_boss_7",
+      "x": 7,
+      "y": 4,
+      "dialogue": "dlg_p2c3_boss_start",
+      "if": {
+        "all": [
+          {
+            "flag": "p2c3_clue_ledger"
+          },
+          {
+            "not_flag": "p2c3_boss_done"
+          }
+        ]
+      }
+    },
+    {
+      "id": "trg_p2c3_boss_8",
+      "x": 8,
+      "y": 4,
+      "dialogue": "dlg_p2c3_boss_start",
+      "if": {
+        "all": [
+          {
+            "flag": "p2c3_clue_ledger"
+          },
+          {
+            "not_flag": "p2c3_boss_done"
+          }
+        ]
+      }
+    },
+    {
+      "id": "trg_p2c3_boss_9",
+      "x": 9,
+      "y": 4,
+      "dialogue": "dlg_p2c3_boss_start",
+      "if": {
+        "all": [
+          {
+            "flag": "p2c3_clue_ledger"
+          },
+          {
+            "not_flag": "p2c3_boss_done"
+          }
+        ]
+      }
+    },
+    {
+      "id": "trg_p2c3_boss_10",
+      "x": 10,
+      "y": 4,
+      "dialogue": "dlg_p2c3_boss_start",
+      "if": {
+        "all": [
+          {
+            "flag": "p2c3_clue_ledger"
+          },
+          {
+            "not_flag": "p2c3_boss_done"
+          }
+        ]
+      }
+    },
+    {
+      "id": "trg_p2c3_boss_11",
+      "x": 11,
+      "y": 4,
+      "dialogue": "dlg_p2c3_boss_start",
+      "if": {
+        "all": [
+          {
+            "flag": "p2c3_clue_ledger"
+          },
+          {
+            "not_flag": "p2c3_boss_done"
+          }
+        ]
+      }
+    },
+    {
+      "id": "trg_p2c3_boss_12",
+      "x": 12,
+      "y": 4,
+      "dialogue": "dlg_p2c3_boss_start",
+      "if": {
+        "all": [
+          {
+            "flag": "p2c3_clue_ledger"
+          },
+          {
+            "not_flag": "p2c3_boss_done"
+          }
+        ]
+      }
+    }
+  ],
+  "objects": [
+    {
+      "id": "obj_p2c3_up",
+      "x": 2,
+      "y": 10,
+      "sprite": "stairs_dark",
+      "solid": true,
+      "look": "dlg_p2c3_up"
+    },
+    {
+      "id": "obj_p2c3_rest",
+      "x": 10,
+      "y": 7,
+      "sprite": "rest_crate",
+      "solid": true,
+      "look": "dlg_p2c3_rest"
+    },
+    {
+      "id": "obj_p2c3_cabinet",
+      "x": 11,
+      "y": 1,
+      "sprite": "potion_cabinet",
+      "solid": true,
+      "look": "dlg_p2c3_cabinet_look",
+      "lock": {
+        "flag": "p2c3_cabinet_open",
+        "solvable_by": [
+          "shadow"
+        ],
+        "fallback": "item:cellar_key",
+        "on_tag": {
+          "shadow": "dlg_p2c3_cabinet_shadow"
+        },
+        "on_item": "dlg_p2c3_cabinet_key",
+        "locked": "dlg_p2c3_cabinet_locked"
+      }
+    },
+    {
+      "id": "obj_p2c3_ledger",
+      "x": 11,
+      "y": 2,
+      "sprite": "ledger",
+      "solid": true,
+      "look": "dlg_p2c3_ledger_look",
+      "echo": "dlg_p2c3_ledger_echo",
+      "if": {
+        "flag": "p2c3_cabinet_open"
+      }
+    }
+  ]
+}

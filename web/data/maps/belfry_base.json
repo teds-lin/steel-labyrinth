@@ -1,0 +1,86 @@
+{
+  "id": "belfry_base",
+  "name": "舊城鐘樓・底層",
+  "amb": "amb_wind",
+  "tiles": [
+    "TTTTTTTTTTTTTT",
+    "TTTTT++TTT+TTT",
+    "..............",
+    "..............",
+    "..g........g..",
+    "..............",
+    "..............",
+    "..............",
+    "..............",
+    "..............",
+    "..............",
+    "WWWWWWWWWWWWWW"
+  ],
+  "legend": {
+    "T": "tower_wall",
+    "+": "front_door",
+    ".": "cobblestone",
+    "g": "gas_lamp",
+    "W": "warehouse_wall"
+  },
+  "spawns": [
+    {
+      "id": "entry",
+      "x": 6,
+      "y": 9,
+      "dir": "up"
+    },
+    {
+      "id": "gate",
+      "x": 10,
+      "y": 3,
+      "dir": "down"
+    }
+  ],
+  "exits": [
+    {
+      "x": 10,
+      "y": 1,
+      "to": "belfry_stairs",
+      "spawn": "bottom",
+      "requires": {
+        "flag": "p2c5_gate_open"
+      }
+    }
+  ],
+  "triggers": [],
+  "objects": [
+    {
+      "id": "obj_p2c5_guard",
+      "x": 5,
+      "y": 3,
+      "sprite": "patrolman",
+      "solid": true,
+      "look": "dlg_p2c5_guard"
+    },
+    {
+      "id": "obj_p2c5_side_gate",
+      "x": 10,
+      "y": 2,
+      "sprite": "side_door",
+      "solid": true,
+      "look": "dlg_p2c5_gate_look",
+      "lock": {
+        "flag": "p2c5_gate_open",
+        "solvable_by": [
+          "falsify",
+          "dreamcraft",
+          "engine"
+        ],
+        "fallback": "item:belfry_key",
+        "on_tag": {
+          "falsify": "dlg_p2c5_gate_falsify",
+          "dreamcraft": "dlg_p2c5_gate_dreamcraft",
+          "engine": "dlg_p2c5_gate_engine"
+        },
+        "on_item": "dlg_p2c5_gate_key",
+        "locked": "dlg_p2c5_gate_locked"
+      }
+    }
+  ]
+}

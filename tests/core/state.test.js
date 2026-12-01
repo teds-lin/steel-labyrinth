@@ -24,6 +24,7 @@ describe('newGame', () => {
       flags: {}, items: {}, echo: { charges: DEFAULT_ECHO_CHARGES }, collapse: 0,
       resonance: {}, chapter: 'prologue', chapter_done: [], playtime_s: 0,
       party: [{ id: 'hero', hp: null, sp: null }], ammo: 0, pending: null, dream_return: null, promotions: [], ending: null,
+      allies: {}, playtime_base: 0,
     });
     expect(DEFAULT_ECHO_CHARGES).toBe(0);
   });

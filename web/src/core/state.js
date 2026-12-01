@@ -47,6 +47,8 @@ export function newGame({ name, manifest, maps } = {}) {
     dream_return: null, // 存檔 v3：夢境中記住的現實位置（{ map, x, y, dir }）
     promotions: [], // 存檔 v4：晉升紀錄 [{ lineage, rank, forced, chapter }]
     ending: null, // 存檔 v4：結局 id（resolveEnding 寫入）
+    allies: {}, // 存檔 v5：隊友的階位 { <id>: { rank } }（沒有就用 characters.json 的預設）
+    playtime_base: 0, // 存檔 v5：時間起點（第二部開始時記下 playtime_s）
   };
 }
 

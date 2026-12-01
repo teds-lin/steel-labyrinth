@@ -67,6 +67,9 @@ test('正常模式（打字機開啟）只用 tap 全程通關：新遊戲 → �
   await g.waitScene('Title', 15_000);
   await sleep(400);
   await tapLabel(page, g, 'Title', '新遊戲');
+  // 有其他起點時先出現子選單：點「從頭開始」
+  await page.waitForFunction(() => window.__SL.currentScene() === 'Name' || window.__btns('Title').some((b) => b.label === '從頭開始' && b.visible));
+  if ((await g.scene()) !== 'Name') await tapLabel(page, g, 'Title', '從頭開始');
   await g.waitScene('Name');
   await page.locator('.sl-name-input').tap();
   await page.fill('.sl-name-input', '小明');

@@ -1,0 +1,55 @@
+{
+  "id": "signal_house_top",
+  "name": "舊信號室・頂樓",
+  "amb": "amb_wind",
+  "tiles": [
+    "############",
+    "#ww......ww#",
+    "#..........#",
+    "#..........#",
+    "#..........#",
+    "#..........#",
+    "#..........#",
+    "#..........#",
+    "#..........#",
+    "#d.........#",
+    "#..........#",
+    "############"
+  ],
+  "legend": {
+    "#": "wall",
+    "w": "window",
+    ".": "floor",
+    "d": "stairs_down"
+  },
+  "spawns": [
+    {
+      "id": "stairs",
+      "x": 2,
+      "y": 10,
+      "dir": "up"
+    }
+  ],
+  "exits": [
+    {
+      "x": 1,
+      "y": 9,
+      "to": "signal_house",
+      "spawn": "from_top"
+    }
+  ],
+  "triggers": [],
+  "objects": [
+    {
+      "id": "obj_p2c7_egmont",
+      "x": 6,
+      "y": 2,
+      "sprite": "egmont",
+      "solid": true,
+      "look": "dlg_p2c7_egmont",
+      "if": {
+        "not_flag": "p2c7_boss_done"
+      }
+    }
+  ]
+}

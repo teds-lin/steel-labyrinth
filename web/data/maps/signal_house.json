@@ -1,0 +1,236 @@
+{
+  "id": "signal_house",
+  "name": "鐵軌盡頭・舊信號室",
+  "on_enter": "dlg_p2c7_house_arrive",
+  "amb": "amb_machine",
+  "tiles": [
+    "##############",
+    "#GGGGGG#.....#",
+    "#......#.....#",
+    "#......#.....#",
+    "#......###.###",
+    "#............#",
+    "#.....u......#",
+    "#............#",
+    "#............#",
+    "#............#",
+    "#............#",
+    "######+#######"
+  ],
+  "legend": {
+    "#": "wall",
+    "G": "bookshelf",
+    ".": "floor",
+    "u": "stairs_up",
+    "+": "front_door"
+  },
+  "spawns": [
+    {
+      "id": "door",
+      "x": 6,
+      "y": 10,
+      "dir": "up"
+    },
+    {
+      "id": "from_top",
+      "x": 5,
+      "y": 5,
+      "dir": "down"
+    }
+  ],
+  "exits": [
+    {
+      "x": 6,
+      "y": 11,
+      "to": "rail_end",
+      "spawn": "house"
+    },
+    {
+      "x": 6,
+      "y": 6,
+      "to": "signal_house_top",
+      "spawn": "stairs",
+      "requires": {
+        "flag": "p2c7_inner_open"
+      },
+      "blocked": "dlg_p2c7_stairs_shut"
+    }
+  ],
+  "triggers": [
+    {
+      "id": "trg_p2c7_house_8",
+      "x": 8,
+      "y": 3,
+      "dialogue": "dlg_p2c7_house_fight",
+      "if": {
+        "all": [
+          {
+            "flag": "p2c7_inner_tried"
+          },
+          {
+            "not_flag": "p2c7_house_done"
+          },
+          {
+            "not_flag": "p2c7_inner_open"
+          },
+          {
+            "not": {
+              "item": "relay_spare_key"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "trg_p2c7_house_9",
+      "x": 9,
+      "y": 3,
+      "dialogue": "dlg_p2c7_house_fight",
+      "if": {
+        "all": [
+          {
+            "flag": "p2c7_inner_tried"
+          },
+          {
+            "not_flag": "p2c7_house_done"
+          },
+          {
+            "not_flag": "p2c7_inner_open"
+          },
+          {
+            "not": {
+              "item": "relay_spare_key"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "trg_p2c7_house_10",
+      "x": 10,
+      "y": 3,
+      "dialogue": "dlg_p2c7_house_fight",
+      "if": {
+        "all": [
+          {
+            "flag": "p2c7_inner_tried"
+          },
+          {
+            "not_flag": "p2c7_house_done"
+          },
+          {
+            "not_flag": "p2c7_inner_open"
+          },
+          {
+            "not": {
+              "item": "relay_spare_key"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "trg_p2c7_house_11",
+      "x": 11,
+      "y": 3,
+      "dialogue": "dlg_p2c7_house_fight",
+      "if": {
+        "all": [
+          {
+            "flag": "p2c7_inner_tried"
+          },
+          {
+            "not_flag": "p2c7_house_done"
+          },
+          {
+            "not_flag": "p2c7_inner_open"
+          },
+          {
+            "not": {
+              "item": "relay_spare_key"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "trg_p2c7_house_12",
+      "x": 12,
+      "y": 3,
+      "dialogue": "dlg_p2c7_house_fight",
+      "if": {
+        "all": [
+          {
+            "flag": "p2c7_inner_tried"
+          },
+          {
+            "not_flag": "p2c7_house_done"
+          },
+          {
+            "not_flag": "p2c7_inner_open"
+          },
+          {
+            "not": {
+              "item": "relay_spare_key"
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "objects": [
+    {
+      "id": "obj_p2c7_engine",
+      "x": 3,
+      "y": 2,
+      "sprite": "diff_engine",
+      "solid": true,
+      "look": "dlg_p2c7_engine"
+    },
+    {
+      "id": "obj_p2c7_inner",
+      "x": 6,
+      "y": 7,
+      "sprite": "tower_door",
+      "solid": true,
+      "look": "dlg_p2c7_inner_look",
+      "lock": {
+        "flag": "p2c7_inner_open",
+        "solvable_by": [
+          "mirror",
+          "dreamroad",
+          "engine"
+        ],
+        "fallback": "item:relay_spare_key",
+        "on_tag": {
+          "mirror": "dlg_p2c7_inner_mirror",
+          "dreamroad": "dlg_p2c7_inner_dreamroad",
+          "engine": "dlg_p2c7_inner_engine"
+        },
+        "on_item": "dlg_p2c7_inner_key",
+        "locked": "dlg_p2c7_inner_locked"
+      }
+    },
+    {
+      "id": "obj_p2c7_log",
+      "x": 8,
+      "y": 9,
+      "sprite": "signal_log",
+      "solid": true,
+      "look": "dlg_p2c7_log_look"
+    },
+    {
+      "id": "obj_p2c7_spare",
+      "x": 11,
+      "y": 2,
+      "sprite": "winding_key",
+      "solid": false,
+      "look": "dlg_p2c7_spare_key",
+      "if": {
+        "not": {
+          "item": "relay_spare_key"
+        }
+      }
+    }
+  ]
+}

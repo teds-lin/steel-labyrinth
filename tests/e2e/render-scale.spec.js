@@ -93,7 +93,7 @@ test('名字輸入框（DOM）仍在邏輯座標 (180, 230) 的位置', async ({
   await page.goto(TEST_URL);
   await g.waitScene('Title', 15_000);
   await g.key('Enter'); // 新遊戲
-  await g.waitScene('Name');
+  await g.toName();
   const input = page.locator('.sl-name-input');
   await expect(input).toBeVisible();
   const box = await page.locator('canvas').boundingBox();

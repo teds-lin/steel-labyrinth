@@ -99,13 +99,15 @@ export class UIScene extends Phaser.Scene {
     const ammo = ammoHud(s.ammo, { hasGun: (s.items?.revolver ?? 0) > 0 });
     const lineageDef = (session.data?.lineages ?? []).find((l) => l?.id === s.lineage?.id);
     let need = 0;
+    let have = s.resonance; // promotionStatus 失敗時退回全部加總
     try {
       const st = promotionStatus(s, session.data);
       need = st.next ? st.resonance.need : 0;
+      have = st.resonance.have; // 只算目前譜系的事件（和晉升的判斷一致）
     } catch (e) {
       console.warn('promotionStatus 失敗，HUD 不顯示共鳴門檻', e);
     }
-    const reso = lineageDef?.show_resonance === true ? resonanceHud(s.resonance, need) : null;
+    const reso = lineageDef?.show_resonance === true ? resonanceHud(have, need) : null;
     const rank = rankHud(s, session.data);
     this.hudInfo = { rank: rank ? rank.text : null, ammo: ammo.show ? ammo.text : null, resonance: reso ? reso.text : null };
     this.infoText.setText([this.hudInfo.rank, this.hudInfo.ammo, this.hudInfo.resonance].filter(Boolean).join('　'));

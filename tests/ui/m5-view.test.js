@@ -180,6 +180,27 @@ describe('resumeScene（讀檔後的畫面）', () => {
     expect(frayed.state.ending).toBe('fx_fog');
     expect(calm.ending).toBe(ending); // 純函式：不改輸入
   });
+  // 第二部上線後終章也有 continue：ending 壞掉時仍要先重新判定（不能直接帶著空的結局進下一部）
+  it.each([['null', null], ['不存在的結局 id', 'true_end']])('終章有 continue、已完結但 ending 是 %s → 仍重新判定並帶回 state', (_why, ending) => {
+    const withContinue = structuredClone(data);
+    withContinue.story.find((st) => st.id === 'fx_finale').end_screen.continue = { map: 'fx_room', spawn: 'default' };
+    const r = resumeScene(base({ chapter: 'fx_finale', chapter_done: ['fx_ch4', 'fx_finale'], ending, flags: { fx5_trusted: true }, collapse: 10 }), withContinue);
+    expect(r).toMatchObject({ scene: 'ChapterEnd', chapter: 'fx_finale' });
+    expect(r.state.ending).toBe('fx_lamp');
+    const ok = resumeScene(base({ chapter: 'fx_finale', chapter_done: ['fx_finale'], ending: 'fx_dawn', flags: { fx5_trusted: true } }), withContinue);
+    expect(ok).toEqual({ scene: 'ChapterEnd', chapter: 'fx_finale' });
+  });
+  it('終章有 continue、ending 壞掉而且重新判定失敗（資料沒有保底結局）→ 地圖，不帶著壞結局進下一章', () => {
+    const broken = structuredClone(data);
+    const fin = broken.story.find((st) => st.id === 'fx_finale');
+    fin.end_screen.continue = { map: 'fx_room', spawn: 'default' };
+    fin.endings = fin.endings.map((e) => ({ ...e, if: { flag: 'never_set_anywhere' } }));
+    const warn = console.warn;
+    console.warn = () => {};
+    try {
+      expect(resumeScene(base({ chapter: 'fx_finale', chapter_done: ['fx_finale'], ending: null }), broken)).toEqual({ scene: 'Map' });
+    } finally { console.warn = warn; }
+  });
   it('合法 ending 不重新判定（不帶 state）', () => {
     const r = resumeScene(base({ chapter: 'fx_finale', chapter_done: ['fx_finale'], ending: 'fx_dawn', flags: { fx5_trusted: true } }), data);
     expect(r).toEqual({ scene: 'ChapterEnd', chapter: 'fx_finale' });

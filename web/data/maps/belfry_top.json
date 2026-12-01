@@ -1,0 +1,242 @@
+{
+  "id": "belfry_top",
+  "name": "舊城鐘樓・鐘室",
+  "amb": "amb_clock",
+  "tiles": [
+    "TTTTTTTTTTTT",
+    "T....BB....T",
+    "T....BB....T",
+    "T..........T",
+    "T..........T",
+    "T..........T",
+    "T..........T",
+    "T..........T",
+    "T..........T",
+    "T..........T",
+    "Td.........T",
+    "TTTTTTTTTTTT"
+  ],
+  "legend": {
+    "T": "tower_wall",
+    "B": "church_bell",
+    ".": "stone_floor",
+    "d": "stairs_down"
+  },
+  "spawns": [
+    {
+      "id": "stairs",
+      "x": 2,
+      "y": 10,
+      "dir": "up"
+    }
+  ],
+  "exits": [],
+  "triggers": [
+    {
+      "id": "trg_p2c5_boss_1",
+      "x": 1,
+      "y": 7,
+      "dialogue": "dlg_p2c5_boss_start",
+      "if": {
+        "not_flag": "p2c5_boss_done"
+      }
+    },
+    {
+      "id": "trg_p2c5_boss_2",
+      "x": 2,
+      "y": 7,
+      "dialogue": "dlg_p2c5_boss_start",
+      "if": {
+        "not_flag": "p2c5_boss_done"
+      }
+    },
+    {
+      "id": "trg_p2c5_boss_3",
+      "x": 3,
+      "y": 7,
+      "dialogue": "dlg_p2c5_boss_start",
+      "if": {
+        "not_flag": "p2c5_boss_done"
+      }
+    },
+    {
+      "id": "trg_p2c5_boss_4",
+      "x": 4,
+      "y": 7,
+      "dialogue": "dlg_p2c5_boss_start",
+      "if": {
+        "not_flag": "p2c5_boss_done"
+      }
+    },
+    {
+      "id": "trg_p2c5_boss_5",
+      "x": 5,
+      "y": 7,
+      "dialogue": "dlg_p2c5_boss_start",
+      "if": {
+        "not_flag": "p2c5_boss_done"
+      }
+    },
+    {
+      "id": "trg_p2c5_boss_6",
+      "x": 6,
+      "y": 7,
+      "dialogue": "dlg_p2c5_boss_start",
+      "if": {
+        "not_flag": "p2c5_boss_done"
+      }
+    },
+    {
+      "id": "trg_p2c5_boss_7",
+      "x": 7,
+      "y": 7,
+      "dialogue": "dlg_p2c5_boss_start",
+      "if": {
+        "not_flag": "p2c5_boss_done"
+      }
+    },
+    {
+      "id": "trg_p2c5_boss_8",
+      "x": 8,
+      "y": 7,
+      "dialogue": "dlg_p2c5_boss_start",
+      "if": {
+        "not_flag": "p2c5_boss_done"
+      }
+    },
+    {
+      "id": "trg_p2c5_boss_9",
+      "x": 9,
+      "y": 7,
+      "dialogue": "dlg_p2c5_boss_start",
+      "if": {
+        "not_flag": "p2c5_boss_done"
+      }
+    },
+    {
+      "id": "trg_p2c5_boss_10",
+      "x": 10,
+      "y": 7,
+      "dialogue": "dlg_p2c5_boss_start",
+      "if": {
+        "not_flag": "p2c5_boss_done"
+      }
+    }
+  ],
+  "objects": [
+    {
+      "id": "obj_p2c5_breaker",
+      "x": 6,
+      "y": 3,
+      "sprite": "bell_breaker",
+      "solid": true,
+      "look": "dlg_p2c5_boss_start",
+      "if": {
+        "not_flag": "p2c5_boss_done"
+      }
+    },
+    {
+      "id": "obj_p2c5_theo_reveal",
+      "x": 9,
+      "y": 4,
+      "sprite": "theo",
+      "solid": true,
+      "look": "dlg_p2c5_reveal",
+      "if": {
+        "all": [
+          {
+            "flag": "p2c5_boss_done"
+          },
+          {
+            "not_flag": "three_revealed"
+          }
+        ]
+      }
+    },
+    {
+      "id": "obj_p2c5_theo_letter",
+      "x": 9,
+      "y": 4,
+      "sprite": "theo",
+      "solid": true,
+      "look": "dlg_p2c5_letter",
+      "if": {
+        "all": [
+          {
+            "flag": "three_revealed"
+          },
+          {
+            "not_flag": "p2c5_letter_done"
+          }
+        ]
+      }
+    },
+    {
+      "id": "obj_p2c5_theo",
+      "x": 9,
+      "y": 4,
+      "sprite": "theo",
+      "solid": true,
+      "look": "dlg_p2c5_theo",
+      "if": {
+        "all": [
+          {
+            "flag": "p2c5_letter_done"
+          },
+          {
+            "not_flag": "p2c5_belfry_done"
+          }
+        ]
+      }
+    },
+    {
+      "id": "obj_p2c5_audrey",
+      "x": 3,
+      "y": 5,
+      "sprite": "inspector",
+      "solid": true,
+      "look": "dlg_p2c5_audrey",
+      "if": {
+        "all": [
+          {
+            "flag": "p2c5_letter_done"
+          },
+          {
+            "not_flag": "p2c5_belfry_done"
+          }
+        ]
+      }
+    },
+    {
+      "id": "obj_p2c5_marlo_npc",
+      "x": 8,
+      "y": 6,
+      "sprite": "marlo",
+      "solid": true,
+      "look": "dlg_p2c5_marlo_top",
+      "if": {
+        "all": [
+          {
+            "flag": "p2c5_letter_done"
+          },
+          {
+            "not": {
+              "in_party": "marlo"
+            }
+          },
+          {
+            "not_flag": "p2c5_belfry_done"
+          }
+        ]
+      }
+    },
+    {
+      "id": "obj_p2c5_exit",
+      "x": 1,
+      "y": 9,
+      "sprite": "stairs_dark",
+      "solid": true,
+      "look": "dlg_p2c5_top_exit"
+    }
+  ]
+}

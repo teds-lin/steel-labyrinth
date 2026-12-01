@@ -329,7 +329,7 @@ const itemsTotal = (s) => Object.values(s.items).reduce((a, b) => a + b, 0);
 function expectChapter2Done(sim, record) {
   const s = sim.state;
   expect(s.chapter_done).toEqual(['prologue', 'chapter1', 'chapter2']);
-  expect(s.lineage).toEqual({ id: 'trace', rank: 9 });
+  expect(s.lineage).toEqual({ id: 'trace', rank: 9, learned: [{ id: 'trace', from: 9, to: 9 }] });
   expect(s.party.map((m) => m.id)).toEqual(['hero', 'ada']);
   expect(s.flags).toMatchObject({ drank_potion: true, sparred: true, fog1_done: true, fog2_done: true, fog3_done: true, boss_done: true, ch2_deduced: true });
   expect(s.flags).toMatchObject({ clue_glove: true, clue_drag: true, clue_mark: true });
@@ -372,7 +372,7 @@ describe('M2 內容：從新遊戲一路玩到第二章結束（不使用任何�
       const before = itemsTotal(sim.state);
       playChapter1(sim);
       expect(sim.state.chapter_done).toEqual(['prologue', 'chapter1']);
-      expect(sim.state.lineage).toEqual({ id: 'trace', rank: 9 });
+      expect(sim.state.lineage).toEqual({ id: 'trace', rank: 9, learned: [{ id: 'trace', from: 9, to: 9 }] });
       expect(sim.state.party.map((m) => m.id)).toEqual(['hero', 'ada']);
       expect(sim.state.party.every((m) => m.hp === null && m.sp === null)).toBe(true); // 補給：全隊回滿
       expect(sim.state.ammo).toBe(9);
@@ -394,7 +394,7 @@ describe('M2 內容：從新遊戲一路玩到第二章結束（不使用任何�
   it('序章 v1 存檔（M1 格式）用 migrations[1] 遷移後，可以接著進入第一章並玩到第二章完', () => {
     // M1 的存檔樣本：序章通關時的狀態，只留 v1 的欄位
     const prologue = playPrologue(new BaseSim(data), 'key').state;
-    const { party, ammo, pending, dream_return: _dreamReturn, promotions: _promotions, ending: _ending, ...v1Fields } = prologue; // dream_return 是 v3 欄位；promotions、ending 是 v4 欄位
+    const { party, ammo, pending, dream_return: _dreamReturn, promotions: _promotions, ending: _ending, allies: _allies, playtime_base: _ptb, ...v1Fields } = prologue; // dream_return 是 v3 欄位；promotions、ending 是 v4 欄位；allies、playtime_base 是 v5 欄位
     const v1 = { ...JSON.parse(JSON.stringify(v1Fields)), schema_version: 1 };
     expect(Object.keys(v1).sort()).toEqual(['chapter', 'chapter_done', 'collapse', 'echo', 'flags', 'items', 'lineage', 'location', 'player', 'playtime_s', 'resonance', 'schema_version']);
     expect(v1.chapter_done).toEqual(['prologue']);

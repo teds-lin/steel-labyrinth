@@ -3,13 +3,18 @@
   "title": "終章　霧散之後",
   "end_screen": {
     "title": "第一部　霧中鐘聲　完",
-    "subtitle": "第二部　製作中",
+    "subtitle": "第二部　鐵軌盡頭",
     "credits": [
       "致謝",
       "劇本、程式、美術：Claude 與 teds-lin",
       "謝謝你陪{name}走過霧中的鐘聲。",
       "也謝謝每一位回報問題、陪我們測試的玩家。"
-    ]
+    ],
+    "continue": {
+      "map": "office_p2",
+      "spawn": "default",
+      "dialogue": "dlg_p2p_opening"
+    }
   },
   "endings": [
     {

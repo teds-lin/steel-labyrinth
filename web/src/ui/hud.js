@@ -52,11 +52,12 @@ export function ammoHud(ammo, { hasGun = false } = {}) {
 }
 
 /**
- * 讀痕者共鳴度：resonance 各事件的合計。need（選填，M5）：下一階靈劑的共鳴門檻，> 0 時顯示「共鳴 有/需要」。
+ * 共鳴度。resonance：已算好的合計（數字，建議用 promotionStatus／resonanceTotal(state, data)，只算目前譜系的事件），
+ * 或 state.resonance 物件（全部事件加總；舊寫法）。need（選填，M5）：下一階靈劑的共鳴門檻，> 0 時顯示「共鳴 有/需要」。
  */
 export function resonanceHud(resonance, need = 0) {
   const vals = resonance && typeof resonance === 'object' ? Object.values(resonance) : [];
-  const total = vals.reduce((a, v) => a + toInt(v, 0, 9999), 0);
+  const total = typeof resonance === 'number' ? toInt(resonance, 0, 9999) : vals.reduce((a, v) => a + toInt(v, 0, 9999), 0);
   const n = toInt(need, 0, 9999);
   return { text: n > 0 ? `共鳴 ${total}/${n}` : `共鳴 ${total}`, value: total, need: n };
 }

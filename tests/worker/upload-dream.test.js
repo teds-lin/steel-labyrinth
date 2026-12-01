@@ -163,7 +163,12 @@ describe('M5：每章各自的預寫台詞（scripted_by_chapter）', () => {
     for (const id of ['three', 'nine']) {
       const row = new RegExp(`VALUES \\('${id}', '(.*?)', \\d+\\)`, 's').exec(sql);
       const data = JSON.parse(row[1].replace(/''/g, "'"));
-      expect(Object.keys(data.scripted_by_chapter)).toEqual(['chapter3', 'chapter4', 'chapter5', 'chapter6', 'chapter7']);
+      const chs = Object.keys(data.scripted_by_chapter);
+      // 第一部是第三～七章；之後開放的章節接在後面，順序照 manifest.chapters
+      expect(chs.slice(0, 5)).toEqual(['chapter3', 'chapter4', 'chapter5', 'chapter6', 'chapter7']);
+      const order = JSON.parse(readFileSync(join(ROOT, 'web', 'data', 'manifest.json'), 'utf8')).chapters;
+      expect(chs.every((c) => order.includes(c))).toBe(true);
+      expect(chs.map((c) => order.indexOf(c))).toEqual([...chs.map((c) => order.indexOf(c))].sort((x, y) => x - y));
     }
   });
 });

@@ -1,0 +1,355 @@
+{
+  "id": "cinder_station",
+  "name": "煤渣區站・高架月台",
+  "amb": "amb_wind",
+  "tiles": [
+    "IIIIIIIIIIIIIIIIIIII",
+    "====================",
+    "====================",
+    "IIIIIIIIIIIIIIIIIIII",
+    "v.....g.......g.....",
+    "....................",
+    "....................",
+    "...........cc.......",
+    "IIIIIIIIIIIIIIIIIIII",
+    "...................."
+  ],
+  "legend": {
+    "I": "iron_rail",
+    "=": "rail_track",
+    ".": "concrete_floor",
+    "g": "gas_lamp",
+    "c": "crate",
+    "v": "stairs_down"
+  },
+  "spawns": [
+    {
+      "id": "stairs",
+      "x": 1,
+      "y": 5,
+      "dir": "right"
+    }
+  ],
+  "exits": [
+    {
+      "x": 0,
+      "y": 4,
+      "to": "cinder_street",
+      "spawn": "station",
+      "requires": {
+        "all": [
+          {
+            "not_flag": "p2_route_b"
+          },
+          {
+            "flag": "p2c1_started"
+          },
+          {
+            "not_flag": "p2c2_started"
+          }
+        ]
+      }
+    }
+  ],
+  "triggers": [
+    {
+      "id": "trg_p2c1_platform_4",
+      "x": 16,
+      "y": 4,
+      "dialogue": "dlg_p2c1_platform",
+      "if": {
+        "all": [
+          {
+            "all": [
+              {
+                "not_flag": "p2_route_b"
+              },
+              {
+                "flag": "p2c1_started"
+              },
+              {
+                "not_flag": "p2c2_started"
+              }
+            ]
+          },
+          {
+            "flag": "p2c1_deduced"
+          },
+          {
+            "not_flag": "p2c1_platform_done"
+          }
+        ]
+      }
+    },
+    {
+      "id": "trg_p2c1_platform_5",
+      "x": 16,
+      "y": 5,
+      "dialogue": "dlg_p2c1_platform",
+      "if": {
+        "all": [
+          {
+            "all": [
+              {
+                "not_flag": "p2_route_b"
+              },
+              {
+                "flag": "p2c1_started"
+              },
+              {
+                "not_flag": "p2c2_started"
+              }
+            ]
+          },
+          {
+            "flag": "p2c1_deduced"
+          },
+          {
+            "not_flag": "p2c1_platform_done"
+          }
+        ]
+      }
+    },
+    {
+      "id": "trg_p2c1_platform_6",
+      "x": 16,
+      "y": 6,
+      "dialogue": "dlg_p2c1_platform",
+      "if": {
+        "all": [
+          {
+            "all": [
+              {
+                "not_flag": "p2_route_b"
+              },
+              {
+                "flag": "p2c1_started"
+              },
+              {
+                "not_flag": "p2c2_started"
+              }
+            ]
+          },
+          {
+            "flag": "p2c1_deduced"
+          },
+          {
+            "not_flag": "p2c1_platform_done"
+          }
+        ]
+      }
+    },
+    {
+      "id": "trg_p2c1_platform_7",
+      "x": 16,
+      "y": 7,
+      "dialogue": "dlg_p2c1_platform",
+      "if": {
+        "all": [
+          {
+            "all": [
+              {
+                "not_flag": "p2_route_b"
+              },
+              {
+                "flag": "p2c1_started"
+              },
+              {
+                "not_flag": "p2c2_started"
+              }
+            ]
+          },
+          {
+            "flag": "p2c1_deduced"
+          },
+          {
+            "not_flag": "p2c1_platform_done"
+          }
+        ]
+      }
+    },
+    {
+      "id": "trg_p2c7_platform_4",
+      "x": 13,
+      "y": 4,
+      "dialogue": "dlg_p2c7_platform",
+      "if": {
+        "all": [
+          {
+            "all": [
+              {
+                "flag": "p2c7_started"
+              }
+            ]
+          },
+          {
+            "not_flag": "p2c7_platform_done"
+          }
+        ]
+      }
+    },
+    {
+      "id": "trg_p2c7_platform_5",
+      "x": 13,
+      "y": 5,
+      "dialogue": "dlg_p2c7_platform",
+      "if": {
+        "all": [
+          {
+            "all": [
+              {
+                "flag": "p2c7_started"
+              }
+            ]
+          },
+          {
+            "not_flag": "p2c7_platform_done"
+          }
+        ]
+      }
+    },
+    {
+      "id": "trg_p2c7_platform_6",
+      "x": 13,
+      "y": 6,
+      "dialogue": "dlg_p2c7_platform",
+      "if": {
+        "all": [
+          {
+            "all": [
+              {
+                "flag": "p2c7_started"
+              }
+            ]
+          },
+          {
+            "not_flag": "p2c7_platform_done"
+          }
+        ]
+      }
+    },
+    {
+      "id": "trg_p2c7_platform_7",
+      "x": 13,
+      "y": 7,
+      "dialogue": "dlg_p2c7_platform",
+      "if": {
+        "all": [
+          {
+            "all": [
+              {
+                "flag": "p2c7_started"
+              }
+            ]
+          },
+          {
+            "not_flag": "p2c7_platform_done"
+          }
+        ]
+      }
+    }
+  ],
+  "objects": [
+    {
+      "id": "obj_p2c1_clerk",
+      "x": 5,
+      "y": 5,
+      "sprite": "clerk",
+      "solid": true,
+      "look": "dlg_p2c1_clerk",
+      "if": {
+        "all": [
+          {
+            "not_flag": "p2_route_b"
+          },
+          {
+            "flag": "p2c1_started"
+          },
+          {
+            "not_flag": "p2c2_started"
+          }
+        ]
+      }
+    },
+    {
+      "id": "obj_p2c1_back",
+      "x": 0,
+      "y": 6,
+      "sprite": "stairs_dark",
+      "solid": true,
+      "look": "dlg_p2c1_go_back",
+      "if": {
+        "all": [
+          {
+            "not_flag": "p2_route_b"
+          },
+          {
+            "flag": "p2c1_started"
+          },
+          {
+            "not_flag": "p2c2_started"
+          }
+        ]
+      }
+    },
+    {
+      "id": "obj_p2c1_urn",
+      "x": 18,
+      "y": 7,
+      "sprite": "broken_urn",
+      "solid": true,
+      "look": "dlg_p2c1_urn_look",
+      "echo": "dlg_p2c1_urn_echo",
+      "if": {
+        "all": [
+          {
+            "all": [
+              {
+                "not_flag": "p2_route_b"
+              },
+              {
+                "flag": "p2c1_started"
+              },
+              {
+                "not_flag": "p2c2_started"
+              }
+            ]
+          },
+          {
+            "flag": "p2c1_platform_done"
+          }
+        ]
+      }
+    },
+    {
+      "id": "obj_p2c7_clerk",
+      "x": 5,
+      "y": 6,
+      "sprite": "clerk",
+      "solid": true,
+      "look": "dlg_p2c7_clerk",
+      "if": {
+        "all": [
+          {
+            "flag": "p2c7_started"
+          }
+        ]
+      }
+    },
+    {
+      "id": "obj_p2c7_deduce",
+      "x": 17,
+      "y": 5,
+      "sprite": "rail_sign",
+      "solid": true,
+      "look": "dlg_p2c7_deduce",
+      "if": {
+        "all": [
+          {
+            "flag": "p2c7_started"
+          }
+        ]
+      }
+    }
+  ]
+}

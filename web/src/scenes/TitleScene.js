@@ -21,11 +21,22 @@ export class TitleScene extends Phaser.Scene {
 
     // 只要有任何非空的存檔槽（包含損壞、版本較新）就可以按「繼續」，在讀取選單裡看到狀態
     const hasSave = session.hasAnySave();
+    this.buildMainMenu(hasSave);
+    // 操作說明分兩行（13px 一行放不下；等比縮小會讓字變回 11px 左右）：最後一個按鈕下緣 572，兩行約 578～612
+    this.keyHint = addText(this, WIDTH / 2, HEIGHT - 45, TITLE_KEY_HINT.replace('　E ', '\nE '), {
+      fontSize: '13px', color: COLORS.textDisabled, align: 'center', lineSpacing: 2,
+    }).setOrigin(0.5);
+    this.afterMenu();
+  }
+
+  /** 主選單。五個按鈕（M6 加「設定」）：從 y=316 起排、高 48、間距 10，最後一個下緣 572，不壓到下方的操作說明（約 581 起）。 */
+  buildMainMenu(hasSave = session.hasAnySave()) {
+    this.menu?.destroy();
+    this.inNewGameMenu = false;
     this.menu = new ButtonList(this, {
-      // 五個按鈕（M6 加「設定」）：從 y=316 起排、高 48、間距 10，最後一個下緣 572，不壓到下方的操作說明（約 581 起）
       x: WIDTH / 2, y: 316, w: 220, h: 48, gap: 10,
       items: [
-        { label: '新遊戲', onSelect: () => this.scene.start('Name') },
+        { label: '新遊戲', onSelect: () => this.startNew() },
         {
           label: '繼續', enabled: hasSave, onSelect: () => this.openLoad(),
           sub: hasSave ? null : (session.storageAvailable ? '目前沒有存檔' : '瀏覽器封鎖了儲存空間'),
@@ -38,10 +49,29 @@ export class TitleScene extends Phaser.Scene {
         { label: FEEDBACK_LABEL, onSelect: () => this.openFeedback() },
       ],
     });
-    // 操作說明分兩行（13px 一行放不下；等比縮小會讓字變回 11px 左右）：最後一個按鈕下緣 572，兩行約 578～612
-    this.keyHint = addText(this, WIDTH / 2, HEIGHT - 45, TITLE_KEY_HINT.replace('　E ', '\nE '), {
-      fontSize: '13px', color: COLORS.textDisabled, align: 'center', lineSpacing: 2,
-    }).setOrigin(0.5);
+  }
+
+  /**
+   * 新遊戲：manifest 有其他起點（alt_starts，例如「從第二部開始」）時，先選從哪裡開始；沒有就直接取名。
+   * 子選單和主選單同一個位置（從頭開始＋各起點＋返回）。
+   */
+  startNew() {
+    const alts = (session.data?.manifest?.alt_starts ?? []).filter((a) => a && typeof a.id === 'string' && typeof a.label === 'string');
+    if (alts.length === 0) { this.scene.start('Name'); return; }
+    this.menu.destroy();
+    this.inNewGameMenu = true; // Esc 回主選單
+    this.menu = new ButtonList(this, {
+      x: WIDTH / 2, y: 316, w: 220, h: 48, gap: 10,
+      items: [
+        { label: '從頭開始', onSelect: () => this.scene.start('Name') },
+        ...alts.map((a) => ({ label: a.label, onSelect: () => this.scene.start('Name', { altStart: a.id }) })),
+        { label: '返回', onSelect: () => this.buildMainMenu() },
+      ],
+    });
+  }
+
+  /** 原本接在主選單後面的設定（字型不同時縮小操作說明等）。 */
+  afterMenu() {
     // 字型不同時寬度會變：真的還放不下才等比縮小，左右各留 8
     if (this.keyHint.width > WIDTH - 16) this.keyHint.setScale((WIDTH - 16) / this.keyHint.width);
     const footer = titleFooter(session.data);
@@ -63,7 +93,8 @@ export class TitleScene extends Phaser.Scene {
     this.updateLandscapeHint();
 
     this.input.keyboard.on('keydown', (ev) => {
-      if (!claimKey(ev)) return;
+      if (ev.repeat || !claimKey(ev)) return; // 按住不放的自動重複不算（避免「新遊戲」連帶選中子選單的第一項）
+      if (this.inNewGameMenu && ev.code === 'Escape') { this.buildMainMenu(); return; }
       this.menu.handleKey(ev.code);
     });
     this.events.on('resume', this.onResume, this);

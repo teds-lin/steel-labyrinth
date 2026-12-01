@@ -1,0 +1,155 @@
+{
+  "id": "office_p2c2",
+  "name": "白燈保全公司・辦公室",
+  "amb": "amb_machine",
+  "tiles": [
+    "##ww###L###ww#",
+    "#KKK.......CC#",
+    "#............#",
+    "#.DD....s....#",
+    "#.DD....t....#",
+    "#.......ss...#",
+    "#............#",
+    "#===.........#",
+    "#...........v#",
+    "######+#######"
+  ],
+  "legend": {
+    "#": "wall",
+    "w": "window",
+    "L": "wall_lamp",
+    "K": "bookshelf",
+    ".": "floor",
+    "C": "medicine_cabinet",
+    "D": "desk",
+    "s": "sofa",
+    "t": "tea_table",
+    "=": "counter",
+    "v": "stairs_down",
+    "+": "front_door"
+  },
+  "spawns": [
+    {
+      "id": "default",
+      "x": 6,
+      "y": 6,
+      "dir": "up"
+    },
+    {
+      "id": "door",
+      "x": 6,
+      "y": 8,
+      "dir": "up"
+    }
+  ],
+  "exits": [],
+  "triggers": [],
+  "objects": [
+    {
+      "id": "obj_p2c2_roster",
+      "x": 5,
+      "y": 1,
+      "sprite": "roster_board",
+      "solid": true,
+      "look": "dlg_p2c2_roster"
+    },
+    {
+      "id": "obj_p2c2_ada",
+      "x": 10,
+      "y": 6,
+      "sprite": "ada",
+      "solid": true,
+      "look": "dlg_p2c2_ada_office",
+      "if": {
+        "not": {
+          "in_party": "ada"
+        }
+      }
+    },
+    {
+      "id": "obj_p2c2_herb",
+      "x": 2,
+      "y": 8,
+      "sprite": "herb",
+      "solid": true,
+      "look": "dlg_p2c2_herb_office",
+      "if": {
+        "not": {
+          "in_party": "herb"
+        }
+      }
+    },
+    {
+      "id": "obj_p2c2_marlo",
+      "x": 4,
+      "y": 4,
+      "sprite": "marlo",
+      "solid": true,
+      "look": "dlg_p2c2_marlo_office",
+      "if": {
+        "all": [
+          {
+            "not_flag": "marlo_reported"
+          },
+          {
+            "not": {
+              "in_party": "marlo"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "obj_p2c2_badge",
+      "x": 4,
+      "y": 4,
+      "sprite": "badge_on_desk",
+      "solid": true,
+      "look": "dlg_p2p_badge",
+      "if": {
+        "flag": "marlo_reported"
+      }
+    },
+    {
+      "id": "obj_p2c2_nara",
+      "x": 11,
+      "y": 3,
+      "sprite": "nara",
+      "solid": true,
+      "look": "dlg_p2c2_nara_office",
+      "if": {
+        "not": {
+          "in_party": "nara"
+        }
+      }
+    },
+    {
+      "id": "obj_p2c2_signalman",
+      "x": 8,
+      "y": 7,
+      "sprite": "signalman",
+      "solid": true,
+      "look": "dlg_p2c2_signalman",
+      "echo": "dlg_p2c2_cuff_echo",
+      "if": {
+        "not_flag": "p2c2_departed"
+      }
+    },
+    {
+      "id": "obj_p2c2_sofa",
+      "x": 9,
+      "y": 3,
+      "sprite": "sofa_bed",
+      "solid": true,
+      "look": "dlg_p2c2_sofa"
+    },
+    {
+      "id": "obj_p2c2_door",
+      "x": 6,
+      "y": 9,
+      "sprite": "office_door",
+      "solid": true,
+      "look": "dlg_p2c2_door"
+    }
+  ]
+}

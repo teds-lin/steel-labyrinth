@@ -1,0 +1,117 @@
+{
+  "id": "rail_end",
+  "name": "鐵軌盡頭・末端月台",
+  "amb": "amb_wind",
+  "tiles": [
+    "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~~~~~~~TTTTTT~~",
+    "~~~~~~~~~~~~~~~~~~~~~~TTTTTT~~",
+    "IIIIIIIIIIIIIIIIIIIIII..+...~~",
+    "======================......~~",
+    "......................~.....~~",
+    "......................~.....~~",
+    "IIIIIIIIIIIIIIIIIIIIII~~~~~~~~",
+    "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+    "%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%",
+    "%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%",
+    "%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%"
+  ],
+  "legend": {
+    "~": "harbor_water",
+    "T": "tower_wall",
+    "I": "iron_rail",
+    "=": "rail_track",
+    ".": "concrete_floor",
+    "+": "front_door",
+    "%": "fog"
+  },
+  "spawns": [
+    {
+      "id": "train",
+      "x": 2,
+      "y": 5,
+      "dir": "right"
+    },
+    {
+      "id": "house",
+      "x": 23,
+      "y": 5,
+      "dir": "down"
+    }
+  ],
+  "exits": [
+    {
+      "x": 24,
+      "y": 3,
+      "to": "signal_house",
+      "spawn": "door",
+      "requires": {
+        "flag": "p2c7_outer_open"
+      },
+      "blocked": "dlg_p2c7_outer_shut"
+    }
+  ],
+  "triggers": [
+    {
+      "id": "trg_p2c7_rail_4",
+      "x": 18,
+      "y": 4,
+      "dialogue": "dlg_p2c7_rail_fight",
+      "if": {
+        "not_flag": "p2c7_rail_done"
+      }
+    },
+    {
+      "id": "trg_p2c7_rail_5",
+      "x": 18,
+      "y": 5,
+      "dialogue": "dlg_p2c7_rail_fight",
+      "if": {
+        "not_flag": "p2c7_rail_done"
+      }
+    },
+    {
+      "id": "trg_p2c7_rail_6",
+      "x": 18,
+      "y": 6,
+      "dialogue": "dlg_p2c7_rail_fight",
+      "if": {
+        "not_flag": "p2c7_rail_done"
+      }
+    }
+  ],
+  "objects": [
+    {
+      "id": "obj_p2c7_rest",
+      "x": 25,
+      "y": 6,
+      "sprite": "stone_bench",
+      "solid": true,
+      "look": "dlg_p2c7_rest"
+    },
+    {
+      "id": "obj_p2c7_outer",
+      "x": 24,
+      "y": 4,
+      "sprite": "side_door",
+      "solid": true,
+      "look": "dlg_p2c7_outer_look",
+      "lock": {
+        "flag": "p2c7_outer_open",
+        "solvable_by": [
+          "mirror",
+          "dreamroad",
+          "engine"
+        ],
+        "fallback": "item:signal_house_key",
+        "on_tag": {
+          "mirror": "dlg_p2c7_outer_mirror",
+          "dreamroad": "dlg_p2c7_outer_dreamroad",
+          "engine": "dlg_p2c7_outer_engine"
+        },
+        "on_item": "dlg_p2c7_outer_key",
+        "locked": "dlg_p2c7_outer_locked"
+      }
+    }
+  ]
+}

@@ -215,7 +215,7 @@ test.describe('M6 聲音', () => {
 
     // 名字輸入框裡打 M 是輸入文字，不切換靜音
     await g.key('Enter');
-    await g.waitScene('Name');
+    await g.toName();
     await page.fill('.sl-name-input', '');
     await page.type('.sl-name-input', 'Mm');
     expect((await audio(page)).settings.mute).toBe(false);
@@ -328,7 +328,7 @@ test.describe('M6 聲音', () => {
 
     // 遊戲選單（9 項＋封鎖提示）也不能超出面板
     await titlePick(page, g, touch, '新遊戲');
-    await g.waitScene('Name');
+    await g.toName();
     await page.press('.sl-name-input', 'Enter');
     await g.waitScene('Map');
     await g.waitDialogue();

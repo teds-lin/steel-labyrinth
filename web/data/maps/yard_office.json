@@ -1,0 +1,69 @@
+{
+  "id": "yard_office",
+  "name": "調車場・計數室",
+  "amb": "amb_machine",
+  "tiles": [
+    "############",
+    "#==..DD....#",
+    "#..........#",
+    "#..........#",
+    "#..........#",
+    "#KK........#",
+    "#..........#",
+    "#..........#",
+    "#..........#",
+    "#####+######"
+  ],
+  "legend": {
+    "#": "wall",
+    "=": "counter",
+    "D": "desk",
+    ".": "floor",
+    "K": "bookshelf",
+    "+": "front_door"
+  },
+  "spawns": [
+    {
+      "id": "door",
+      "x": 5,
+      "y": 8,
+      "dir": "up"
+    }
+  ],
+  "exits": [
+    {
+      "x": 5,
+      "y": 9,
+      "to": "switch_yard",
+      "spawn": "office"
+    }
+  ],
+  "triggers": [],
+  "objects": [
+    {
+      "id": "obj_p2c4_horn",
+      "x": 8,
+      "y": 3,
+      "sprite": "horn",
+      "solid": true,
+      "look": "dlg_p2c4_horn"
+    },
+    {
+      "id": "obj_p2c4_ledger",
+      "x": 5,
+      "y": 2,
+      "sprite": "ledger",
+      "solid": true,
+      "look": "dlg_p2c4_ledger_look",
+      "echo": "dlg_p2c4_ledger_echo"
+    },
+    {
+      "id": "obj_p2c4_tally",
+      "x": 7,
+      "y": 2,
+      "sprite": "brass_tally",
+      "solid": false,
+      "look": "dlg_p2c4_tally"
+    }
+  ]
+}

@@ -1,16 +1,20 @@
-// 存檔：序列化、版本遷移、3 個存檔槽＋自動存檔槽。只存 DATA-FORMAT「遊戲狀態」「存檔 v2」「鐘塔之夢（存檔 v3）」「第一部完結（存檔 v4）」裡的事實。
+// 存檔：序列化、版本遷移、3 個存檔槽＋自動存檔槽。只存 DATA-FORMAT「遊戲狀態」「存檔 v2」「鐘塔之夢（存檔 v3）」「第一部完結（存檔 v4）」「存檔 v5」裡的事實。
 // 拒絕原因與警告都帶 code（給畫面判斷用），訊息字串照舊。
 // 存取層（backend，通常是 localStorage）出錯時一律回 { ok:false, reason }，不讓遊戲當機。
 // 讀檔分兩關（DATA-FORMAT「讀檔驗證」）：deserialize 檢查格式；sanitizeLoadedState 對照內容資料檢查語意並修復位置。
 import { sanitizeName } from './name.js';
 import { DIRS, canMove, mapSize } from './grid.js';
 import { HERO_ID, MAX_AMMO, MAX_PARTY, characterDef, deriveStats } from './stats.js';
+import { freshLineage, isLearnedValid, withLearned } from './lineage.js';
+import { pickContinue } from './continue.js';
 
 export { MAX_AMMO, MAX_PARTY };
 
-export const CURRENT_VERSION = 4;
+export const CURRENT_VERSION = 5;
 /** 存檔 v4：晉升紀錄的筆數上限（第一部只有 9→8→7 兩次；留餘裕給之後的譜系，同時防止灌爆存檔）。 */
 export const MAX_PROMOTIONS = 16;
+/** 存檔 v5：allies（隊友階位）的筆數上限（目前隊友只有 4 位；防止灌爆存檔）。 */
+export const MAX_ALLIES = 32;
 export const SLOT_COUNT = 3;
 export const KEY_PREFIX = 'steel-labyrinth:save:';
 export const AUTO_KEY = `${KEY_PREFIX}auto`;
@@ -103,14 +107,33 @@ export const migrations = {
   3(old) {
     return { ...old, schema_version: 4, promotions: [], ending: null };
   },
+  /**
+   * v4 → v5：lineage 一律改寫成 { id, rank, learned: [{ id, from: 9, to: rank }] }（v4 只會走一條譜系；誤帶的 learned 與多餘欄位都丟掉）；
+   * 補 allies＝{}、playtime_base＝0（v4 誤帶的值一律丟掉）。lineage 型別不對的交給 assertShape 拒絕。
+   */
+  4(old) {
+    const lin = old.lineage;
+    const lineage = isObj(lin) && typeof lin.id === 'string' && Number.isInteger(lin.rank) ? freshLineage(lin.id, lin.rank) : lin;
+    return { ...old, schema_version: 5, lineage, allies: {}, playtime_base: 0 };
+  },
 };
 
-/** 把 state 轉成存檔字串（固定寫入目前版本；pending 一律寫成 null；沒有 dream_return／promotions／ending 時寫成 null／[]／null）。 */
+/** 舊程式在記憶體中建立的 state（例如還沒有 v3～v5 欄位的 newGame）補成預設值；已有的值不動。 */
+function withDefaults(state) {
+  return {
+    ...state,
+    dream_return: state?.dream_return ?? null,
+    promotions: Array.isArray(state?.promotions) ? state.promotions : [],
+    ending: state?.ending ?? null,
+    lineage: withLearned(state?.lineage),
+    allies: Object.hasOwn(state ?? {}, 'allies') ? state.allies : {},
+    playtime_base: Object.hasOwn(state ?? {}, 'playtime_base') ? state.playtime_base : 0,
+  };
+}
+
+/** 把 state 轉成存檔字串（固定寫入目前版本；pending 一律寫成 null；沒有的 v3～v5 欄位補成預設值）。 */
 export function serialize(state) {
-  return JSON.stringify({
-    ...state, schema_version: CURRENT_VERSION, pending: null, dream_return: state?.dream_return ?? null,
-    promotions: Array.isArray(state?.promotions) ? state.promotions : [], ending: state?.ending ?? null,
-  });
+  return JSON.stringify({ ...withDefaults(state), schema_version: CURRENT_VERSION, pending: null });
 }
 
 const isStatValue = (v) => v === null || (Number.isInteger(v) && v >= 0);
@@ -125,7 +148,8 @@ const isMember = (m) => isObj(m) && typeof m.id === 'string' && m.id !== ''
 const REQUIRED = [
   ['player', isObj],
   ['player.name', (v) => typeof v === 'string'],
-  ['lineage', (v) => v === null || (isObj(v) && typeof v.id === 'string' && Number.isInteger(v.rank))],
+  // v5：learned（每一段譜系的階位範圍；格式規則見 lineage.js 的 isLearnedValid）
+  ['lineage', (v) => v === null || (isObj(v) && Object.keys(v).length === 3 && typeof v.id === 'string' && Number.isInteger(v.rank) && isLearnedValid(v))],
   ['location', isObj],
   ['location.map', (v) => typeof v === 'string'],
   ['flags', valuesOk(isFlagValue)],     // 值只能是布林或整數
@@ -145,6 +169,9 @@ const REQUIRED = [
   // v4：晉升紀錄與結局 id
   ['promotions', (v) => Array.isArray(v) && v.length <= MAX_PROMOTIONS && v.every(isPromotion)],
   ['ending', (v) => v === null || (typeof v === 'string' && SAVE_KEY_RE.test(v))],
+  // v5：隊友的階位（{ <隊友 id>: { rank } }）、第二部的時間起點（章節時間與回報用 playtime_s − playtime_base）
+  ['allies', (v) => isObj(v) && Object.keys(v).length <= MAX_ALLIES && Object.entries(v).every(([k, a]) => SAVE_KEY_RE.test(k) && isObj(a) && Object.keys(a).length === 1 && Number.isInteger(a.rank))],
+  ['playtime_base', (v) => isNum(v) && v >= 0],
 ];
 
 function getPath(obj, path) {
@@ -217,11 +244,12 @@ const firstSpawn = (map) => spawnPlace(map, undefined);
  * 該章的預設起點（{ map, x, y, dir } 或 null）：第一章（manifest.chapters[0]）與找不到的章節用 manifest.start；
  * 其他章用前一章 end_screen.continue（接續進入這一章的位置）。
  */
-function chapterStart(chapter, data) {
+function chapterStart(chapter, data, state) {
   const chapters = Array.isArray(data?.manifest?.chapters) ? data.manifest.chapters : [];
   const i = chapters.indexOf(chapter);
   const prev = i > 0 ? findById(data?.story, chapters[i - 1]) : undefined;
-  const target = isObj(prev?.end_screen?.continue) ? prev.end_screen.continue : data?.manifest?.start;
+  // 上一章的 continue（依 state 分流 alt，和結局畫面的「繼續」同一套）；沒有就用 manifest.start
+  const target = (isObj(prev?.end_screen?.continue) ? pickContinue(prev.end_screen.continue, state) : null) ?? data?.manifest?.start;
   if (!isObj(target)) return null;
   const map = findById(data?.maps, target.map);
   return map ? spawnPlace(map, target.spawn) : null;
@@ -237,10 +265,13 @@ function chapterStart(chapter, data) {
 export function sanitizeLoadedState(state, data) {
   try {
     if (!isObj(state)) return reject('corrupt', '存檔損壞：內容不是物件');
-    // 舊程式在記憶體中建立的 state（例如還沒有 dream_return／promotions／ending 的 newGame）補成預設值
+    // 舊程式在記憶體中建立的 state（例如還沒有 dream_return／promotions／ending／allies 的 newGame）補成預設值
     if (!Object.hasOwn(state, 'dream_return')) state = { ...state, dream_return: null };
     if (!Object.hasOwn(state, 'promotions')) state = { ...state, promotions: [] };
     if (!Object.hasOwn(state, 'ending')) state = { ...state, ending: null };
+    if (!Object.hasOwn(state, 'allies')) state = { ...state, allies: {} };
+    if (!Object.hasOwn(state, 'playtime_base')) state = { ...state, playtime_base: 0 };
+    if (isObj(state.lineage) && !Object.hasOwn(state.lineage, 'learned')) state = { ...state, lineage: withLearned(state.lineage) };
     try {
       assertShape(state);
     } catch (e) {
@@ -257,11 +288,41 @@ export function sanitizeLoadedState(state, data) {
 
     const lin = state.lineage;
     if (lin !== null) {
-      const def = findById(data?.lineages, lin.id);
-      if (!def) return reject('unknown_lineage', `存檔的譜系「${lin.id}」不存在`);
-      if (!Array.isArray(def.ranks) || !def.ranks.some((r) => isObj(r) && r.rank === lin.rank)) {
-        return reject('unknown_lineage', `存檔的譜系「${lin.id}」沒有開放階位 ${lin.rank}`);
+      // v5：learned 的每一段（含目前譜系）都要存在、範圍內的每一階都已開放、而且和目前譜系同一源流（交織只能在同一源流）
+      const curSource = findById(data?.lineages, lin.id)?.source;
+      for (const seg of lin.learned) {
+        const def = findById(data?.lineages, seg.id);
+        if (!def) return reject('unknown_lineage', `存檔的譜系「${seg.id}」不存在`);
+        // 只走一條譜系時不需要 source；交織過（多段）時每一段都要寫明 source 而且相同（資料漏寫 source 不會被當成同一源流）
+        if (lin.learned.length > 1 && (typeof def.source !== 'string' || def.source === '' || def.source !== curSource)) {
+          return reject('unknown_lineage', `存檔的譜系「${seg.id}」和目前的譜系「${lin.id}」不是同一源流`);
+        }
+        for (let r = seg.from; r >= seg.to; r--) {
+          if (!Array.isArray(def.ranks) || !def.ranks.some((x) => isObj(x) && x.rank === r)) {
+            return reject('unknown_lineage', `存檔的譜系「${seg.id}」沒有開放階位 ${r}`);
+          }
+        }
       }
+    }
+
+    // v5：隊友的階位。不存在的隊友、主角、該隊友譜系沒有開放的階位、或比預設還弱（階位不可倒退）→ 移除那一筆並警告（只影響隊友能力值，不拒絕）
+    const allies = {};
+    let alliesDropped = false;
+    for (const [id, a] of Object.entries(state.allies)) {
+      const def = id === HERO_ID ? null : characterDef(id, data);
+      const linDef = isObj(def?.lineage) ? findById(data?.lineages, def.lineage.id) : null;
+      const open = linDef && Array.isArray(linDef.ranks) && linDef.ranks.some((x) => isObj(x) && x.rank === a.rank);
+      if (open && a.rank <= def.lineage.rank) allies[id] = { rank: a.rank };
+      else alliesDropped = true;
+    }
+    if (alliesDropped) {
+      warnings.push(warning('allies_reset', '存檔的隊友階位有不存在的隊友或階位，已移除'));
+      next = { ...next, allies };
+    }
+    // v5：時間起點（playtime_base）不能超過總遊戲時間
+    if (state.playtime_base > state.playtime_s) {
+      warnings.push(warning('playtime_base_clamped', '存檔的時間起點超過遊戲時間，已調整'));
+      next = { ...next, playtime_base: state.playtime_s };
     }
 
     // 隊伍：成員存在於 characters.json（主角例外：序章資料沒有 characters.json）、主角第一位、不重複、最多 3 人。
@@ -303,7 +364,7 @@ export function sanitizeLoadedState(state, data) {
     // 人在現實地圖卻帶著 dream_return → 清成 null（所在地圖不存在時無法判斷是不是夢境，照舊檢查 dream_return）。
     const locMap = findById(data?.maps, state.location.map);
     const resetToStart = (why) => {
-      const start = chapterStart(state.chapter, data);
+      const start = chapterStart(state.chapter, data, state);
       if (!start) return reject('no_spawn', `${why}，也找不到這一章的預設起點`);
       warnings.push(warning('dream_return_reset', `${why}，已改成這一章的起點（${start.map}）`));
       next = { ...next, dream_return: start };
@@ -323,7 +384,7 @@ export function sanitizeLoadedState(state, data) {
         const bad = resetToStart(`存檔的醒來位置「${dr.map}」是夢境地圖`);
         if (bad) return bad;
       } else if (!drMap) {
-        const start = chapterStart(state.chapter, data);
+        const start = chapterStart(state.chapter, data, state);
         if (!start) return reject('no_spawn', `存檔的醒來位置地圖「${dr.map}」不存在，也找不到這一章的預設起點`);
         warnings.push(warning('dream_return_reset', `存檔的醒來位置地圖「${dr.map}」不存在，已改成這一章的起點（${start.map}）`));
         next = { ...next, dream_return: start };
@@ -389,8 +450,15 @@ export function createStorage(backend) {
     return { ok: true, raw };
   };
 
+  /** 寫入前先確認讀得回來（程式錯誤造成的壞 state 不會蓋掉原本正常的存檔；deserialize 失敗就丟出帶 code 的錯誤）。 */
+  const checked = (state) => {
+    const str = serialize(state);
+    deserialize(str);
+    return str;
+  };
+
   const save = (slot, state) => guard(slot, () => {
-    backend.setItem(keyOf(slot), serialize(state));
+    backend.setItem(keyOf(slot), checked(state));
     return { ok: true };
   });
 
@@ -410,7 +478,7 @@ export function createStorage(backend) {
    */
   const saveAuto = (state, meta = {}) => attempt(() => {
     const battle = typeof meta?.battle === 'string' ? meta.battle : null;
-    const obj = JSON.parse(serialize(state));
+    const obj = JSON.parse(checked(state));
     backend.setItem(AUTO_KEY, JSON.stringify({ ...obj, auto_battle: battle }));
     return { ok: true };
   });

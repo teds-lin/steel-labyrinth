@@ -499,5 +499,644 @@
       "dialogue": "dlg_ch7_victory"
     },
     "on_lose": "retry"
+  },
+  {
+    "id": "enc_p2p_carriage",
+    "enemies": [
+      "fogwalker",
+      "fogwalker"
+    ],
+    "bg": "night_carriage",
+    "can_flee": true,
+    "on_win": {
+      "effects": [
+        {
+          "set_flag": "p2p_carriage_won"
+        }
+      ],
+      "dialogue": "dlg_p2p_after_fight"
+    },
+    "on_lose": "retry"
+  },
+  {
+    "id": "enc_p2p_b_alley",
+    "enemies": [
+      "fogwalker",
+      "soot_wisp"
+    ],
+    "bg": "cinder_alley",
+    "can_flee": true,
+    "on_win": {
+      "effects": [
+        {
+          "set_flag": "p2p_b_alley_won"
+        }
+      ],
+      "dialogue": "dlg_p2p_b_after"
+    },
+    "on_lose": "retry"
+  },
+  {
+    "id": "enc_p2c1_platform",
+    "enemies": [
+      "shift_acolyte",
+      "shift_acolyte"
+    ],
+    "bg": "cinder_station",
+    "can_flee": true,
+    "on_win": {
+      "effects": [
+        {
+          "set_flag": "p2c1_platform_won"
+        }
+      ],
+      "dialogue": "dlg_p2c1_platform_after"
+    },
+    "on_lose": "retry"
+  },
+  {
+    "id": "enc_p2c1_b_door",
+    "enemies": [
+      "shift_acolyte",
+      "shift_acolyte"
+    ],
+    "bg": "shift_hall",
+    "can_flee": false,
+    "on_win": {
+      "effects": [
+        {
+          "give_item": "shift_token"
+        }
+      ],
+      "dialogue": "dlg_p2c1_b_door_after"
+    },
+    "on_lose": "retry",
+    "bgm": "bgm_boss"
+  },
+  {
+    "id": "enc_p2c2_line_1",
+    "enemies": [
+      "soot_wisp",
+      "soot_wisp",
+      "soot_wisp"
+    ],
+    "bg": "elevated_line",
+    "can_flee": true,
+    "on_win": {
+      "effects": [
+        {
+          "set_flag": "p2c2_line_1_won"
+        }
+      ],
+      "dialogue": "dlg_p2c2_line_after"
+    },
+    "on_lose": "retry"
+  },
+  {
+    "id": "enc_p2c2_line_2",
+    "enemies": [
+      "shift_acolyte",
+      "soot_wisp",
+      "soot_wisp"
+    ],
+    "bg": "elevated_line",
+    "can_flee": true,
+    "on_win": {
+      "effects": [
+        {
+          "set_flag": "p2c2_line_2_won"
+        }
+      ],
+      "dialogue": "dlg_p2c2_line_after"
+    },
+    "on_lose": "retry"
+  },
+  {
+    "id": "enc_p2c2_b_line_1",
+    "enemies": [
+      "soot_wisp",
+      "soot_wisp"
+    ],
+    "bg": "elevated_line",
+    "can_flee": true,
+    "on_win": {
+      "effects": [
+        {
+          "set_flag": "p2c2_line_1_won"
+        }
+      ],
+      "dialogue": "dlg_p2c2_line_after"
+    },
+    "on_lose": "retry"
+  },
+  {
+    "id": "enc_p2c2_b_line_2",
+    "enemies": [
+      "shift_acolyte",
+      "soot_wisp"
+    ],
+    "bg": "elevated_line",
+    "can_flee": true,
+    "on_win": {
+      "effects": [
+        {
+          "set_flag": "p2c2_line_2_won"
+        }
+      ],
+      "dialogue": "dlg_p2c2_line_after"
+    },
+    "on_lose": "retry"
+  },
+  {
+    "id": "enc_p2c2_boss_h",
+    "enemies": [
+      "signalman_silas",
+      "shift_acolyte"
+    ],
+    "bg": "signal_top",
+    "can_flee": false,
+    "on_win": {
+      "effects": [
+        {
+          "set_flag": "p2c2_boss_won"
+        }
+      ],
+      "dialogue": "dlg_p2c2_boss_after"
+    },
+    "on_lose": "retry",
+    "bgm": "bgm_boss"
+  },
+  {
+    "id": "enc_p2c2_boss",
+    "enemies": [
+      "signalman_silas",
+      "shift_acolyte",
+      "shift_acolyte"
+    ],
+    "bg": "signal_top",
+    "can_flee": false,
+    "on_win": {
+      "effects": [
+        {
+          "set_flag": "p2c2_boss_won"
+        }
+      ],
+      "dialogue": "dlg_p2c2_boss_after"
+    },
+    "on_lose": "retry",
+    "bgm": "bgm_boss"
+  },
+  {
+    "id": "enc_p2c3_cellar_1",
+    "enemies": [
+      "shift_acolyte",
+      "shift_acolyte"
+    ],
+    "bg": "cellar",
+    "can_flee": true,
+    "on_win": {
+      "effects": [
+        {
+          "set_flag": "p2c3_cellar_1_won"
+        }
+      ],
+      "dialogue": "dlg_p2c3_cellar_after"
+    },
+    "on_lose": "retry"
+  },
+  {
+    "id": "enc_p2c3_cellar_2",
+    "enemies": [
+      "shift_acolyte",
+      "hush_monk"
+    ],
+    "bg": "cellar",
+    "can_flee": true,
+    "on_win": {
+      "effects": [
+        {
+          "set_flag": "p2c3_cellar_2_won"
+        }
+      ],
+      "dialogue": "dlg_p2c3_cellar_after"
+    },
+    "on_lose": "retry"
+  },
+  {
+    "id": "enc_p2c3_boss_h",
+    "enemies": [
+      "stitcher_h",
+      "shift_acolyte"
+    ],
+    "bg": "cellar",
+    "can_flee": false,
+    "on_win": {
+      "effects": [
+        {
+          "set_flag": "p2c3_boss_won"
+        }
+      ],
+      "dialogue": "dlg_p2c3_boss_after"
+    },
+    "on_lose": "retry",
+    "bgm": "bgm_boss"
+  },
+  {
+    "id": "enc_p2c3_boss",
+    "enemies": [
+      "stitcher",
+      "shift_acolyte",
+      "shift_acolyte"
+    ],
+    "bg": "cellar",
+    "can_flee": false,
+    "on_win": {
+      "effects": [
+        {
+          "set_flag": "p2c3_boss_won"
+        }
+      ],
+      "dialogue": "dlg_p2c3_boss_after"
+    },
+    "on_lose": "retry",
+    "bgm": "bgm_boss"
+  },
+  {
+    "id": "enc_p2c4_deadend",
+    "enemies": [
+      "freight_guard",
+      "freight_guard",
+      "soot_wisp"
+    ],
+    "bg": "switch_yard",
+    "can_flee": true,
+    "on_win": {
+      "effects": [
+        {
+          "set_flag": "p2c4_deadend_done"
+        }
+      ],
+      "dialogue": "dlg_p2c4_deadend_after"
+    },
+    "on_lose": "retry"
+  },
+  {
+    "id": "enc_p2c4_yard",
+    "enemies": [
+      "shift_acolyte",
+      "shift_acolyte",
+      "freight_guard"
+    ],
+    "bg": "switch_yard",
+    "can_flee": true,
+    "on_win": {
+      "effects": [
+        {
+          "set_flag": "p2c4_yard_done"
+        }
+      ],
+      "dialogue": "dlg_p2c4_yard_after"
+    },
+    "on_lose": "retry"
+  },
+  {
+    "id": "enc_p2c4_boss_h",
+    "enemies": [
+      "iron_mule_h",
+      "soot_wisp"
+    ],
+    "bg": "loco_shed",
+    "can_flee": false,
+    "on_win": {
+      "effects": [
+        {
+          "set_flag": "p2c4_boss_won"
+        }
+      ],
+      "dialogue": "dlg_p2c4_boss_after"
+    },
+    "on_lose": "retry",
+    "bgm": "bgm_boss"
+  },
+  {
+    "id": "enc_p2c4_boss",
+    "enemies": [
+      "iron_mule",
+      "soot_wisp",
+      "soot_wisp"
+    ],
+    "bg": "loco_shed",
+    "can_flee": false,
+    "on_win": {
+      "effects": [
+        {
+          "set_flag": "p2c4_boss_won"
+        }
+      ],
+      "dialogue": "dlg_p2c4_boss_after"
+    },
+    "on_lose": "retry",
+    "bgm": "bgm_boss"
+  },
+  {
+    "id": "enc_p2c5_stair_1",
+    "enemies": [
+      "hush_acolyte",
+      "shift_acolyte",
+      "shift_acolyte"
+    ],
+    "bg": "belfry",
+    "can_flee": true,
+    "on_win": {
+      "effects": [
+        {
+          "set_flag": "p2c5_stair_1_won"
+        }
+      ],
+      "dialogue": "dlg_p2c5_stair_after"
+    },
+    "on_lose": "retry"
+  },
+  {
+    "id": "enc_p2c5_stair_2",
+    "enemies": [
+      "hush_monk",
+      "choir_chanter"
+    ],
+    "bg": "belfry",
+    "can_flee": true,
+    "on_win": {
+      "effects": [
+        {
+          "set_flag": "p2c5_stair_2_won"
+        }
+      ],
+      "dialogue": "dlg_p2c5_stair_after"
+    },
+    "on_lose": "retry"
+  },
+  {
+    "id": "enc_p2c5_boss_h",
+    "enemies": [
+      "bell_breaker_h",
+      "shift_acolyte"
+    ],
+    "bg": "belfry",
+    "can_flee": false,
+    "on_win": {
+      "effects": [
+        {
+          "give_item": "bell_shard"
+        }
+      ],
+      "dialogue": "dlg_p2c5_boss_after"
+    },
+    "on_lose": "retry",
+    "bgm": "bgm_boss"
+  },
+  {
+    "id": "enc_p2c5_boss",
+    "enemies": [
+      "bell_breaker",
+      "shift_acolyte"
+    ],
+    "bg": "belfry",
+    "can_flee": false,
+    "on_win": {
+      "effects": [
+        {
+          "give_item": "bell_shard"
+        }
+      ],
+      "dialogue": "dlg_p2c5_boss_after"
+    },
+    "on_lose": "retry",
+    "bgm": "bgm_boss"
+  },
+  {
+    "id": "enc_p2c5_wardens",
+    "enemies": [
+      "lamp_warden",
+      "lamp_warden"
+    ],
+    "bg": "belfry",
+    "can_flee": false,
+    "on_win": {
+      "effects": [
+        {
+          "set_flag": "p2c5_wardens_won"
+        }
+      ],
+      "dialogue": "dlg_p2c5_wardens_after"
+    },
+    "on_lose": "retry",
+    "bgm": "bgm_boss"
+  },
+  {
+    "id": "enc_p2c6_freight_1",
+    "enemies": [
+      "freight_guard",
+      "freight_guard",
+      "shift_acolyte"
+    ],
+    "bg": "north_freight",
+    "can_flee": true,
+    "on_win": {
+      "effects": [
+        {
+          "set_flag": "p2c6_freight_1_won"
+        }
+      ],
+      "dialogue": "dlg_p2c6_freight_after"
+    },
+    "on_lose": "retry"
+  },
+  {
+    "id": "enc_p2c6_freight_2",
+    "enemies": [
+      "hush_monk",
+      "shift_acolyte",
+      "shift_acolyte"
+    ],
+    "bg": "north_freight",
+    "can_flee": true,
+    "on_win": {
+      "effects": [
+        {
+          "set_flag": "p2c6_freight_2_won"
+        }
+      ],
+      "dialogue": "dlg_p2c6_freight_after"
+    },
+    "on_lose": "retry"
+  },
+  {
+    "id": "enc_p2c6_boss_h",
+    "enemies": [
+      "violetta_h",
+      "matilda_hollow"
+    ],
+    "bg": "shift_hall",
+    "can_flee": false,
+    "on_win": {
+      "effects": [
+        {
+          "set_flag": "p2c6_boss_won"
+        }
+      ],
+      "dialogue": "dlg_p2c6_boss_after"
+    },
+    "on_lose": "retry",
+    "bgm": "bgm_boss"
+  },
+  {
+    "id": "enc_p2c6_boss",
+    "enemies": [
+      "violetta",
+      "matilda_hollow"
+    ],
+    "bg": "shift_hall",
+    "can_flee": false,
+    "on_win": {
+      "effects": [
+        {
+          "set_flag": "p2c6_boss_won"
+        }
+      ],
+      "dialogue": "dlg_p2c6_boss_after"
+    },
+    "on_lose": "retry",
+    "bgm": "bgm_boss"
+  },
+  {
+    "id": "enc_p2c7_platform",
+    "enemies": [
+      "shift_acolyte",
+      "shift_acolyte",
+      "freight_guard"
+    ],
+    "bg": "cinder_station",
+    "can_flee": true,
+    "on_win": {
+      "effects": [
+        {
+          "set_flag": "p2c7_platform_won"
+        }
+      ],
+      "dialogue": "dlg_p2c7_platform_after"
+    },
+    "on_lose": "retry"
+  },
+  {
+    "id": "enc_p2c7_rail",
+    "enemies": [
+      "hush_monk",
+      "freight_guard",
+      "freight_guard"
+    ],
+    "bg": "salt_marsh",
+    "can_flee": false,
+    "on_win": {
+      "effects": [
+        {
+          "give_item": "signal_house_key"
+        }
+      ],
+      "dialogue": "dlg_p2c7_rail_after"
+    },
+    "on_lose": "retry",
+    "bgm": "bgm_boss"
+  },
+  {
+    "id": "enc_p2c7_rail_h",
+    "enemies": [
+      "hush_monk",
+      "freight_guard"
+    ],
+    "bg": "salt_marsh",
+    "can_flee": false,
+    "on_win": {
+      "effects": [
+        {
+          "give_item": "signal_house_key"
+        }
+      ],
+      "dialogue": "dlg_p2c7_rail_after"
+    },
+    "on_lose": "retry",
+    "bgm": "bgm_boss"
+  },
+  {
+    "id": "enc_p2c7_house",
+    "enemies": [
+      "soot_wisp",
+      "soot_wisp",
+      "soot_wisp"
+    ],
+    "bg": "signal_house",
+    "can_flee": true,
+    "on_win": {
+      "effects": [
+        {
+          "set_flag": "p2c7_house_won"
+        }
+      ],
+      "dialogue": "dlg_p2c7_house_after"
+    },
+    "on_lose": "retry"
+  },
+  {
+    "id": "enc_p2c7_boss_h",
+    "enemies": [
+      "whistler_egmont_h"
+    ],
+    "bg": "signal_house",
+    "can_flee": false,
+    "on_win": {
+      "effects": [
+        {
+          "set_flag": "p2c7_boss_won"
+        }
+      ],
+      "dialogue": "dlg_p2c7_boss_after"
+    },
+    "on_lose": "retry",
+    "bgm": "bgm_boss"
+  },
+  {
+    "id": "enc_p2c7_boss",
+    "enemies": [
+      "whistler_egmont"
+    ],
+    "bg": "signal_house",
+    "can_flee": false,
+    "on_win": {
+      "effects": [
+        {
+          "set_flag": "p2c7_boss_won"
+        }
+      ],
+      "dialogue": "dlg_p2c7_boss_after"
+    },
+    "on_lose": "retry",
+    "bgm": "bgm_boss"
+  },
+  {
+    "id": "enc_p2c7_boss_waned",
+    "enemies": [
+      "whistler_egmont_waned"
+    ],
+    "bg": "signal_house",
+    "can_flee": false,
+    "on_win": {
+      "effects": [
+        {
+          "set_flag": "p2c7_boss_won"
+        }
+      ],
+      "dialogue": "dlg_p2c7_boss_after"
+    },
+    "on_lose": "retry",
+    "bgm": "bgm_boss"
   }
 ]

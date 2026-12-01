@@ -65,7 +65,7 @@ export function chooseTarget(battle, unit, targetType) {
   switch (targetType) {
     case 'enemy': {
       const opp = opponentsOf(battle, unit);
-      const taunting = opp.filter((u) => hasStatus(u, 'taunt'));
+      const taunting = opp.filter((u) => hasStatus(u, 'taunt') || hasStatus(u, 'decoy')); // M8：分身和嘲諷一樣優先被選
       return lowestRatio(taunting.length ? taunting : opp)?.uid ?? null;
     }
     case 'ally': return lowestRatio(alliesOf(battle, unit))?.uid ?? null;
@@ -135,6 +135,49 @@ export function decideIntentMut(draft, unit, data) {
   unit.intent = { skill: pick.skill.id, target };
   unit.revealed = false;
   return unit.intent;
+}
+
+/**
+ * M8：誤認（deceived）→ 單體攻擊改打自己人（不含自己）；轉向（misdirect）→ 改打對方陣營的另一個目標。
+ * 只看「對敵」單體技能（targetType 是 enemy）；沒有可以改打的對象時照原本的目標。改了就送出 deceived／misdirect 事件。
+ * 我方在行動時套用（engine.act）；敵人在中狀態的當下改寫意圖（redirectIntentMut），所以預兆顯示的必定成真。
+ */
+export function redirectTarget(draft, actor, targetType, target, log) {
+  if (targetType !== 'enemy' || target === null || target === undefined) return target;
+  const pick = (list, type) => {
+    if (!list.length) return null;
+    let i;
+    [i, draft.rng] = nextInt(draft.rng, 0, list.length - 1);
+    log.push({ type, uid: actor.uid, target: list[i].uid });
+    return list[i].uid;
+  };
+  if (hasStatus(actor, 'deceived')) {
+    const own = draft.units.filter((u) => u.alive && u.side === actor.side && u.uid !== actor.uid);
+    return pick(own, 'deceived') ?? target;
+  }
+  if (hasStatus(actor, 'misdirect')) {
+    const cur = unitOf(draft, target);
+    const others = draft.units.filter((u) => u.alive && u.side !== actor.side && u.uid !== target && (!cur || u.side === cur.side));
+    return pick(others, 'misdirect') ?? target;
+  }
+  return target;
+}
+
+/** 敵人中了誤認／轉向：當下改寫已決定的意圖目標（被揭露的意圖也跟著更新）。engine／effects 內部用。 */
+export function redirectIntentMut(draft, unit, data, log) {
+  if (unit.side !== 'enemy' || !unit.alive || !unit.intent) return;
+  const skill = skillDef(data, unit.intent.skill);
+  const n = log.length;
+  unit.intent = { ...unit.intent, target: redirectTarget(draft, unit, skill.target, unit.intent.target, log) ?? null };
+  if (log.length > n) log[log.length - 1].intent = true; // 畫面：改的是「接下來要打的」，還沒出手
+}
+
+/** 誤認、轉向被解除：意圖的目標改回 chooseTarget 的選法（混亂中的意圖不動）。 */
+export function restoreIntentTarget(draft, unit, data) {
+  if (!unit.intent || hasStatus(unit, 'confuse')) return;
+  const skill = skillDef(data, unit.intent.skill);
+  if (skill.target !== 'enemy') return;
+  unit.intent = { ...unit.intent, target: chooseTarget(draft, unit, 'enemy') };
 }
 
 /** 純函式版：回傳 { battle（新）, intent }。 */

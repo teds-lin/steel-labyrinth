@@ -1,0 +1,61 @@
+{
+  "id": "forge",
+  "source": "forge",
+  "nature": "創造有用的東西",
+  "ranks": [
+    {
+      "rank": 9,
+      "name": "學徒工匠",
+      "field": [
+        "repair"
+      ],
+      "skills": [
+        "patch"
+      ],
+      "stats": {
+        "hp": 6,
+        "def": 1
+      },
+      "field_labels": {
+        "repair": "修理"
+      }
+    },
+    {
+      "rank": 8,
+      "name": "鉚釘匠",
+      "field": [
+        "build"
+      ],
+      "skills": [
+        "rivet"
+      ],
+      "stats": {
+        "hp": 8,
+        "atk": 2,
+        "def": 1
+      },
+      "field_labels": {
+        "build": "架橋"
+      }
+    },
+    {
+      "rank": 7,
+      "name": "機關師",
+      "field": [
+        "machine"
+      ],
+      "skills": [
+        "trap"
+      ],
+      "stats": {
+        "hp": 8,
+        "atk": 2,
+        "def": 2,
+        "sp": 4
+      },
+      "field_labels": {
+        "machine": "機關"
+      }
+    }
+  ]
+}

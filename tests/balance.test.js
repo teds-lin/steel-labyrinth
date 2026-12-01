@@ -126,7 +126,7 @@ describe('B9 戰前狀態照劇情推算', () => {
   it('教學戰：只有主角、已喝下靈劑、有子彈；第二章起艾妲在隊上', () => {
     const pre = chains.smart[0].preStates;
     expect(pre.get(TUTORIAL).party.map((m) => m.id)).toEqual(['hero']);
-    expect(pre.get(TUTORIAL).lineage).toEqual({ id: 'trace', rank: 9 });
+    expect(pre.get(TUTORIAL).lineage).toEqual({ id: 'trace', rank: 9, learned: [{ id: 'trace', from: 9, to: 9 }] });
     expect(pre.get(TUTORIAL).ammo).toBeGreaterThan(0);
     for (const enc of [...NORMAL, BOSS]) expect(pre.get(enc).party.map((m) => m.id)).toEqual(['hero', 'ada']);
   });

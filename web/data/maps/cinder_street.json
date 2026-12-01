@@ -1,0 +1,908 @@
+{
+  "id": "cinder_street",
+  "name": "煤渣區・鑄造街",
+  "amb": "amb_wind",
+  "tiles": [
+    "FFFFFFFFFFFFFFFFFFFFFF",
+    "FFF+FFFFFFFFF+FFFFFFFF",
+    "......g.......g.......",
+    "......................",
+    "......................",
+    "cc....................",
+    "......................",
+    "......................",
+    "..g...........g.......",
+    "......................",
+    "......................",
+    "................cc....",
+    "......................",
+    "WWWWWWWWWWWWWWWWWWWWWW"
+  ],
+  "legend": {
+    "F": "facade",
+    "+": "front_door",
+    ".": "cobblestone",
+    "g": "gas_lamp",
+    "c": "crate",
+    "W": "warehouse_wall"
+  },
+  "spawns": [
+    {
+      "id": "dorm",
+      "x": 3,
+      "y": 2,
+      "dir": "down"
+    },
+    {
+      "id": "tram",
+      "x": 1,
+      "y": 7,
+      "dir": "right"
+    },
+    {
+      "id": "alley_back",
+      "x": 17,
+      "y": 7,
+      "dir": "left"
+    },
+    {
+      "id": "station",
+      "x": 20,
+      "y": 7,
+      "dir": "left"
+    },
+    {
+      "id": "foundry",
+      "x": 13,
+      "y": 2,
+      "dir": "down"
+    }
+  ],
+  "exits": [
+    {
+      "x": 3,
+      "y": 1,
+      "to": "cinder_dorm",
+      "spawn": "door",
+      "requires": {
+        "all": [
+          {
+            "flag": "p2_route_b"
+          },
+          {
+            "not_flag": "p2c2_started"
+          }
+        ]
+      }
+    },
+    {
+      "x": 13,
+      "y": 1,
+      "to": "foundry",
+      "spawn": "entry",
+      "requires": {
+        "all": [
+          {
+            "not_flag": "p2_route_b"
+          },
+          {
+            "flag": "p2c1_started"
+          },
+          {
+            "not_flag": "p2c2_started"
+          }
+        ]
+      }
+    }
+  ],
+  "triggers": [
+    {
+      "id": "trg_p2p_b_alley_2",
+      "x": 15,
+      "y": 2,
+      "dialogue": "dlg_p2p_b_alley",
+      "if": {
+        "all": [
+          {
+            "all": [
+              {
+                "flag": "p2_route_b"
+              },
+              {
+                "not_flag": "p2c1_started"
+              }
+            ]
+          },
+          {
+            "flag": "p2p_b_clue_flyer"
+          },
+          {
+            "flag": "p2p_b_recruited"
+          },
+          {
+            "not_flag": "p2p_b_bart_out"
+          }
+        ]
+      }
+    },
+    {
+      "id": "trg_p2p_b_alley_3",
+      "x": 15,
+      "y": 3,
+      "dialogue": "dlg_p2p_b_alley",
+      "if": {
+        "all": [
+          {
+            "all": [
+              {
+                "flag": "p2_route_b"
+              },
+              {
+                "not_flag": "p2c1_started"
+              }
+            ]
+          },
+          {
+            "flag": "p2p_b_clue_flyer"
+          },
+          {
+            "flag": "p2p_b_recruited"
+          },
+          {
+            "not_flag": "p2p_b_bart_out"
+          }
+        ]
+      }
+    },
+    {
+      "id": "trg_p2p_b_alley_4",
+      "x": 15,
+      "y": 4,
+      "dialogue": "dlg_p2p_b_alley",
+      "if": {
+        "all": [
+          {
+            "all": [
+              {
+                "flag": "p2_route_b"
+              },
+              {
+                "not_flag": "p2c1_started"
+              }
+            ]
+          },
+          {
+            "flag": "p2p_b_clue_flyer"
+          },
+          {
+            "flag": "p2p_b_recruited"
+          },
+          {
+            "not_flag": "p2p_b_bart_out"
+          }
+        ]
+      }
+    },
+    {
+      "id": "trg_p2p_b_alley_5",
+      "x": 15,
+      "y": 5,
+      "dialogue": "dlg_p2p_b_alley",
+      "if": {
+        "all": [
+          {
+            "all": [
+              {
+                "flag": "p2_route_b"
+              },
+              {
+                "not_flag": "p2c1_started"
+              }
+            ]
+          },
+          {
+            "flag": "p2p_b_clue_flyer"
+          },
+          {
+            "flag": "p2p_b_recruited"
+          },
+          {
+            "not_flag": "p2p_b_bart_out"
+          }
+        ]
+      }
+    },
+    {
+      "id": "trg_p2p_b_alley_6",
+      "x": 15,
+      "y": 6,
+      "dialogue": "dlg_p2p_b_alley",
+      "if": {
+        "all": [
+          {
+            "all": [
+              {
+                "flag": "p2_route_b"
+              },
+              {
+                "not_flag": "p2c1_started"
+              }
+            ]
+          },
+          {
+            "flag": "p2p_b_clue_flyer"
+          },
+          {
+            "flag": "p2p_b_recruited"
+          },
+          {
+            "not_flag": "p2p_b_bart_out"
+          }
+        ]
+      }
+    },
+    {
+      "id": "trg_p2p_b_alley_7",
+      "x": 15,
+      "y": 7,
+      "dialogue": "dlg_p2p_b_alley",
+      "if": {
+        "all": [
+          {
+            "all": [
+              {
+                "flag": "p2_route_b"
+              },
+              {
+                "not_flag": "p2c1_started"
+              }
+            ]
+          },
+          {
+            "flag": "p2p_b_clue_flyer"
+          },
+          {
+            "flag": "p2p_b_recruited"
+          },
+          {
+            "not_flag": "p2p_b_bart_out"
+          }
+        ]
+      }
+    },
+    {
+      "id": "trg_p2p_b_alley_8",
+      "x": 15,
+      "y": 8,
+      "dialogue": "dlg_p2p_b_alley",
+      "if": {
+        "all": [
+          {
+            "all": [
+              {
+                "flag": "p2_route_b"
+              },
+              {
+                "not_flag": "p2c1_started"
+              }
+            ]
+          },
+          {
+            "flag": "p2p_b_clue_flyer"
+          },
+          {
+            "flag": "p2p_b_recruited"
+          },
+          {
+            "not_flag": "p2p_b_bart_out"
+          }
+        ]
+      }
+    },
+    {
+      "id": "trg_p2p_b_alley_9",
+      "x": 15,
+      "y": 9,
+      "dialogue": "dlg_p2p_b_alley",
+      "if": {
+        "all": [
+          {
+            "all": [
+              {
+                "flag": "p2_route_b"
+              },
+              {
+                "not_flag": "p2c1_started"
+              }
+            ]
+          },
+          {
+            "flag": "p2p_b_clue_flyer"
+          },
+          {
+            "flag": "p2p_b_recruited"
+          },
+          {
+            "not_flag": "p2p_b_bart_out"
+          }
+        ]
+      }
+    },
+    {
+      "id": "trg_p2p_b_alley_10",
+      "x": 15,
+      "y": 10,
+      "dialogue": "dlg_p2p_b_alley",
+      "if": {
+        "all": [
+          {
+            "all": [
+              {
+                "flag": "p2_route_b"
+              },
+              {
+                "not_flag": "p2c1_started"
+              }
+            ]
+          },
+          {
+            "flag": "p2p_b_clue_flyer"
+          },
+          {
+            "flag": "p2p_b_recruited"
+          },
+          {
+            "not_flag": "p2p_b_bart_out"
+          }
+        ]
+      }
+    },
+    {
+      "id": "trg_p2p_b_alley_11",
+      "x": 15,
+      "y": 11,
+      "dialogue": "dlg_p2p_b_alley",
+      "if": {
+        "all": [
+          {
+            "all": [
+              {
+                "flag": "p2_route_b"
+              },
+              {
+                "not_flag": "p2c1_started"
+              }
+            ]
+          },
+          {
+            "flag": "p2p_b_clue_flyer"
+          },
+          {
+            "flag": "p2p_b_recruited"
+          },
+          {
+            "not_flag": "p2p_b_bart_out"
+          }
+        ]
+      }
+    },
+    {
+      "id": "trg_p2p_b_alley_12",
+      "x": 15,
+      "y": 12,
+      "dialogue": "dlg_p2p_b_alley",
+      "if": {
+        "all": [
+          {
+            "all": [
+              {
+                "flag": "p2_route_b"
+              },
+              {
+                "not_flag": "p2c1_started"
+              }
+            ]
+          },
+          {
+            "flag": "p2p_b_clue_flyer"
+          },
+          {
+            "flag": "p2p_b_recruited"
+          },
+          {
+            "not_flag": "p2p_b_bart_out"
+          }
+        ]
+      }
+    },
+    {
+      "id": "trg_p2p_b_fight_2",
+      "x": 20,
+      "y": 2,
+      "dialogue": "dlg_p2p_b_alley_fight",
+      "if": {
+        "all": [
+          {
+            "all": [
+              {
+                "flag": "p2_route_b"
+              },
+              {
+                "not_flag": "p2c1_started"
+              }
+            ]
+          },
+          {
+            "flag": "p2p_b_deduced"
+          },
+          {
+            "not_flag": "p2p_b_alley_done"
+          }
+        ]
+      }
+    },
+    {
+      "id": "trg_p2p_b_fight_3",
+      "x": 20,
+      "y": 3,
+      "dialogue": "dlg_p2p_b_alley_fight",
+      "if": {
+        "all": [
+          {
+            "all": [
+              {
+                "flag": "p2_route_b"
+              },
+              {
+                "not_flag": "p2c1_started"
+              }
+            ]
+          },
+          {
+            "flag": "p2p_b_deduced"
+          },
+          {
+            "not_flag": "p2p_b_alley_done"
+          }
+        ]
+      }
+    },
+    {
+      "id": "trg_p2p_b_fight_4",
+      "x": 20,
+      "y": 4,
+      "dialogue": "dlg_p2p_b_alley_fight",
+      "if": {
+        "all": [
+          {
+            "all": [
+              {
+                "flag": "p2_route_b"
+              },
+              {
+                "not_flag": "p2c1_started"
+              }
+            ]
+          },
+          {
+            "flag": "p2p_b_deduced"
+          },
+          {
+            "not_flag": "p2p_b_alley_done"
+          }
+        ]
+      }
+    },
+    {
+      "id": "trg_p2p_b_fight_5",
+      "x": 20,
+      "y": 5,
+      "dialogue": "dlg_p2p_b_alley_fight",
+      "if": {
+        "all": [
+          {
+            "all": [
+              {
+                "flag": "p2_route_b"
+              },
+              {
+                "not_flag": "p2c1_started"
+              }
+            ]
+          },
+          {
+            "flag": "p2p_b_deduced"
+          },
+          {
+            "not_flag": "p2p_b_alley_done"
+          }
+        ]
+      }
+    },
+    {
+      "id": "trg_p2p_b_fight_6",
+      "x": 20,
+      "y": 6,
+      "dialogue": "dlg_p2p_b_alley_fight",
+      "if": {
+        "all": [
+          {
+            "all": [
+              {
+                "flag": "p2_route_b"
+              },
+              {
+                "not_flag": "p2c1_started"
+              }
+            ]
+          },
+          {
+            "flag": "p2p_b_deduced"
+          },
+          {
+            "not_flag": "p2p_b_alley_done"
+          }
+        ]
+      }
+    },
+    {
+      "id": "trg_p2p_b_fight_7",
+      "x": 20,
+      "y": 7,
+      "dialogue": "dlg_p2p_b_alley_fight",
+      "if": {
+        "all": [
+          {
+            "all": [
+              {
+                "flag": "p2_route_b"
+              },
+              {
+                "not_flag": "p2c1_started"
+              }
+            ]
+          },
+          {
+            "flag": "p2p_b_deduced"
+          },
+          {
+            "not_flag": "p2p_b_alley_done"
+          }
+        ]
+      }
+    },
+    {
+      "id": "trg_p2p_b_fight_8",
+      "x": 20,
+      "y": 8,
+      "dialogue": "dlg_p2p_b_alley_fight",
+      "if": {
+        "all": [
+          {
+            "all": [
+              {
+                "flag": "p2_route_b"
+              },
+              {
+                "not_flag": "p2c1_started"
+              }
+            ]
+          },
+          {
+            "flag": "p2p_b_deduced"
+          },
+          {
+            "not_flag": "p2p_b_alley_done"
+          }
+        ]
+      }
+    },
+    {
+      "id": "trg_p2p_b_fight_9",
+      "x": 20,
+      "y": 9,
+      "dialogue": "dlg_p2p_b_alley_fight",
+      "if": {
+        "all": [
+          {
+            "all": [
+              {
+                "flag": "p2_route_b"
+              },
+              {
+                "not_flag": "p2c1_started"
+              }
+            ]
+          },
+          {
+            "flag": "p2p_b_deduced"
+          },
+          {
+            "not_flag": "p2p_b_alley_done"
+          }
+        ]
+      }
+    },
+    {
+      "id": "trg_p2p_b_fight_10",
+      "x": 20,
+      "y": 10,
+      "dialogue": "dlg_p2p_b_alley_fight",
+      "if": {
+        "all": [
+          {
+            "all": [
+              {
+                "flag": "p2_route_b"
+              },
+              {
+                "not_flag": "p2c1_started"
+              }
+            ]
+          },
+          {
+            "flag": "p2p_b_deduced"
+          },
+          {
+            "not_flag": "p2p_b_alley_done"
+          }
+        ]
+      }
+    },
+    {
+      "id": "trg_p2p_b_fight_11",
+      "x": 20,
+      "y": 11,
+      "dialogue": "dlg_p2p_b_alley_fight",
+      "if": {
+        "all": [
+          {
+            "all": [
+              {
+                "flag": "p2_route_b"
+              },
+              {
+                "not_flag": "p2c1_started"
+              }
+            ]
+          },
+          {
+            "flag": "p2p_b_deduced"
+          },
+          {
+            "not_flag": "p2p_b_alley_done"
+          }
+        ]
+      }
+    },
+    {
+      "id": "trg_p2p_b_fight_12",
+      "x": 20,
+      "y": 12,
+      "dialogue": "dlg_p2p_b_alley_fight",
+      "if": {
+        "all": [
+          {
+            "all": [
+              {
+                "flag": "p2_route_b"
+              },
+              {
+                "not_flag": "p2c1_started"
+              }
+            ]
+          },
+          {
+            "flag": "p2p_b_deduced"
+          },
+          {
+            "not_flag": "p2p_b_alley_done"
+          }
+        ]
+      }
+    }
+  ],
+  "objects": [
+    {
+      "id": "obj_p2p_b_recruiter",
+      "x": 10,
+      "y": 4,
+      "sprite": "recruiter",
+      "solid": true,
+      "look": "dlg_p2p_b_recruiter",
+      "if": {
+        "all": [
+          {
+            "all": [
+              {
+                "flag": "p2_route_b"
+              },
+              {
+                "not_flag": "p2c1_started"
+              }
+            ]
+          },
+          {
+            "not_flag": "p2p_b_recruited"
+          }
+        ]
+      }
+    },
+    {
+      "id": "obj_p2p_b_flyer",
+      "x": 7,
+      "y": 2,
+      "sprite": "flyer",
+      "solid": true,
+      "look": "dlg_p2p_b_flyer_look",
+      "echo": "dlg_p2p_b_flyer_echo",
+      "if": {
+        "all": [
+          {
+            "flag": "p2_route_b"
+          },
+          {
+            "not_flag": "p2c1_started"
+          }
+        ]
+      }
+    },
+    {
+      "id": "obj_p2p_b_glove",
+      "x": 18,
+      "y": 11,
+      "sprite": "work_glove",
+      "solid": true,
+      "look": "dlg_p2p_b_glove_look",
+      "echo": "dlg_p2p_b_glove_echo",
+      "if": {
+        "all": [
+          {
+            "flag": "p2_route_b"
+          },
+          {
+            "not_flag": "p2c1_started"
+          }
+        ]
+      }
+    },
+    {
+      "id": "obj_p2p_b_bart_alley",
+      "x": 18,
+      "y": 9,
+      "sprite": "bart",
+      "solid": true,
+      "look": "dlg_p2p_b_alley_talk",
+      "if": {
+        "all": [
+          {
+            "all": [
+              {
+                "flag": "p2_route_b"
+              },
+              {
+                "not_flag": "p2c1_started"
+              }
+            ]
+          },
+          {
+            "flag": "p2p_b_bart_out"
+          }
+        ]
+      }
+    },
+    {
+      "id": "obj_p2c1_worker1",
+      "x": 8,
+      "y": 5,
+      "sprite": "worker",
+      "solid": true,
+      "look": "dlg_p2c1_worker1",
+      "if": {
+        "all": [
+          {
+            "not_flag": "p2_route_b"
+          },
+          {
+            "flag": "p2c1_started"
+          },
+          {
+            "not_flag": "p2c2_started"
+          }
+        ]
+      }
+    },
+    {
+      "id": "obj_p2c1_worker2",
+      "x": 14,
+      "y": 9,
+      "sprite": "worker",
+      "solid": true,
+      "look": "dlg_p2c1_worker2",
+      "if": {
+        "all": [
+          {
+            "not_flag": "p2_route_b"
+          },
+          {
+            "flag": "p2c1_started"
+          },
+          {
+            "not_flag": "p2c2_started"
+          }
+        ]
+      }
+    },
+    {
+      "id": "obj_p2c1_owen",
+      "x": 12,
+      "y": 2,
+      "sprite": "owen",
+      "solid": true,
+      "look": "dlg_p2c1_owen",
+      "if": {
+        "all": [
+          {
+            "all": [
+              {
+                "not_flag": "p2_route_b"
+              },
+              {
+                "flag": "p2c1_started"
+              },
+              {
+                "not_flag": "p2c2_started"
+              }
+            ]
+          },
+          {
+            "flag": "owen_spoke"
+          }
+        ]
+      }
+    },
+    {
+      "id": "obj_p2c1_flyer",
+      "x": 7,
+      "y": 2,
+      "sprite": "flyer",
+      "solid": true,
+      "look": "dlg_p2c1_flyer_look",
+      "echo": "dlg_p2c1_flyer_echo",
+      "if": {
+        "all": [
+          {
+            "not_flag": "p2_route_b"
+          },
+          {
+            "flag": "p2c1_started"
+          },
+          {
+            "not_flag": "p2c2_started"
+          }
+        ]
+      }
+    },
+    {
+      "id": "obj_p2c1_stairs",
+      "x": 21,
+      "y": 7,
+      "sprite": "stairs_dark",
+      "solid": true,
+      "look": "dlg_p2c1_station_stairs",
+      "if": {
+        "all": [
+          {
+            "not_flag": "p2_route_b"
+          },
+          {
+            "flag": "p2c1_started"
+          },
+          {
+            "not_flag": "p2c2_started"
+          }
+        ]
+      }
+    }
+  ]
+}

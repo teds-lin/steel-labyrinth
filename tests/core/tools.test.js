@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from 'vitest';
-import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, existsSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, existsSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { spawnSync } from 'node:child_process';
@@ -288,6 +288,100 @@ describe('M2：build-data 多章合併', () => {
     const r = build(design, release, join(dir, 'out2'));
     expect(r.status).toBe(1);
     expect(r.stderr).toMatch(/enemies.*fog/);
+  });
+  it('其他起點（alt_starts.json）跟著章節開放：開放時併進 manifest.alt_starts，沒開放就沒有', () => {
+    const { design, release, c2 } = setup();
+    c2('alt_starts.json', [{ id: 'later', label: '從後面開始', chapter: 'chapter2', map: 'office', spawn: 'door' }]);
+    const out = join(dir, 'out4');
+    expect(build(design, release, out).status).toBe(0);
+    expect(JSON.parse(readFileSync(join(out, 'manifest.json'), 'utf8')).alt_starts).toEqual([{ id: 'later', label: '從後面開始', chapter: 'chapter2', map: 'office', spawn: 'door' }]);
+    const r2 = join(dir, 'release-two.json');
+    writeFileSync(r2, JSON.stringify({ unlocked: ['prologue', 'chapter1'] }));
+    const out2 = join(dir, 'out5');
+    expect(build(design, r2, out2).status).toBe(0);
+    expect(JSON.parse(readFileSync(join(out2, 'manifest.json'), 'utf8')).alt_starts).toBeUndefined();
+  });
+  describe('M8：譜系延伸檔（lineage_ext/）跟著章節開放才合併', () => {
+    const base = { id: 'lin_a', source: 'src_x', resonance_events: ['clue_found'], ranks: [{ rank: 9, name: '甲' }, { rank: 8, name: '乙' }] };
+    const read = (out, f) => JSON.parse(readFileSync(join(out, f), 'utf8'));
+    it('開放時接上階位、weave_at 與 resonance_events 取聯集；私有欄位剝除；沒開放就不合併', () => {
+      const { design, release } = setup();
+      chapterWriter(design, 'chapter1')('lineages/lin_a.json', base);
+      chapterWriter(design, 'chapter2')('lineage_ext/lin_a.json', { id: 'lin_a', _note: '私有', weave_at: [7], resonance_events: ['clue_found', 'lie_told'], ranks: [{ rank: 7, name: '丙', _note: 'x' }] });
+      const out = join(dir, 'ext1');
+      const r = build(design, release, out);
+      expect(r.status, r.stderr).toBe(0);
+      expect(read(out, 'lineages/lin_a.json')).toEqual({
+        id: 'lin_a', source: 'src_x', resonance_events: ['clue_found', 'lie_told'], weave_at: [7],
+        ranks: [{ rank: 9, name: '甲' }, { rank: 8, name: '乙' }, { rank: 7, name: '丙' }],
+      });
+      const r2 = join(dir, 'release-ext.json');
+      writeFileSync(r2, JSON.stringify({ unlocked: ['prologue', 'chapter1'] }));
+      const out2 = join(dir, 'ext2');
+      expect(build(design, r2, out2).status).toBe(0);
+      expect(read(out2, 'lineages/lin_a.json')).toEqual(base);
+    });
+    it('兩章各有延伸檔時依開放順序接上；show_resonance 可以打開；基礎值不是陣列就中止', () => {
+      const { design, release } = setup();
+      const c3 = chapterWriter(design, 'chapter3');
+      c3('story/chapter3.json', { id: 'chapter3', dialogues: [] });
+      const rel = join(dir, 'release-three.json');
+      writeFileSync(rel, JSON.stringify({ unlocked: ['prologue', 'chapter1', 'chapter2', 'chapter3'] }));
+      chapterWriter(design, 'chapter1')('lineages/lin_a.json', base);
+      chapterWriter(design, 'chapter2')('lineage_ext/lin_a.json', { id: 'lin_a', ranks: [{ rank: 7, name: '丙' }], show_resonance: true });
+      c3('lineage_ext/lin_a.json', { id: 'lin_a', ranks: [{ rank: 6, name: '丁' }] });
+      const out = join(dir, 'ext3');
+      const r = build(design, rel, out);
+      expect(r.status, r.stderr).toBe(0);
+      const lin = read(out, 'lineages/lin_a.json');
+      expect(lin.ranks.map((x) => x.rank)).toEqual([9, 8, 7, 6]);
+      expect(lin.show_resonance).toBe(true);
+      chapterWriter(design, 'chapter1')('lineages/lin_a.json', { ...base, weave_at: 6 });
+      chapterWriter(design, 'chapter2')('lineage_ext/lin_a.json', { id: 'lin_a', weave_at: [7] });
+      const r2 = build(design, rel, join(dir, 'ext4'));
+      expect(r2.status).toBe(1);
+      expect(r2.stderr).toMatch(/weave_at 不是陣列/);
+    });
+    it('基礎譜系不存在、階位重複、未知欄位、id 和檔名不一致都中止', () => {
+      const cases = [
+        [{ id: 'nope', ranks: [{ rank: 7, name: '丙' }] }, 'nope.json', /lineage_ext.*nope/],
+        [{ id: 'lin_a', ranks: [{ rank: 8, name: '重複' }] }, 'lin_a.json', /已經有 rank 8/],
+        [{ id: 'lin_a', name: '改名' }, 'lin_a.json', /不能有欄位 name/],
+        [{ id: 'lin_a' }, 'lin_a.json', /沒有任何要合併的欄位/],
+        [{ id: 'lin_a', ranks: [] }, 'other.json', /檔名/],
+        [{ id: 'lin_a', ranks: 'x' }, 'lin_a.json', /ranks 必須是陣列/],
+        [{ id: 'lin_a', show_resonance: 'yes' }, 'lin_a.json', /show_resonance 必須是/],
+        [null, 'lin_a.json', /物件/],
+      ];
+      cases.forEach(([ext, file, re], i) => {
+        const { design, release } = setup();
+        rmSync(join(design, 'story', 'chapter2', 'lineage_ext'), { recursive: true, force: true }); // setup 共用同一個暫存目錄
+        chapterWriter(design, 'chapter1')('lineages/lin_a.json', base);
+        chapterWriter(design, 'chapter2')(`lineage_ext/${file}`, ext);
+        const r = build(design, release, join(dir, `ext-bad${i}`));
+        expect(r.status, `case ${i}`).toBe(1);
+        expect(r.stderr, `case ${i}`).toMatch(re);
+      });
+    });
+  });
+  it('M8：最後一個開放章節的 end_screen.continue 會拿掉（下一章沒開放，不留下未開放章節的地圖或對話 id）', () => {
+    const { design, release, c2 } = setup();
+    c2('story/chapter2.json', { id: 'chapter2', dialogues: [], end_screen: { title: '完', continue: { map: 'next_map', spawn: 'x', dialogue: 'dlg_next' } } });
+    chapterWriter(design, 'chapter1')('story/chapter1.json', { id: 'chapter1', dialogues: [], end_screen: { title: '完', continue: { map: 'office', spawn: 'door' } } });
+    const out = join(dir, 'cont1');
+    expect(build(design, release, out).status).toBe(0);
+    const read = (f) => JSON.parse(readFileSync(join(out, f), 'utf8'));
+    expect(read('story/chapter2.json').end_screen).toEqual({ title: '完' });
+    expect(read('story/chapter1.json').end_screen.continue).toEqual({ map: 'office', spawn: 'door' });
+  });
+  it('最後一個開放章節沒有同名的 story → 中止', () => {
+    const { design } = setup();
+    const rel = join(dir, 'release-ghost.json');
+    mkdirSync(join(design, 'story', 'ghost'), { recursive: true });
+    writeFileSync(rel, JSON.stringify({ unlocked: ['prologue', 'chapter1', 'ghost'] }));
+    const r = build(design, rel, join(dir, 'ghost-out'));
+    expect(r.status).toBe(1);
+    expect(r.stderr).toMatch(/ghost.*沒有同名的 story/);
   });
   it('沒有戰鬥資料的章節：四個檔案輸出空陣列', () => {
     const { design } = setup();

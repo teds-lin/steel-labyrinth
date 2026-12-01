@@ -1,0 +1,97 @@
+{
+  "id": "cold_cars",
+  "name": "北環貨運・冷藏車廂",
+  "on_enter": "dlg_p2c6_cars_arrive",
+  "amb": "amb_machine",
+  "tiles": [
+    "##########################",
+    "#xx.xx.xx.xx.xx.xx.xx.xx.#",
+    "#........................#",
+    "#........................#",
+    "#........................#",
+    "#........................#",
+    "#xx.xx.xx.xx.xx.xx.xx.xx.#",
+    "##########################"
+  ],
+  "legend": {
+    "#": "warehouse_wall",
+    "x": "crate",
+    ".": "concrete_floor"
+  },
+  "spawns": [
+    {
+      "id": "entry",
+      "x": 1,
+      "y": 3,
+      "dir": "right"
+    }
+  ],
+  "exits": [],
+  "triggers": [],
+  "objects": [
+    {
+      "id": "obj_p2c6_sleeper_1",
+      "x": 3,
+      "y": 1,
+      "sprite": "sleeper",
+      "solid": true,
+      "look": "dlg_p2c6_robbie",
+      "if": {
+        "flag": "p2_route_b"
+      }
+    },
+    {
+      "id": "obj_p2c6_sleeper_2",
+      "x": 6,
+      "y": 2,
+      "sprite": "sleeper",
+      "solid": true,
+      "look": "dlg_p2c6_sleeper"
+    },
+    {
+      "id": "obj_p2c6_kaspar",
+      "x": 12,
+      "y": 1,
+      "sprite": "kaspar",
+      "solid": true,
+      "look": "dlg_p2c6_kaspar"
+    },
+    {
+      "id": "obj_p2c6_ben",
+      "x": 18,
+      "y": 6,
+      "sprite": "ben",
+      "solid": true,
+      "look": "dlg_p2c6_ben"
+    },
+    {
+      "id": "obj_p2c6_nara_npc",
+      "x": 11,
+      "y": 2,
+      "sprite": "nara",
+      "solid": true,
+      "look": "dlg_p2c6_nara_cars",
+      "if": {
+        "not": {
+          "in_party": "nara"
+        }
+      }
+    },
+    {
+      "id": "obj_p2c6_guard",
+      "x": 22,
+      "y": 3,
+      "sprite": "freight_guard",
+      "solid": true,
+      "look": "dlg_p2c6_guard"
+    },
+    {
+      "id": "obj_p2c6_exit",
+      "x": 24,
+      "y": 4,
+      "sprite": "carriage_door",
+      "solid": true,
+      "look": "dlg_p2c6_cars_exit"
+    }
+  ]
+}

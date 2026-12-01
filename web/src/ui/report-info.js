@@ -4,6 +4,7 @@
 // 安全：雲端權杖、轉移碼、player_id 等等同密碼的資料**絕不能**出現在回報裡。
 // - buildReportInfo 只讀傳入的 state、data 與 env 列出的欄位，從不讀 localStorage；雲端只輸出「已啟用／未啟用」。
 // - 另外由 collectCloudSecrets 收集本機雲端資訊裡的秘密，輸出前逐一遮蔽（萬一秘密混進存檔或名字，也不會外流）。
+import { resonanceTotal } from '../core/promotion.js';
 import { serialize, CURRENT_VERSION, KEY_PREFIX, SLOT_COUNT } from '../core/save.js';
 import { partyStatus } from '../core/stats.js';
 import { CLOUD_KEY, PENDING_KEY, CLEAR_QUEUE_KEY } from '../cloud/sync.js';
@@ -89,7 +90,7 @@ function progressLines(state, data, cloudEnabled) {
   const map = safe(() => label(findById(data?.maps, loc.map)?.name, loc.map));
   const pos = `(${String(loc.x ?? '—')}, ${String(loc.y ?? '—')})`;
   const rank = safe(() => (state.lineage ? rankHud(state, data)?.text ?? String(state.lineage.id) : '尚未取得'));
-  const reso = safe(() => resonanceHud(state.resonance).value);
+  const reso = safe(() => resonanceTotal(state, data));
   const party = safe(() => partyStatus(state, data).map((m) => `${m.name} ${m.hp}/${m.max.hp}`).join('　'));
   return [
     `章節：${chapter}　地圖：${map}　位置：${pos}`,

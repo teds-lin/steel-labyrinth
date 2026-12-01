@@ -111,7 +111,7 @@ describe('M2 效果', () => {
     expect(applyEffect({ goto: { map: 'office', spawn: 'door' } }, st()).pending).toEqual([{ type: 'goto', map: 'office', spawn: 'door', dialogue: null }]);
   });
   it('set_lineage：主角成為該譜系、階位', () => {
-    expect(applyEffect({ set_lineage: { id: 'trace', rank: 9 } }, st()).lineage).toEqual({ id: 'trace', rank: 9 });
+    expect(applyEffect({ set_lineage: { id: 'trace', rank: 9 } }, st()).lineage).toEqual({ id: 'trace', rank: 9, learned: [{ id: 'trace', from: 9, to: 9 }] });
   });
   it('join_party／leave_party：加入時 hp/sp 為 null（滿值），重複加入不變，最多 3 人，主角不可離開', () => {
     let s = applyEffect({ join_party: 'ada' }, st());

@@ -11,10 +11,11 @@
 //      goto.dialogue、wake.dialogue、resolve_ending（每個結局對話）。接續的對話只從接續進入，所以順序是確定的。
 //   4. 本章的世界在 chapter_end 那一刻記為「章末世界」，交給下一章。
 // - 條件三值求值：追蹤中的旗標（只由對話／遭遇／道具效果 set_flag、clear_flag 設定的旗標，
-//   而且被含 join／leave 的對話讀取）與 in_party 可以確定真假；其他條件一律「不確定」，兩條路都走。
+//   而且被含 join／leave／set_party 的對話讀取）與 in_party 可以確定真假；其他條件一律「不確定」，兩條路都走。
 // 假設（與規格補充 3 的既有假設相同性質）：
 //   A. 前一章的入隊／離隊對話不會在之後的章節重播（以旗標守門）。
 //   B. 本章含 join／leave 的自由入口對話（連同它的接續），在本章結束前至少播過一次（入隊、離隊都是主線節拍）。
+//      只含 set_party 的對話（值班表）玩家可以不碰，不在此列；但它和含 join／leave 的對話一樣參與旗標追蹤與任意順序的重播。
 //      章末世界只採計滿足 B 的世界；如果一個都沒有（例如本章沒有 chapter_end），改用本章所有可能的世界。
 // 回傳最大的超員隊伍（成員 id 陣列，不含主角），沒有超員回 null。
 import { HERO_ID, MAX_PARTY } from './stats.js';
@@ -51,13 +52,29 @@ export function partyOverflow(bundle) {
   for (const s of stories) for (const d of arr(s.dialogues)) if (isObj(d) && isStr(d.id) && !dialogues.has(d.id)) { dialogues.set(d.id, d); fileOf.set(d.id, s.id); }
   const encounters = new Map(arr(bundle.encounters).filter((e) => isObj(e) && isStr(e.id)).map((e) => [e.id, e]));
   const endingDialogues = stories.flatMap((s) => arr(s.endings)).map((e) => e?.dialogue).filter(isStr);
+  // 結局對話 → 結局 id（走進結局對話的世界記住自己的結局，給 ending 條件求值）
+  // 兩個結局共用同一段對話時，走進來的世界不知道是哪一個結局（記成 null＝不確定），不會誤剪掉另一條路
+  const endingOfDialogue = new Map();
+  for (const e of stories.flatMap((s) => arr(s.endings))) {
+    if (!isStr(e?.dialogue) || !isStr(e?.id)) continue;
+    const k = `d:${e.dialogue}`;
+    endingOfDialogue.set(k, endingOfDialogue.has(k) && endingOfDialogue.get(k) !== e.id ? null : e.id);
+  }
 
   // 只有 join 對象（不含主角）＋主角不超過上限時，不可能超員
   const members = new Set();
-  const noteJoins = (effects) => { for (const e of arr(effects)) if (isObj(e) && isStr(e.join_party) && e.join_party !== HERO_ID) members.add(e.join_party); };
+  const noteJoins = (effects) => {
+    for (const e of arr(effects)) {
+      if (!isObj(e)) continue;
+      if (isStr(e.join_party) && e.join_party !== HERO_ID) members.add(e.join_party);
+      for (const id of arr(e.set_party)) if (isStr(id) && id !== HERO_ID) members.add(id); // M8：一次換整隊
+    }
+  };
   for (const d of dialogues.values()) noteJoins(dialogueEffects(d));
   for (const e of encounters.values()) noteJoins(e.on_win?.effects);
   for (const it of arr(bundle.items)) noteJoins(it?.field_effects);
+  // M8：其他起點的預設存檔本身帶的隊友也算
+  for (const a of arr(bundle.manifest?.alt_starts)) for (const id of arr(a?.state?.party)) if (isStr(id) && id !== HERO_ID) members.add(id);
   if (members.size + 1 <= MAX_PARTY) return null;
 
   // ---- 單元：對話 d:<id>、遭遇 e:<id>（on_win）、道具 i:<id>（field_effects） ----
@@ -94,7 +111,7 @@ export function partyOverflow(bundle) {
     closure.set(u, seen);
     return seen;
   };
-  const hasParty = (u) => units.get(u)?.effects.some((e) => isStr(e.join_party) || isStr(e.leave_party));
+  const hasParty = (u) => units.get(u)?.effects.some((e) => isStr(e.join_party) || isStr(e.leave_party) || Array.isArray(e.set_party));
 
   // 追蹤的旗標：含 join／leave 的對話讀到的旗標，排除引擎暗中設定的（lock 旗標、含冒號的 enter:／trade:／一次性觸發點）
   const lockFlags = new Set();
@@ -107,18 +124,27 @@ export function partyOverflow(bundle) {
       for (const c of arr(n?.choices)) readFlags(c?.if, tracked);
     }
   }
+  // continue.alt 的 if 讀到的旗標也追蹤（依條件選開場，路線互斥）
+  for (const s of stories) for (const a of arr(s.end_screen?.continue?.alt)) readFlags(a?.if, tracked);
   for (const f of [...tracked]) if (f.includes(':') || lockFlags.has(f)) tracked.delete(f);
   const writesTracked = (u) => units.get(u)?.effects.some((e) => (isStr(e.set_flag) && tracked.has(e.set_flag)) || (isStr(e.clear_flag) && tracked.has(e.clear_flag)));
   const endsChapter = (u) => units.get(u)?.effects.some((e) => isStr(e.chapter_end));
   const relevant = (u) => [...closureOf(u)].some((x) => hasParty(x) || writesTracked(x) || endsChapter(x));
-  const partyRelevant = (u) => [...closureOf(u)].some(hasParty);
+  // 假設 B 的「本章一定會播」只算 join／leave（主線節拍）；只有 set_party 的值班表玩家可以不碰，不列入
+  const hasJoinLeave = (u) => units.get(u)?.effects.some((e) => isStr(e.join_party) || isStr(e.leave_party));
+  const partyRelevant = (u) => [...closureOf(u)].some(hasJoinLeave);
 
   // 自由入口：地圖引用到的，或沒有被任何接續（goto／wake／on_win／結局／continue／manifest.start）引用的對話
   const mapRefs = new Set();
   collectStrings(arr(bundle.maps), mapRefs);
   const chained = new Set();
   for (const u of units.values()) for (const x of u.next) chained.add(x);
-  for (const s of stories) if (isStr(s.end_screen?.continue?.dialogue)) chained.add(`d:${s.end_screen.continue.dialogue}`);
+  // 章節開場：continue 的對話，以及依條件分流（alt）的對話
+  const allOpenings = (s) => [s?.end_screen?.continue?.dialogue, ...arr(s?.end_screen?.continue?.alt).map((a) => a?.dialogue)].filter(isStr).map((d) => `d:${d}`);
+  for (const s of stories) for (const d of allOpenings(s)) chained.add(d);
+  // M8：其他起點（manifest.alt_starts）的開場對話
+  const altStarts = arr(bundle.manifest?.alt_starts).filter((a) => isObj(a) && isStr(a.chapter));
+  for (const a of altStarts) if (isStr(a.dialogue)) chained.add(`d:${a.dialogue}`);
   for (const x of endingDialogues) chained.add(`d:${x}`);
   const startDlg = bundle.manifest?.start?.dialogue;
   if (isStr(startDlg)) chained.add(`d:${startDlg}`);
@@ -127,8 +153,8 @@ export function partyOverflow(bundle) {
   const globalFree = [...units.keys()].filter((u) => ((u.startsWith('e:') && mapRefs.has(u.slice(2))) || u.startsWith('i:')) && relevant(u));
 
   // ---- 世界 ----
-  const keyOf = (w) => `${w.party.join(',')}|${w.flags.join(',')}|${w.mask}`;
-  const mk = (party, flags, mask) => ({ party: [...party].sort(), flags: [...flags].sort(), mask });
+  const keyOf = (w) => `${w.party.join(',')}|${w.flags.join(',')}|${w.mask}|${w.ending ?? ''}`;
+  const mk = (party, flags, mask, ending = null) => ({ party: [...party].sort(), flags: [...flags].sort(), mask, ending });
   let worst = null;
   const notePeak = (party) => {
     if (party.length + 1 > MAX_PARTY && (!worst || party.length > worst.length)) worst = [...party].sort();
@@ -145,6 +171,7 @@ export function partyOverflow(bundle) {
       case 'flag': return tracked.has(v) ? w.flags.includes(v) : null;
       case 'not_flag': return tracked.has(v) ? !w.flags.includes(v) : null;
       case 'in_party': return v === HERO_ID ? true : w.party.includes(v);
+      case 'ending': return w.ending === null ? null : w.ending === v; // 走過結局對話（或起點帶著結局）才知道
       case 'all': { const r = arr(v).map((x) => ev(x, w)); return r.includes(false) ? false : r.every((x) => x === true) ? true : null; }
       case 'any': { const r = arr(v).map((x) => ev(x, w)); return r.includes(true) ? true : r.every((x) => x === false) ? false : null; }
       case 'not': { const r = ev(v, w); return r === null ? null : !r; }
@@ -162,12 +189,13 @@ export function partyOverflow(bundle) {
       if (!isObj(e)) continue;
       if (isStr(e.join_party) && e.join_party !== HERO_ID) { party.add(e.join_party); notePeak([...party]); }
       if (isStr(e.leave_party)) party.delete(e.leave_party);
+      if (Array.isArray(e.set_party)) { party.clear(); for (const id of e.set_party) if (isStr(id) && id !== HERO_ID) party.add(id); notePeak([...party]); }
       if (isStr(e.set_flag) && tracked.has(e.set_flag)) flags.add(e.set_flag);
       if (isStr(e.clear_flag) && tracked.has(e.clear_flag)) flags.delete(e.clear_flag);
       if (isStr(e.chapter_end)) ended = true;
       pend.push(...chainOf([e]));
     }
-    return { w: mk(party, flags, w.mask), pend, ended };
+    return { w: mk(party, flags, w.mask, w.ending), pend, ended };
   };
 
   /**
@@ -195,7 +223,8 @@ export function partyOverflow(bundle) {
         if (id.startsWith('d:')) {
           const d = dialogues.get(id.slice(2));
           if (!d || !isStr(d.start)) { finish(st); continue; }
-          stack.push({ ...st, at: `v:${d.id}:n:${d.start}` });
+          const w = endingOfDialogue.has(id) ? mk(st.w.party, st.w.flags, st.w.mask, endingOfDialogue.get(id)) : st.w;
+          stack.push({ ...st, w, at: `v:${d.id}:n:${d.start}` });
         } else if (id.startsWith('e:')) {
           const enc = encounters.get(id.slice(2));
           if (!enc) { finish(st); continue; }
@@ -247,13 +276,40 @@ export function partyOverflow(bundle) {
     return { ends: [...ends.values()], exits: [...exits.values()] };
   };
 
+  /**
+   * 世界 w 接下來的開場對話（依 continue.alt 的 if 三值依序求值）：確定成立 → 用它、停止；確定不成立 → 跳過；
+   * 不確定 → 兩種都可能（加入它，繼續看下一個）；沒有確定成立的就加上預設的 continue。null 表示那條路沒有開場對話。
+   */
+  const openingsFor = (s, w) => {
+    const cont = s?.end_screen?.continue;
+    if (!isObj(cont)) return [null]; // 沒有 continue：下一章沒有開場對話，世界照樣帶過去
+    const out = [];
+    for (const a of arr(cont.alt)) {
+      if (!isObj(a)) continue;
+      const t = ev(a.if, w);
+      if (t === false) continue;
+      out.push(isStr(a.dialogue) ? `d:${a.dialogue}` : null);
+      if (t === true) return out;
+    }
+    out.push(isStr(cont.dialogue) ? `d:${cont.dialogue}` : null);
+    return out;
+  };
+
   // ---- 章節 ----
   const order = Array.isArray(bundle.manifest?.chapters) ? bundle.manifest.chapters.filter((c) => stories.some((s) => s.id === c)) : [];
   for (const s of stories) if (!order.includes(s.id)) order.push(s.id);
 
-  let carry = [mk([], [], 0)];
-  let opening = isStr(startDlg) ? `d:${startDlg}` : null;
+  // carry：上一章結束時的世界與這一章的開場對話們（continue 與 alt 都可能，取聯集）
+  let carry = [{ w: mk([], [], 0), openings: isStr(startDlg) ? [`d:${startDlg}`] : [null] }];
   for (const ch of order) {
+    // 其他起點：從這一章開始的預設存檔（隊友、追蹤中的旗標）
+    for (const a of altStarts.filter((x) => x.chapter === ch)) {
+      const st = isObj(a.state) ? a.state : {};
+      const flags = Object.entries(isObj(st.flags) ? st.flags : {}).filter(([f, v]) => v === true && tracked.has(f)).map(([f]) => f);
+      const party = arr(st.party).filter((id) => isStr(id) && id !== HERO_ID);
+      notePeak(party);
+      carry.push({ w: mk(party, flags, 0, isStr(st.ending) ? st.ending : null), openings: [isStr(a.dialogue) ? `d:${a.dialogue}` : null] });
+    }
     const free = [...units.keys()].filter((u) => u.startsWith('d:') && fileOf.get(u.slice(2)) === ch && isFree(u) && relevant(u));
     const required = free.filter(partyRelevant);
     const bit = new Map(required.map((u, i) => [u, 2 ** i]));
@@ -262,10 +318,13 @@ export function partyOverflow(bundle) {
     const exits = new Map();
     const queue = [];
     const add = (w) => { const k = keyOf(w); if (!all.has(k)) { all.set(k, w); queue.push(w); } };
-    const addExit = (w) => { if ((w.mask & full) === full) { const x = mk(w.party, w.flags, 0); exits.set(keyOf(x), x); } };
-    for (const w of carry) {
-      const start = mk(w.party, w.flags, 0);
-      if (opening) { const r = run(opening, start); r.ends.forEach(add); r.exits.forEach(addExit); } else add(start);
+    const addExit = (w) => { if ((w.mask & full) === full) { const x = mk(w.party, w.flags, 0, w.ending); exits.set(keyOf(x), x); } };
+    for (const { w, openings } of carry) {
+      const start = mk(w.party, w.flags, 0, w.ending);
+      for (const o of openings) {
+        if (o === null) { add(start); continue; }
+        const r = run(o, start); r.ends.forEach(add); r.exits.forEach(addExit);
+      }
     }
     while (queue.length) {
       if (all.size > MAX_WORLDS) throw new Error('隊伍上限檢查：可能的隊伍狀態太多');
@@ -276,9 +335,8 @@ export function partyOverflow(bundle) {
         r.exits.forEach(addExit);
       }
     }
-    carry = exits.size ? [...exits.values()] : [...all.values()].map((w) => mk(w.party, w.flags, 0));
     const story = stories.find((s) => s.id === ch);
-    opening = isStr(story?.end_screen?.continue?.dialogue) ? `d:${story.end_screen.continue.dialogue}` : null;
+    carry = (exits.size ? [...exits.values()] : [...all.values()].map((w) => mk(w.party, w.flags, 0, w.ending))).map((w) => ({ w, openings: openingsFor(story, w) }));
   }
   return worst;
 }

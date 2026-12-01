@@ -29,6 +29,8 @@ if (!existsSync(designDir)) fail(`找不到企劃 repo：${designDir}`);
 const ROOT_FILES = ['tiles', 'items', 'characters', 'skills', 'enemies', 'encounters'];
 const merged = Object.fromEntries([...ROOT_FILES, 'maps', 'story', 'lineages', 'portraits'].map((k) => [k, new Map()]));
 let manifest = null;
+const altStarts = []; // M8：其他起點（story/<章>/alt_starts.json），跟著章節一起開放
+const lineageExts = []; // M8：譜系延伸檔（story/<章>/lineage_ext/<id>.json），所有章節讀完後才合併
 const put = (kind, id, value, src) => {
   if (typeof id !== 'string' || !id) fail(`${src} 缺少 id`);
   if (merged[kind].has(id)) fail(`${kind} id 重複：${id}（${src}）`);
@@ -53,6 +55,13 @@ for (const chapter of release.unlocked) {
       put(kind, data.id, data, p);
     }
   }
+  for (const f of jsonFiles(join(dir, 'lineage_ext'))) {
+    const p = join(dir, 'lineage_ext', f);
+    const data = readJson(p);
+    if (data === null || typeof data !== 'object' || Array.isArray(data)) fail(`${p} 必須是物件`);
+    if (`${data.id}.json` !== f) fail(`${p} 的 id（${data.id}）必須與檔名一致`);
+    lineageExts.push({ p, data });
+  }
   // M7 對話頭像：story/<章>/portraits.json ＋ portraits/<id>.png，跟著章節一起開放（未開放章節的角色長相不會出現在公開 repo）
   const pp = join(dir, 'portraits.json');
   if (existsSync(pp)) {
@@ -73,11 +82,58 @@ for (const chapter of release.unlocked) {
       put('portraits', row.id, { ...row, _png: png }, pp);
     }
   }
+  // M8：其他起點（標題畫面的「從第二部開始」之類）寫在起點那一章的 alt_starts.json；章節沒開放就不會出現
+  const ap = join(dir, 'alt_starts.json');
+  if (existsSync(ap)) {
+    const rows = readJson(ap);
+    if (!Array.isArray(rows)) fail(`${ap} 必須是陣列`);
+    altStarts.push(...rows);
+  }
   // manifest 只取有 manifest.json 的章節；起始點以第一個提供 manifest 的開放章節為準（新遊戲從最早的章節開始）。
   const mp = join(dir, 'manifest.json');
   if (existsSync(mp) && !manifest) manifest = readJson(mp);
 }
 if (!manifest) fail('沒有任何章節提供 manifest.json');
+
+// M8：最後一個開放章節的「繼續」接的是還沒開放的下一章，拿掉（引擎本來就不顯示，這裡是不讓未開放章節的地圖、對話 id 留在公開資料裡）
+const lastCh = release.unlocked[release.unlocked.length - 1];
+const lastStory = merged.story.get(lastCh);
+if (!lastStory) fail(`最後一個開放章節「${lastCh}」沒有同名的 story（story/${lastCh}/story/${lastCh}.json）`);
+if (lastStory?.end_screen?.continue !== undefined) {
+  const { continue: _drop, ...rest } = lastStory.end_screen;
+  merged.story.set(lastCh, { ...lastStory, end_screen: rest });
+}
+
+// M8 譜系延伸檔：後面的章節替既有譜系加階位，章節沒開放就不會出現在公開 repo。
+// 只能加 ranks（不可和已有的階位重複）、weave_at／resonance_events（取聯集）、show_resonance（主角走到這條譜系時 HUD 顯示共鳴度）；
+// 其他欄位一律中止（`_` 開頭的私有欄位除外）。
+const EXT_KEYS = new Set(['id', 'ranks', 'weave_at', 'resonance_events', 'show_resonance']);
+for (const { p, data } of lineageExts) {
+  const extra = Object.keys(data).filter((k) => !k.startsWith('_') && !EXT_KEYS.has(k));
+  if (extra.length) fail(`${p}：延伸檔不能有欄位 ${extra.join('、')}（只能有 ranks、weave_at、resonance_events、show_resonance）`);
+  if (!Object.keys(data).some((k) => k !== 'id' && !k.startsWith('_'))) fail(`${p}：延伸檔沒有任何要合併的欄位`);
+  const lin = merged.lineages.get(data.id);
+  if (!lin) fail(`${p}：lineage_ext 的譜系「${data.id}」不在任何開放章節的 lineages 裡`);
+  const next = { ...lin };
+  for (const k of ['ranks', 'weave_at', 'resonance_events']) {
+    if (data[k] !== undefined && !Array.isArray(data[k])) fail(`${p}：${k} 必須是陣列`);
+    // 基礎譜系寫錯（不是陣列）時不要被合併蓋掉，讓錯誤留給作者看見
+    if (data[k] !== undefined && lin[k] !== undefined && !Array.isArray(lin[k])) fail(`${p}：基礎譜系「${data.id}」的 ${k} 不是陣列，無法合併`);
+  }
+  if (data.show_resonance !== undefined) {
+    if (typeof data.show_resonance !== 'boolean') fail(`${p}：show_resonance 必須是 true/false`);
+    next.show_resonance = data.show_resonance;
+  }
+  if (data.ranks) {
+    const have = new Set((Array.isArray(lin.ranks) ? lin.ranks : []).map((r) => r?.rank));
+    for (const r of data.ranks) if (have.has(r?.rank)) fail(`${p}：譜系「${data.id}」已經有 rank ${r?.rank}`);
+    next.ranks = [...(Array.isArray(lin.ranks) ? lin.ranks : []), ...data.ranks];
+  }
+  const union = (a, b) => [...new Set([...(a ?? []), ...b])];
+  if (data.weave_at) next.weave_at = union(lin.weave_at, data.weave_at);
+  if (data.resonance_events) next.resonance_events = union(lin.resonance_events, data.resonance_events);
+  merged.lineages.set(data.id, next);
+}
 
 // 頭像的講者檢查（寫出前就檢查，失敗時不會清掉 web/data）：
 // 1. 同一個講者只能對到一張。
@@ -108,8 +164,10 @@ for (const kind of ['maps', 'story', 'lineages']) for (const [id, data] of merge
 write('portraits.json', [...merged.portraits.values()]);
 if (merged.portraits.size) mkdirSync(join(out, 'portraits'), { recursive: true });
 for (const row of merged.portraits.values()) copyFileSync(row._png, join(out, 'portraits', `${row.id}.png`));
+const { alt_starts: _ignored, ...manifestBase } = manifest; // 其他起點只從開放章節的 alt_starts.json 來，manifest.json 本身寫的一律不用
 write('manifest.json', {
-  ...manifest,
+  ...manifestBase,
+  ...(altStarts.length ? { alt_starts: altStarts } : {}),
   chapters: [...release.unlocked],
   files: { maps: [...merged.maps.keys()], story: [...merged.story.keys()], lineages: [...merged.lineages.keys()] },
 });

@@ -1,0 +1,137 @@
+{
+  "id": "signal_top",
+  "name": "第七信號塔・塔頂",
+  "amb": "amb_wind",
+  "tiles": [
+    "##########",
+    "#==.....w#",
+    "#........#",
+    "#........#",
+    "#........#",
+    "#........#",
+    "#........#",
+    "#........#",
+    "#d.......#",
+    "##########"
+  ],
+  "legend": {
+    "#": "wall",
+    "=": "counter",
+    ".": "floor",
+    "w": "window",
+    "d": "stairs_down"
+  },
+  "spawns": [
+    {
+      "id": "stairs",
+      "x": 2,
+      "y": 8,
+      "dir": "up"
+    }
+  ],
+  "exits": [],
+  "triggers": [
+    {
+      "id": "trg_p2c2_boss_1",
+      "x": 1,
+      "y": 6,
+      "dialogue": "dlg_p2c2_boss_start",
+      "if": {
+        "not_flag": "p2c2_boss_done"
+      }
+    },
+    {
+      "id": "trg_p2c2_boss_2",
+      "x": 2,
+      "y": 6,
+      "dialogue": "dlg_p2c2_boss_start",
+      "if": {
+        "not_flag": "p2c2_boss_done"
+      }
+    },
+    {
+      "id": "trg_p2c2_boss_3",
+      "x": 3,
+      "y": 6,
+      "dialogue": "dlg_p2c2_boss_start",
+      "if": {
+        "not_flag": "p2c2_boss_done"
+      }
+    },
+    {
+      "id": "trg_p2c2_boss_4",
+      "x": 4,
+      "y": 6,
+      "dialogue": "dlg_p2c2_boss_start",
+      "if": {
+        "not_flag": "p2c2_boss_done"
+      }
+    },
+    {
+      "id": "trg_p2c2_boss_5",
+      "x": 5,
+      "y": 6,
+      "dialogue": "dlg_p2c2_boss_start",
+      "if": {
+        "not_flag": "p2c2_boss_done"
+      }
+    },
+    {
+      "id": "trg_p2c2_boss_6",
+      "x": 6,
+      "y": 6,
+      "dialogue": "dlg_p2c2_boss_start",
+      "if": {
+        "not_flag": "p2c2_boss_done"
+      }
+    },
+    {
+      "id": "trg_p2c2_boss_7",
+      "x": 7,
+      "y": 6,
+      "dialogue": "dlg_p2c2_boss_start",
+      "if": {
+        "not_flag": "p2c2_boss_done"
+      }
+    },
+    {
+      "id": "trg_p2c2_boss_8",
+      "x": 8,
+      "y": 6,
+      "dialogue": "dlg_p2c2_boss_start",
+      "if": {
+        "not_flag": "p2c2_boss_done"
+      }
+    }
+  ],
+  "objects": [
+    {
+      "id": "obj_p2c2_wax",
+      "x": 3,
+      "y": 2,
+      "sprite": "wax_drips",
+      "solid": false,
+      "look": "dlg_p2c2_wax_look",
+      "echo": "dlg_p2c2_wax_echo"
+    },
+    {
+      "id": "obj_p2c2_down",
+      "x": 1,
+      "y": 7,
+      "sprite": "stairs_dark",
+      "solid": true,
+      "look": "dlg_p2c2_down"
+    },
+    {
+      "id": "obj_p2c2_silas",
+      "x": 4,
+      "y": 1,
+      "sprite": "silas",
+      "solid": true,
+      "look": "dlg_p2c2_boss_start",
+      "if": {
+        "not_flag": "p2c2_boss_done"
+      }
+    }
+  ]
+}

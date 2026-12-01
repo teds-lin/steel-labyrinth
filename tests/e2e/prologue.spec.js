@@ -75,7 +75,7 @@ test.describe('序章', () => {
     const ce = (await page.evaluate(() => window.__SL.debug())).chapterEnd;
     expect(ce.title).toBe(story.end_screen.title);
     expect(ce.subtitle).toBe(story.end_screen.subtitle ?? '');
-    expect(ce.continue).toEqual(story.end_screen.continue ?? null);
+    expect(ce.continue).toEqual(story.end_screen.continue ? { ...story.end_screen.continue, next: 'chapter1' } : null); // M8：多了下一章的 id
     expect(ce.items.map((i) => i.label)).toEqual([...(story.end_screen.continue ? ['繼續'] : []), '存檔', '回標題']);
 
     // 存檔（章節結束畫面 → 存檔 → 槽 1）
@@ -188,7 +188,7 @@ test.describe('序章', () => {
     await g.key('ArrowDown');
     expect(await focused()).toBe('新遊戲');
     await g.key('Enter');
-    await g.waitScene('Name');
+    await g.toName();
     expect(await g.scene()).not.toBe('Menu');
 
     // 新遊戲照常可玩：開場、移動、開選單
@@ -225,7 +225,7 @@ test.describe('序章', () => {
       await g.sleep(300);
       await g.noHScroll();
       await g.key('Enter');
-      await g.waitScene('Name');
+      await g.toName();
       await page.fill('.sl-name-input', '艾琳');
       await g.noHScroll();
       await page.press('.sl-name-input', 'Enter');

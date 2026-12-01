@@ -168,9 +168,9 @@ test.describe('M2 戰鬥', () => {
     let ce = (await sl(page, () => window.__SL.debug())).chapterEnd;
     expect(ce.title).toBe(STORY.prologue.end_screen.title);
     expect(ce.subtitle).toBe(STORY.prologue.end_screen.subtitle);
-    expect(ce.continue).toEqual(STORY.prologue.end_screen.continue);
+    expect(ce.continue).toEqual({ ...STORY.prologue.end_screen.continue, next: 'chapter1' }); // M8：多了下一章的 id
     let s = await g.st();
-    expect(s.schema_version).toBe(4); // 存檔 v4（M5：promotions、ending）
+    expect(s.schema_version).toBe(5); // 存檔 v5（M8：learned、allies、playtime_base）
     expect(s.party.map((m) => m.id)).toEqual(['hero']);
 
     // 繼續 → 第一章開頭
@@ -192,7 +192,7 @@ test.describe('M2 戰鬥', () => {
     await g.useOn('obj_cabinet');
     await g.finishDialogue([0]);
     s = await g.st();
-    expect(s.lineage).toEqual({ id: 'trace', rank: 9 });
+    expect(s.lineage).toMatchObject({ id: 'trace', rank: 9 });
     let hud = await sl(page, () => window.__SL.hud());
     expect(hud.echo).toBe('回溯 ∞');
     expect(hud.abilityButton, '喝下靈劑後：能力鍵與 HUD 一致，顯示回溯').toBe('回溯');
@@ -230,7 +230,7 @@ test.describe('M2 戰鬥', () => {
     expect(s.items.bandage).toBeGreaterThanOrEqual(2);
     ce = (await sl(page, () => window.__SL.debug())).chapterEnd;
     expect(ce.title).toBe(STORY.chapter1.end_screen.title);
-    expect(ce.continue).toEqual(STORY.chapter1.end_screen.continue);
+    expect(ce.continue).toEqual({ ...STORY.chapter1.end_screen.continue, next: 'chapter2' });
 
     // 第二章：碼頭 → 霧行者
     await g.pickChapterEnd('繼續');
@@ -270,7 +270,7 @@ test.describe('M2 戰鬥', () => {
     await g.pickMenu('存檔 2');
     await page.waitForFunction(() => /已存檔到存檔 2/.test(window.__SL.menu()?.note ?? ''), null, { timeout: 5_000 });
     const saved = await sl(page, () => JSON.parse(localStorage.getItem('steel-labyrinth:save:2')));
-    expect(saved.schema_version).toBe(4); // 存檔 v4（M5）
+    expect(saved.schema_version).toBe(5); // 存檔 v5（M8）
     expect(saved.chapter).toBe('chapter2');
     expect(saved.party.map((m) => m.id)).toEqual(['hero', 'ada']);
     expect(saved.flags.fog1_done).toBe(true);
@@ -364,7 +364,7 @@ test.describe('M2 戰鬥', () => {
     expect(ce.title).toBe(STORY.chapter2.end_screen.title);
     expect(ce.subtitle).toBe(STORY.chapter2.end_screen.subtitle);
     // 第三章開放後，第二章結束畫面有「繼續」接第三章（未開放時沒有 continue）
-    expect(ce.continue).toEqual(STORY.chapter2.end_screen.continue ?? null);
+    expect(ce.continue).toEqual(STORY.chapter2.end_screen.continue ? { ...STORY.chapter2.end_screen.continue, next: 'chapter3' } : null);
     expect((await g.st()).flags.boss_done).toBe(true);
   });
 

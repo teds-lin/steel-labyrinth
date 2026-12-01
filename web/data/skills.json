@@ -547,5 +547,629 @@
     "tags": [
       "whisper"
     ]
+  },
+  {
+    "id": "soot_cough",
+    "name": "嗆咳",
+    "desc": "噴出一口嗆人的黑煙，降低速度。",
+    "target": "enemy",
+    "effects": [
+      {
+        "type": "damage",
+        "power": 70
+      },
+      {
+        "type": "debuff",
+        "stat": "spd",
+        "pct": 20,
+        "turns": 2
+      }
+    ]
+  },
+  {
+    "id": "patch",
+    "name": "修補",
+    "desc": "替一名隊友修好護具，防禦提升 3 回合。",
+    "target": "ally",
+    "cost": {
+      "sp": 3
+    },
+    "effects": [
+      {
+        "type": "buff",
+        "stat": "def",
+        "pct": 30,
+        "turns": 3
+      }
+    ]
+  },
+  {
+    "id": "rivet",
+    "name": "鉚擊",
+    "desc": "用扳手把鉚釘敲進敵人的關節，造成傷害並降低防禦 3 回合。",
+    "target": "enemy",
+    "cost": {
+      "sp": 4
+    },
+    "effects": [
+      {
+        "type": "damage",
+        "power": 110
+      },
+      {
+        "type": "debuff",
+        "stat": "def",
+        "pct": 30,
+        "turns": 3
+      }
+    ]
+  },
+  {
+    "id": "silas_whistle",
+    "name": "汽笛",
+    "desc": "拉響尖銳的汽笛，震得人頭昏眼花。",
+    "target": "enemy_all",
+    "effects": [
+      {
+        "type": "damage",
+        "power": 45
+      },
+      {
+        "type": "status",
+        "status": "confuse",
+        "chance": 30,
+        "turns": 2
+      }
+    ]
+  },
+  {
+    "id": "silas_switch",
+    "name": "轉轍",
+    "desc": "扳動看不見的轉轍器，讓對手的攻擊轉向。",
+    "target": "enemy",
+    "effects": [
+      {
+        "type": "status",
+        "status": "misdirect",
+        "chance": 80,
+        "turns": 1
+      }
+    ]
+  },
+  {
+    "id": "call_shift",
+    "name": "叫人",
+    "desc": "吹一聲短哨，叫夜班信徒過來。",
+    "target": "self",
+    "effects": [
+      {
+        "type": "summon",
+        "enemy": "shift_acolyte",
+        "max": 2
+      }
+    ]
+  },
+  {
+    "id": "stitch_mouth",
+    "name": "縫口",
+    "desc": "彎針一閃，縫住對手的嘴。",
+    "target": "enemy",
+    "effects": [
+      {
+        "type": "damage",
+        "power": 90
+      },
+      {
+        "type": "status",
+        "status": "silence",
+        "chance": 75,
+        "turns": 3
+      }
+    ]
+  },
+  {
+    "id": "seal_lines",
+    "name": "封線",
+    "desc": "黑線在空中交織，封住所有人的聲音。",
+    "target": "enemy_all",
+    "effects": [
+      {
+        "type": "status",
+        "status": "silence",
+        "chance": 55,
+        "turns": 3
+      }
+    ]
+  },
+  {
+    "id": "stitch_mouth_h",
+    "name": "縫口",
+    "desc": "彎針一閃，縫住對手的嘴。",
+    "target": "enemy",
+    "effects": [
+      {
+        "type": "damage",
+        "power": 90
+      },
+      {
+        "type": "status",
+        "status": "silence",
+        "chance": 45,
+        "turns": 2
+      }
+    ]
+  },
+  {
+    "id": "call_thread",
+    "name": "拉線",
+    "desc": "拉一拉手上的黑線，叫夜班信徒過來。",
+    "target": "self",
+    "effects": [
+      {
+        "type": "summon",
+        "enemy": "shift_acolyte",
+        "max": 2
+      }
+    ]
+  },
+  {
+    "id": "calibrate",
+    "name": "校準",
+    "desc": "替一名隊友算好角度，下一擊的傷害大幅提高。",
+    "target": "ally",
+    "cost": {
+      "sp": 5
+    },
+    "effects": [
+      {
+        "type": "buff",
+        "stat": "atk",
+        "pct": 50,
+        "turns": 2
+      }
+    ]
+  },
+  {
+    "id": "false_word",
+    "name": "虛言",
+    "desc": "讓一名敵人把同伴誤認成你們，下一次攻擊打向自己人。",
+    "target": "enemy",
+    "cost": {
+      "sp": 6
+    },
+    "effects": [
+      {
+        "type": "status",
+        "status": "deceived",
+        "chance": 85,
+        "turns": 1
+      }
+    ]
+  },
+  {
+    "id": "nightmare",
+    "name": "噩夢",
+    "desc": "讓一名敵人睡著，在夢裡持續受到傷害。",
+    "target": "enemy",
+    "cost": {
+      "sp": 8
+    },
+    "effects": [
+      {
+        "type": "status",
+        "status": "sleep",
+        "chance": 90,
+        "turns": 3
+      },
+      {
+        "type": "status",
+        "status": "nightmare",
+        "turns": 3
+      }
+    ]
+  },
+  {
+    "id": "dream_mend",
+    "name": "夢療",
+    "desc": "讓全隊在短暫的夢裡休息，回復生命。",
+    "target": "ally_all",
+    "cost": {
+      "sp": 8
+    },
+    "effects": [
+      {
+        "type": "heal",
+        "pct": 15
+      }
+    ]
+  },
+  {
+    "id": "weak_calc",
+    "name": "弱點計算",
+    "desc": "算出一名敵人的弱點，降低防禦 3 回合。",
+    "target": "enemy",
+    "cost": {
+      "sp": 3
+    },
+    "effects": [
+      {
+        "type": "debuff",
+        "stat": "def",
+        "pct": 25,
+        "turns": 3
+      }
+    ]
+  },
+  {
+    "id": "first_move",
+    "name": "先手",
+    "desc": "推演接下來的局面，提升自己的速度 2 回合。",
+    "target": "self",
+    "cost": {
+      "sp": 3
+    },
+    "effects": [
+      {
+        "type": "buff",
+        "stat": "spd",
+        "pct": 50,
+        "turns": 2
+      }
+    ]
+  },
+  {
+    "id": "fortune",
+    "name": "改運",
+    "desc": "替一名隊友調整機率，閃避提升 3 回合。",
+    "target": "ally",
+    "cost": {
+      "sp": 4
+    },
+    "effects": [
+      {
+        "type": "buff",
+        "stat": "eva",
+        "amount": 30,
+        "turns": 3
+      }
+    ]
+  },
+  {
+    "id": "mule_ram",
+    "name": "衝撞",
+    "desc": "機車整個撞過來。",
+    "target": "enemy",
+    "effects": [
+      {
+        "type": "damage",
+        "power": 170
+      }
+    ]
+  },
+  {
+    "id": "mule_whistle",
+    "name": "汽笛",
+    "desc": "汽笛尖叫，震得人站不穩。",
+    "target": "enemy_all",
+    "effects": [
+      {
+        "type": "damage",
+        "power": 40
+      },
+      {
+        "type": "status",
+        "status": "confuse",
+        "chance": 30,
+        "turns": 2
+      }
+    ]
+  },
+  {
+    "id": "mule_smoke",
+    "name": "噴煙",
+    "desc": "煙囪噴出黑霧，霧裡聚出人形。",
+    "target": "self",
+    "effects": [
+      {
+        "type": "summon",
+        "enemy": "soot_wisp",
+        "max": 2
+      }
+    ]
+  },
+  {
+    "id": "crowbar_hit",
+    "name": "重擊",
+    "desc": "掄起撬棍砸下來。",
+    "target": "enemy",
+    "effects": [
+      {
+        "type": "damage",
+        "power": 140
+      }
+    ]
+  },
+  {
+    "id": "break_bell",
+    "name": "碎鐘",
+    "desc": "大鎚砸下，連盔甲都震得變形。",
+    "target": "enemy",
+    "effects": [
+      {
+        "type": "damage",
+        "power": 150
+      },
+      {
+        "type": "debuff",
+        "stat": "def",
+        "pct": 30,
+        "turns": 3
+      }
+    ]
+  },
+  {
+    "id": "bell_quake",
+    "name": "震鳴",
+    "desc": "大鎚敲在地上，整座鐘樓嗡嗡作響。",
+    "target": "enemy_all",
+    "effects": [
+      {
+        "type": "damage",
+        "power": 50
+      },
+      {
+        "type": "collapse",
+        "amount": 6
+      }
+    ]
+  },
+  {
+    "id": "shield_bash",
+    "name": "盾擊",
+    "desc": "用盾牌狠狠撞過來。",
+    "target": "enemy",
+    "effects": [
+      {
+        "type": "damage",
+        "power": 110
+      }
+    ]
+  },
+  {
+    "id": "suppress",
+    "name": "壓制",
+    "desc": "扣住對手的手臂，讓他動彈不得。",
+    "target": "enemy",
+    "effects": [
+      {
+        "type": "debuff",
+        "stat": "spd",
+        "pct": 30,
+        "turns": 2
+      }
+    ]
+  },
+  {
+    "id": "trap",
+    "name": "陷阱",
+    "desc": "在敵人腳下埋好機關，對全體造成傷害。",
+    "target": "enemy_all",
+    "cost": {
+      "sp": 7
+    },
+    "effects": [
+      {
+        "type": "damage",
+        "power": 60
+      }
+    ]
+  },
+  {
+    "id": "unmoving",
+    "name": "不動",
+    "desc": "站穩腳步擋在最前面，大幅提升防禦並吸引攻擊。",
+    "target": "self",
+    "cost": {
+      "sp": 5
+    },
+    "effects": [
+      {
+        "type": "buff",
+        "stat": "def",
+        "pct": 60,
+        "turns": 3
+      },
+      {
+        "type": "status",
+        "status": "taunt",
+        "chance": 100,
+        "turns": 2
+      }
+    ]
+  },
+  {
+    "id": "seal",
+    "name": "封印",
+    "desc": "封住一名敵人的力量，降低攻擊 3 回合。",
+    "target": "enemy",
+    "cost": {
+      "sp": 4
+    },
+    "effects": [
+      {
+        "type": "debuff",
+        "stat": "atk",
+        "pct": 30,
+        "turns": 3
+      }
+    ]
+  },
+  {
+    "id": "sleep_tea",
+    "name": "安眠茶",
+    "desc": "熱茶的香氣飄過來，讓人眼皮發重。",
+    "target": "enemy_all",
+    "effects": [
+      {
+        "type": "status",
+        "status": "sleep",
+        "chance": 35,
+        "turns": 2
+      }
+    ]
+  },
+  {
+    "id": "night_shift",
+    "name": "夜班",
+    "desc": "拍拍手，讓同伴打起精神。",
+    "target": "ally_all",
+    "effects": [
+      {
+        "type": "buff",
+        "stat": "atk",
+        "pct": 25,
+        "turns": 2
+      }
+    ]
+  },
+  {
+    "id": "silent_conduct",
+    "name": "無聲指揮",
+    "desc": "白手套在空中一拍，全場的動作都慢了下來。",
+    "target": "enemy_all",
+    "effects": [
+      {
+        "type": "debuff",
+        "stat": "spd",
+        "pct": 25,
+        "turns": 2
+      }
+    ]
+  },
+  {
+    "id": "mirror_double",
+    "name": "鏡分身",
+    "desc": "在身邊映出分身，吸引敵人的攻擊並大幅提高閃避。",
+    "target": "self",
+    "cost": {
+      "sp": 6
+    },
+    "effects": [
+      {
+        "type": "status",
+        "status": "decoy",
+        "chance": 100,
+        "turns": 3
+      }
+    ]
+  },
+  {
+    "id": "dream_evade",
+    "name": "夢遁",
+    "desc": "讓全隊躲進夢裡，敵人的攻擊大多會落空。",
+    "target": "ally_all",
+    "cost": {
+      "sp": 10
+    },
+    "effects": [
+      {
+        "type": "buff",
+        "stat": "eva",
+        "amount": 70,
+        "turns": 2
+      }
+    ]
+  },
+  {
+    "id": "form",
+    "name": "定式",
+    "desc": "照固定的節奏出手；連續用三次起，傷害提高。",
+    "target": "enemy",
+    "cost": {
+      "sp": 2
+    },
+    "effects": [
+      {
+        "type": "status",
+        "status": "stance",
+        "chance": 100,
+        "turns": 4,
+        "on": "self"
+      },
+      {
+        "type": "damage",
+        "power": 110
+      }
+    ]
+  },
+  {
+    "id": "copper_whistle",
+    "name": "銅哨",
+    "desc": "尖銳的哨音鑽進耳朵。",
+    "target": "enemy",
+    "effects": [
+      {
+        "type": "damage",
+        "power": 100
+      },
+      {
+        "type": "status",
+        "status": "confuse",
+        "chance": 30,
+        "turns": 2
+      }
+    ]
+  },
+  {
+    "id": "line_whistle_1",
+    "name": "全線鳴笛・遠",
+    "desc": "遠處的汽笛一起響起。",
+    "target": "enemy_all",
+    "effects": [
+      {
+        "type": "damage",
+        "power": 40
+      }
+    ]
+  },
+  {
+    "id": "line_whistle_2",
+    "name": "全線鳴笛・近",
+    "desc": "汽笛聲越來越近。",
+    "target": "enemy_all",
+    "effects": [
+      {
+        "type": "damage",
+        "power": 60
+      }
+    ]
+  },
+  {
+    "id": "line_whistle_3",
+    "name": "全線鳴笛・震耳",
+    "desc": "整座城的汽笛，在耳邊炸開。",
+    "target": "enemy_all",
+    "effects": [
+      {
+        "type": "damage",
+        "power": 80
+      }
+    ]
+  },
+  {
+    "id": "whistle_wall",
+    "name": "汽笛之牆",
+    "desc": "所有的汽笛疊在一起，像一堵牆壓過來。",
+    "target": "enemy_all",
+    "effects": [
+      {
+        "type": "damage",
+        "power": 50
+      },
+      {
+        "type": "collapse",
+        "amount": 10
+      }
+    ]
   }
 ]

@@ -175,6 +175,16 @@ describe('buildSummary：用共用的 deserialize 驗證並算出摘要', () => 
     expect(r).toEqual({ ok: true, summary: { name: '雷恩', map: 'prologue_hall', chapter: 'chapter1', playtime_s: 120, schema_version: CURRENT_VERSION } });
   });
 
+  it('v4 存檔（帶譜系）遷移成 v5 後通過；v5 帶交織的 learned 也通過；摘要的 schema_version 記原始版本', () => {
+    const v4Fields = { dream_return: null, promotions: [], ending: null };
+    const v4 = { ...sampleState(), ...v4Fields, lineage: { id: 'lin_a', rank: 7 }, schema_version: 4 };
+    expect(buildSummary(JSON.stringify(v4))).toMatchObject({ ok: true, summary: { schema_version: 4 } });
+    const v5 = { ...sampleState(), ...v4Fields, allies: {}, playtime_base: 0, schema_version: CURRENT_VERSION, lineage: { id: 'lin_b', rank: 6, learned: [{ id: 'lin_a', from: 9, to: 7 }, { id: 'lin_b', from: 6, to: 6 }] } };
+    expect(buildSummary(JSON.stringify(v5)).ok).toBe(true);
+    const bad = { ...v5, lineage: { ...v5.lineage, learned: [{ id: 'lin_b', from: 9, to: 6 }, { id: 'lin_b', from: 5, to: 5 }] } };
+    expect(buildSummary(JSON.stringify(bad)).ok).toBe(false);
+  });
+
   it('名字最多 8 字（以字素計）', () => {
     const r = buildSummary(sampleSave({ player: { name: '一二三四五六七八九十' } }));
     expect(r.summary.name).toBe('一二三四五六七八');

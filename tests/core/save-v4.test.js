@@ -17,8 +17,8 @@ const v3Save = (over = {}) => {
 };
 
 describe('存檔 v4：遷移', () => {
-  it('目前版本是 4', () => {
-    expect(CURRENT_VERSION).toBe(4);
+  it('目前版本至少是 4（v5 之後的遷移見 save-v5.test.js）', () => {
+    expect(CURRENT_VERSION).toBeGreaterThanOrEqual(4);
   });
 
   it('migrations[3]：v3 → v4 補 promotions: []、ending: null，不修改輸入', () => {
@@ -33,16 +33,16 @@ describe('存檔 v4：遷移', () => {
 
   it('v3 存檔字串經 deserialize 自動遷移成 v4；v3 誤帶的 promotions／ending 一律丟掉', () => {
     const loaded = deserialize(JSON.stringify(v3Save({ lineage: { id: 'trace', rank: 9 } })));
-    expect(loaded).toMatchObject({ schema_version: 4, promotions: [], ending: null, lineage: { id: 'trace', rank: 9 } });
+    expect(loaded).toMatchObject({ schema_version: CURRENT_VERSION, promotions: [], ending: null, lineage: { id: 'trace', rank: 9 } });
     const junk = deserialize(JSON.stringify(v3Save({ promotions: 'x', ending: 5 })));
     expect(junk.promotions).toEqual([]);
     expect(junk.ending).toBeNull();
   });
 
   it('v1（M1 格式）一路遷移到 v4', () => {
-    const { party, ammo, pending, dream_return: _d, promotions, ending, ...v1 } = game();
+    const { party, ammo, pending, dream_return: _d, promotions, ending, allies, playtime_base: _p, ...v1 } = game();
     const loaded = deserialize(JSON.stringify({ ...v1, schema_version: 1 }));
-    expect(loaded).toMatchObject({ schema_version: 4, promotions: [], ending: null, dream_return: null });
+    expect(loaded).toMatchObject({ schema_version: CURRENT_VERSION, promotions: [], ending: null, dream_return: null });
   });
 });
 
@@ -51,7 +51,7 @@ describe('存檔 v4：serialize／deserialize', () => {
 
   it('來回轉換保留 promotions 與 ending', () => {
     const s = game({ lineage: { id: 'trace', rank: 7 }, promotions: promos, ending: 'lamp_kept' });
-    expect(deserialize(serialize(s))).toEqual({ ...s, schema_version: 4 });
+    expect(deserialize(serialize(s))).toEqual({ ...s, schema_version: CURRENT_VERSION, lineage: { id: 'trace', rank: 7, learned: [{ id: 'trace', from: 9, to: 7 }] } });
   });
 
   it('serialize：舊程式建立的 state（沒有 promotions／ending）寫成 [] 與 null', () => {

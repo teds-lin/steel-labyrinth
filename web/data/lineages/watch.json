@@ -45,6 +45,23 @@
         "atk": 2,
         "def": 2
       }
+    },
+    {
+      "rank": 6,
+      "name": "堡壘",
+      "field": [
+        "block"
+      ],
+      "skills": [
+        "unmoving"
+      ],
+      "stats": {
+        "hp": 12,
+        "def": 3
+      },
+      "field_labels": {
+        "block": "封路"
+      }
     }
   ]
 }

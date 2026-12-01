@@ -1,0 +1,3097 @@
+{
+  "id": "p2_chapter7",
+  "title": "第七章　鐵軌盡頭",
+  "end_screen": {
+    "title": "第七章　完",
+    "subtitle": "終章　盡頭之後",
+    "continue": {
+      "map": "office_p2_dawn",
+      "spawn": "center",
+      "dialogue": "dlg_p2f_opening"
+    }
+  },
+  "guests": [
+    {
+      "id": "three",
+      "name": "三點",
+      "sprite": "guest_three",
+      "scripted": {
+        "greeting": [
+          "……十二點。歡迎回來。",
+          "你來了。鐘面的光暗了一點，不過還在走。",
+          "坐吧。慢慢說。"
+        ],
+        "fallback": [
+          "我沒聽清楚。你再說一次？",
+          "齒輪卡了一下。再說一次吧。",
+          "嗯……換個方式說說看。"
+        ],
+        "quota": [
+          "夢境變得模糊了，今天先聊到這裡吧。",
+          "發條快鬆了。今天就聊到這裡。",
+          "鐘面的光撐不住了。下次再說，十二點。"
+        ],
+        "filtered": [
+          "……我好像說錯話了，當我沒說。",
+          "這句話的齒輪不太對，我收回。",
+          "嗯，換個說法……還是算了，當我沒說。"
+        ],
+        "not_open": [
+          "（啟用雲端存檔後，可以和夢客自由交談。）",
+          "三點看著你，像在等你先開口。（啟用雲端存檔後，可以自由交談。）",
+          "（夢境還沒有接上。啟用雲端存檔後，就能和三點自由交談。）"
+        ]
+      }
+    },
+    {
+      "id": "nine",
+      "name": "九點",
+      "sprite": "guest_nine",
+      "scripted": {
+        "greeting": [
+          "十二點！今天想換點什麼？",
+          "來啦？坐，先喘口氣。",
+          "喲，老主顧。"
+        ],
+        "fallback": [
+          "咦？霧把你的話吹散了，再說一次嘛。",
+          "我剛剛在算帳，沒聽到。再說一次？",
+          "鐘聲太吵了！等它敲完再說。"
+        ],
+        "quota": [
+          "夢境變得模糊了，今天先聊到這裡吧。",
+          "今天的生意做完囉。下次再來！",
+          "我的嘴巴今天營業到這裡。回來再聊，十二點！"
+        ],
+        "filtered": [
+          "哎呀，剛剛那句不算，當我沒說。",
+          "我收回那句話。做生意的，總要留點退路。",
+          "這句話太貴了，我不賣。換個話題吧？"
+        ],
+        "not_open": [
+          "（啟用雲端存檔後，可以和夢客自由交談。）",
+          "九點朝你比了個手勢，可是你一個字也聽不見。（啟用雲端存檔後，可以自由交談。）",
+          "（夢境還沒有接上。啟用雲端存檔後，就能和九點自由交談。）"
+        ]
+      },
+      "trades": [
+        {
+          "id": "nine_p2_incense",
+          "label": "兩撮煤煙灰換一支鎮靜香。煤煙灰拿來做什麼？秘密。",
+          "give": [
+            {
+              "item": "soot_ash",
+              "count": 2
+            }
+          ],
+          "get": [
+            {
+              "item": "sedative_incense",
+              "count": 1
+            }
+          ],
+          "if": {
+            "flag": "p2c1_started"
+          },
+          "once": false
+        },
+        {
+          "id": "nine_p2_tonic",
+          "label": "一顆霧珠換一瓶提神藥水。老規矩。",
+          "give": [
+            {
+              "item": "fog_pearl",
+              "count": 1
+            }
+          ],
+          "get": [
+            {
+              "item": "tonic",
+              "count": 1
+            }
+          ],
+          "if": {
+            "flag": "p2c1_started"
+          },
+          "once": false
+        },
+        {
+          "id": "nine_p2_ammo",
+          "label": "三撮煤煙灰換一個子彈袋。藥材行也賣火藥？……別問。",
+          "give": [
+            {
+              "item": "soot_ash",
+              "count": 3
+            }
+          ],
+          "get": [
+            {
+              "item": "ammo_pouch",
+              "count": 1
+            }
+          ],
+          "if": {
+            "flag": "nine_revealed"
+          },
+          "once": false
+        },
+        {
+          "id": "nine_p2_solvent",
+          "label": "兩捲黑線換一瓶溶蠟藥。化開封嘴的蠟，打架用的。",
+          "give": [
+            {
+              "item": "hush_thread",
+              "count": 2
+            }
+          ],
+          "get": [
+            {
+              "item": "wax_solvent",
+              "count": 1
+            }
+          ],
+          "if": {
+            "flag": "p2c6_started"
+          },
+          "once": false
+        }
+      ]
+    },
+    {
+      "id": "six",
+      "name": "六點",
+      "sprite": "guest_six",
+      "scripted": {
+        "greeting": [
+          "……又見面了。這班車，你也搭？",
+          "鐘聲準時。你也準時。",
+          "坐。別誤點。"
+        ],
+        "fallback": [
+          "風太大，沒聽清楚。你再說一次？",
+          "……剛剛那句，我漏聽了。",
+          "這條線雜音太多。再說一次。"
+        ],
+        "quota": [
+          "夢境變得模糊了，今天先聊到這裡吧。",
+          "收工的時間到了。下一班再說。",
+          "……我累了。下次再聊。"
+        ],
+        "filtered": [
+          "……當我沒說。",
+          "這句話不該講。收回。",
+          "算了，換個話題。"
+        ],
+        "not_open": [
+          "（啟用雲端存檔後，可以和夢客自由交談。）",
+          "六點看著你，像在等一班車進站。（啟用雲端存檔後，可以自由交談。）",
+          "（夢境還沒有接上。啟用雲端存檔後，就能和六點自由交談。）"
+        ]
+      }
+    }
+  ],
+  "dialogues": [
+    {
+      "id": "dlg_p2c7_opening",
+      "start": "o1",
+      "nodes": [
+        {
+          "id": "o1",
+          "speaker": null,
+          "text": "傍晚。霧濃得像一堵牆，連對面的路燈都看不見。",
+          "effects": [
+            {
+              "set_flag": "p2c7_started"
+            },
+            {
+              "heal_party": true
+            }
+          ],
+          "next": "o2"
+        },
+        {
+          "id": "o2",
+          "speaker": "老賀伯",
+          "text": "今晚就是最濃的那一夜。零點一到，高架線上所有的火車會同時鳴笛。",
+          "next": "o2b"
+        },
+        {
+          "id": "o2b",
+          "speaker": "艾妲",
+          "text": "冷藏車裡那些人，就是先聽不見的。聽不見那一響的人，第二天早上就不說話了。",
+          "next": "o2c"
+        },
+        {
+          "id": "o2c",
+          "speaker": "老賀伯",
+          "text": "……要是全城都聽不見呢。",
+          "next": "o3"
+        },
+        {
+          "id": "o3",
+          "speaker": "馬洛",
+          "text": "沒排上班的人，去守高架線的三座信號塔，能拖一分鐘是一分鐘。",
+          "branches": [
+            {
+              "if": {
+                "flag": "p2c5_covered_three"
+              },
+              "next": "th"
+            },
+            {
+              "if": {
+                "flag": "p2c5_handed_three"
+              },
+              "next": "au"
+            }
+          ],
+          "next": "mat"
+        },
+        {
+          "id": "th",
+          "speaker": null,
+          "text": "窗外有人敲了三下。你推開窗，西奧站在霧裡，兜帽壓得很低。",
+          "next": "th2"
+        },
+        {
+          "id": "th2",
+          "speaker": "西奧",
+          "text": "第七信號塔，我去。",
+          "next": "mat"
+        },
+        {
+          "id": "au",
+          "speaker": null,
+          "text": "門口的鈴鐺響了。歐德莉親自來了。",
+          "next": "au2"
+        },
+        {
+          "id": "au2",
+          "speaker": "歐德莉",
+          "text": "艾許說他想幫忙。依規定，我不能放他出來。",
+          "next": "au3"
+        },
+        {
+          "id": "au3",
+          "speaker": "歐德莉",
+          "text": "……所以北邊的塔，我自己去守。",
+          "next": "mat"
+        },
+        {
+          "id": "mat",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "flag": "p2c6_saved_matilda"
+              },
+              "next": "m1"
+            }
+          ],
+          "next": "end"
+        },
+        {
+          "id": "m1",
+          "speaker": null,
+          "text": "桌上放著瑪蒂達寫的字條。歪歪扭扭的線條，畫著鐵軌盡頭那座舊信號室的位置。",
+          "next": "end"
+        },
+        {
+          "id": "end",
+          "speaker": "{name}",
+          "text": "（去黑板排今晚的值班。這是最後一次了。）",
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p2c7_roster",
+      "start": "ask",
+      "nodes": [
+        {
+          "id": "ask",
+          "speaker": null,
+          "text": "值班表。今晚要帶哪兩個人？",
+          "choices": [
+            {
+              "text": "艾妲和娜拉",
+              "next": "set",
+              "effects": [
+                {
+                  "set_party": [
+                    "ada",
+                    "nara"
+                  ]
+                },
+                {
+                  "set_flag": "p2_roster_set"
+                },
+                {
+                  "set_flag": "p2c7_party_chosen"
+                }
+              ]
+            },
+            {
+              "text": "艾妲和馬洛",
+              "next": "set",
+              "effects": [
+                {
+                  "set_party": [
+                    "ada",
+                    "marlo"
+                  ]
+                },
+                {
+                  "set_flag": "p2_roster_set"
+                },
+                {
+                  "set_flag": "p2c7_party_chosen"
+                }
+              ],
+              "if": {
+                "any": [
+                  {
+                    "not_flag": "marlo_reported"
+                  },
+                  {
+                    "flag": "p2_marlo_back"
+                  }
+                ]
+              }
+            },
+            {
+              "text": "艾妲和老賀伯",
+              "next": "set",
+              "effects": [
+                {
+                  "set_party": [
+                    "ada",
+                    "herb"
+                  ]
+                },
+                {
+                  "set_flag": "p2_roster_set"
+                },
+                {
+                  "set_flag": "p2c7_party_chosen"
+                }
+              ]
+            },
+            {
+              "text": "馬洛和娜拉",
+              "next": "set",
+              "effects": [
+                {
+                  "set_party": [
+                    "marlo",
+                    "nara"
+                  ]
+                },
+                {
+                  "set_flag": "p2_roster_set"
+                },
+                {
+                  "set_flag": "p2c7_party_chosen"
+                }
+              ],
+              "if": {
+                "any": [
+                  {
+                    "not_flag": "marlo_reported"
+                  },
+                  {
+                    "flag": "p2_marlo_back"
+                  }
+                ]
+              }
+            },
+            {
+              "text": "老賀伯和娜拉",
+              "next": "set",
+              "effects": [
+                {
+                  "set_party": [
+                    "herb",
+                    "nara"
+                  ]
+                },
+                {
+                  "set_flag": "p2_roster_set"
+                },
+                {
+                  "set_flag": "p2c7_party_chosen"
+                }
+              ]
+            },
+            {
+              "text": "馬洛和老賀伯",
+              "next": "set",
+              "effects": [
+                {
+                  "set_party": [
+                    "marlo",
+                    "herb"
+                  ]
+                },
+                {
+                  "set_flag": "p2_roster_set"
+                },
+                {
+                  "set_flag": "p2c7_party_chosen"
+                }
+              ],
+              "if": {
+                "any": [
+                  {
+                    "not_flag": "marlo_reported"
+                  },
+                  {
+                    "flag": "p2_marlo_back"
+                  }
+                ]
+              }
+            },
+            {
+              "text": "再想想",
+              "next": "END"
+            }
+          ]
+        },
+        {
+          "id": "set",
+          "speaker": "{name}",
+          "text": "名字寫上去了。沒寫上的人，去守信號塔。",
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p2c7_ada_office",
+      "start": "a1",
+      "nodes": [
+        {
+          "id": "a1",
+          "speaker": "艾妲",
+          "text": "我的夢，會一直陪著你。……要回來喔。",
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p2c7_marlo_office",
+      "start": "m1",
+      "nodes": [
+        {
+          "id": "m1",
+          "speaker": "馬洛",
+          "text": "信號塔交給我們。你們只管往前。",
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p2c7_herb_office",
+      "start": "h1",
+      "nodes": [
+        {
+          "id": "h1",
+          "speaker": "老賀伯",
+          "text": "老骨頭也是骨頭。塔上的燈，我會讓它亮著。",
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p2c7_nara_office",
+      "start": "n1",
+      "nodes": [
+        {
+          "id": "n1",
+          "speaker": "娜拉",
+          "text": "鐵軌的盡頭……那段線蓋到一半就停工了。去把它拆了吧，替我哥。",
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p2c7_sofa",
+      "start": "s1",
+      "nodes": [
+        {
+          "id": "s1",
+          "speaker": "{name}",
+          "text": "（今晚不睡。）",
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p2c7_door",
+      "start": "d0",
+      "nodes": [
+        {
+          "id": "d0",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "flag": "p2c7_party_chosen"
+              },
+              "next": "d1"
+            }
+          ],
+          "next": "no"
+        },
+        {
+          "id": "no",
+          "speaker": "{name}",
+          "text": "（先去黑板排好今晚的值班。）",
+          "next": "END"
+        },
+        {
+          "id": "d1",
+          "speaker": null,
+          "text": "要出發嗎？",
+          "choices": [
+            {
+              "text": "出發",
+              "next": "go"
+            },
+            {
+              "text": "再等一下",
+              "next": "END"
+            }
+          ]
+        },
+        {
+          "id": "go",
+          "speaker": null,
+          "text": "你們走進濃霧裡，往煤渣區站走去。",
+          "effects": [
+            {
+              "set_flag": "p2c7_departed"
+            },
+            {
+              "goto": {
+                "map": "cinder_station",
+                "spawn": "stairs",
+                "dialogue": "dlg_p2c7_station_arrive"
+              }
+            }
+          ],
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p2c7_station_arrive",
+      "start": "a0",
+      "nodes": [
+        {
+          "id": "a0",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "flag": "p2c7_station_seen"
+              },
+              "next": "END"
+            }
+          ],
+          "next": "a1"
+        },
+        {
+          "id": "a1",
+          "speaker": null,
+          "text": "煤渣區站。月台上擠滿了要搭末班車回家的夜班工人，每個人手裡都捧著一杯茶。",
+          "effects": [
+            {
+              "set_flag": "p2c7_station_seen"
+            }
+          ],
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p2c7_clerk",
+      "start": "c1",
+      "nodes": [
+        {
+          "id": "c1",
+          "speaker": "站務員",
+          "text": "末班車照常。照常開，照常停。……照常。",
+          "next": "ask"
+        },
+        {
+          "id": "ask",
+          "speaker": null,
+          "text": "要做什麼嗎？",
+          "choices": [
+            {
+              "text": "揭穿站務員",
+              "next": "rp_t0",
+              "if": {
+                "all": [
+                  {
+                    "lineage": "trace"
+                  },
+                  {
+                    "not_flag": "p2c7_r1"
+                  }
+                ]
+              }
+            },
+            {
+              "text": "安撫月台上的工人",
+              "next": "rp_d0",
+              "if": {
+                "all": [
+                  {
+                    "lineage": "dream"
+                  },
+                  {
+                    "not_flag": "p2c7_r1"
+                  }
+                ]
+              }
+            },
+            {
+              "text": "算末班車的路線",
+              "next": "rp_a0",
+              "if": {
+                "all": [
+                  {
+                    "lineage": "abacus"
+                  },
+                  {
+                    "not_flag": "p2c7_r1"
+                  }
+                ]
+              }
+            },
+            {
+              "text": "不用了",
+              "next": "END"
+            }
+          ]
+        },
+        {
+          "id": "rp_t0",
+          "speaker": "{name}",
+          "text": "末班車照常？那你口袋裡那張「零點前不准停車」的命令單是什麼？",
+          "next": "rp_t1"
+        },
+        {
+          "id": "rp_t1",
+          "speaker": null,
+          "text": "站務員的臉一下子白了。",
+          "next": "rp_t2"
+        },
+        {
+          "id": "rp_t2",
+          "speaker": "站務員",
+          "text": "……我、我只是照命令做事。",
+          "effects": [
+            {
+              "resonance": "lie_exposed"
+            },
+            {
+              "set_flag": "p2c7_r1"
+            }
+          ],
+          "next": "ask"
+        },
+        {
+          "id": "rp_d0",
+          "speaker": null,
+          "text": "你走到月台邊，跟幾個快睡著的工人說話。",
+          "next": "rp_d1"
+        },
+        {
+          "id": "rp_d1",
+          "speaker": "工人",
+          "text": "……也是，今晚不搭了。走回去吧。",
+          "next": "rp_d2"
+        },
+        {
+          "id": "rp_d2",
+          "speaker": null,
+          "text": "有幾個人放下茶杯，走下了月台。",
+          "effects": [
+            {
+              "resonance": "fear_soothed"
+            },
+            {
+              "set_flag": "p2c7_r1"
+            }
+          ],
+          "next": "ask"
+        },
+        {
+          "id": "rp_a0",
+          "speaker": null,
+          "text": "你看著時刻表算了一遍：末班車零點前會經過第三、第七、第九信號塔。",
+          "next": "rp_a1"
+        },
+        {
+          "id": "rp_a1",
+          "speaker": "{name}",
+          "text": "（三座塔。守塔的人，剛好就在那裡。）",
+          "effects": [
+            {
+              "resonance": "pattern_solved"
+            },
+            {
+              "set_flag": "p2c7_r1"
+            }
+          ],
+          "next": "ask"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p2c7_platform",
+      "start": "p0",
+      "nodes": [
+        {
+          "id": "p0",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "flag": "p2c7_platform_done"
+              },
+              "next": "END"
+            }
+          ],
+          "next": "p1"
+        },
+        {
+          "id": "p1",
+          "speaker": null,
+          "text": "月台盡頭，幾個穿工作服的人擋住了去路。",
+          "next": "p2"
+        },
+        {
+          "id": "p2",
+          "speaker": "夜班信徒",
+          "text": "……末班車，不准你們上。",
+          "effects": [
+            {
+              "battle": "enc_p2c7_platform"
+            }
+          ],
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p2c7_platform_after",
+      "start": "a1",
+      "nodes": [
+        {
+          "id": "a1",
+          "speaker": null,
+          "text": "擋路的人倒下了。遠處，一列沒有編號的車慢慢開進月台。",
+          "effects": [
+            {
+              "set_flag": "p2c7_platform_done"
+            }
+          ],
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p2c7_deduce",
+      "start": "q0",
+      "nodes": [
+        {
+          "id": "q0",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "flag": "p2c7_r2"
+              },
+              "next": "board"
+            },
+            {
+              "if": {
+                "not_flag": "p2c7_platform_done"
+              },
+              "next": "wait"
+            },
+            {
+              "if": {
+                "lineage": "dream"
+              },
+              "next": "rp_d0"
+            },
+            {
+              "if": {
+                "lineage": "abacus"
+              },
+              "next": "rp_a0"
+            }
+          ],
+          "next": "dq0"
+        },
+        {
+          "id": "wait",
+          "speaker": "{name}",
+          "text": "（月台盡頭有人擋著。）",
+          "next": "END"
+        },
+        {
+          "id": "dq0",
+          "speaker": "{name}",
+          "text": "月台上停著好幾班車。哪一班會開到鐵軌盡頭？",
+          "next": "dq"
+        },
+        {
+          "id": "dq",
+          "speaker": null,
+          "text": "你的推理是？",
+          "choices": [
+            {
+              "text": "時刻表上開往北環終點站的那一班。",
+              "next": "ng1"
+            },
+            {
+              "text": "往港口的貨車。",
+              "next": "ng2"
+            },
+            {
+              "text": "沒有編號、掛著冷藏車的那一班。",
+              "next": "ok1"
+            }
+          ]
+        },
+        {
+          "id": "ng1",
+          "speaker": "{name}",
+          "text": "（北環是終點站，不是盡頭。再想想。）",
+          "effects": [
+            {
+              "set_flag": "p2c7_deduce_wrong"
+            }
+          ],
+          "next": "dq"
+        },
+        {
+          "id": "ng2",
+          "speaker": "{name}",
+          "text": "（港口在另一個方向。再想想。）",
+          "effects": [
+            {
+              "set_flag": "p2c7_deduce_wrong"
+            }
+          ],
+          "next": "dq"
+        },
+        {
+          "id": "ok1",
+          "speaker": "{name}",
+          "text": "調度帳本上那班沒有編號的車，後面掛著另一批冷藏車。只有它，會開進那段沒蓋完的線。……今晚的末班車，就是它。",
+          "branches": [
+            {
+              "if": {
+                "not_flag": "p2c7_deduce_wrong"
+              },
+              "next": "ok2"
+            }
+          ],
+          "next": "ok3"
+        },
+        {
+          "id": "ok2",
+          "speaker": null,
+          "text": "（推理正確。腦中那條線，喀的一聲接上了。）",
+          "effects": [
+            {
+              "resonance": "deduction_correct"
+            },
+            {
+              "set_flag": "p2c7_r2"
+            }
+          ],
+          "next": "board"
+        },
+        {
+          "id": "ok3",
+          "speaker": null,
+          "text": "（腦中的線接上了。……可是繞了遠路。）",
+          "effects": [
+            {
+              "set_flag": "p2c7_r2"
+            }
+          ],
+          "next": "board"
+        },
+        {
+          "id": "rp_d0",
+          "speaker": null,
+          "text": "一個被押上車的工人在發抖。你握住他的手，他小聲說：「……他們說，要去盡頭。沒有編號的那一班。」",
+          "effects": [
+            {
+              "resonance": "fear_soothed"
+            },
+            {
+              "set_flag": "p2c7_r2"
+            }
+          ],
+          "next": "board"
+        },
+        {
+          "id": "rp_a0",
+          "speaker": null,
+          "text": "你看著信號燈一盞一盞變換，算出唯一一班不停站的車：沒有編號、掛著另一批冷藏車的那一班。",
+          "effects": [
+            {
+              "resonance": "pattern_solved"
+            },
+            {
+              "set_flag": "p2c7_r2"
+            }
+          ],
+          "next": "board"
+        },
+        {
+          "id": "board",
+          "speaker": null,
+          "text": "要搭上那班車嗎？",
+          "choices": [
+            {
+              "text": "上車",
+              "next": "go"
+            },
+            {
+              "text": "再等一下",
+              "next": "END"
+            }
+          ]
+        },
+        {
+          "id": "go",
+          "speaker": null,
+          "text": "你們跳上最後一節車廂。列車慢慢開動，駛進濃霧。",
+          "effects": [
+            {
+              "set_flag": "p2c7_boarded"
+            },
+            {
+              "goto": {
+                "map": "last_train",
+                "spawn": "entry",
+                "dialogue": "dlg_p2c7_train_arrive"
+              }
+            }
+          ],
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p2c7_train_arrive",
+      "start": "a0",
+      "nodes": [
+        {
+          "id": "a0",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "flag": "p2c7_train_seen"
+              },
+              "next": "END"
+            }
+          ],
+          "next": "a1"
+        },
+        {
+          "id": "a1",
+          "speaker": null,
+          "text": "末班車的車廂。茶的蒸氣從暖氣管冒出來，越來越濃。乘客一個接一個閉上眼睛。",
+          "effects": [
+            {
+              "set_flag": "p2c7_train_seen"
+            }
+          ],
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p2c7_pipe",
+      "start": "p1",
+      "nodes": [
+        {
+          "id": "p1",
+          "speaker": null,
+          "text": "暖氣管嘶嘶地冒著甜甜的蒸氣。",
+          "next": "ask"
+        },
+        {
+          "id": "ask",
+          "speaker": null,
+          "text": "要做什麼嗎？",
+          "choices": [
+            {
+              "text": "【回溯】暖氣管",
+              "next": "rp_t0",
+              "if": {
+                "all": [
+                  {
+                    "lineage": "trace"
+                  },
+                  {
+                    "not_flag": "p2c7_r3"
+                  }
+                ]
+              }
+            },
+            {
+              "text": "叫醒快睡著的工人",
+              "next": "rp_d0",
+              "if": {
+                "all": [
+                  {
+                    "lineage": "dream"
+                  },
+                  {
+                    "not_flag": "p2c7_r3"
+                  }
+                ]
+              }
+            },
+            {
+              "text": "關掉一半的蒸氣閥",
+              "next": "rp_a0",
+              "if": {
+                "all": [
+                  {
+                    "lineage": "abacus"
+                  },
+                  {
+                    "not_flag": "p2c7_r3"
+                  }
+                ]
+              }
+            },
+            {
+              "text": "不用了",
+              "next": "END"
+            }
+          ]
+        },
+        {
+          "id": "rp_t0",
+          "speaker": null,
+          "text": "你按住暖氣管。銀光順著管子一路往車頭爬。",
+          "next": "rp_t1"
+        },
+        {
+          "id": "rp_t1",
+          "speaker": "{name}",
+          "text": "（蒸氣是從司爐室接過來的。茶，是從那裡煮出來的。）",
+          "effects": [
+            {
+              "resonance": "clue_found"
+            },
+            {
+              "set_flag": "p2c7_r3"
+            }
+          ],
+          "next": "ask"
+        },
+        {
+          "id": "rp_d0",
+          "speaker": null,
+          "text": "你走過一排排座位，輕輕叫醒快睡著的工人。「撐著，再一下就好。」",
+          "effects": [
+            {
+              "resonance": "fear_soothed"
+            },
+            {
+              "set_flag": "p2c7_r3"
+            }
+          ],
+          "next": "ask"
+        },
+        {
+          "id": "rp_a0",
+          "speaker": null,
+          "text": "你找到暖氣管的閥門，算好壓力，關掉一半。",
+          "next": "rp_a1"
+        },
+        {
+          "id": "rp_a1",
+          "speaker": null,
+          "text": "蒸氣小了。車廂裡的霧，淡了一點。",
+          "effects": [
+            {
+              "resonance": "mechanism_cracked"
+            },
+            {
+              "set_flag": "p2c7_r3"
+            }
+          ],
+          "next": "ask"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p2c7_sleeper",
+      "start": "s0",
+      "nodes": [
+        {
+          "id": "s0",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "flag": "p2c7_r4"
+              },
+              "next": "s2"
+            }
+          ],
+          "next": "s1"
+        },
+        {
+          "id": "s1",
+          "speaker": null,
+          "text": "乘客靠著椅背睡得很沉，嘴唇黏在一起，手裡還捏著一個喝乾的紙杯。",
+          "next": "END"
+        },
+        {
+          "id": "s2",
+          "speaker": null,
+          "text": "剛才的騷動之後，乘客迷迷糊糊地揉著眼睛，好像隨時又會睡著。",
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p2c7_conductor",
+      "start": "c0",
+      "nodes": [
+        {
+          "id": "c0",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "flag": "p2c7_r4"
+              },
+              "next": "cd"
+            }
+          ],
+          "next": "c1"
+        },
+        {
+          "id": "cd",
+          "speaker": null,
+          "text": "車廂前頭空蕩蕩的，列車長已經不見人影。",
+          "next": "END"
+        },
+        {
+          "id": "c1",
+          "speaker": "列車長",
+          "text": "車票，請出示車票。……沒有車票的人，請回座位休息。",
+          "next": "rp"
+        },
+        {
+          "id": "rp",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "flag": "p2c7_r4"
+              },
+              "next": "end"
+            },
+            {
+              "if": {
+                "lineage": "dream"
+              },
+              "next": "rp_d0"
+            },
+            {
+              "if": {
+                "lineage": "abacus"
+              },
+              "next": "rp_a0"
+            }
+          ],
+          "next": "rp_t0"
+        },
+        {
+          "id": "rp_t0",
+          "speaker": "{name}",
+          "text": "你不是列車長。列車長的制服不會沾著白蠟，也不會把車票拿反。",
+          "next": "rp_t1"
+        },
+        {
+          "id": "rp_t1",
+          "speaker": null,
+          "text": "假列車長愣了一下，從車廂之間的踏板跳了下去，消失在霧裡。",
+          "effects": [
+            {
+              "resonance": "lie_exposed"
+            },
+            {
+              "set_flag": "p2c7_r4"
+            }
+          ],
+          "next": "end"
+        },
+        {
+          "id": "rp_d0",
+          "speaker": null,
+          "text": "你閉上眼睛，走進睡著的乘客的夢裡。在每一個夢裡，你都敲了一下鐘。",
+          "next": "rp_d1"
+        },
+        {
+          "id": "rp_d1",
+          "speaker": null,
+          "text": "乘客們一個一個醒過來，揉著眼睛：「……我好像聽見鐘聲。」",
+          "effects": [
+            {
+              "resonance": "dream_mended"
+            },
+            {
+              "set_flag": "p2c7_r4"
+            }
+          ],
+          "next": "end"
+        },
+        {
+          "id": "rp_a0",
+          "speaker": null,
+          "text": "你蹲到車廂之間的連結器旁，算好時機，拉開插銷。",
+          "next": "rp_a1"
+        },
+        {
+          "id": "rp_a1",
+          "speaker": null,
+          "text": "「喀啦」一聲，後面的冷藏車脫鉤了，慢慢停在鐵軌上。睡著的人，不會被載到盡頭了。",
+          "effects": [
+            {
+              "resonance": "mechanism_cracked"
+            },
+            {
+              "set_flag": "p2c7_r4"
+            }
+          ],
+          "next": "end"
+        },
+        {
+          "id": "end",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "lineage": "trace"
+              },
+              "next": "end2"
+            }
+          ],
+          "next": "end1"
+        },
+        {
+          "id": "end1",
+          "speaker": null,
+          "text": "回頭一看，那個列車長已經趁亂從車廂之間的踏板跳了下去，消失在霧裡。",
+          "next": "end2"
+        },
+        {
+          "id": "end2",
+          "speaker": null,
+          "text": "再往前，就是司爐室。",
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p2c7_stoker",
+      "start": "s0",
+      "nodes": [
+        {
+          "id": "s0",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "all": [
+                  {
+                    "flag": "p2c7_r5"
+                  },
+                  {
+                    "flag": "p2c7_r6"
+                  }
+                ]
+              },
+              "next": "sd"
+            }
+          ],
+          "next": "s1"
+        },
+        {
+          "id": "sd",
+          "speaker": null,
+          "text": "司爐室裡只剩鍋爐轟轟的聲音。這裡的事，處理完了。",
+          "next": "END"
+        },
+        {
+          "id": "s1",
+          "speaker": null,
+          "text": "司爐室裡熱得像火爐，鍋爐轟轟作響。司爐和一個加煤的信徒都在這裡。",
+          "next": "ask"
+        },
+        {
+          "id": "ask",
+          "speaker": null,
+          "text": "要做什麼嗎？",
+          "choices": [
+            {
+              "text": "【回溯】司爐的鏟子",
+              "next": "rp5_t0",
+              "if": {
+                "all": [
+                  {
+                    "lineage": "trace"
+                  },
+                  {
+                    "not_flag": "p2c7_r5"
+                  }
+                ]
+              }
+            },
+            {
+              "text": "安撫被綁住的司爐",
+              "next": "rp5_d0",
+              "if": {
+                "all": [
+                  {
+                    "lineage": "dream"
+                  },
+                  {
+                    "not_flag": "p2c7_r5"
+                  }
+                ]
+              }
+            },
+            {
+              "text": "算到盡頭的時間",
+              "next": "rp5_a0",
+              "if": {
+                "all": [
+                  {
+                    "lineage": "abacus"
+                  },
+                  {
+                    "not_flag": "p2c7_r5"
+                  }
+                ]
+              }
+            },
+            {
+              "text": "揭穿加煤的信徒",
+              "next": "rp6_t0",
+              "if": {
+                "all": [
+                  {
+                    "lineage": "trace"
+                  },
+                  {
+                    "not_flag": "p2c7_r6"
+                  }
+                ]
+              }
+            },
+            {
+              "text": "讓加煤的信徒夢見自己還能說話",
+              "next": "rp6_d0",
+              "if": {
+                "all": [
+                  {
+                    "lineage": "dream"
+                  },
+                  {
+                    "not_flag": "p2c7_r6"
+                  }
+                ]
+              }
+            },
+            {
+              "text": "找出汽笛的定時器",
+              "next": "rp6_a0",
+              "if": {
+                "all": [
+                  {
+                    "lineage": "abacus"
+                  },
+                  {
+                    "not_flag": "p2c7_r6"
+                  }
+                ]
+              }
+            },
+            {
+              "text": "不用了",
+              "next": "END"
+            }
+          ]
+        },
+        {
+          "id": "rp5_t0",
+          "speaker": null,
+          "text": "你按住司爐的鏟子。銀光從煤灰裡浮出來。",
+          "next": "rp5_t1"
+        },
+        {
+          "id": "rp5_t1",
+          "speaker": null,
+          "text": "司爐被灌睡之前，用鏟子在牆上刮下一行字：「盡頭的信號室，有兩道鎖。」",
+          "effects": [
+            {
+              "resonance": "clue_found"
+            },
+            {
+              "set_flag": "p2c7_r5"
+            }
+          ],
+          "next": "ask"
+        },
+        {
+          "id": "rp5_d0",
+          "speaker": null,
+          "text": "司爐被綁在椅子上，嚇得說不出話。你蹲下來，慢慢解開繩子，陪他喘氣。",
+          "effects": [
+            {
+              "resonance": "fear_soothed"
+            },
+            {
+              "set_flag": "p2c7_r5"
+            }
+          ],
+          "next": "ask"
+        },
+        {
+          "id": "rp5_a0",
+          "speaker": null,
+          "text": "你看了看鍋爐的壓力和速度，在心裡算了一遍。",
+          "next": "rp5_a1"
+        },
+        {
+          "id": "rp5_a1",
+          "speaker": "{name}",
+          "text": "（照這個速度，十一點五十分會到盡頭。）",
+          "effects": [
+            {
+              "resonance": "pattern_solved"
+            },
+            {
+              "set_flag": "p2c7_r5"
+            }
+          ],
+          "next": "ask"
+        },
+        {
+          "id": "rp6_t0",
+          "speaker": "信徒",
+          "text": "我只是加煤的。……不關我的事。",
+          "next": "rp6_t1"
+        },
+        {
+          "id": "rp6_t1",
+          "speaker": "{name}",
+          "text": "你說你只是加煤的？那為什麼汽笛的定時器在你口袋裡？",
+          "next": "rp6_t2"
+        },
+        {
+          "id": "rp6_t2",
+          "speaker": null,
+          "text": "信徒低下頭，把定時器交了出來。",
+          "effects": [
+            {
+              "resonance": "lie_exposed"
+            },
+            {
+              "set_flag": "p2c7_r6"
+            }
+          ],
+          "next": "ask"
+        },
+        {
+          "id": "rp6_d0",
+          "speaker": null,
+          "text": "你碰了一下他的夢。夢裡，他還能說話——在家裡，對著一個小孩唱歌。",
+          "next": "rp6_d1"
+        },
+        {
+          "id": "rp6_d1",
+          "speaker": null,
+          "text": "他醒來的時候，眼眶紅了。",
+          "next": "rp6_d2"
+        },
+        {
+          "id": "rp6_d2",
+          "speaker": "信徒",
+          "text": "……好久，沒聽見自己的聲音了。",
+          "effects": [
+            {
+              "resonance": "dream_mended"
+            },
+            {
+              "set_flag": "p2c7_r6"
+            }
+          ],
+          "next": "ask"
+        },
+        {
+          "id": "rp6_a0",
+          "speaker": null,
+          "text": "你掀開鍋爐旁的鐵板，找到汽笛的定時器，撥掉其中一根發條。",
+          "effects": [
+            {
+              "resonance": "mechanism_cracked"
+            },
+            {
+              "set_flag": "p2c7_r6"
+            }
+          ],
+          "next": "ask"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p2c7_sleep",
+      "start": "s0",
+      "nodes": [
+        {
+          "id": "s0",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "flag": "p2c7_r4"
+              },
+              "next": "s1"
+            }
+          ],
+          "next": "no"
+        },
+        {
+          "id": "no",
+          "speaker": "{name}",
+          "text": "（車廂裡的事還沒處理完。）",
+          "next": "END"
+        },
+        {
+          "id": "s1",
+          "speaker": null,
+          "text": "要繼續往前嗎？茶霧越來越濃了。",
+          "choices": [
+            {
+              "text": "往前",
+              "next": "s2"
+            },
+            {
+              "text": "再等一下",
+              "next": "END"
+            }
+          ]
+        },
+        {
+          "id": "s2",
+          "speaker": null,
+          "text": "茶霧太濃了。你眼前一黑。",
+          "next": "s3"
+        },
+        {
+          "id": "s3",
+          "speaker": null,
+          "text": "……遠處，有鐘在響。",
+          "effects": [
+            {
+              "set_flag": "p2c7_slept"
+            },
+            {
+              "enter_dream": {
+                "map": "clocktower_p2c7",
+                "spawn": "center"
+              }
+            }
+          ],
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p2c7_dream_arrive",
+      "start": "a0",
+      "nodes": [
+        {
+          "id": "a0",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "flag": "p2c7_dreamed"
+              },
+              "next": "END"
+            }
+          ],
+          "next": "a1"
+        },
+        {
+          "id": "a1",
+          "speaker": null,
+          "text": "鐘塔在震。地板、椅子、鐘面，全都在抖。遠處傳來汽笛的聲音，一聲比一聲近。",
+          "effects": [
+            {
+              "set_flag": "p2c7_dreamed"
+            }
+          ],
+          "next": "a2"
+        },
+        {
+          "id": "a2",
+          "speaker": "六點",
+          "text": "我認得這個聲音。",
+          "next": "a3"
+        },
+        {
+          "id": "a3",
+          "speaker": "六點",
+          "text": "……總閥在盡頭的舊信號室。要先關掉信號室裡的差分機，汽笛才停得下來。",
+          "branches": [
+            {
+              "if": {
+                "flag": "p2c5_covered_three"
+              },
+              "next": "th"
+            }
+          ],
+          "next": "hd"
+        },
+        {
+          "id": "th",
+          "speaker": "三點",
+          "text": "這一劑，自己喝。我在塔上等你的鐘聲。",
+          "next": "END"
+        },
+        {
+          "id": "hd",
+          "speaker": null,
+          "text": "三點的椅子空著。",
+          "branches": [
+            {
+              "if": {
+                "item": "pocket_watch"
+              },
+              "next": "hw"
+            }
+          ],
+          "next": "END"
+        },
+        {
+          "id": "hw",
+          "speaker": null,
+          "text": "你口袋裡的懷錶，秒針跳了一下。",
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p2c7_chair_twelve",
+      "start": "c0",
+      "nodes": [
+        {
+          "id": "c0",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "flag": "p2c7_promoted"
+              },
+              "next": "after"
+            }
+          ],
+          "next": "c1"
+        },
+        {
+          "id": "c1",
+          "speaker": null,
+          "text": "你走到刻著「十二」的椅子前。桌上的杯子裡，是鐘的碎片、夜班的白蠟，還有你帶來的最後一樣東西。",
+          "branches": [
+            {
+              "if": {
+                "not": {
+                  "resonance_gte": 13
+                }
+              },
+              "next": "warn"
+            }
+          ],
+          "next": "ask"
+        },
+        {
+          "id": "warn",
+          "speaker": "九點",
+          "text": "你還沒準備好。……喝下去，崩解會一口氣漲上來。",
+          "next": "ask"
+        },
+        {
+          "id": "ask",
+          "speaker": null,
+          "text": "這一次，沒有「再等等」。外面的火車還在開。",
+          "choices": [
+            {
+              "text": "喝下",
+              "next": "drink"
+            }
+          ]
+        },
+        {
+          "id": "drink",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "lineage": "dream"
+              },
+              "next": "pd"
+            },
+            {
+              "if": {
+                "lineage": "abacus"
+              },
+              "next": "pa"
+            }
+          ],
+          "next": "pt"
+        },
+        {
+          "id": "pt",
+          "speaker": null,
+          "text": "鐘面上的指針，停在十一點五十九分。",
+          "effects": [
+            {
+              "set_flag": "p2c7_promote_tried"
+            },
+            {
+              "promote": {
+                "lineage": "trace",
+                "rank": 5
+              }
+            }
+          ],
+          "branches": [
+            {
+              "if": {
+                "not": {
+                  "rank_lte": 5
+                }
+              },
+              "next": "fail"
+            }
+          ],
+          "next": "pt2"
+        },
+        {
+          "id": "pt2",
+          "speaker": null,
+          "text": "鐘塔的牆變成無數面鏡子。每一面裡都有一個你，最後，只有一個轉身走向門口。",
+          "next": "forced"
+        },
+        {
+          "id": "pd",
+          "speaker": null,
+          "text": "鐘面上的指針，停在十一點五十九分。",
+          "effects": [
+            {
+              "set_flag": "p2c7_promote_tried"
+            },
+            {
+              "promote": {
+                "lineage": "dream",
+                "rank": 5
+              }
+            }
+          ],
+          "branches": [
+            {
+              "if": {
+                "not": {
+                  "rank_lte": 5
+                }
+              },
+              "next": "fail"
+            }
+          ],
+          "next": "pd2"
+        },
+        {
+          "id": "pd2",
+          "speaker": null,
+          "text": "地板化成一條路，一直延伸到鐘塔外面的霧裡。",
+          "next": "forced"
+        },
+        {
+          "id": "pa",
+          "speaker": null,
+          "text": "鐘面上的指針，停在十一點五十九分。",
+          "effects": [
+            {
+              "set_flag": "p2c7_promote_tried"
+            },
+            {
+              "promote": {
+                "lineage": "abacus",
+                "rank": 5
+              }
+            }
+          ],
+          "branches": [
+            {
+              "if": {
+                "not": {
+                  "rank_lte": 5
+                }
+              },
+              "next": "fail"
+            }
+          ],
+          "next": "pa2"
+        },
+        {
+          "id": "pa2",
+          "speaker": null,
+          "text": "所有齒輪同時停下，再一起往前走一格。",
+          "next": "forced"
+        },
+        {
+          "id": "fail",
+          "speaker": null,
+          "text": "杯子裡的東西還沒化開，就散成了霧。……不要緊，鐘還在走。先醒過來。",
+          "next": "done"
+        },
+        {
+          "id": "forced",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "promoted_forced": 5
+              },
+              "next": "f1"
+            }
+          ],
+          "next": "s1"
+        },
+        {
+          "id": "s1",
+          "speaker": null,
+          "text": "遠處的汽笛聲越來越近。指針，跳到了十二。",
+          "next": "ok"
+        },
+        {
+          "id": "f1",
+          "speaker": null,
+          "text": "藥劑一進喉嚨，汽笛聲、鐘聲、說話聲全部擠進耳朵裡。",
+          "next": "f2"
+        },
+        {
+          "id": "f2",
+          "speaker": "九點",
+          "text": "十二點！撐著！",
+          "next": "f3"
+        },
+        {
+          "id": "f3",
+          "speaker": null,
+          "text": "指針跳到了十二。腦袋裡的雜音，比剛才大了好多。",
+          "effects": [
+            {
+              "set_flag": "forced_rank5"
+            }
+          ],
+          "next": "f4"
+        },
+        {
+          "id": "f4",
+          "speaker": null,
+          "text": "九點把一支鎮靜香塞進你手裡。「這支不收錢！醒來就點上！」",
+          "effects": [
+            {
+              "give_item": "sedative_incense"
+            }
+          ],
+          "next": "ok"
+        },
+        {
+          "id": "ok",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "lineage": "dream"
+              },
+              "next": "ok_d"
+            },
+            {
+              "if": {
+                "lineage": "abacus"
+              },
+              "next": "ok_a"
+            }
+          ],
+          "next": "ok_t"
+        },
+        {
+          "id": "ok_t",
+          "speaker": null,
+          "text": "（晉升為鏡行者。學會【鏡分身】，也能用【鏡門】從一面鏡子走到另一面。）",
+          "next": "done"
+        },
+        {
+          "id": "ok_d",
+          "speaker": null,
+          "text": "（晉升為夢旅人。學會【夢遁】，也能用【夢徑】透過夢走到遠處。）",
+          "next": "done"
+        },
+        {
+          "id": "ok_a",
+          "speaker": null,
+          "text": "（晉升為定式師。學會【定式】。）",
+          "next": "done"
+        },
+        {
+          "id": "done",
+          "speaker": null,
+          "effects": [
+            {
+              "set_flag": "p2c7_promoted"
+            },
+            {
+              "heal_party": true
+            }
+          ],
+          "branches": [
+            {
+              "if": {
+                "flag": "p2c5_covered_three"
+              },
+              "next": "d3"
+            }
+          ],
+          "next": "d6"
+        },
+        {
+          "id": "d3",
+          "speaker": "三點",
+          "text": "去吧。鐵軌的盡頭，有人在等。",
+          "next": "END"
+        },
+        {
+          "id": "d6",
+          "speaker": "六點",
+          "text": "……發車了。下一站，鐵軌的盡頭。別誤點。",
+          "next": "END"
+        },
+        {
+          "id": "after",
+          "speaker": null,
+          "text": "椅子還留著你的溫度。外面，火車還在開。",
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p2c7_three_look",
+      "start": "t1",
+      "nodes": [
+        {
+          "id": "t1",
+          "speaker": "三點",
+          "text": "……十三。記得數到十三。",
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p2c7_nine_look",
+      "start": "n1",
+      "nodes": [
+        {
+          "id": "n1",
+          "speaker": "九點",
+          "text": "十二點！要換點什麼嗎？最後一晚，價錢照舊，祝福免費。",
+          "next": "ask"
+        },
+        {
+          "id": "ask",
+          "speaker": null,
+          "text": "要和九點說什麼？",
+          "choices": [
+            {
+              "text": "交換",
+              "next": "trade",
+              "effects": [
+                {
+                  "open_trade": "nine"
+                }
+              ]
+            },
+            {
+              "text": "沒事",
+              "next": "bye"
+            }
+          ]
+        },
+        {
+          "id": "trade",
+          "speaker": "九點",
+          "text": "快點挑！",
+          "next": "END"
+        },
+        {
+          "id": "bye",
+          "speaker": "九點",
+          "text": "一定要回來喔！",
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p2c7_six_look",
+      "start": "s1",
+      "nodes": [
+        {
+          "id": "s1",
+          "speaker": "六點",
+          "text": "先關差分機。……記住，先關差分機。",
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p2c7_chair_three",
+      "start": "c1",
+      "nodes": [
+        {
+          "id": "c1",
+          "speaker": null,
+          "text": "刻著「三」的椅子空著。",
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p2c7_tower_door",
+      "start": "g0",
+      "nodes": [
+        {
+          "id": "g0",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "any": [
+                  {
+                    "flag": "p2c7_promoted"
+                  },
+                  {
+                    "flag": "p2c7_promote_tried"
+                  }
+                ]
+              },
+              "next": "g1"
+            }
+          ],
+          "next": "no"
+        },
+        {
+          "id": "no",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "flag": "p2c5_covered_three"
+              },
+              "next": "no3"
+            }
+          ],
+          "next": "no9"
+        },
+        {
+          "id": "no3",
+          "speaker": "三點",
+          "text": "外面的火車還在開。……先喝下這一劑。",
+          "next": "END"
+        },
+        {
+          "id": "no9",
+          "speaker": "九點",
+          "text": "十二點，外面的火車還在開！先喝下那一劑啦。",
+          "next": "END"
+        },
+        {
+          "id": "g1",
+          "speaker": null,
+          "text": "要醒來嗎？",
+          "choices": [
+            {
+              "text": "醒來",
+              "next": "g2"
+            },
+            {
+              "text": "再待一會兒",
+              "next": "stay"
+            }
+          ]
+        },
+        {
+          "id": "g2",
+          "speaker": null,
+          "text": "你推開門。汽笛聲撲面而來。",
+          "effects": [
+            {
+              "wake": {
+                "dialogue": "dlg_p2c7_wake"
+              }
+            }
+          ],
+          "next": "END"
+        },
+        {
+          "id": "stay",
+          "speaker": null,
+          "text": "鐘塔還在震。",
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p2c7_wake",
+      "start": "w1",
+      "nodes": [
+        {
+          "id": "w1",
+          "speaker": null,
+          "text": "你猛地睜開眼睛。列車煞住了，所有人都往前一摔。",
+          "next": "w2"
+        },
+        {
+          "id": "w2",
+          "speaker": null,
+          "text": "窗外，鐵軌在這裡斷了。高架線蓋到一半就停工的末端，伸進河口的鹽沼。",
+          "effects": [
+            {
+              "goto": {
+                "map": "rail_end",
+                "spawn": "train",
+                "dialogue": "dlg_p2c7_rail_arrive"
+              }
+            }
+          ],
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p2c7_rail_arrive",
+      "start": "a0",
+      "nodes": [
+        {
+          "id": "a0",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "flag": "p2c7_rail_seen"
+              },
+              "next": "END"
+            }
+          ],
+          "next": "a1"
+        },
+        {
+          "id": "a1",
+          "speaker": null,
+          "text": "鐵軌盡頭。鹽沼上的霧白得刺眼。舊信號室孤零零地站在盡頭的高台上，窗戶裡亮著燈。月台盡頭，信號室的台階下有一張長椅。",
+          "effects": [
+            {
+              "set_flag": "p2c7_rail_seen"
+            }
+          ],
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p2c7_rest",
+      "start": "r0",
+      "nodes": [
+        {
+          "id": "r0",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "flag": "p2c7_rest"
+              },
+              "next": "again"
+            }
+          ],
+          "next": "r1"
+        },
+        {
+          "id": "r1",
+          "speaker": null,
+          "text": "你們在長椅上坐下，最後一次喘口氣。遠處的汽笛聲，越來越近。",
+          "effects": [
+            {
+              "heal_party": true
+            },
+            {
+              "set_flag": "p2c7_rest"
+            }
+          ],
+          "next": "r2"
+        },
+        {
+          "id": "r2",
+          "speaker": null,
+          "text": "（全隊的生命與靈性回滿了。這裡只能休息一次。）",
+          "next": "END"
+        },
+        {
+          "id": "again",
+          "speaker": null,
+          "text": "已經休息過了。",
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p2c7_rail_fight",
+      "start": "f0",
+      "nodes": [
+        {
+          "id": "f0",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "flag": "p2c7_rail_done"
+              },
+              "next": "END"
+            }
+          ],
+          "next": "f1"
+        },
+        {
+          "id": "f1",
+          "speaker": null,
+          "text": "高台的階梯前，一個灰袍修士帶著拿撬棍的打手，擋住了路。",
+          "branches": [
+            {
+              "if": {
+                "in_party": "herb"
+              },
+              "next": "fh"
+            }
+          ],
+          "next": "fn"
+        },
+        {
+          "id": "fn",
+          "speaker": null,
+          "effects": [
+            {
+              "battle": "enc_p2c7_rail"
+            }
+          ],
+          "next": "END"
+        },
+        {
+          "id": "fh",
+          "speaker": null,
+          "effects": [
+            {
+              "battle": "enc_p2c7_rail_h"
+            }
+          ],
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p2c7_rail_after",
+      "start": "a1",
+      "nodes": [
+        {
+          "id": "a1",
+          "speaker": null,
+          "text": "打手的口袋裡掉出一把鑰匙，上面掛著「信號室」的牌子。",
+          "effects": [
+            {
+              "set_flag": "p2c7_rail_done"
+            }
+          ],
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p2c7_outer_look",
+      "start": "o0",
+      "nodes": [
+        {
+          "id": "o0",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "flag": "p2c7_outer_open"
+              },
+              "next": "open"
+            }
+          ],
+          "next": "o1"
+        },
+        {
+          "id": "o1",
+          "speaker": null,
+          "text": "舊信號室的鐵門。鎖得很緊。",
+          "next": "END"
+        },
+        {
+          "id": "open",
+          "speaker": null,
+          "text": "鐵門開著。",
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p2c7_outer_mirror",
+      "start": "m1",
+      "nodes": [
+        {
+          "id": "m1",
+          "speaker": null,
+          "text": "鐵門的把手擦得發亮，像一面小鏡子。你走進鏡子裡，從門內側的玻璃窗走了出來。",
+          "next": "m2"
+        },
+        {
+          "id": "m2",
+          "speaker": null,
+          "text": "你從裡面拉開了門閂。",
+          "effects": [
+            {
+              "set_flag": "p2c7_outer_open"
+            }
+          ],
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p2c7_outer_dreamroad",
+      "start": "d1",
+      "nodes": [
+        {
+          "id": "d1",
+          "speaker": null,
+          "text": "你閉上眼睛，找到一個在信號室裡睡著的守衛的夢，順著夢走了進去。",
+          "next": "d2"
+        },
+        {
+          "id": "d2",
+          "speaker": null,
+          "text": "再睜開眼睛時，你已經站在門的另一邊。你拉開了門閂。",
+          "effects": [
+            {
+              "set_flag": "p2c7_outer_open"
+            }
+          ],
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p2c7_outer_engine",
+      "start": "e1",
+      "nodes": [
+        {
+          "id": "e1",
+          "speaker": null,
+          "text": "門鎖接在信號室的差分機上。你算出今晚的密碼，撥動門邊的轉盤。",
+          "next": "e2"
+        },
+        {
+          "id": "e2",
+          "speaker": null,
+          "text": "門鎖「喀」一聲跳開了。",
+          "effects": [
+            {
+              "set_flag": "p2c7_outer_open"
+            }
+          ],
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p2c7_outer_key",
+      "start": "k1",
+      "nodes": [
+        {
+          "id": "k1",
+          "speaker": null,
+          "text": "你用打手掉的鑰匙打開了鐵門。",
+          "effects": [
+            {
+              "set_flag": "p2c7_outer_open"
+            }
+          ],
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p2c7_outer_locked",
+      "start": "l1",
+      "nodes": [
+        {
+          "id": "l1",
+          "speaker": "{name}",
+          "text": "鐵門鎖著。……擋路的那些人，身上也許有鑰匙。",
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p2c7_house_arrive",
+      "start": "a0",
+      "nodes": [
+        {
+          "id": "a0",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "flag": "p2c7_house_seen"
+              },
+              "next": "END"
+            }
+          ],
+          "next": "a1"
+        },
+        {
+          "id": "a1",
+          "speaker": null,
+          "text": "舊信號室。一台巨大的差分機佔滿了整面牆，齒輪轉個不停，一根根銅線連向全線的汽笛。往頂樓的門上，又是一道鎖。",
+          "effects": [
+            {
+              "set_flag": "p2c7_house_seen"
+            }
+          ],
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p2c7_engine",
+      "start": "e0",
+      "nodes": [
+        {
+          "id": "e0",
+          "speaker": null,
+          "text": "差分機的齒輪轉得飛快，連著牆上一排排的汽笛管。",
+          "next": "e1"
+        },
+        {
+          "id": "e1",
+          "speaker": "{name}",
+          "text": "（六點說過：先關差分機。……可是這裡找不到總閥。也許在樓上。）",
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p2c7_inner_look",
+      "start": "i0",
+      "nodes": [
+        {
+          "id": "i0",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "flag": "p2c7_inner_open"
+              },
+              "next": "open"
+            }
+          ],
+          "next": "i1"
+        },
+        {
+          "id": "i1",
+          "speaker": null,
+          "text": "往頂樓的門。門上掛著一塊銅牌：「維修人員專用」。",
+          "next": "END"
+        },
+        {
+          "id": "open",
+          "speaker": null,
+          "text": "門開著。",
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p2c7_inner_mirror",
+      "start": "m1",
+      "nodes": [
+        {
+          "id": "m1",
+          "speaker": null,
+          "text": "門上的銅牌映出你的臉。你走進那張臉裡，從門的另一邊走了出來。",
+          "effects": [
+            {
+              "set_flag": "p2c7_inner_open"
+            }
+          ],
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p2c7_inner_dreamroad",
+      "start": "d1",
+      "nodes": [
+        {
+          "id": "d1",
+          "speaker": null,
+          "text": "你順著頂樓某個人的夢，走過那道門。",
+          "effects": [
+            {
+              "set_flag": "p2c7_inner_open"
+            }
+          ],
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p2c7_inner_engine",
+      "start": "e1",
+      "nodes": [
+        {
+          "id": "e1",
+          "speaker": null,
+          "text": "門鎖連著差分機。你在心裡算了一遍齒輪的位置，撥動鎖孔裡的小齒輪。門開了。",
+          "effects": [
+            {
+              "set_flag": "p2c7_inner_open"
+            }
+          ],
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p2c7_inner_key",
+      "start": "k1",
+      "nodes": [
+        {
+          "id": "k1",
+          "speaker": null,
+          "text": "你用維修鑰匙打開了往頂樓的門。",
+          "effects": [
+            {
+              "set_flag": "p2c7_inner_open"
+            }
+          ],
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p2c7_inner_locked",
+      "start": "l1",
+      "nodes": [
+        {
+          "id": "l1",
+          "speaker": "{name}",
+          "text": "要維修鑰匙。……門邊的工程日誌，也許寫著放在哪裡。",
+          "effects": [
+            {
+              "set_flag": "p2c7_inner_tried"
+            }
+          ],
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p2c7_stairs_shut",
+      "start": "s1",
+      "nodes": [
+        {
+          "id": "s1",
+          "speaker": null,
+          "text": "往頂樓的門還關著。",
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p2c7_outer_shut",
+      "start": "s1",
+      "nodes": [
+        {
+          "id": "s1",
+          "speaker": null,
+          "text": "信號室的鐵門還關著。",
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p2c7_log_look",
+      "start": "l1",
+      "nodes": [
+        {
+          "id": "l1",
+          "speaker": null,
+          "text": "門邊掛著一本工程日誌。最後一頁寫著：「備用鑰匙：後面的工具間。」",
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p2c7_house_fight",
+      "start": "f0",
+      "nodes": [
+        {
+          "id": "f0",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "flag": "p2c7_house_done"
+              },
+              "next": "END"
+            }
+          ],
+          "next": "f1"
+        },
+        {
+          "id": "f1",
+          "speaker": null,
+          "text": "工具間的煙囪口冒出一團一團的黑煙。煤煙魂！",
+          "effects": [
+            {
+              "battle": "enc_p2c7_house"
+            }
+          ],
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p2c7_house_after",
+      "start": "a1",
+      "nodes": [
+        {
+          "id": "a1",
+          "speaker": null,
+          "text": "黑煙散了。",
+          "effects": [
+            {
+              "set_flag": "p2c7_house_done"
+            }
+          ],
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p2c7_spare_key",
+      "start": "k1",
+      "nodes": [
+        {
+          "id": "k1",
+          "speaker": null,
+          "text": "工具間的掛勾上，掛著一把小鑰匙，上面的銅牌寫著「備用」。",
+          "next": "k2"
+        },
+        {
+          "id": "k2",
+          "speaker": null,
+          "text": "（得到了信號室的維修鑰匙。）",
+          "effects": [
+            {
+              "give_item": "relay_spare_key"
+            }
+          ],
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p2c7_egmont",
+      "start": "e0",
+      "nodes": [
+        {
+          "id": "e0",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "flag": "p2c7_boss_done"
+              },
+              "next": "END"
+            }
+          ],
+          "next": "e1"
+        },
+        {
+          "id": "e1",
+          "speaker": null,
+          "text": "頂樓。一個瘦高的男人站在差分機的總閥旁邊，穿著列車長的外套，脖子上掛著一排大大小小的銅哨。",
+          "next": "e2"
+        },
+        {
+          "id": "e2",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "any": [
+                  {
+                    "promoted_forced": 6
+                  },
+                  {
+                    "promoted_forced": 5
+                  }
+                ]
+              },
+              "next": "e2f"
+            }
+          ],
+          "next": "e2n"
+        },
+        {
+          "id": "e2f",
+          "speaker": "司笛人艾格蒙",
+          "text": "你的耳朵已經很累了吧。",
+          "next": "e3"
+        },
+        {
+          "id": "e2n",
+          "speaker": "司笛人艾格蒙",
+          "text": "你一直在聽，很累吧？",
+          "next": "e3"
+        },
+        {
+          "id": "e3",
+          "speaker": "司笛人艾格蒙",
+          "text": "再過幾分鐘，全城的汽笛會一起響。那一響，就再也沒有人聽得見了。",
+          "next": "e4"
+        },
+        {
+          "id": "e4",
+          "speaker": "司笛人艾格蒙",
+          "text": "……你也可以休息了。上面的人說，這是最溫柔的辦法。",
+          "next": "e5"
+        },
+        {
+          "id": "e5",
+          "speaker": null,
+          "text": "他把一杯熱茶推到你面前。茶的香氣很溫柔，像小時候睡前的那盞燈。",
+          "next": "ask"
+        },
+        {
+          "id": "ask",
+          "speaker": null,
+          "text": "要怎麼做？",
+          "choices": [
+            {
+              "text": "喝下。（讓汽笛替我蓋住那一響）",
+              "next": "drink",
+              "effects": [
+                {
+                  "set_flag": "p2_let_silence"
+                },
+                {
+                  "collapse": 20
+                }
+              ]
+            },
+            {
+              "text": "把茶倒掉。（我要數到十三）",
+              "next": "pour"
+            }
+          ]
+        },
+        {
+          "id": "drink",
+          "speaker": null,
+          "text": "你喝下了茶。耳朵裡的聲音，一下子遠了。",
+          "next": "dbn"
+        },
+        {
+          "id": "dbn",
+          "speaker": "司笛人艾格蒙",
+          "text": "……很好。那就讓我們，安安靜靜地結束吧。",
+          "effects": [
+            {
+              "battle": "enc_p2c7_boss_waned"
+            }
+          ],
+          "next": "END"
+        },
+        {
+          "id": "pour",
+          "speaker": null,
+          "text": "你把茶倒在地上。熱氣在冷冷的地板上散開。",
+          "next": "pour2"
+        },
+        {
+          "id": "pour2",
+          "speaker": "{name}",
+          "text": "……我要數到十三。",
+          "next": "pour3"
+        },
+        {
+          "id": "pour3",
+          "speaker": null,
+          "text": "司笛人嘆了一口氣，舉起胸前的銅哨。",
+          "branches": [
+            {
+              "if": {
+                "in_party": "herb"
+              },
+              "next": "pbh"
+            }
+          ],
+          "next": "pbn"
+        },
+        {
+          "id": "pbn",
+          "speaker": "司笛人艾格蒙",
+          "text": "……那真可惜。",
+          "effects": [
+            {
+              "battle": "enc_p2c7_boss"
+            }
+          ],
+          "next": "END"
+        },
+        {
+          "id": "pbh",
+          "speaker": "司笛人艾格蒙",
+          "text": "……那真可惜。",
+          "effects": [
+            {
+              "battle": "enc_p2c7_boss_h"
+            }
+          ],
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p2c7_boss_phase2",
+      "start": "p0",
+      "nodes": [
+        {
+          "id": "p0",
+          "speaker": null,
+          "text": "汽笛一根接一根地響了起來。",
+          "next": "p1"
+        },
+        {
+          "id": "p1",
+          "speaker": "司笛人艾格蒙",
+          "text": "全線的倒數，開始了。",
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p2c7_thirteenth",
+      "start": "t1",
+      "nodes": [
+        {
+          "id": "t1",
+          "speaker": null,
+          "text": "零點。",
+          "effects": [
+            {
+              "set_flag": "p2c7_thirteenth"
+            }
+          ],
+          "next": "t2"
+        },
+        {
+          "id": "t2",
+          "speaker": null,
+          "text": "全城的汽笛一起響起，震得窗玻璃發抖。",
+          "next": "t3"
+        },
+        {
+          "id": "t3",
+          "speaker": null,
+          "text": "——然後，一座信號塔的汽笛停了。",
+          "branches": [
+            {
+              "if": {
+                "flag": "p2c5_covered_three"
+              },
+              "next": "t3t"
+            }
+          ],
+          "next": "t3a"
+        },
+        {
+          "id": "t3t",
+          "speaker": "{name}",
+          "text": "（第七信號塔。……西奧。）",
+          "next": "t4"
+        },
+        {
+          "id": "t3a",
+          "speaker": "{name}",
+          "text": "（北邊的塔。……歐德莉。）",
+          "next": "t4"
+        },
+        {
+          "id": "t4",
+          "speaker": null,
+          "text": "又一座停了。守塔的隊友，撐住了。",
+          "next": "t5"
+        },
+        {
+          "id": "t5",
+          "speaker": null,
+          "text": "在汽笛的縫隙裡，遠處的鐘敲到第十二下。",
+          "next": "t6"
+        },
+        {
+          "id": "t6",
+          "speaker": null,
+          "text": "停頓。",
+          "next": "t7"
+        },
+        {
+          "id": "t7",
+          "speaker": null,
+          "text": "——第十三響。",
+          "branches": [
+            {
+              "if": {
+                "any": [
+                  {
+                    "flag": "p2_let_silence"
+                  },
+                  {
+                    "all": [
+                      {
+                        "promoted_forced": 6
+                      },
+                      {
+                        "promoted_forced": 5
+                      }
+                    ]
+                  }
+                ]
+              },
+              "next": "t8s"
+            }
+          ],
+          "next": "t8"
+        },
+        {
+          "id": "t8",
+          "speaker": "{name}",
+          "text": "……十三。",
+          "branches": [
+            {
+              "if": {
+                "flag": "p2c6_saved_matilda"
+              },
+              "next": "t9"
+            }
+          ],
+          "next": "END"
+        },
+        {
+          "id": "t9",
+          "speaker": null,
+          "text": "你好像聽見，很遠很遠的地方，有一個又啞又輕的聲音，也在數。",
+          "next": "END"
+        },
+        {
+          "id": "t8s",
+          "speaker": null,
+          "text": "你張開嘴，想數。可是你聽不見那一響。……周圍，好安靜。",
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p2c7_boss_after",
+      "start": "a1",
+      "nodes": [
+        {
+          "id": "a1",
+          "speaker": null,
+          "text": "司笛人倒下了。胸前的銅哨散了一地。",
+          "next": "a2"
+        },
+        {
+          "id": "a2",
+          "speaker": null,
+          "text": "你扳下差分機的總閥。齒輪一個接一個停了下來。窗外，城裡的汽笛一根接一根安靜。",
+          "next": "a3"
+        },
+        {
+          "id": "a3",
+          "speaker": null,
+          "text": "霧，第一次在盡頭散開了。",
+          "next": "a4"
+        },
+        {
+          "id": "a4",
+          "speaker": null,
+          "text": "你看見鹽沼的那一邊。很遠很遠的地方，有幾盞燈亮著。",
+          "next": "a5"
+        },
+        {
+          "id": "a5",
+          "speaker": null,
+          "text": "（汽笛，全都停了。）",
+          "effects": [
+            {
+              "set_flag": "p2c7_boss_done"
+            },
+            {
+              "chapter_end": "p2_chapter7"
+            }
+          ],
+          "next": "END"
+        }
+      ]
+    }
+  ]
+}

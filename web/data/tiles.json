@@ -319,5 +319,10 @@
     "solid": true,
     "color": "#9fb3bd",
     "glow": true
+  },
+  {
+    "id": "carriage_seat",
+    "solid": true,
+    "color": "#6a2e2a"
   }
 ]

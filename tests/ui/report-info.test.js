@@ -2,7 +2,7 @@
 // 最近一次讀取或存檔的槽位、複製到剪貼簿（失敗回 false）。
 import { describe, it, expect, beforeAll } from 'vitest';
 import { loadDir, WEB_DATA_DIR } from './load-fixture.js';
-import { deserialize, sanitizeLoadedState, serialize, KEY_PREFIX } from '../../web/src/core/save.js';
+import { deserialize, sanitizeLoadedState, serialize, KEY_PREFIX, CURRENT_VERSION } from '../../web/src/core/save.js';
 import { CLOUD_KEY, PENDING_KEY, CLEAR_QUEUE_KEY } from '../../web/src/cloud/sync.js';
 import {
   buildReportInfo, describeDevice, collectCloudSecrets, rememberLastSlot, readLastSave, copyText,
@@ -26,7 +26,7 @@ beforeAll(() => {
     player: { name: '艾琳' },
     lineage: { id: 'trace', rank: 9 },
     location: { map: 'dock', x: 0, y: 6, dir: 'right' },
-    flags: {}, items: {}, echo: { charges: 2 }, collapse: 17, resonance: { a: 3, b: 4 },
+    flags: {}, items: {}, echo: { charges: 2 }, collapse: 17, resonance: { clue_found: 3, lie_exposed: 4 },
     chapter: 'chapter2', chapter_done: ['prologue', 'chapter1'], playtime_s: 3725,
     party: [{ id: 'hero', hp: null, sp: null }, { id: 'ada', hp: null, sp: null }],
     ammo: 0, pending: null, dream_return: null, promotions: [], ending: null,
@@ -129,7 +129,7 @@ describe('buildReportInfo：遊戲中', () => {
     const text = buildReportInfo({ state, data, env: env({ cloudEnabled: true }) });
     const lines = text.split('\n');
     expect(lines[0]).toBe('【鋼鐵迷都 回報資訊】');
-    expect(lines[1]).toBe('遊戲版本：2026.10.21（存檔格式 v4）');
+    expect(lines[1]).toBe(`遊戲版本：2026.10.21（存檔格式 v${CURRENT_VERSION}）`);
     expect(lines[2]).toBe('時間：2026-10-21T08:09:10.000Z');
     expect(lines[3]).toBe('裝置：Android 14／Chrome 129；畫面 375×667');
     expect(lines[4]).toBe('章節：第二章　碼頭失蹤案（chapter2）　地圖：卡斯特維爾・碼頭區（dock）　位置：(0, 6)');
@@ -154,7 +154,7 @@ describe('buildReportInfo：遊戲中', () => {
   it('未啟用雲端、沒有譜系、沒有版本號、時間與畫面不明時照樣輸出', () => {
     const s = { ...state, lineage: null };
     const text = buildReportInfo({ state: s, data, env: env({ version: '', now: 'not-a-date', screen: null, cloudEnabled: false }) });
-    expect(text).toContain('遊戲版本：未知（存檔格式 v4）');
+    expect(text).toContain(`遊戲版本：未知（存檔格式 v${CURRENT_VERSION}）`);
     expect(text).toContain('時間：未知');
     expect(text).toContain('；畫面 未知');
     expect(text).toContain('譜系：尚未取得 共鳴 7　崩解 17　殘響 2　遊戲時間 01:02:05');
@@ -185,7 +185,7 @@ describe('buildReportInfo：不在遊戲中（標題畫面）', () => {
     const text = buildReportInfo({ state: null, data, env: env({ lastSave: { slot: 2, raw, why: 'last' } }) });
     expect(text.split('\n')).toEqual([
       '【鋼鐵迷都 回報資訊】',
-      '遊戲版本：2026.10.21（存檔格式 v4）',
+      `遊戲版本：2026.10.21（存檔格式 v${CURRENT_VERSION}）`,
       '時間：2026-10-21T08:09:10.000Z',
       '裝置：Android 14／Chrome 129；畫面 375×667',
       '目前不在遊戲中',
@@ -205,7 +205,7 @@ describe('buildReportInfo：不在遊戲中（標題畫面）', () => {
     const text = buildReportInfo({ state: null, data, env: env() });
     expect(text.split('\n')).toEqual([
       '【鋼鐵迷都 回報資訊】',
-      '遊戲版本：2026.10.21（存檔格式 v4）',
+      `遊戲版本：2026.10.21（存檔格式 v${CURRENT_VERSION}）`,
       '時間：2026-10-21T08:09:10.000Z',
       '裝置：Android 14／Chrome 129；畫面 375×667',
       '目前不在遊戲中',

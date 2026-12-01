@@ -1,0 +1,92 @@
+{
+  "id": "foundry",
+  "name": "煤渣區・鑄造廠",
+  "on_enter": "dlg_p2c1_foundry_arrive",
+  "amb": "amb_machine",
+  "tiles": [
+    "WWWWWWWWWWWWWWWWWW",
+    "W..RRRR....W.DD..W",
+    "W..........W.....W",
+    "W..........W.....W",
+    "W.oo.......WW.WWWW",
+    "W.oo.............W",
+    "W................W",
+    "W..cc..........ccW",
+    "W................W",
+    "WWWWW.WWWWWWWW.WWW",
+    "W..............ccW",
+    "WWWWWWWWWWWWWWWWWW"
+  ],
+  "legend": {
+    "W": "warehouse_wall",
+    ".": "concrete_floor",
+    "R": "crane",
+    "o": "stove",
+    "c": "crate",
+    "D": "desk"
+  },
+  "spawns": [
+    {
+      "id": "entry",
+      "x": 5,
+      "y": 8,
+      "dir": "up"
+    }
+  ],
+  "exits": [
+    {
+      "x": 5,
+      "y": 9,
+      "to": "cinder_street",
+      "spawn": "foundry"
+    }
+  ],
+  "triggers": [],
+  "objects": [
+    {
+      "id": "obj_p2c1_nara",
+      "x": 6,
+      "y": 2,
+      "sprite": "nara",
+      "solid": true,
+      "look": "dlg_p2c1_nara",
+      "if": {
+        "not_flag": "p2c1_met_nara"
+      }
+    },
+    {
+      "id": "obj_p2c1_quench",
+      "x": 4,
+      "y": 6,
+      "sprite": "quench_tank",
+      "solid": true,
+      "look": "dlg_p2c1_quench"
+    },
+    {
+      "id": "obj_p2c1_duran",
+      "x": 15,
+      "y": 2,
+      "sprite": "duran",
+      "solid": true,
+      "look": "dlg_p2c1_duran"
+    },
+    {
+      "id": "obj_p2c1_timesheet",
+      "x": 12,
+      "y": 1,
+      "sprite": "timesheet",
+      "solid": true,
+      "look": "dlg_p2c1_timesheet_look",
+      "echo": "dlg_p2c1_timesheet_echo"
+    },
+    {
+      "id": "obj_p2c1_toolbox",
+      "x": 3,
+      "y": 10,
+      "sprite": "toolbox",
+      "solid": true,
+      "look": "dlg_p2c1_toolbox",
+      "echo": "dlg_p2c1_toolbox_echo"
+    }
+  ]
+}

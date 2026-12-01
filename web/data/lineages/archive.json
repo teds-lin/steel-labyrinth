@@ -16,6 +16,24 @@
         "sp": 6,
         "will": 2
       }
+    },
+    {
+      "rank": 8,
+      "name": "封存者",
+      "field": [
+        "contain"
+      ],
+      "skills": [
+        "seal"
+      ],
+      "stats": {
+        "hp": 4,
+        "sp": 6,
+        "will": 2
+      },
+      "field_labels": {
+        "contain": "封瓶"
+      }
     }
   ]
 }

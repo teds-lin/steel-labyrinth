@@ -1,0 +1,175 @@
+{
+  "id": "switch_yard",
+  "name": "煤渣區・調車場",
+  "on_enter": "dlg_p2c4_yard_arrive",
+  "amb": "amb_wind",
+  "tiles": [
+    "WWWWWWWWWWWWWWWWWWWWWWWWWWWW",
+    "W..........................W",
+    "W.==========.....=========.W",
+    "W..........................W",
+    "W.==========.....=========.W",
+    "W..........................W",
+    "W.......L.......L.......L..W",
+    "W..........................W",
+    "W.==========.....=========.W",
+    "W..........................W",
+    "WWWWWWWWW.WWWWWWWWWW.WWWWWWW",
+    "W..o.W.........W......WWWWWW",
+    "W....W.........W......WWWWWW",
+    "W....W.........+......+WWWWW",
+    "W....W.........W......WWWWWW",
+    "W..............W...........W",
+    "W..............W...........W",
+    "WWWWWWWWWWWWWWWWWWWWWWWWWWWW"
+  ],
+  "legend": {
+    "W": "warehouse_wall",
+    ".": "concrete_floor",
+    "=": "rail_track",
+    "L": "gas_lamp",
+    "o": "crate",
+    "I": "iron_rail",
+    "+": "front_door"
+  },
+  "spawns": [
+    {
+      "id": "entry",
+      "x": 1,
+      "y": 15,
+      "dir": "right"
+    },
+    {
+      "id": "office",
+      "x": 21,
+      "y": 14,
+      "dir": "up"
+    },
+    {
+      "id": "levers",
+      "x": 13,
+      "y": 9,
+      "dir": "up"
+    }
+  ],
+  "exits": [
+    {
+      "x": 22,
+      "y": 13,
+      "to": "yard_office",
+      "spawn": "door",
+      "requires": {
+        "flag": "p2c4_office_open"
+      }
+    }
+  ],
+  "triggers": [],
+  "objects": [
+    {
+      "id": "obj_p2c4_lever_1",
+      "x": 6,
+      "y": 7,
+      "sprite": "switch_lever",
+      "solid": true,
+      "look": "dlg_p2c4_lever_1"
+    },
+    {
+      "id": "obj_p2c4_lever_2",
+      "x": 13,
+      "y": 7,
+      "sprite": "switch_lever",
+      "solid": true,
+      "look": "dlg_p2c4_lever_2"
+    },
+    {
+      "id": "obj_p2c4_lever_3",
+      "x": 20,
+      "y": 7,
+      "sprite": "switch_lever",
+      "solid": true,
+      "look": "dlg_p2c4_lever_3"
+    },
+    {
+      "id": "obj_p2c4_chalk",
+      "x": 13,
+      "y": 5,
+      "sprite": "chalk_marks",
+      "solid": false,
+      "look": "dlg_p2c4_chalk_look",
+      "echo": "dlg_p2c4_chalk_echo"
+    },
+    {
+      "id": "obj_p2c4_dovecote",
+      "x": 2,
+      "y": 12,
+      "sprite": "dovecote",
+      "solid": true,
+      "look": "dlg_p2c4_dovecote"
+    },
+    {
+      "id": "obj_p2c4_office_door",
+      "x": 21,
+      "y": 13,
+      "sprite": "office_door",
+      "solid": true,
+      "look": "dlg_p2c4_office_door_look",
+      "lock": {
+        "flag": "p2c4_office_open",
+        "solvable_by": [
+          "voice"
+        ],
+        "fallback": "item:yard_office_key",
+        "on_tag": {
+          "voice": "dlg_p2c4_office_voice"
+        },
+        "on_item": "dlg_p2c4_office_key",
+        "locked": "dlg_p2c4_office_locked"
+      }
+    },
+    {
+      "id": "obj_p2c4_roster_wall",
+      "x": 20,
+      "y": 12,
+      "sprite": "notice_board",
+      "solid": true,
+      "look": "dlg_p2c4_roster_wall",
+      "echo": "dlg_p2c4_roster_wall_echo"
+    },
+    {
+      "id": "obj_p2c4_fence",
+      "x": 15,
+      "y": 13,
+      "sprite": "iron_grille",
+      "solid": true,
+      "look": "dlg_p2c4_fence_look",
+      "lock": {
+        "flag": "p2c4_fence_open",
+        "solvable_by": [
+          "shadow"
+        ],
+        "fallback": "item:yard_office_key",
+        "on_tag": {
+          "shadow": "dlg_p2c4_fence_shadow"
+        },
+        "on_item": "dlg_p2c4_fence_key",
+        "locked": "dlg_p2c4_fence_locked"
+      }
+    },
+    {
+      "id": "obj_p2c4_deduce",
+      "x": 26,
+      "y": 3,
+      "sprite": "rail_sign",
+      "solid": true,
+      "look": "dlg_p2c4_deduce"
+    },
+    {
+      "id": "obj_p2c4_handcar",
+      "x": 26,
+      "y": 9,
+      "sprite": "handcar",
+      "solid": true,
+      "look": "dlg_p2c4_handcar"
+    }
+  ]
+}

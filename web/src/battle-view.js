@@ -2,7 +2,7 @@
 import { intentOf } from './core/battle/engine.js';
 import { graphemes } from './core/name.js';
 
-export const STATUS_NAMES = Object.freeze({ sleep: '睡眠', confuse: '混亂', taunt: '嘲諷', guard: '防禦', bind: '影縛', silence: '禁聲' });
+export const STATUS_NAMES = Object.freeze({ sleep: '睡眠', confuse: '混亂', taunt: '嘲諷', guard: '防禦', bind: '影縛', silence: '禁聲', deceived: '誤認', misdirect: '轉向', decoy: '分身', nightmare: '噩夢', stance: '定式' });
 export const STAT_NAMES = Object.freeze({ atk: '攻擊', def: '防禦', spd: '速度', will: '意志', eva: '閃避', hp: '生命', sp: '靈性' });
 /** 隊伍列的狀態放不下時分頁輪播：每頁盡量多放，結尾加「›」表示還有下一頁。fits(text) 回傳放不放得下。 */
 export const STATUS_MORE = ' ›';
@@ -183,6 +183,12 @@ export function describe(ev, labels, data) {
     case 'item_used': return null;
     case 'confused': return `${n(ev.uid)}陷入混亂，搞錯了目標！`;
     case 'retarget': return `目標已經倒下，改向${n(ev.to)}出手`;
+    case 'deceived': return `${n(ev.uid)}把${n(ev.target)}誤認成敵人！`;
+    case 'misdirect': return ev.intent ? `${n(ev.uid)}的目標轉向了${n(ev.target)}！` : `${n(ev.uid)}的攻擊轉向了${n(ev.target)}！`;
+    case 'nightmare': return `${n(ev.uid)}在噩夢中受到 ${ev.amount} 點傷害`;
+    case 'cure': return `${n(ev.target)}的${STATUS_NAMES[ev.status] ?? ev.status}解除了`;
+    case 'cure_none': return `${n(ev.target)}沒有${STATUS_NAMES[ev.status] ?? ev.status}`;
+    case 'status_no_effect': return `對${n(ev.target)}沒有效果`;
     case 'miss': return `${n(ev.target)}閃開了！`;
     case 'crit': return '爆擊！';
     case 'damage': return `${n(ev.target)}受到 ${ev.amount} 點傷害`;
@@ -190,7 +196,11 @@ export function describe(ev, labels, data) {
     case 'sp': return ev.amount >= 0 ? `${n(ev.target)}回復了 ${ev.amount} 點靈性` : `${n(ev.target)}失去了 ${-ev.amount} 點靈性`;
     case 'buff': return `${n(ev.target)}的${STAT_NAMES[ev.stat] ?? ev.stat}提升了`;
     case 'debuff': return `${n(ev.target)}的${STAT_NAMES[ev.stat] ?? ev.stat}下降了`;
-    case 'status': return ev.status === 'guard' ? `${n(ev.target)}擺好了防禦架勢` : `${n(ev.target)}陷入${STATUS_NAMES[ev.status] ?? ev.status}`;
+    case 'status':
+      if (ev.status === 'guard') return `${n(ev.target)}擺好了防禦架勢`;
+      if (ev.status === 'decoy') return `${n(ev.target)}身邊出現了分身`; // M8：增益狀態不用「陷入」
+      if (ev.status === 'stance') return `${n(ev.target)}擺出了定式`;
+      return `${n(ev.target)}陷入${STATUS_NAMES[ev.status] ?? ev.status}`;
     case 'status_resisted': return `${n(ev.target)}抵抗了${STATUS_NAMES[ev.status] ?? ev.status}`;
     case 'intent_revealed': return `看穿了${n(ev.target)}的${formatIntent(revealedIntent(ev), data, labels)}`;
     case 'collapse': return ev.amount >= 0 ? `崩解上升了 ${ev.amount}` : `崩解下降了 ${-ev.amount}`;

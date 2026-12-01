@@ -1,0 +1,2768 @@
+{
+  "id": "p2_chapter4",
+  "title": "第四章　岔道",
+  "end_screen": {
+    "title": "第四章　完",
+    "subtitle": "第五章　兜帽人",
+    "continue": {
+      "map": "office_p2c5",
+      "spawn": "door",
+      "dialogue": "dlg_p2c5_opening"
+    }
+  },
+  "guests": [
+    {
+      "id": "three",
+      "name": "三點",
+      "sprite": "guest_three",
+      "scripted": {
+        "greeting": [
+          "……十二點。歡迎回來。",
+          "你來了。鐘面的光暗了一點，不過還在走。",
+          "坐吧。慢慢說。"
+        ],
+        "fallback": [
+          "我沒聽清楚。你再說一次？",
+          "齒輪卡了一下。再說一次吧。",
+          "嗯……換個方式說說看。"
+        ],
+        "quota": [
+          "夢境變得模糊了，今天先聊到這裡吧。",
+          "發條快鬆了。今天就聊到這裡。",
+          "鐘面的光撐不住了。下次再說，十二點。"
+        ],
+        "filtered": [
+          "……我好像說錯話了，當我沒說。",
+          "這句話的齒輪不太對，我收回。",
+          "嗯，換個說法……還是算了，當我沒說。"
+        ],
+        "not_open": [
+          "（啟用雲端存檔後，可以和夢客自由交談。）",
+          "三點看著你，像在等你先開口。（啟用雲端存檔後，可以自由交談。）",
+          "（夢境還沒有接上。啟用雲端存檔後，就能和三點自由交談。）"
+        ]
+      }
+    },
+    {
+      "id": "nine",
+      "name": "九點",
+      "sprite": "guest_nine",
+      "scripted": {
+        "greeting": [
+          "十二點！今天是大日子吧？",
+          "來啦？要先換點東西嗎？",
+          "喲，老主顧。今天不囉嗦，你自己挑。"
+        ],
+        "fallback": [
+          "咦？霧把你的話吹散了，再說一次嘛。",
+          "我剛剛在算帳，沒聽到。再說一次？",
+          "鐘聲太吵了！等它敲完再說。"
+        ],
+        "quota": [
+          "夢境變得模糊了，今天先聊到這裡吧。",
+          "今天的生意做完囉。下次再來！",
+          "我的嘴巴今天營業到這裡。回來再聊，十二點！"
+        ],
+        "filtered": [
+          "哎呀，剛剛那句不算，當我沒說。",
+          "我收回那句話。做生意的，總要留點退路。",
+          "這句話太貴了，我不賣。換個話題吧？"
+        ],
+        "not_open": [
+          "（啟用雲端存檔後，可以和夢客自由交談。）",
+          "九點朝你比了個手勢，可是你一個字也聽不見。（啟用雲端存檔後，可以自由交談。）",
+          "（夢境還沒有接上。啟用雲端存檔後，就能和九點自由交談。）"
+        ]
+      },
+      "trades": [
+        {
+          "id": "nine_p2_incense",
+          "label": "兩撮煤煙灰換一支鎮靜香。煤煙灰拿來做什麼？秘密。",
+          "give": [
+            {
+              "item": "soot_ash",
+              "count": 2
+            }
+          ],
+          "get": [
+            {
+              "item": "sedative_incense",
+              "count": 1
+            }
+          ],
+          "if": {
+            "flag": "p2c1_started"
+          },
+          "once": false
+        },
+        {
+          "id": "nine_p2_tonic",
+          "label": "一顆霧珠換一瓶提神藥水。老規矩。",
+          "give": [
+            {
+              "item": "fog_pearl",
+              "count": 1
+            }
+          ],
+          "get": [
+            {
+              "item": "tonic",
+              "count": 1
+            }
+          ],
+          "if": {
+            "flag": "p2c1_started"
+          },
+          "once": false
+        },
+        {
+          "id": "nine_p2_ammo",
+          "label": "三撮煤煙灰換一個子彈袋。藥材行也賣火藥？……別問。",
+          "give": [
+            {
+              "item": "soot_ash",
+              "count": 3
+            }
+          ],
+          "get": [
+            {
+              "item": "ammo_pouch",
+              "count": 1
+            }
+          ],
+          "if": {
+            "flag": "nine_revealed"
+          },
+          "once": false
+        }
+      ]
+    },
+    {
+      "id": "six",
+      "name": "六點",
+      "sprite": "guest_six",
+      "scripted": {
+        "greeting": [
+          "……這是哪一站？",
+          "你也是坐在椅子上的人？",
+          "鐘聲……這裡的鐘聲，比信號塔的還準。"
+        ],
+        "fallback": [
+          "風太大，沒聽清楚。你再說一次？",
+          "……剛剛那句，我漏聽了。",
+          "這條線雜音太多。再說一次。"
+        ],
+        "quota": [
+          "夢境變得模糊了，今天先聊到這裡吧。",
+          "收工的時間到了。下一班再說。",
+          "……我累了。下次再聊。"
+        ],
+        "filtered": [
+          "……當我沒說。",
+          "這句話不該講。收回。",
+          "算了，換個話題。"
+        ],
+        "not_open": [
+          "（啟用雲端存檔後，可以和夢客自由交談。）",
+          "六點看著你，像在等一班車進站。（啟用雲端存檔後，可以自由交談。）",
+          "（夢境還沒有接上。啟用雲端存檔後，就能和六點自由交談。）"
+        ]
+      }
+    }
+  ],
+  "dialogues": [
+    {
+      "id": "dlg_p2c4_opening",
+      "start": "o1",
+      "nodes": [
+        {
+          "id": "o1",
+          "speaker": null,
+          "text": "早上。老賀伯把送貨單、入場牌、時刻表一張一張攤在桌上。",
+          "effects": [
+            {
+              "set_flag": "p2c4_started"
+            },
+            {
+              "heal_party": true
+            }
+          ],
+          "next": "o2"
+        },
+        {
+          "id": "o2",
+          "speaker": "老賀伯",
+          "text": "所有線索都指向同一個地方：北環貨運的倉庫支線。要過去，得先穿過調車場。",
+          "next": "o3"
+        },
+        {
+          "id": "o3",
+          "speaker": "娜拉",
+          "text": "調車場晚上沒人，轉轍器全靠手扳。扳錯一個，就會開進死路。",
+          "next": "o4"
+        },
+        {
+          "id": "o4",
+          "speaker": null,
+          "text": "門口的鈴鐺響了一聲。伊芙琳提著一個紙包走進來，往桌上一放。",
+          "next": "o5"
+        },
+        {
+          "id": "o5",
+          "speaker": "伊芙琳",
+          "text": "謝禮。甘草糖，不收錢。……喔對了，十二點。",
+          "next": "o6"
+        },
+        {
+          "id": "o6",
+          "speaker": "伊芙琳",
+          "text": "下一劑要的東西，你手上已經有兩樣了。剩下一樣……你要自己挑。",
+          "next": "o7"
+        },
+        {
+          "id": "o7",
+          "speaker": null,
+          "text": "她眨了眨眼，轉身走了。",
+          "effects": [
+            {
+              "set_flag": "p2c4_evelyn_visited"
+            }
+          ],
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p2c4_roster",
+      "start": "ask",
+      "nodes": [
+        {
+          "id": "ask",
+          "speaker": null,
+          "text": "值班表。今天要帶哪兩個人？",
+          "choices": [
+            {
+              "text": "艾妲和娜拉",
+              "next": "set",
+              "effects": [
+                {
+                  "set_party": [
+                    "ada",
+                    "nara"
+                  ]
+                },
+                {
+                  "set_flag": "p2_roster_set"
+                },
+                {
+                  "set_flag": "p2c4_party_chosen"
+                }
+              ],
+              "if": {
+                "flag": "p2c1_met_nara"
+              }
+            },
+            {
+              "text": "艾妲和馬洛",
+              "next": "set",
+              "effects": [
+                {
+                  "set_party": [
+                    "ada",
+                    "marlo"
+                  ]
+                },
+                {
+                  "set_flag": "p2_roster_set"
+                },
+                {
+                  "set_flag": "p2c4_party_chosen"
+                }
+              ],
+              "if": {
+                "not_flag": "marlo_reported"
+              }
+            },
+            {
+              "text": "艾妲和老賀伯",
+              "next": "set",
+              "effects": [
+                {
+                  "set_party": [
+                    "ada",
+                    "herb"
+                  ]
+                },
+                {
+                  "set_flag": "p2_roster_set"
+                },
+                {
+                  "set_flag": "p2c4_party_chosen"
+                }
+              ]
+            },
+            {
+              "text": "馬洛和娜拉",
+              "next": "set",
+              "effects": [
+                {
+                  "set_party": [
+                    "marlo",
+                    "nara"
+                  ]
+                },
+                {
+                  "set_flag": "p2_roster_set"
+                },
+                {
+                  "set_flag": "p2c4_party_chosen"
+                }
+              ],
+              "if": {
+                "all": [
+                  {
+                    "not_flag": "marlo_reported"
+                  },
+                  {
+                    "flag": "p2c1_met_nara"
+                  }
+                ]
+              }
+            },
+            {
+              "text": "老賀伯和娜拉",
+              "next": "set",
+              "effects": [
+                {
+                  "set_party": [
+                    "herb",
+                    "nara"
+                  ]
+                },
+                {
+                  "set_flag": "p2_roster_set"
+                },
+                {
+                  "set_flag": "p2c4_party_chosen"
+                }
+              ],
+              "if": {
+                "flag": "p2c1_met_nara"
+              }
+            },
+            {
+              "text": "馬洛和老賀伯",
+              "next": "set",
+              "effects": [
+                {
+                  "set_party": [
+                    "marlo",
+                    "herb"
+                  ]
+                },
+                {
+                  "set_flag": "p2_roster_set"
+                },
+                {
+                  "set_flag": "p2c4_party_chosen"
+                }
+              ],
+              "if": {
+                "not_flag": "marlo_reported"
+              }
+            },
+            {
+              "text": "再想想",
+              "next": "END"
+            }
+          ]
+        },
+        {
+          "id": "set",
+          "speaker": "{name}",
+          "text": "名字寫上去了。",
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p2c4_ada_office",
+      "start": "a0",
+      "nodes": [
+        {
+          "id": "a0",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "flag": "p2c4_night"
+              },
+              "next": "n"
+            }
+          ],
+          "next": "a1"
+        },
+        {
+          "id": "a1",
+          "speaker": "艾妲",
+          "text": "調車場……那裡的霧，有茶的味道嗎？我有點怕聞到。",
+          "next": "END"
+        },
+        {
+          "id": "n",
+          "speaker": "艾妲",
+          "text": "去鐘塔喝吧。那裡最安靜。",
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p2c4_marlo_office",
+      "start": "m1",
+      "nodes": [
+        {
+          "id": "m1",
+          "speaker": "馬洛",
+          "text": "倉庫支線那邊有人守著。今天只走到調車場就好，別逞強。",
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p2c4_herb_office",
+      "start": "h0",
+      "nodes": [
+        {
+          "id": "h0",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "flag": "p2c4_night"
+              },
+              "next": "n"
+            }
+          ],
+          "next": "h1"
+        },
+        {
+          "id": "h1",
+          "speaker": "老賀伯",
+          "text": "霍恩那傢伙是調度長，嘴巴比轉轍器還硬。",
+          "next": "END"
+        },
+        {
+          "id": "n",
+          "speaker": "老賀伯",
+          "text": "淬火油、色玻璃，再加一樣。",
+          "next": "n2"
+        },
+        {
+          "id": "n2",
+          "speaker": "老賀伯",
+          "text": "三樣你都拿到了。挑哪一樣，就是往哪裡走。",
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p2c4_nara_office",
+      "start": "n1",
+      "nodes": [
+        {
+          "id": "n1",
+          "speaker": "娜拉",
+          "text": "轉轍器我閉著眼睛都會扳。……前提是知道要扳去哪裡。",
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p2c4_door",
+      "start": "d0",
+      "nodes": [
+        {
+          "id": "d0",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "flag": "p2c4_night"
+              },
+              "next": "night"
+            },
+            {
+              "if": {
+                "flag": "p2c4_party_chosen"
+              },
+              "next": "d1"
+            }
+          ],
+          "next": "no"
+        },
+        {
+          "id": "no",
+          "speaker": "{name}",
+          "text": "（先去黑板排好今天的值班。）",
+          "next": "END"
+        },
+        {
+          "id": "d1",
+          "speaker": null,
+          "text": "要出發去調車場嗎？",
+          "choices": [
+            {
+              "text": "出發",
+              "next": "go"
+            },
+            {
+              "text": "再等一下",
+              "next": "END"
+            }
+          ]
+        },
+        {
+          "id": "go",
+          "speaker": null,
+          "text": "天黑之後，你們沿著鐵軌走進煤渣區北邊的調車場。",
+          "effects": [
+            {
+              "set_flag": "p2c4_departed"
+            },
+            {
+              "goto": {
+                "map": "switch_yard",
+                "spawn": "entry",
+                "dialogue": "dlg_p2c4_yard_arrive"
+              }
+            }
+          ],
+          "next": "END"
+        },
+        {
+          "id": "night",
+          "speaker": "{name}",
+          "text": "（今晚要去鐘塔。沙發在那裡。）",
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p2c4_sofa",
+      "start": "s0",
+      "nodes": [
+        {
+          "id": "s0",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "flag": "p2c4_promoted"
+              },
+              "next": "done"
+            },
+            {
+              "if": {
+                "flag": "p2c4_night"
+              },
+              "next": "s2"
+            }
+          ],
+          "next": "s1"
+        },
+        {
+          "id": "s1",
+          "speaker": "{name}",
+          "text": "（現在還不是睡覺的時候。）",
+          "next": "END"
+        },
+        {
+          "id": "s2",
+          "speaker": null,
+          "text": "你在沙發上躺下。這一次，不是為了休息。",
+          "next": "s3"
+        },
+        {
+          "id": "s3",
+          "speaker": null,
+          "text": "遠處的鐘聲響起來，一下、兩下……你閉上眼睛。",
+          "effects": [
+            {
+              "clear_flag": "dream_rested"
+            },
+            {
+              "enter_dream": {
+                "map": "clocktower_p2c4",
+                "spawn": "center"
+              }
+            }
+          ],
+          "next": "END"
+        },
+        {
+          "id": "done",
+          "speaker": "{name}",
+          "text": "（已經喝過了。）",
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p2c4_yard_arrive",
+      "start": "a0",
+      "nodes": [
+        {
+          "id": "a0",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "flag": "p2c4_yard_seen"
+              },
+              "next": "END"
+            }
+          ],
+          "next": "a1"
+        },
+        {
+          "id": "a1",
+          "speaker": null,
+          "text": "調車場。幾十條鐵軌在霧裡交錯，像一張攤開的網。",
+          "next": "a2"
+        },
+        {
+          "id": "a2",
+          "speaker": null,
+          "text": "三座轉轍器控制著通往倉庫支線的路。遠處的支線上停著幾節冷藏車，車廂外結著一層霜。扳錯一個，就會開進死路。",
+          "effects": [
+            {
+              "set_flag": "p2c4_yard_seen"
+            }
+          ],
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p2c4_lever_1",
+      "start": "l0",
+      "nodes": [
+        {
+          "id": "l0",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "flag": "p2c4_lever_1"
+              },
+              "next": "on"
+            }
+          ],
+          "next": "off"
+        },
+        {
+          "id": "off",
+          "speaker": null,
+          "text": "第 1 號轉轍器。拉桿現在扳向「右」。",
+          "next": "ask"
+        },
+        {
+          "id": "on",
+          "speaker": null,
+          "text": "第 1 號轉轍器。拉桿現在扳向「左」。",
+          "next": "ask"
+        },
+        {
+          "id": "ask",
+          "speaker": null,
+          "text": "要怎麼扳？",
+          "choices": [
+            {
+              "text": "扳向「右」",
+              "next": "clr",
+              "effects": [
+                {
+                  "clear_flag": "p2c4_lever_1"
+                }
+              ]
+            },
+            {
+              "text": "扳向「左」",
+              "next": "set",
+              "effects": [
+                {
+                  "set_flag": "p2c4_lever_1"
+                }
+              ]
+            },
+            {
+              "text": "不動",
+              "next": "END"
+            }
+          ]
+        },
+        {
+          "id": "set",
+          "speaker": null,
+          "text": "「喀啦」一聲，遠處的軌道跟著移了一下。",
+          "next": "END"
+        },
+        {
+          "id": "clr",
+          "speaker": null,
+          "text": "「喀啦」一聲，遠處的軌道跟著移了一下。",
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p2c4_lever_2",
+      "start": "l0",
+      "nodes": [
+        {
+          "id": "l0",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "flag": "p2c4_lever_2"
+              },
+              "next": "on"
+            }
+          ],
+          "next": "off"
+        },
+        {
+          "id": "off",
+          "speaker": null,
+          "text": "第 2 號轉轍器。拉桿現在扳向「彎」。",
+          "next": "ask"
+        },
+        {
+          "id": "on",
+          "speaker": null,
+          "text": "第 2 號轉轍器。拉桿現在扳向「直」。",
+          "next": "ask"
+        },
+        {
+          "id": "ask",
+          "speaker": null,
+          "text": "要怎麼扳？",
+          "choices": [
+            {
+              "text": "扳向「直」",
+              "next": "set",
+              "effects": [
+                {
+                  "set_flag": "p2c4_lever_2"
+                }
+              ]
+            },
+            {
+              "text": "扳向「彎」",
+              "next": "clr",
+              "effects": [
+                {
+                  "clear_flag": "p2c4_lever_2"
+                }
+              ]
+            },
+            {
+              "text": "不動",
+              "next": "END"
+            }
+          ]
+        },
+        {
+          "id": "set",
+          "speaker": null,
+          "text": "「喀啦」一聲，遠處的軌道跟著移了一下。",
+          "next": "END"
+        },
+        {
+          "id": "clr",
+          "speaker": null,
+          "text": "「喀啦」一聲，遠處的軌道跟著移了一下。",
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p2c4_lever_3",
+      "start": "l0",
+      "nodes": [
+        {
+          "id": "l0",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "flag": "p2c4_lever_3"
+              },
+              "next": "on"
+            }
+          ],
+          "next": "off"
+        },
+        {
+          "id": "off",
+          "speaker": null,
+          "text": "第 3 號轉轍器。拉桿現在扳向「左」。",
+          "next": "ask"
+        },
+        {
+          "id": "on",
+          "speaker": null,
+          "text": "第 3 號轉轍器。拉桿現在扳向「右」。",
+          "next": "ask"
+        },
+        {
+          "id": "ask",
+          "speaker": null,
+          "text": "要怎麼扳？",
+          "choices": [
+            {
+              "text": "扳向「左」",
+              "next": "clr",
+              "effects": [
+                {
+                  "clear_flag": "p2c4_lever_3"
+                }
+              ]
+            },
+            {
+              "text": "扳向「右」",
+              "next": "set",
+              "effects": [
+                {
+                  "set_flag": "p2c4_lever_3"
+                }
+              ]
+            },
+            {
+              "text": "不動",
+              "next": "END"
+            }
+          ]
+        },
+        {
+          "id": "set",
+          "speaker": null,
+          "text": "「喀啦」一聲，遠處的軌道跟著移了一下。",
+          "next": "END"
+        },
+        {
+          "id": "clr",
+          "speaker": null,
+          "text": "「喀啦」一聲，遠處的軌道跟著移了一下。",
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p2c4_chalk_look",
+      "start": "c1",
+      "nodes": [
+        {
+          "id": "c1",
+          "speaker": null,
+          "text": "轉轍器旁邊的枕木上，有一些粉筆畫的小圈，被露水打得有點糊。",
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p2c4_chalk_echo",
+      "start": "e0",
+      "nodes": [
+        {
+          "id": "e0",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "flag": "p2c4_clue_chalk"
+              },
+              "next": "known"
+            }
+          ],
+          "next": "e1"
+        },
+        {
+          "id": "e1",
+          "speaker": null,
+          "text": "你按住粉筆記號。銀光從枕木的紋路裡浮出來。",
+          "next": "e2"
+        },
+        {
+          "id": "e2",
+          "speaker": null,
+          "text": "值夜的轉轍員提著燈走過來，在三座轉轍器旁邊各畫了一個小圈。一號：左。二號：直。三號：右。",
+          "next": "e3"
+        },
+        {
+          "id": "e3",
+          "speaker": "{name}",
+          "text": "（往倉庫支線的方向，是左、直、右。）",
+          "effects": [
+            {
+              "set_flag": "p2c4_clue_chalk"
+            },
+            {
+              "resonance": "clue_found"
+            }
+          ],
+          "next": "END"
+        },
+        {
+          "id": "known",
+          "speaker": null,
+          "text": "銀光裡，轉轍員又畫下一個小圈：左、直、右。",
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p2c4_dovecote",
+      "start": "d0",
+      "nodes": [
+        {
+          "id": "d0",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "flag": "p2c4_got_feather"
+              },
+              "next": "known"
+            }
+          ],
+          "next": "d1"
+        },
+        {
+          "id": "d1",
+          "speaker": null,
+          "text": "調車場角落的鴿舍。鴿子全都睡著了，連翅膀都沒收好。飄過來的霧裡有淡淡的茶味。",
+          "next": "d2"
+        },
+        {
+          "id": "d2",
+          "speaker": null,
+          "text": "地上落了一根灰白色的羽毛。你撿起來，摸起來是溫的。",
+          "next": "d3"
+        },
+        {
+          "id": "d3",
+          "speaker": null,
+          "text": "（得到了安眠羽。）",
+          "effects": [
+            {
+              "give_item": "lull_feather"
+            },
+            {
+              "set_flag": "p2c4_got_feather"
+            }
+          ],
+          "next": "END"
+        },
+        {
+          "id": "known",
+          "speaker": null,
+          "text": "鴿子們還在睡，胸口一起一伏。",
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p2c4_roster_wall",
+      "start": "r1",
+      "nodes": [
+        {
+          "id": "r1",
+          "speaker": null,
+          "text": "計數室門外的牆上，釘著一張轉轍員的值班表，邊角翹起來了。",
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p2c4_roster_wall_echo",
+      "start": "e0",
+      "nodes": [
+        {
+          "id": "e0",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "flag": "p2c4_got_key"
+              },
+              "next": "known"
+            }
+          ],
+          "next": "e1"
+        },
+        {
+          "id": "e1",
+          "speaker": null,
+          "text": "你按住值班表。銀光從圖釘的縫隙裡滲出來。",
+          "next": "e2"
+        },
+        {
+          "id": "e2",
+          "speaker": null,
+          "text": "一個年輕的轉轍員左右看了看，把一把鑰匙塞進值班表後面。「調度長老是忘了帶……」",
+          "next": "e3"
+        },
+        {
+          "id": "e3",
+          "speaker": "{name}",
+          "text": "（你在值班表後面摸到一把備用鑰匙。）",
+          "effects": [
+            {
+              "set_flag": "p2c4_got_key"
+            },
+            {
+              "give_item": "yard_office_key"
+            }
+          ],
+          "next": "END"
+        },
+        {
+          "id": "known",
+          "speaker": null,
+          "text": "銀光裡，轉轍員又把鑰匙塞進值班表後面。",
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p2c4_office_door_look",
+      "start": "d0",
+      "nodes": [
+        {
+          "id": "d0",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "flag": "p2c4_office_open"
+              },
+              "next": "open"
+            }
+          ],
+          "next": "d1"
+        },
+        {
+          "id": "d1",
+          "speaker": null,
+          "text": "計數室的門上有一個銅製的傳聲筒。門鎖著，裡面亮著燈。",
+          "next": "END"
+        },
+        {
+          "id": "open",
+          "speaker": null,
+          "text": "計數室的門開著。",
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p2c4_office_voice",
+      "start": "v1",
+      "nodes": [
+        {
+          "id": "v1",
+          "speaker": null,
+          "text": "你對著傳聲筒，壓低嗓子。",
+          "branches": [
+            {
+              "if": {
+                "flag": "p2c2_drawer"
+              },
+              "next": "v1b"
+            }
+          ],
+          "next": "v1c"
+        },
+        {
+          "id": "v1b",
+          "speaker": null,
+          "text": "你學那個在信號塔抽屜回溯裡看過的紅臉男人說話。",
+          "next": "v2"
+        },
+        {
+          "id": "v1c",
+          "speaker": null,
+          "text": "你學一個管調度的人該有的口氣：不耐煩、習慣下命令。",
+          "next": "v2"
+        },
+        {
+          "id": "v2",
+          "speaker": "{name}",
+          "text": "開門。是我。",
+          "next": "v3"
+        },
+        {
+          "id": "v3",
+          "speaker": null,
+          "text": "門裡傳來「喀」的一聲。門開了。",
+          "effects": [
+            {
+              "set_flag": "p2c4_office_open"
+            }
+          ],
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p2c4_office_key",
+      "start": "k1",
+      "nodes": [
+        {
+          "id": "k1",
+          "speaker": null,
+          "text": "你用備用鑰匙打開了計數室的門。",
+          "effects": [
+            {
+              "set_flag": "p2c4_office_open"
+            }
+          ],
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p2c4_office_locked",
+      "start": "l1",
+      "nodes": [
+        {
+          "id": "l1",
+          "speaker": "{name}",
+          "text": "門只聽調度長的聲音。……或者，門外的牆上也許有人藏了什麼。",
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p2c4_fence_look",
+      "start": "f0",
+      "nodes": [
+        {
+          "id": "f0",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "flag": "p2c4_fence_open"
+              },
+              "next": "open"
+            }
+          ],
+          "next": "f1"
+        },
+        {
+          "id": "f1",
+          "speaker": null,
+          "text": "一道鐵柵擋住了往計數室的近路。從上面繞，也走得到。",
+          "next": "END"
+        },
+        {
+          "id": "open",
+          "speaker": null,
+          "text": "鐵柵開著。",
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p2c4_fence_shadow",
+      "start": "s1",
+      "nodes": [
+        {
+          "id": "s1",
+          "speaker": null,
+          "text": "你踩進鐵柵的影子裡，從縫隙滑了過去，再從裡面拉開門閂。",
+          "effects": [
+            {
+              "set_flag": "p2c4_fence_open"
+            }
+          ],
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p2c4_fence_key",
+      "start": "k1",
+      "nodes": [
+        {
+          "id": "k1",
+          "speaker": null,
+          "text": "備用鑰匙剛好也開得了這道鐵柵。",
+          "effects": [
+            {
+              "set_flag": "p2c4_fence_open"
+            }
+          ],
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p2c4_fence_locked",
+      "start": "l1",
+      "nodes": [
+        {
+          "id": "l1",
+          "speaker": "{name}",
+          "text": "鐵柵鎖著。繞遠路吧。",
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p2c4_deduce",
+      "start": "d0",
+      "nodes": [
+        {
+          "id": "d0",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "flag": "p2c4_deduced"
+              },
+              "next": "after"
+            }
+          ],
+          "next": "d1"
+        },
+        {
+          "id": "d1",
+          "speaker": null,
+          "text": "一條鋪得特別新的軌道，往北延伸進霧裡。路牌上寫著：「倉庫支線」。",
+          "next": "q"
+        },
+        {
+          "id": "q",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "in_party": "nara"
+              },
+              "next": "q_n"
+            }
+          ],
+          "next": "q_m"
+        },
+        {
+          "id": "q_n",
+          "speaker": "娜拉",
+          "text": "被茶灌睡的人，最後被送到哪裡？",
+          "next": "ask"
+        },
+        {
+          "id": "q_m",
+          "speaker": "{name}",
+          "text": "被茶灌睡的人，最後被送到哪裡？",
+          "next": "ask"
+        },
+        {
+          "id": "ask",
+          "speaker": null,
+          "text": "你的推理是？",
+          "choices": [
+            {
+              "text": "送回家。",
+              "next": "ng1"
+            },
+            {
+              "text": "倉庫支線的冷藏車。",
+              "next": "ok1"
+            },
+            {
+              "text": "送出城。",
+              "next": "ng2"
+            }
+          ]
+        },
+        {
+          "id": "ng1",
+          "speaker": "{name}",
+          "text": "（送回家，何必大半夜繞去倉庫支線？再想想。）",
+          "effects": [
+            {
+              "set_flag": "p2c4_deduce_wrong"
+            }
+          ],
+          "next": "ask"
+        },
+        {
+          "id": "ng2",
+          "speaker": "{name}",
+          "text": "（往城外的線還沒蓋完。再想想。）",
+          "effects": [
+            {
+              "set_flag": "p2c4_deduce_wrong"
+            }
+          ],
+          "next": "ask"
+        },
+        {
+          "id": "ok1",
+          "speaker": "{name}",
+          "text": "倉庫支線上跑的都是冷藏車。又冷又暗，睡著的人在裡面不會醒來。",
+          "branches": [
+            {
+              "if": {
+                "not_flag": "p2c4_deduce_wrong"
+              },
+              "next": "ok2"
+            }
+          ],
+          "next": "ok3"
+        },
+        {
+          "id": "ok2",
+          "speaker": null,
+          "text": "（推理正確。腦中那條線，喀的一聲接上了。）",
+          "effects": [
+            {
+              "resonance": "deduction_correct"
+            }
+          ],
+          "next": "ok3"
+        },
+        {
+          "id": "ok3",
+          "speaker": "{name}",
+          "text": "……卡斯帕。小班。他們都在那裡。",
+          "effects": [
+            {
+              "set_flag": "p2c4_deduced"
+            }
+          ],
+          "next": "END"
+        },
+        {
+          "id": "after",
+          "speaker": null,
+          "text": "倉庫支線的軌道，消失在霧裡。",
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p2c4_handcar",
+      "start": "h0",
+      "nodes": [
+        {
+          "id": "h0",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "not_flag": "p2c4_deduced"
+              },
+              "next": "think"
+            },
+            {
+              "if": {
+                "any": [
+                  {
+                    "not_flag": "p2c4_got_feather"
+                  },
+                  {
+                    "not_flag": "p2c4_got_tally"
+                  }
+                ]
+              },
+              "next": "think2"
+            },
+            {
+              "if": {
+                "all": [
+                  {
+                    "flag": "p2c4_lever_1"
+                  },
+                  {
+                    "flag": "p2c4_lever_2"
+                  },
+                  {
+                    "flag": "p2c4_lever_3"
+                  }
+                ]
+              },
+              "next": "ok"
+            }
+          ],
+          "next": "dead"
+        },
+        {
+          "id": "think",
+          "speaker": "{name}",
+          "text": "一台手搖車停在軌道盡頭。……先想清楚，他們把人送去哪裡。",
+          "next": "END"
+        },
+        {
+          "id": "think2",
+          "speaker": "{name}",
+          "text": "（搭上手搖車，就回不來了。調車場裡，還有沒看過的地方嗎？）",
+          "branches": [
+            {
+              "if": {
+                "not_flag": "p2c4_got_feather"
+              },
+              "next": "tk_f"
+            }
+          ],
+          "next": "tk_t"
+        },
+        {
+          "id": "tk_f",
+          "speaker": "{name}",
+          "text": "（角落的鴿舍，好像有什麼東西在發亮。）",
+          "next": "END"
+        },
+        {
+          "id": "tk_t",
+          "speaker": "{name}",
+          "text": "（計數室的桌上，好像放著什麼。）",
+          "next": "END"
+        },
+        {
+          "id": "ok",
+          "speaker": null,
+          "text": "要搭手搖車去機車庫嗎？",
+          "choices": [
+            {
+              "text": "出發",
+              "next": "go"
+            },
+            {
+              "text": "再等一下",
+              "next": "END"
+            }
+          ]
+        },
+        {
+          "id": "go",
+          "speaker": null,
+          "text": "三座轉轍器都對上了。手搖車「嘎吱嘎吱」地往前滑。你們趁機坐下來喘口氣。",
+          "effects": [
+            {
+              "heal_party": true
+            }
+          ],
+          "branches": [
+            {
+              "if": {
+                "not_flag": "p2c4_yard_done"
+              },
+              "next": "ambush"
+            }
+          ],
+          "next": "arrive"
+        },
+        {
+          "id": "ambush",
+          "speaker": null,
+          "text": "半路上，霧裡跳出幾個人影，攔住了手搖車！",
+          "effects": [
+            {
+              "battle": "enc_p2c4_yard"
+            }
+          ],
+          "next": "END"
+        },
+        {
+          "id": "arrive",
+          "speaker": null,
+          "text": "手搖車停在機車庫門口。",
+          "effects": [
+            {
+              "goto": {
+                "map": "loco_shed",
+                "spawn": "entry",
+                "dialogue": "dlg_p2c4_shed_arrive"
+              }
+            }
+          ],
+          "next": "END"
+        },
+        {
+          "id": "dead",
+          "speaker": null,
+          "text": "要搭手搖車嗎？",
+          "choices": [
+            {
+              "text": "出發",
+              "next": "dgo"
+            },
+            {
+              "text": "再等一下",
+              "next": "END"
+            }
+          ]
+        },
+        {
+          "id": "dgo",
+          "speaker": null,
+          "text": "手搖車往前滑了一段，停在一片長滿雜草的死路。",
+          "branches": [
+            {
+              "if": {
+                "flag": "p2c4_deadend_done"
+              },
+              "next": "again"
+            }
+          ],
+          "next": "fight"
+        },
+        {
+          "id": "fight",
+          "speaker": null,
+          "text": "雜草裡有東西站了起來。",
+          "effects": [
+            {
+              "battle": "enc_p2c4_deadend"
+            }
+          ],
+          "next": "END"
+        },
+        {
+          "id": "again",
+          "speaker": null,
+          "text": "又是死路。你們把手搖車推回轉轍器前面。",
+          "effects": [
+            {
+              "goto": {
+                "map": "switch_yard",
+                "spawn": "levers"
+              }
+            }
+          ],
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p2c4_deadend_after",
+      "start": "a1",
+      "nodes": [
+        {
+          "id": "a1",
+          "speaker": null,
+          "text": "死路盡頭只剩一片被壓倒的雜草。你們把手搖車推回轉轍器前面。……扳錯了。",
+          "effects": [
+            {
+              "goto": {
+                "map": "switch_yard",
+                "spawn": "levers"
+              }
+            }
+          ],
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p2c4_yard_after",
+      "start": "a1",
+      "nodes": [
+        {
+          "id": "a1",
+          "speaker": null,
+          "text": "攔路的人倒在枕木上。手搖車繼續往前滑。",
+          "effects": [
+            {
+              "goto": {
+                "map": "loco_shed",
+                "spawn": "entry",
+                "dialogue": "dlg_p2c4_shed_arrive"
+              }
+            }
+          ],
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p2c4_horn",
+      "start": "h0",
+      "nodes": [
+        {
+          "id": "h0",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "flag": "p2c4_horn_exposed"
+              },
+              "next": "after"
+            },
+            {
+              "if": {
+                "flag": "p2c4_ledger"
+              },
+              "next": "expose"
+            }
+          ],
+          "next": "h1"
+        },
+        {
+          "id": "h1",
+          "speaker": "調度長霍恩",
+          "text": "誰讓你們進來的？……算了。我是調度長霍恩。",
+          "next": "h2"
+        },
+        {
+          "id": "h2",
+          "speaker": "調度長霍恩",
+          "text": "時刻表上沒有的車，就是不存在。夜裡這裡沒有任何不在時刻表上的車。",
+          "next": "END"
+        },
+        {
+          "id": "expose",
+          "speaker": null,
+          "text": "要揭穿他嗎？",
+          "choices": [
+            {
+              "text": "「每晚零點前，都有一列沒有編號的車。」",
+              "next": "ex"
+            },
+            {
+              "text": "先不說",
+              "next": "END"
+            }
+          ]
+        },
+        {
+          "id": "ex",
+          "speaker": "{name}",
+          "text": "帳本上記著：每晚零點前，都有一列沒有編號的車開往倉庫支線。簽收人欄寫著「司笛人」。",
+          "next": "ex2"
+        },
+        {
+          "id": "ex2",
+          "speaker": null,
+          "text": "霍恩的紅臉一下子更紅了。他把帳本搶過去，又無力地放下。",
+          "next": "ex3"
+        },
+        {
+          "id": "ex3",
+          "speaker": "調度長霍恩",
+          "text": "……他們說，等那一夜過了，城裡就不會再有人吵著要加班費。大家都會好好睡。",
+          "next": "ex4"
+        },
+        {
+          "id": "ex4",
+          "speaker": "調度長霍恩",
+          "text": "我只是照時刻表辦事！時刻表上沒有的東西，我管不著！",
+          "effects": [
+            {
+              "set_flag": "p2c4_horn_exposed"
+            },
+            {
+              "resonance": "lie_exposed"
+            }
+          ],
+          "next": "END"
+        },
+        {
+          "id": "after",
+          "speaker": "調度長霍恩",
+          "text": "……時刻表上沒有的車，就是不存在。",
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p2c4_ledger_look",
+      "start": "l1",
+      "nodes": [
+        {
+          "id": "l1",
+          "speaker": null,
+          "text": "桌上攤著調度帳本，有幾行的墨水顏色比較新。",
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p2c4_ledger_echo",
+      "start": "e0",
+      "nodes": [
+        {
+          "id": "e0",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "flag": "p2c4_ledger"
+              },
+              "next": "known"
+            }
+          ],
+          "next": "e1"
+        },
+        {
+          "id": "e1",
+          "speaker": null,
+          "text": "你按住帳本。銀光一行一行亮起來。",
+          "next": "e2"
+        },
+        {
+          "id": "e2",
+          "speaker": null,
+          "text": "每晚十一點五十分，一列沒有編號的車開往倉庫支線。簽收人欄裡，同一個簽名一筆一筆地寫著：「司笛人」。",
+          "next": "e3"
+        },
+        {
+          "id": "e3",
+          "speaker": "{name}",
+          "text": "（司笛人。……那是誰？）",
+          "effects": [
+            {
+              "set_flag": "p2c4_ledger"
+            }
+          ],
+          "next": "END"
+        },
+        {
+          "id": "known",
+          "speaker": null,
+          "text": "銀光裡，那個簽名又出現了：「司笛人」。",
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p2c4_tally",
+      "start": "t0",
+      "nodes": [
+        {
+          "id": "t0",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "flag": "p2c4_got_tally"
+              },
+              "next": "known"
+            }
+          ],
+          "next": "t1"
+        },
+        {
+          "id": "t1",
+          "speaker": null,
+          "text": "桌角放著一枚轉轍員記班用的黃銅小棒，刻滿了刻痕。握在手裡，好像知道下一班車還有幾分鐘到。",
+          "next": "t2"
+        },
+        {
+          "id": "t2",
+          "speaker": null,
+          "text": "（得到了黃銅算籌。）",
+          "effects": [
+            {
+              "give_item": "brass_tally"
+            },
+            {
+              "set_flag": "p2c4_got_tally"
+            }
+          ],
+          "next": "END"
+        },
+        {
+          "id": "known",
+          "speaker": null,
+          "text": "桌角空了。",
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p2c4_shed_arrive",
+      "start": "a0",
+      "nodes": [
+        {
+          "id": "a0",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "flag": "p2c4_shed_seen"
+              },
+              "next": "END"
+            }
+          ],
+          "next": "a1"
+        },
+        {
+          "id": "a1",
+          "speaker": null,
+          "text": "機車庫。一台黑色的小型調車機車停在轉盤上，鍋爐還是熱的。旁邊的工具櫃上有一個急救箱。",
+          "effects": [
+            {
+              "set_flag": "p2c4_shed_seen"
+            }
+          ],
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p2c4_rest",
+      "start": "r0",
+      "nodes": [
+        {
+          "id": "r0",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "flag": "p2c4_rest"
+              },
+              "next": "again"
+            }
+          ],
+          "next": "r1"
+        },
+        {
+          "id": "r1",
+          "speaker": null,
+          "text": "急救箱裡的繃帶和藥都還能用。你們包紮好傷口，喘了口氣。",
+          "effects": [
+            {
+              "heal_party": true
+            },
+            {
+              "set_flag": "p2c4_rest"
+            }
+          ],
+          "next": "r2"
+        },
+        {
+          "id": "r2",
+          "speaker": null,
+          "text": "（全隊的生命與靈性回滿了。這裡只能休息一次。）",
+          "next": "END"
+        },
+        {
+          "id": "again",
+          "speaker": null,
+          "text": "急救箱已經空了。",
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p2c4_boss_start",
+      "start": "b0",
+      "nodes": [
+        {
+          "id": "b0",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "flag": "p2c4_boss_done"
+              },
+              "next": "END"
+            }
+          ],
+          "next": "b1"
+        },
+        {
+          "id": "b1",
+          "speaker": null,
+          "text": "轉盤上的機車突然動了起來。煙囪噴出一大團黑霧，汽笛一聲一聲地叫。",
+          "next": "b2"
+        },
+        {
+          "id": "b2",
+          "speaker": null,
+          "text": "駕駛座上沒有人。鍋爐上，纏滿了黑色的線。",
+          "next": "b3"
+        },
+        {
+          "id": "b3",
+          "speaker": "{name}",
+          "text": "……是被縫起來的機車。",
+          "branches": [
+            {
+              "if": {
+                "in_party": "herb"
+              },
+              "next": "bh"
+            }
+          ],
+          "next": "bn"
+        },
+        {
+          "id": "bn",
+          "speaker": null,
+          "effects": [
+            {
+              "battle": "enc_p2c4_boss"
+            }
+          ],
+          "next": "END"
+        },
+        {
+          "id": "bh",
+          "speaker": null,
+          "effects": [
+            {
+              "battle": "enc_p2c4_boss_h"
+            }
+          ],
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p2c4_boss_phase2",
+      "start": "p1",
+      "nodes": [
+        {
+          "id": "p1",
+          "speaker": null,
+          "text": "汽笛越叫越急，像在數什麼。",
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p2c4_boss_after",
+      "start": "a1",
+      "nodes": [
+        {
+          "id": "a1",
+          "speaker": null,
+          "text": "機車停了下來，黑線一根一根地斷開。鍋爐裡的火慢慢熄了。",
+          "next": "a2"
+        },
+        {
+          "id": "a2",
+          "speaker": null,
+          "text": "駕駛座上散落著一疊紙。是汽笛的調音表，每一張都寫著同一個時間：零點。",
+          "next": "a3"
+        },
+        {
+          "id": "a3",
+          "speaker": null,
+          "text": "角落裡，簽著三個字：「司笛人」。",
+          "next": "a4"
+        },
+        {
+          "id": "a4",
+          "speaker": null,
+          "text": "從機車庫的後窗望出去，倉庫支線的大門用鐵鍊鎖死，門口有人守著。……今晚，只能走到這裡。",
+          "effects": [
+            {
+              "set_flag": "p2c4_boss_done"
+            },
+            {
+              "set_flag": "p2c4_whistle_sheets"
+            }
+          ],
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p2c4_shed_exit",
+      "start": "x0",
+      "nodes": [
+        {
+          "id": "x0",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "flag": "p2c4_boss_done"
+              },
+              "next": "x1"
+            }
+          ],
+          "next": "no"
+        },
+        {
+          "id": "no",
+          "speaker": "{name}",
+          "text": "（機車庫裡還有東西。）",
+          "next": "END"
+        },
+        {
+          "id": "x1",
+          "speaker": null,
+          "text": "要回辦公室嗎？",
+          "choices": [
+            {
+              "text": "回去",
+              "next": "go"
+            },
+            {
+              "text": "再看看",
+              "next": "END"
+            }
+          ]
+        },
+        {
+          "id": "go",
+          "speaker": null,
+          "text": "你們沿著鐵軌走回辦公室。天已經全黑了。",
+          "effects": [
+            {
+              "goto": {
+                "map": "office_p2c4",
+                "spawn": "door",
+                "dialogue": "dlg_p2c4_night"
+              }
+            }
+          ],
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p2c4_night",
+      "start": "n1",
+      "nodes": [
+        {
+          "id": "n1",
+          "speaker": null,
+          "text": "回到辦公室。你把調音表攤在桌上，大家圍過來看。",
+          "effects": [
+            {
+              "set_flag": "p2c4_night"
+            }
+          ],
+          "next": "n2"
+        },
+        {
+          "id": "n2",
+          "speaker": "老賀伯",
+          "text": "淬火油、色玻璃，再加一樣。三樣你都拿到了。挑哪一樣，就是往哪裡走。",
+          "next": "n3"
+        },
+        {
+          "id": "n3",
+          "speaker": "艾妲",
+          "text": "去鐘塔喝吧。那裡最安靜。",
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p2c4_dream_arrive",
+      "start": "a0",
+      "nodes": [
+        {
+          "id": "a0",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "flag": "p2c4_dreamed"
+              },
+              "next": "END"
+            }
+          ],
+          "next": "a1"
+        },
+        {
+          "id": "a1",
+          "speaker": null,
+          "text": "鐘塔。十二點的椅子前面，放著一張小桌子。",
+          "effects": [
+            {
+              "set_flag": "p2c4_dreamed"
+            }
+          ],
+          "next": "a2"
+        },
+        {
+          "id": "a2",
+          "speaker": null,
+          "text": "桌上擺著你帶來的東西：淬火油、色玻璃。旁邊還有三樣：燒焦的信紙、安眠羽、黃銅算籌。",
+          "next": "a3"
+        },
+        {
+          "id": "a3",
+          "speaker": "三點",
+          "text": "軌道鋪到這裡就沒了。接下來，你自己扳轉轍器。",
+          "next": "a4"
+        },
+        {
+          "id": "a4",
+          "speaker": "九點",
+          "text": "我只負責賣材料，不負責給建議。……好啦，挑你最想變成的樣子。",
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p2c4_chair_twelve",
+      "start": "c0",
+      "nodes": [
+        {
+          "id": "c0",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "flag": "p2c4_promoted"
+              },
+              "next": "after"
+            }
+          ],
+          "next": "c1"
+        },
+        {
+          "id": "c1",
+          "speaker": null,
+          "text": "你站在刻著「十二」的椅子前。",
+          "branches": [
+            {
+              "if": {
+                "not": {
+                  "resonance_gte": 16
+                }
+              },
+              "next": "warn"
+            }
+          ],
+          "next": "ask"
+        },
+        {
+          "id": "warn",
+          "speaker": "三點",
+          "text": "你看得還不夠多。……喝下去會很吵。",
+          "next": "ask"
+        },
+        {
+          "id": "ask",
+          "speaker": null,
+          "text": "要走哪一條路？",
+          "choices": [
+            {
+              "text": "留在讀痕者（燒焦的信紙）",
+              "next": "trace",
+              "if": {
+                "can_promote": {
+                  "lineage": "trace",
+                  "rank": 6
+                }
+              },
+              "effects": [
+                {
+                  "set_flag": "p2c4_promote_tried"
+                },
+                {
+                  "promote": {
+                    "lineage": "trace",
+                    "rank": 6
+                  }
+                }
+              ]
+            },
+            {
+              "text": "走進夢裡（安眠羽）",
+              "next": "dream",
+              "if": {
+                "can_promote": {
+                  "lineage": "dream",
+                  "rank": 6
+                }
+              },
+              "effects": [
+                {
+                  "set_flag": "p2c4_promote_tried"
+                },
+                {
+                  "promote": {
+                    "lineage": "dream",
+                    "rank": 6,
+                    "weave": true
+                  }
+                }
+              ]
+            },
+            {
+              "text": "讓一切可以計算（黃銅算籌）",
+              "next": "abacus",
+              "if": {
+                "can_promote": {
+                  "lineage": "abacus",
+                  "rank": 6
+                }
+              },
+              "effects": [
+                {
+                  "set_flag": "p2c4_promote_tried"
+                },
+                {
+                  "promote": {
+                    "lineage": "abacus",
+                    "rank": 6,
+                    "weave": true
+                  }
+                }
+              ]
+            },
+            {
+              "text": "再想一下",
+              "next": "wait"
+            }
+          ]
+        },
+        {
+          "id": "wait",
+          "speaker": null,
+          "text": "你把手從桌上收回來。三點沒有催你。",
+          "next": "END"
+        },
+        {
+          "id": "trace",
+          "speaker": null,
+          "text": "燒焦的信紙在你手裡慢慢補完。上面的字一直在變，像在說好幾個不同的故事。",
+          "branches": [
+            {
+              "if": {
+                "not": {
+                  "rank_lte": 6
+                }
+              },
+              "next": "fail"
+            }
+          ],
+          "next": "trace2"
+        },
+        {
+          "id": "trace2",
+          "speaker": "三點",
+          "text": "你可以讓別人相信另一個版本的真相。……這一次，要小心用。",
+          "next": "forced"
+        },
+        {
+          "id": "dream",
+          "speaker": null,
+          "text": "安眠羽落在掌心，慢慢化開。鐘塔的地板變得像水面一樣，你看見艾妲曾經走過的夢。",
+          "branches": [
+            {
+              "if": {
+                "not": {
+                  "rank_lte": 6
+                }
+              },
+              "next": "fail"
+            }
+          ],
+          "next": "dream2"
+        },
+        {
+          "id": "dream2",
+          "speaker": "三點",
+          "text": "以前你只看見真相。現在，你要學著讓害怕的人睡著。",
+          "next": "forced"
+        },
+        {
+          "id": "abacus",
+          "speaker": null,
+          "text": "黃銅算籌在桌上自己排成一列。鐘面的齒輪一個一個亮了起來。",
+          "branches": [
+            {
+              "if": {
+                "not": {
+                  "rank_lte": 6
+                }
+              },
+              "next": "fail"
+            }
+          ],
+          "next": "abacus2"
+        },
+        {
+          "id": "abacus2",
+          "speaker": "三點",
+          "text": "你看穿了這麼多謊。接下來，你要學著讓明天不再意外。",
+          "next": "forced"
+        },
+        {
+          "id": "fail",
+          "speaker": null,
+          "text": "杯子裡的東西還沒化開，就散成了霧。……好像少了什麼。",
+          "next": "END"
+        },
+        {
+          "id": "forced",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "promoted_forced": 6
+              },
+              "next": "f1"
+            }
+          ],
+          "next": "s1"
+        },
+        {
+          "id": "s1",
+          "speaker": null,
+          "text": "藥劑滑過喉嚨，冰得像清晨的鐵軌。鐘面上的指針，往前跳了一格。",
+          "next": "ok"
+        },
+        {
+          "id": "f1",
+          "speaker": null,
+          "text": "藥劑一進喉嚨，耳朵裡就炸開了一千個聲音。鐘聲、汽笛、說話聲……",
+          "next": "f2"
+        },
+        {
+          "id": "f2",
+          "speaker": "九點",
+          "text": "十二點！",
+          "next": "f3"
+        },
+        {
+          "id": "f3",
+          "speaker": null,
+          "text": "九點的聲音像一根線，把你拉了回來。腦袋裡的雜音，比剛才大了好多。",
+          "effects": [
+            {
+              "set_flag": "forced_rank6"
+            }
+          ],
+          "next": "ok"
+        },
+        {
+          "id": "ok",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "lineage": "dream"
+              },
+              "next": "ok_d"
+            },
+            {
+              "if": {
+                "lineage": "abacus"
+              },
+              "next": "ok_a"
+            }
+          ],
+          "next": "ok_t"
+        },
+        {
+          "id": "ok_t",
+          "speaker": null,
+          "text": "（晉升為織謊者。學會【虛言】，也能用【假證】改寫別人記憶的一小段。）",
+          "next": "six"
+        },
+        {
+          "id": "ok_d",
+          "speaker": null,
+          "text": "（交織成造夢師。學會【噩夢】，也能用【造夢】在睡著的人的夢裡布置場景。讀痕者學過的能力都還在。）",
+          "next": "six"
+        },
+        {
+          "id": "ok_a",
+          "speaker": null,
+          "text": "（交織成校準者。學會【校準】，也能用【差分機】操作城市的計算機網路。讀痕者學過的能力都還在。）",
+          "next": "six"
+        },
+        {
+          "id": "six",
+          "speaker": null,
+          "text": "鐘塔裡安靜了一會兒。然後，刻著「六」的椅子上的霧，慢慢散開了。",
+          "next": "six2"
+        },
+        {
+          "id": "six2",
+          "speaker": null,
+          "text": "有人坐了下來。看不清臉，可是聽得見一個粗啞的聲音：「……這是哪一站？」",
+          "next": "six3"
+        },
+        {
+          "id": "six3",
+          "speaker": "三點",
+          "text": "……又多了一位。",
+          "effects": [
+            {
+              "set_flag": "p2c4_promoted"
+            },
+            {
+              "set_flag": "six_seated"
+            },
+            {
+              "heal_party": true
+            }
+          ],
+          "next": "END"
+        },
+        {
+          "id": "after",
+          "speaker": null,
+          "text": "椅子還留著你的溫度。",
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p2c4_three_look",
+      "start": "t1",
+      "nodes": [
+        {
+          "id": "t1",
+          "speaker": "三點",
+          "text": "十二點。",
+          "next": "ask"
+        },
+        {
+          "id": "ask",
+          "speaker": null,
+          "text": "要和三點說什麼？",
+          "choices": [
+            {
+              "text": "自由交談",
+              "next": "chat",
+              "effects": [
+                {
+                  "open_chat": "three"
+                }
+              ]
+            },
+            {
+              "text": "「該選哪一條？」",
+              "next": "q1"
+            },
+            {
+              "text": "沒事",
+              "next": "bye"
+            }
+          ]
+        },
+        {
+          "id": "chat",
+          "speaker": "三點",
+          "text": "說吧。我聽著。",
+          "next": "END"
+        },
+        {
+          "id": "q1",
+          "speaker": "三點",
+          "text": "我不替你撥指針。",
+          "next": "q1b"
+        },
+        {
+          "id": "q1b",
+          "speaker": "三點",
+          "text": "……不管選哪一條，錶都還是你的錶。",
+          "next": "ask"
+        },
+        {
+          "id": "bye",
+          "speaker": "三點",
+          "text": "嗯。",
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p2c4_nine_look",
+      "start": "n1",
+      "nodes": [
+        {
+          "id": "n1",
+          "speaker": "九點",
+          "text": "十二點！大日子耶。要不要先換點東西壯膽？",
+          "next": "ask"
+        },
+        {
+          "id": "ask",
+          "speaker": null,
+          "text": "要和九點說什麼？",
+          "choices": [
+            {
+              "text": "自由交談",
+              "next": "chat",
+              "effects": [
+                {
+                  "open_chat": "nine"
+                }
+              ]
+            },
+            {
+              "text": "交換",
+              "next": "trade",
+              "effects": [
+                {
+                  "open_trade": "nine"
+                }
+              ]
+            },
+            {
+              "text": "沒事",
+              "next": "bye"
+            }
+          ]
+        },
+        {
+          "id": "chat",
+          "speaker": "九點",
+          "text": "好啊，聊什麼都行。",
+          "next": "END"
+        },
+        {
+          "id": "trade",
+          "speaker": "九點",
+          "text": "晉升材料不賣喔，那個要自己挑。其他的都有。",
+          "next": "END"
+        },
+        {
+          "id": "bye",
+          "speaker": "九點",
+          "text": "慢走！",
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p2c4_six_look",
+      "start": "s1",
+      "nodes": [
+        {
+          "id": "s1",
+          "speaker": "六點",
+          "text": "……這是哪一站？我怎麼會在這裡？",
+          "next": "ask"
+        },
+        {
+          "id": "ask",
+          "speaker": null,
+          "text": "要和六點說什麼？",
+          "choices": [
+            {
+              "text": "自由交談",
+              "next": "chat",
+              "effects": [
+                {
+                  "open_chat": "six"
+                }
+              ]
+            },
+            {
+              "text": "「這裡是鐘塔。」",
+              "next": "q1"
+            },
+            {
+              "text": "沒事",
+              "next": "bye"
+            }
+          ]
+        },
+        {
+          "id": "chat",
+          "speaker": "六點",
+          "text": "……好，你說，我聽。",
+          "next": "END"
+        },
+        {
+          "id": "q1",
+          "speaker": "六點",
+          "text": "鐘塔？……難怪。四十年了，每天晚上都聽著鐘聲收工。",
+          "next": "q1b"
+        },
+        {
+          "id": "q1b",
+          "speaker": "六點",
+          "text": "可是這裡沒有汽笛。……很好。我不想再聽到汽笛了。",
+          "next": "ask"
+        },
+        {
+          "id": "bye",
+          "speaker": "六點",
+          "text": "慢走。別誤點。",
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p2c4_chair_six",
+      "start": "c0",
+      "nodes": [
+        {
+          "id": "c0",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "flag": "six_seated"
+              },
+              "next": "sat"
+            }
+          ],
+          "next": "c1"
+        },
+        {
+          "id": "c1",
+          "speaker": null,
+          "text": "椅背上刻著「六」。椅子上積著一層霧。",
+          "next": "END"
+        },
+        {
+          "id": "sat",
+          "speaker": null,
+          "text": "六點坐在椅子上，像在等一班很久沒來的車。",
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p2c4_tower_door",
+      "start": "g0",
+      "nodes": [
+        {
+          "id": "g0",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "any": [
+                  {
+                    "flag": "p2c4_promoted"
+                  },
+                  {
+                    "flag": "p2c4_promote_tried"
+                  }
+                ]
+              },
+              "next": "g1"
+            }
+          ],
+          "next": "no"
+        },
+        {
+          "id": "no",
+          "speaker": "三點",
+          "text": "天亮之前，選一條。",
+          "next": "END"
+        },
+        {
+          "id": "g1",
+          "speaker": null,
+          "text": "要醒來嗎？",
+          "choices": [
+            {
+              "text": "醒來",
+              "next": "g2"
+            },
+            {
+              "text": "再待一會兒",
+              "next": "stay"
+            }
+          ]
+        },
+        {
+          "id": "g2",
+          "speaker": null,
+          "text": "你推開門。鐘聲在背後響了一下，光把你整個吞了進去。",
+          "effects": [
+            {
+              "wake": {
+                "dialogue": "dlg_p2c4_wake"
+              }
+            }
+          ],
+          "next": "END"
+        },
+        {
+          "id": "stay",
+          "speaker": null,
+          "text": "你把手從門把上移開。霧在腳邊慢慢流動。",
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p2c4_wake",
+      "start": "w1",
+      "nodes": [
+        {
+          "id": "w1",
+          "speaker": null,
+          "text": "你在沙發上醒來。窗外的天，剛剛開始亮。",
+          "next": "w2"
+        },
+        {
+          "id": "w2",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "lineage": "dream"
+              },
+              "next": "wd"
+            },
+            {
+              "if": {
+                "lineage": "abacus"
+              },
+              "next": "wa"
+            }
+          ],
+          "next": "wt"
+        },
+        {
+          "id": "wd",
+          "speaker": null,
+          "text": "艾妲坐在沙發旁邊，看著你笑了。",
+          "next": "wd2"
+        },
+        {
+          "id": "wd2",
+          "speaker": "艾妲",
+          "text": "欸，現在我們是同一條路了。……我是師姐喔。",
+          "next": "end"
+        },
+        {
+          "id": "wa",
+          "speaker": null,
+          "text": "娜拉湊過來看了你一眼。",
+          "next": "wa2"
+        },
+        {
+          "id": "wa2",
+          "speaker": "娜拉",
+          "text": "你現在講話像在算帳。",
+          "next": "end"
+        },
+        {
+          "id": "wt",
+          "speaker": null,
+          "text": "耳朵裡的聲音安靜了一點。你覺得自己好像能把一件事，說成好幾個樣子。",
+          "next": "end"
+        },
+        {
+          "id": "end",
+          "speaker": null,
+          "text": "（新的一天開始了。）",
+          "effects": [
+            {
+              "chapter_end": "p2_chapter4"
+            }
+          ],
+          "next": "END"
+        }
+      ]
+    }
+  ]
+}

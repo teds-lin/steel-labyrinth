@@ -14,6 +14,7 @@ import { battleEventKey } from '../audio/events.js';
 import {
   startBattle, currentActor, isPlayerTurn, commands, act, advanceEnemy, turnOrder, finishBattle, intentOf,
 } from '../core/battle/engine.js';
+import { UNTIL_ACTION } from '../core/battle/statcalc.js';
 import { battleSpriteKey, battleSpriteSize, bgKey, spriteKey, BG_H } from '../textures.js';
 import {
   unitLabels, shortLabel, formatIntent, revealedIntent, describe, costText, reasonText, rewardLines, STATUS_NAMES, STAT_NAMES, OUTCOME_TITLE, statusPages, STATUS_PAGE_MS,
@@ -236,7 +237,7 @@ export class BattleScene extends Phaser.Scene {
   }
 
   statusParts(u) {
-    const parts = Object.entries(u.status ?? {}).filter(([, t]) => t > 0).map(([k, t]) => `${STATUS_NAMES[k] ?? k}${t}`);
+    const parts = Object.entries(u.status ?? {}).filter(([, t]) => t > 0).map(([k, t]) => (UNTIL_ACTION.includes(k) ? (STATUS_NAMES[k] ?? k) : `${STATUS_NAMES[k] ?? k}${t}`)); // 誤認、轉向持續到下一次行動，不顯示回合數
     for (const [key, m] of Object.entries(u.mods ?? {})) {
       const [kind, stat] = key.split(':');
       parts.push(`${STAT_NAMES[stat] ?? stat}${kind === 'buff' ? '↑' : '↓'}`);
@@ -352,7 +353,8 @@ export class BattleScene extends Phaser.Scene {
     for (const u of this.b.units) {
       if (u.side !== 'enemy') continue;
       const it = u.alive ? intentOf(this.b, u.uid, session.data) : null;
-      if (it) this.revealed.set(u.uid, { uid: u.uid, skill: it.skill, skill_name: it.skill_name, target: it.target ?? null, target_name: this.revealed.get(u.uid)?.target_name ?? null });
+      const prev = this.revealed.get(u.uid);
+      if (it) this.revealed.set(u.uid, { uid: u.uid, skill: it.skill, skill_name: it.skill_name, target: it.target ?? null, target_name: prev && prev.target === (it.target ?? null) ? prev.target_name : null });
       else this.revealed.delete(u.uid);
     }
   }
@@ -563,6 +565,41 @@ export class BattleScene extends Phaser.Scene {
         this.setMessage(msg);
         await this.wait(320);
         return;
+      case 'status_no_effect':
+        this.floatText(ev.target, '無效', '#d0d4d8', 15);
+        this.setMessage(msg);
+        await this.wait(320);
+        return;
+      case 'cure':
+        this.floatText(ev.target, `${STATUS_NAMES[ev.status] ?? ev.status}解除`, '#8fe08a', 15);
+        this.setMessage(msg);
+        this.refreshAll();
+        await this.wait(300);
+        return;
+      case 'cure_none':
+        this.setMessage(msg);
+        await this.wait(300);
+        return;
+      case 'deceived':
+      case 'misdirect': {
+        // M8：敵人中狀態的當下改寫意圖 → 揭露的意圖跟著換目標（預兆顯示的必定成真）
+        const rv = ev.intent ? this.revealed.get(ev.uid) : null;
+        if (rv) this.revealed.set(ev.uid, { ...rv, target: ev.target, target_name: this.labels[ev.target] ?? null });
+        this.setMessage(msg);
+        this.refreshAll();
+        await this.wait(360);
+        return;
+      }
+      case 'nightmare': {
+        const d = this.disp[ev.uid];
+        if (d) d.hp = ev.hp;
+        this.floatText(ev.uid, `-${ev.amount}`, '#c090e0', 20);
+        this.shakeUnit(ev.uid);
+        this.setMessage(msg);
+        this.refreshAll();
+        await this.wait(380);
+        return;
+      }
       case 'expire':
         this.refreshAll();
         return;

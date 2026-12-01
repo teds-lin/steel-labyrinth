@@ -115,7 +115,7 @@ test.describe('M6 真實音訊後端（?test=1&audio=1）', () => {
       expect(warns, '整個過程只有這一筆 warn').toHaveLength(1);
       // 遊戲照常：開新遊戲進到命名畫面
       await g.key('Enter');
-      await g.waitScene('Name');
+      await g.toName();
     });
   });
 

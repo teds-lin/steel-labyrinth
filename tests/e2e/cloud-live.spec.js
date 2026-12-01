@@ -67,7 +67,7 @@ function ui(page, touch) {
   /** 標題 → 新遊戲（點選）→ 輸入名字 → 地圖，播完開場對話。 */
   async function newGame(name) {
     await titlePick('新遊戲');
-    await g.waitScene('Name');
+    await g.toName();
     await page.fill('.sl-name-input', name);
     await page.press('.sl-name-input', 'Enter');
     await g.waitScene('Map');

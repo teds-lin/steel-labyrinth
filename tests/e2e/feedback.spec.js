@@ -143,7 +143,7 @@ test.describe('意見回饋', () => {
 
     // 標題選單仍可正常使用：開始新遊戲
     await titlePick(page, g, touch, '新遊戲');
-    await g.waitScene('Name');
+    await g.toName();
   });
 
   test('遊戲中選單：開啟提示 → 取消回到選單 → 再開 → 前往；回到遊戲後狀態不變、仍可移動', async ({ page, context }, testInfo) => {

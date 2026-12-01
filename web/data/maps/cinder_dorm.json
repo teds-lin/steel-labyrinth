@@ -1,0 +1,181 @@
+{
+  "id": "cinder_dorm",
+  "name": "煤渣區・工人宿舍",
+  "amb": "amb_machine",
+  "tiles": [
+    "##w####w####w#",
+    "#.B.BB.BB.BB.#",
+    "#............#",
+    "#............#",
+    "#BB.BB....o..#",
+    "#.........cc.#",
+    "#............#",
+    "#............#",
+    "#............#",
+    "######+#######"
+  ],
+  "legend": {
+    "#": "wall",
+    "w": "window",
+    ".": "floor",
+    "B": "bed",
+    "o": "stove",
+    "c": "crate",
+    "+": "front_door"
+  },
+  "spawns": [
+    {
+      "id": "bed",
+      "x": 1,
+      "y": 2,
+      "dir": "down"
+    },
+    {
+      "id": "door",
+      "x": 6,
+      "y": 8,
+      "dir": "up"
+    }
+  ],
+  "exits": [],
+  "triggers": [],
+  "objects": [
+    {
+      "id": "obj_p2p_b_bart",
+      "x": 5,
+      "y": 3,
+      "sprite": "bart",
+      "solid": true,
+      "look": "dlg_p2p_b_bart",
+      "if": {
+        "all": [
+          {
+            "not_flag": "p2p_b_bart_out"
+          },
+          {
+            "not_flag": "p2c1_started"
+          }
+        ]
+      }
+    },
+    {
+      "id": "obj_p2c1_b_bart",
+      "x": 5,
+      "y": 3,
+      "sprite": "bart",
+      "solid": true,
+      "look": "dlg_p2c1_b_bart",
+      "if": {
+        "all": [
+          {
+            "flag": "p2c1_started"
+          },
+          {
+            "not_flag": "p2c2_started"
+          }
+        ]
+      }
+    },
+    {
+      "id": "obj_p2p_b_bed",
+      "x": 1,
+      "y": 1,
+      "sprite": "bed_foot",
+      "solid": true,
+      "look": "dlg_p2p_b_bed",
+      "if": {
+        "not_flag": "p2c2_departed"
+      }
+    },
+    {
+      "id": "obj_p2p_b_door",
+      "x": 6,
+      "y": 9,
+      "sprite": "office_door",
+      "solid": true,
+      "look": "dlg_p2p_b_dorm_door",
+      "if": {
+        "not_flag": "p2c1_started"
+      }
+    },
+    {
+      "id": "obj_p2c1_b_door",
+      "x": 6,
+      "y": 9,
+      "sprite": "office_door",
+      "solid": true,
+      "look": "dlg_p2c1_b_dorm_door",
+      "if": {
+        "all": [
+          {
+            "flag": "p2c1_started"
+          },
+          {
+            "not_flag": "p2c2_started"
+          }
+        ]
+      }
+    },
+    {
+      "id": "obj_p2c2_b_bart",
+      "x": 5,
+      "y": 3,
+      "sprite": "bart",
+      "solid": true,
+      "look": "dlg_p2c2_b_bart",
+      "if": {
+        "all": [
+          {
+            "flag": "p2_route_b"
+          },
+          {
+            "flag": "p2c2_started"
+          },
+          {
+            "not_flag": "p2c2_departed"
+          }
+        ]
+      }
+    },
+    {
+      "id": "obj_p2c2_b_key",
+      "x": 6,
+      "y": 8,
+      "sprite": "winding_key",
+      "solid": false,
+      "look": "dlg_p2c2_b_key_look",
+      "echo": "dlg_p2c2_b_key_echo",
+      "if": {
+        "all": [
+          {
+            "flag": "p2_route_b"
+          },
+          {
+            "flag": "p2c2_started"
+          },
+          {
+            "not_flag": "p2c2_b_key"
+          }
+        ]
+      }
+    },
+    {
+      "id": "obj_p2c2_b_door",
+      "x": 6,
+      "y": 9,
+      "sprite": "office_door",
+      "solid": true,
+      "look": "dlg_p2c2_b_door",
+      "if": {
+        "all": [
+          {
+            "flag": "p2_route_b"
+          },
+          {
+            "flag": "p2c2_started"
+          }
+        ]
+      }
+    }
+  ]
+}

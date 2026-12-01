@@ -83,5 +83,27 @@
       "attack",
       "guard"
     ]
+  },
+  {
+    "id": "nara",
+    "name": "娜拉・布洛克",
+    "sprite": "nara",
+    "lineage": {
+      "id": "forge",
+      "rank": 8
+    },
+    "base": {
+      "hp": 62,
+      "sp": 16,
+      "atk": 11,
+      "def": 8,
+      "spd": 9,
+      "will": 8,
+      "eva": 3
+    },
+    "skills": [
+      "attack",
+      "guard"
+    ]
   }
 ]

@@ -5,6 +5,7 @@ import { availableTrades } from '../core/trade.js';
 import { endingsOf, resolveEnding } from '../core/ending.js';
 import { END } from '../core/dialogue.js';
 import { fill } from '../core/name.js';
+import { characterLineage } from '../core/stats.js';
 
 const isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 const arr = (v) => (Array.isArray(v) ? v : []);
@@ -32,6 +33,14 @@ export function fieldTagLabel(tag, data) {
 
 // ---------- 晉升 ----------
 
+/** 選單隊員頁的「譜系」：階位名稱（階 N）。主角讀 state.lineage，隊友依 characterLineage（晉升過的用 allies）。沒有譜系回 null。 */
+export function memberLineageLabel(id, state, data) {
+  const lin = characterLineage(id, state, data);
+  if (!isObj(lin)) return null;
+  const r = rankDef(data, lin.id, lin.rank);
+  return r ? `${r.name}（階 ${lin.rank}）` : null;
+}
+
 /**
  * 選單「隊伍 → 晉升進度」：目前階位、下一階、材料 有／需要、共鳴 有／需要，以及排好的文字 lines。
  */
@@ -40,12 +49,16 @@ export function promotionProgress(state, data) {
   const curDef = lin ? rankDef(data, lin.id, lin.rank) : null;
   const current = curDef ? { name: curDef.name, rank: lin.rank } : null;
   if (!current) {
-    return { current: null, next: null, materials: [], resonance: { have: resonanceTotal(state), need: 0, ok: true }, canPromote: false, forced: false, lines: ['還沒有喝下任何靈劑。'] };
+    return { current: null, next: null, materials: [], resonance: { have: resonanceTotal(state, data), need: 0, ok: true }, canPromote: false, forced: false, weaves: [], lines: ['還沒有喝下任何靈劑。'] };
   }
   const st = promotionStatus(state, data);
   const head = `目前：${current.name}（階 ${current.rank}）`;
+  const weaves = arr(st.weaves).map((w) => ({ lineage: w.lineage, rank: w.rank, name: w.name, canPromote: w.canPromote }));
+  // 交織：下一階也可以改走同一源流的其他譜系（材料與門檻在喝的時候由劇情說明）
+  const weaveLine = (w) => `・${w.name}（階 ${w.rank}）　${w.canPromote ? '材料已備齊' : '材料還沒備齊'}`;
+  const weaveLines = (title) => (weaves.length ? ['', title, ...weaves.map(weaveLine)] : []);
   if (!st.next) {
-    return { current, next: null, materials: [], resonance: { have: st.resonance.have, need: 0, ok: true }, canPromote: false, forced: false, lines: [head, '', '目前沒有可以晉升的下一階。'] };
+    return { current, next: null, materials: [], resonance: { have: st.resonance.have, need: 0, ok: true }, canPromote: false, forced: false, weaves, lines: weaves.length ? [head, ...weaveLines('可以交織（改走其他譜系）')] : [head, '', '目前沒有可以晉升的下一階。'] };
   }
   const materials = st.materials.map((m) => ({ name: m.name, have: m.have, need: m.need, ok: m.have >= m.need }));
   const resonance = { have: st.resonance.have, need: st.resonance.need, ok: st.resonance.have >= st.resonance.need };
@@ -56,7 +69,8 @@ export function promotionProgress(state, data) {
   if (st.canPromote && st.forced) lines.push(`材料已備齊，但共鳴不足：現在硬喝會讓崩解 +${st.forcedCollapse}。`);
   else if (st.canPromote) lines.push('材料與共鳴都已足夠，可以喝下靈劑。');
   else lines.push('材料還沒備齊。');
-  return { current, next: { name: st.next.name, rank: st.next.rank }, materials, resonance, canPromote: st.canPromote, forced: st.forced, lines };
+  lines.push(...weaveLines('也可以交織（改走其他譜系）'));
+  return { current, next: { name: st.next.name, rank: st.next.rank }, materials, resonance, canPromote: st.canPromote, forced: st.forced, weaves, lines };
 }
 
 /**
@@ -99,6 +113,8 @@ export function promoteFailedDialogue(p, data) {
     reason = `靈劑的材料不足，喝不下去。\n還缺：${miss || '（不明）'}`;
   } else if (p?.promote_failed === 'rank') {
     reason = `以你現在的階位，還喝不了「${name}」的靈劑。`;
+  } else if (p?.promote_failed === 'weave') {
+    reason = `現在還不能改走這條譜系，喝不下「${name}」的靈劑。`;
   } else {
     reason = `這瓶靈劑和你走的途徑不合（譜系不同），喝不下去。`;
   }
@@ -169,7 +185,7 @@ export function endingScreen(chapterId, state, data) {
 /**
  * 讀檔後要進哪個畫面：存檔停在已完成的章節結尾，而且（有下一章 continue，或是已判定結局的終章）時回章節結束畫面；
  * 其他情況回地圖。回傳 { scene:'ChapterEnd', chapter } 或 { scene:'Map' }。
- * M5 修正輪：已完結的有結局章節，存檔的 ending 卻是 null 或不屬於該章（被竄改、舊版）時，用 resolveEnding 依旗標重新判定，
+ * M5 修正輪：已完結的有結局章節（有沒有 continue 都一樣），存檔的 ending 卻是 null 或不屬於該章（被竄改、舊版）時，用 resolveEnding 依旗標重新判定，
  * 回傳 { scene:'ChapterEnd', chapter, state }（state.ending 已寫入；呼叫端要把它設回 session），不會落在終章地圖。
  */
 export function resumeScene(state, data) {
@@ -177,15 +193,18 @@ export function resumeScene(state, data) {
   const done = arr(state?.chapter_done);
   if (typeof ch === 'string' && done.includes(ch)) {
     const story = findById(data?.story, ch);
-    if (isObj(story?.end_screen?.continue) || endingScreen(ch, state, data)) return { scene: 'ChapterEnd', chapter: ch };
+    if (endingScreen(ch, state, data)) return { scene: 'ChapterEnd', chapter: ch };
+    // 有結局的章節先重新判定（即使有 continue：不能帶著壞掉的結局進下一章）；判定失敗回地圖
     if (endingsOf(ch, data).length > 0) {
       try {
         const r = resolveEnding(state, data, { chapter: ch });
         return { scene: 'ChapterEnd', chapter: ch, state: r.state };
       } catch (e) {
         console.warn('讀檔時重新判定結局失敗', e);
+        return { scene: 'Map' };
       }
     }
+    if (isObj(story?.end_screen?.continue)) return { scene: 'ChapterEnd', chapter: ch };
   }
   return { scene: 'Map' };
 }

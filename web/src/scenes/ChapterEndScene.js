@@ -1,5 +1,6 @@
 // 章節結束：story 的 end_screen（標題、副標）→「繼續」（end_screen.continue，進下一章）／存檔／回標題。
 // M5：終章判定了結局（state.ending）時改成結局畫面：結局名稱、end_screen.title（第一部完）、副標、致謝 → 存檔／回標題。
+import { continueTarget, clearRecord } from '../core/chapter.js';
 import { WIDTH, HEIGHT, COLORS, TEST_MODE } from '../config.js';
 import { session, claimKey } from '../session.js';
 import { addText, ButtonList, addPixelText, fitPixel } from '../ui/widgets.js';
@@ -24,7 +25,7 @@ export class ChapterEndScene extends Phaser.Scene {
     if (!s || typeof this.chapter !== 'string') return;
     // M5：判定了結局的章節送結局 id（Worker 以 vars ENDINGS 白名單驗證）；沒有結局的章節送 null
     const ending = typeof s.ending === 'string' && endingScreen(this.chapter, s, session.data) ? s.ending : null;
-    const rec = { chapter: this.chapter, ending, play_seconds: s.playtime_s ?? 0, collapse: s.collapse ?? 0 };
+    const rec = clearRecord(this.chapter, s, ending); // 遊戲時間扣掉時間起點（第二部從開場起算）
     this.clearReport = { status: 'pending', record: rec };
     cloud.reportClear(rec).then((r) => {
       this.clearReport = { status: r.ok ? 'ok' : 'failed', record: rec };
@@ -40,8 +41,13 @@ export class ChapterEndScene extends Phaser.Scene {
     const story = session.data?.story?.find((c) => c?.id === this.chapter);
     const name = story?.title ?? this.chapter ?? '';
     const es = story?.end_screen;
-    const c = es?.continue;
     let ending = null;
+    let cont = null;
+    try {
+      cont = continueTarget(this.chapter, session.state, session.data); // 下一章已開放時才有；結局畫面也可以繼續
+    } catch (e) {
+      console.warn('「繼續」的目的地資料有問題', e);
+    }
     try {
       ending = endingScreen(this.chapter, session.state, session.data);
     } catch (e) {
@@ -50,8 +56,8 @@ export class ChapterEndScene extends Phaser.Scene {
     return {
       title: typeof es?.title === 'string' ? es.title : `${name}　完`,
       subtitle: typeof es?.subtitle === 'string' ? es.subtitle : '',
-      // 結局畫面不提供「繼續」（第一部已完結）
-      continue: !ending && c && typeof c.map === 'string' && typeof c.spawn === 'string' ? { ...c } : null,
+      // 下一章已開放時才有「繼續」（結局畫面也一樣，例如第一部終章接第二部）
+      continue: cont,
       ending: ending ? { id: ending.id, title: ending.title, partTitle: ending.partTitle } : null,
       credits: ending ? ending.credits : [],
     };
@@ -143,11 +149,14 @@ export class ChapterEndScene extends Phaser.Scene {
   }
 
   showEndingButtons() {
-    const y = Math.min(this.endingButtonsY, HEIGHT - 110);
-    this.list = new ButtonList(this, {
-      x: WIDTH / 2, y, w: 220, h: 50, gap: 10,
-      items: [{ label: '存檔', onSelect: () => this.openSave() }, { label: '回標題', onSelect: () => this.scene.start('Title') }],
-    });
+    const items = [
+      ...(this.texts.continue ? [{ label: '繼續', onSelect: () => this.continueNext() }] : []),
+      { label: '存檔', onSelect: () => this.openSave() },
+      { label: '回標題', onSelect: () => this.scene.start('Title') },
+    ];
+    // 按鈕高 50、間距 10（y 是第一個按鈕的中心）：最後一個按鈕的中心不低於 HEIGHT − 110 再往下排（兩個按鈕時同原本）
+    const y = Math.min(this.endingButtonsY, HEIGHT - 110 - (items.length - 2) * 60);
+    this.list = new ButtonList(this, { x: WIDTH / 2, y, w: 220, h: 50, gap: 10, items });
   }
 
   showButtons() {
@@ -159,7 +168,7 @@ export class ChapterEndScene extends Phaser.Scene {
     addText(this, WIDTH / 2, HEIGHT - 40, '感謝遊玩', { fontSize: '13px', color: COLORS.textDisabled }).setOrigin(0.5);
   }
 
-  /** 進下一章：移到 continue 的地圖與 spawn，章節改成 manifest 的下一章，播 on_enter 與 continue.dialogue。 */
+  /** 進下一章：移到 continue 的地圖與 spawn（依條件分流 alt），章節改成 manifest 的下一章，播 on_enter 與 continue 的 dialogue。 */
   continueNext() {
     const c = this.texts.continue;
     const s = session.state;
@@ -171,10 +180,7 @@ export class ChapterEndScene extends Phaser.Scene {
       console.warn('無法進入下一章', e);
       return;
     }
-    const chapters = session.data?.manifest?.chapters ?? [];
-    const i = chapters.indexOf(this.chapter);
-    const next = i >= 0 && i + 1 < chapters.length ? chapters[i + 1] : s.chapter;
-    session.setState({ ...r.state, chapter: next });
+    session.setState({ ...r.state, chapter: c.next });
     const intro = [...new Set([r.dialogue, c.dialogue].filter((d) => typeof d === 'string'))];
     this.scene.start('Map', { intro, notices: this.notices });
   }

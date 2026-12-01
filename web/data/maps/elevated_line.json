@@ -1,0 +1,121 @@
+{
+  "id": "elevated_line",
+  "name": "環城高架線・維修步道",
+  "amb": "amb_wind",
+  "tiles": [
+    "IIIIIIIIIIIIIIIIIIIIIIIIIIII",
+    "============================",
+    "============================",
+    "IIIIIIIIIIIIIIIIIIIIIIIIIIII",
+    "............................",
+    "................I...........",
+    "III.IIIIIIIIIIIIIIIIIIIIIIII",
+    "I...cI~~~~~~~~~~~~~~~~~~~~~I",
+    "I....I~~~~~~~~~~~~~~~~~~~~~I",
+    "IIIIIIIIIIIIIIIIIIIIIIIIIIII"
+  ],
+  "legend": {
+    "I": "iron_rail",
+    "=": "rail_track",
+    ".": "concrete_floor",
+    "c": "crate",
+    "~": "fog"
+  },
+  "spawns": [
+    {
+      "id": "entry",
+      "x": 1,
+      "y": 4,
+      "dir": "right"
+    },
+    {
+      "id": "tower",
+      "x": 26,
+      "y": 4,
+      "dir": "left"
+    }
+  ],
+  "exits": [
+    {
+      "x": 27,
+      "y": 4,
+      "to": "signal_tower",
+      "spawn": "entry"
+    },
+    {
+      "x": 27,
+      "y": 5,
+      "to": "signal_tower",
+      "spawn": "entry"
+    }
+  ],
+  "triggers": [
+    {
+      "id": "trg_p2c2_line1_4",
+      "x": 9,
+      "y": 4,
+      "dialogue": "dlg_p2c2_line_1",
+      "if": {
+        "not_flag": "p2c2_line_1_won"
+      }
+    },
+    {
+      "id": "trg_p2c2_line1_5",
+      "x": 9,
+      "y": 5,
+      "dialogue": "dlg_p2c2_line_1",
+      "if": {
+        "not_flag": "p2c2_line_1_won"
+      }
+    },
+    {
+      "id": "trg_p2c2_line2_4",
+      "x": 22,
+      "y": 4,
+      "dialogue": "dlg_p2c2_line_2",
+      "if": {
+        "not_flag": "p2c2_line_2_won"
+      }
+    },
+    {
+      "id": "trg_p2c2_line2_5",
+      "x": 22,
+      "y": 5,
+      "dialogue": "dlg_p2c2_line_2",
+      "if": {
+        "not_flag": "p2c2_line_2_won"
+      }
+    }
+  ],
+  "objects": [
+    {
+      "id": "obj_p2c2_grate",
+      "x": 16,
+      "y": 4,
+      "sprite": "iron_grille",
+      "solid": true,
+      "look": "dlg_p2c2_grate_look",
+      "lock": {
+        "flag": "p2c2_grate_open",
+        "solvable_by": [
+          "shadow"
+        ],
+        "fallback": "item:grate_key",
+        "on_tag": {
+          "shadow": "dlg_p2c2_grate_shadow"
+        },
+        "on_item": "dlg_p2c2_grate_key",
+        "locked": "dlg_p2c2_grate_locked"
+      }
+    },
+    {
+      "id": "obj_p2c2_coat",
+      "x": 2,
+      "y": 8,
+      "sprite": "keeper_coat",
+      "solid": true,
+      "look": "dlg_p2c2_coat_look",
+      "echo": "dlg_p2c2_coat_echo"
+    }
+  ]
+}

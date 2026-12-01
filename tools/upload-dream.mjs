@@ -30,6 +30,25 @@ export const DEFAULTS = {
 export const MAX_STATEMENT_BYTES = 100 * 1024;
 const ID_RE = /^[a-z0-9_]{1,32}$/;
 const PERSONA_FIELDS = ['id', 'name', 'persona', 'speech_examples', 'knowledge', 'deflect_topics', 'leak_markers', 'boundaries'];
+/** 選填欄位：knowledge_reset_at（章節 id 陣列）——知識卡與迴避主題從這些章節重新起算（worker/src/dream.js 的 chapterWindow）。 */
+const OPTIONAL_FIELDS = ['knowledge_reset_at', 'knowledge_when'];
+/** knowledge_when 的旗標名稱格式（worker/src/dream.js 的 FLAG_RE）。 */
+const FLAG_NAME_RE = /^[a-z0-9_]{1,64}$/;
+/** knowledge_when 的條件：{ flag } / { not_flag } / { all: [...] } / { any: [...] }，一個物件只能有一個鍵。回傳錯誤訊息或 null。 */
+function condProblem(c, depth = 0) {
+  if (depth > 8) return '條件巢狀太深';
+  if (!isObj(c)) return '條件必須是物件';
+  const keys = Object.keys(c);
+  if (keys.length !== 1) return '一個條件物件只能有一個鍵（flag、not_flag、all、any）';
+  const [k] = keys;
+  if (k === 'flag' || k === 'not_flag') return typeof c[k] === 'string' && FLAG_NAME_RE.test(c[k]) ? null : `${k} 必須是旗標名稱（[a-z0-9_]）`;
+  if (k === 'all' || k === 'any') {
+    if (!Array.isArray(c[k]) || c[k].length === 0) return `${k} 必須是至少一項的條件陣列`;
+    for (const x of c[k]) { const e = condProblem(x, depth + 1); if (e) return e; }
+    return null;
+  }
+  return `不認得的條件「${k}」`;
+}
 const SCRIPTED_REQUIRED = ['greeting', 'fallback', 'quota', 'filtered'];
 /** 主角的預設名字（雷恩・葛雷 → 雷恩、葛雷）：人設裡出現就報錯——提示詞不得帶玩家真名，鐘塔裡一律叫「十二點」。 */
 const HERO_NAME_PARTS = [...new Set([DEFAULT_NAME, ...DEFAULT_NAME.split(/[・·\s]/)].filter((s) => s.length >= 2))];
@@ -43,7 +62,7 @@ export function validatePersona(p, file) {
   const problems = [];
   if (!isObj(p)) throw new Error(`${file}：內容不是 JSON 物件`);
   for (const f of PERSONA_FIELDS) if (!Object.hasOwn(p, f)) problems.push(`缺欄位 ${f}`);
-  for (const f of Object.keys(p)) if (!PERSONA_FIELDS.includes(f)) problems.push(`未知欄位 ${f}（打錯字？不會上傳）`);
+  for (const f of Object.keys(p)) if (!PERSONA_FIELDS.includes(f) && !OPTIONAL_FIELDS.includes(f)) problems.push(`未知欄位 ${f}（打錯字？不會上傳）`);
   if (Object.hasOwn(p, 'id')) {
     if (typeof p.id !== 'string' || !ID_RE.test(p.id)) problems.push('id 必須符合 [a-z0-9_]{1,32}');
     else if (`${p.id}.json` !== file.split(/[\\/]/).pop()) problems.push(`id（${p.id}）必須和檔名相同`);
@@ -66,6 +85,36 @@ export function validatePersona(p, file) {
       for (const [ch, cards] of Object.entries(p.knowledge)) {
         if (!ID_RE.test(ch)) problems.push(`knowledge 的章節鍵「${ch}」格式錯誤`);
         if (!strArray(cards, { min: 0 })) problems.push(`knowledge.${ch} 必須是字串陣列`);
+      }
+    }
+  }
+  if (Object.hasOwn(p, 'knowledge_when')) {
+    const kw = p.knowledge_when;
+    if (!isObj(kw)) problems.push('knowledge_when 必須是物件（章節 → [{ if, text }]）');
+    else {
+      for (const [ch, list] of Object.entries(kw)) {
+        if (!ID_RE.test(ch)) problems.push(`knowledge_when 的章節鍵「${ch}」格式錯誤`);
+        if (!Array.isArray(list)) { problems.push(`knowledge_when.${ch} 必須是陣列`); continue; }
+        list.forEach((e, i) => {
+          const where = `knowledge_when.${ch}[${i}]`;
+          if (!isObj(e)) { problems.push(`${where} 必須是 { if, text }`); return; }
+          for (const k of Object.keys(e)) if (k !== 'if' && k !== 'text') problems.push(`${where} 有未知欄位 ${k}`);
+          if (!nonEmptyStr(e.text)) problems.push(`${where}.text 必須是非空字串`);
+          if (!Object.hasOwn(e, 'if')) problems.push(`${where} 缺 if`);
+          else { const err = condProblem(e.if); if (err) problems.push(`${where}.if：${err}`); }
+        });
+      }
+    }
+  }
+  if (Object.hasOwn(p, 'knowledge_reset_at')) {
+    const r = p.knowledge_reset_at;
+    if (!Array.isArray(r) || r.length === 0 || !r.every((x) => typeof x === 'string' && ID_RE.test(x))) {
+      problems.push('knowledge_reset_at 必須是至少一項的章節鍵陣列（[a-z0-9_]）');
+    } else {
+      if (new Set(r).size !== r.length) problems.push('knowledge_reset_at 有重複的章節');
+      for (const ch of r) {
+        const cards = isObj(p.knowledge) ? p.knowledge[ch] : undefined;
+        if (!strArray(cards)) problems.push(`knowledge_reset_at 的「${ch}」沒有知識卡：重設後提示詞會沒有任何背景知識，請在 knowledge.${ch} 寫基本設定`);
       }
     }
   }

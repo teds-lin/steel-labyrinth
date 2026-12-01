@@ -9,6 +9,8 @@ import { ECHO_TAG } from './echo.js';
 import { STAT_KEYS, HERO_ID, MAX_PARTY } from './stats.js';
 import { checkBattleEffect } from './battle/effects.js';
 import { checkBattleCondition } from './battle/ai.js';
+import { newGameAt } from './chapter.js';
+import { sanitizeLoadedState, serialize, deserialize } from './save.js';
 import { partyOverflow } from './party-flow.js';
 
 const END = 'END';
@@ -122,6 +124,13 @@ function run(bundle, errors) {
   arr(bundle.story).forEach((story) => { if (isObj(story) && isStr(story.id)) checkGuests(story, guests, errors); });
 
   const ctx = { errors, tiles, items, maps, dialogues, lineages, storyIds, characters, skills, enemies, encounters, guests, storyById: new Map(), free: null, endingIds: new Map() };
+  // M8 交織：哪些譜系用 set_lineage 取得、哪些只靠交織到達（交織進來的最高階位）；所有譜系的共鳴事件
+  ctx.lineageEntry = scanLineageEntries(bundle);
+  ctx.bundle = bundle;
+  ctx.allEndings = new Set(arr(bundle.story).flatMap((s) => (isObj(s) ? arr(s.endings) : [])).map((e) => e?.id).filter(isStr));
+  ctx.resonanceEvents = [...lineages.values()].some((l) => Array.isArray(l.resonance_events))
+    ? new Set([...lineages.values()].flatMap((l) => arr(l.resonance_events))) : null;
+  checkWeaveCounts(lineages, errors);
   ctx.free = analyzeFree(bundle, ctx);
 
   checkManifest(bundle.manifest, ctx, storyIds, lineages);
@@ -267,6 +276,24 @@ function checkLineage(lin, errors, ctx) {
     return;
   }
   if (lin.show_resonance !== undefined && !isBool(lin.show_resonance)) errors.push(`${W}：譜系「${lin.id}」的 show_resonance 必須是 true/false`);
+  // M8 交織：源流、可以交織的階位、共鳴事件（共鳴只算目前譜系的這些事件；沒寫就全部計入）
+  if (lin.source !== undefined && !isStr(lin.source)) errors.push(`${W}：譜系「${lin.id}」的 source 必須是非空字串`);
+  if (lin.weave_at !== undefined) {
+    if (!Array.isArray(lin.weave_at) || !lin.weave_at.every((r) => Number.isInteger(r) && r >= 1 && r <= 9)) {
+      errors.push(`${W}：譜系「${lin.id}」的 weave_at 必須是 1～9 的整數陣列`);
+    } else {
+      for (const r of lin.weave_at) {
+        if (!lin.ranks.some((x) => isObj(x) && x.rank === r + 1)) errors.push(`${W}：譜系「${lin.id}」的 weave_at ${r}：沒有 rank ${r + 1}（要從上一階交織出去）`);
+      }
+      if (lin.weave_at.length && !isStr(lin.source)) errors.push(`${W}：譜系「${lin.id}」有 weave_at，必須寫明 source（交織只能在同一源流）`);
+    }
+  }
+  if (lin.resonance_events !== undefined) {
+    const ev = lin.resonance_events;
+    if (!Array.isArray(ev) || ev.length === 0 || !ev.every(isStr) || new Set(ev).size !== ev.length) {
+      errors.push(`${W}：譜系「${lin.id}」的 resonance_events 必須是不重複的非空字串陣列`);
+    }
+  }
   const seen = new Set();
   lin.ranks.forEach((r, i) => {
     if (!isObj(r) || !Number.isInteger(r.rank)) {
@@ -293,6 +320,14 @@ function checkLineage(lin, errors, ctx) {
       }
     }
   });
+  // 存檔 v5：讀檔時 learned 範圍內的每一階都要存在，所以譜系的階位必須從 9 開始連續（不然存得出來、讀不回來）
+  if (seen.size > 0) {
+    const min = Math.min(...seen);
+    for (let r = 9; r >= min; r--) {
+      if (!seen.has(r)) { errors.push(`${W}：譜系「${lin.id}」的階位必須從 9 開始連續，缺少 rank ${r}`); break; }
+    }
+    if (Math.max(...seen) > 9) errors.push(`${W}：譜系「${lin.id}」的階位不可以大於 9`);
+  }
 }
 
 // ---------- 晉升（M5） ----------
@@ -326,6 +361,20 @@ function checkPotion(potion, where, ctx) {
 /** 每個 potion 的材料都必須能從免費入口取得（喝下靈劑之前或之後的免費可達性分析；交換也算，見 explore）。 */
 function checkPotionMaterialsFree(ctx) {
   const { free } = ctx;
+  // M8：其他起點：起點之後還要晉升的階位（起點帶的譜系、或之後交織進來的譜系，階位比目前低的），材料要從起點拿得到
+  for (const a of arr(free.alts)) {
+    for (const [id, cur] of a.lineages) {
+      const lin = ctx.lineages.get(id);
+      for (const r of arr(lin?.ranks)) {
+        if (!isObj(r) || !Number.isInteger(r.rank) || r.rank >= cur || !isObj(r.potion)) continue;
+        for (const m of arr(r.potion.materials)) {
+          if (isObj(m) && isStr(m.item) && ctx.items.has(m.item) && !a.items.has(m.item)) {
+            ctx.errors.push(`${a.label}：從這裡開始的話，譜系「${id}」rank ${r.rank} 的 potion 材料「${m.item}」無法從免費入口取得`);
+          }
+        }
+      }
+    }
+  }
   for (const lin of ctx.lineages.values()) {
     for (const r of arr(lin.ranks)) {
       if (!isObj(r) || !Number.isInteger(r.rank) || !isObj(r.potion)) continue;
@@ -709,7 +758,21 @@ function checkStoryMeta(story, errors, ctx) {
   for (const k of ['title', 'subtitle']) {
     if (!isStr(story.end_screen[k])) errors.push(`${W}：end_screen.${k} 必須是非空字串`);
   }
-  if (story.end_screen.continue !== undefined) checkDestination(story.end_screen.continue, `${W}：end_screen.continue`, ctx);
+  if (story.end_screen.continue !== undefined) {
+    const { alt, ...cont } = isObj(story.end_screen.continue) ? story.end_screen.continue : { bad: story.end_screen.continue };
+    checkDestination(cont, `${W}：end_screen.continue`, ctx);
+    // M8：依條件分流的目的地（第一個 if 成立的取代預設；if 求值時沒有遊戲資料）
+    if (alt !== undefined) {
+      if (!Array.isArray(alt)) ctx.errors.push(`${W}：end_screen.continue.alt 必須是陣列`);
+      else alt.forEach((a, i) => {
+        const where = `${W}：end_screen.continue.alt[${i}]`;
+        if (!isObj(a) || !isObj(a.if) || extraKeys(a, ['if', 'map', 'spawn', 'dialogue']).length) { ctx.errors.push(`${where} 必須是 { if, map, spawn, dialogue? }，實際為 ${JSON.stringify(a)}`); return; }
+        const { if: cond, ...dest } = a;
+        checkDestination(dest, where, ctx);
+        checkCond(cond, where, ctx, { noData: true });
+      });
+    }
+  }
   // M5 整合：結局畫面的致謝（選填；字串陣列，每行非空）
   const cr = story.end_screen.credits;
   if (cr !== undefined && !(Array.isArray(cr) && cr.length > 0 && cr.every((x) => typeof x === 'string' && x.trim() !== ''))) {
@@ -797,7 +860,10 @@ function maybeTrue(cond, world) {
     case 'collapse_lte': return true;
     case 'collapse_gte': return typeof v === 'number' && (v <= 0 || world.collapse);
     case 'promoted_forced': return Number.isInteger(v) && [...world.lineages.values()].some((r) => r <= v); // 已晉升到 v（硬喝與否都可能）
-    case 'can_promote': return Number.isInteger(v) && [...world.lineages.keys()].some((id) => promotable(world, id, v));
+    case 'can_promote':
+      if (isObj(v)) return promotable(world, v.lineage, v.rank) || weavable(world, v.lineage, v.rank);
+      return Number.isInteger(v) && [...world.lineages.keys()].some((id) => promotable(world, id, v));
+    case 'ending': return true; // 結局由 resolve_ending 判定，任何一個都可能（起點的預設存檔也可能帶著）
     case 'any': return Array.isArray(v) && v.some((c) => maybeTrue(c, world));
     case 'all': return Array.isArray(v) && v.every((c) => maybeTrue(c, world));
     default: return false;
@@ -806,8 +872,9 @@ function maybeTrue(cond, world) {
 const maybe = (cond, world) => cond === undefined || maybeTrue(cond, world);
 
 // defs：譜系定義（ctx.lineages），can_promote／promote 查 potion 用；resonance／collapse：是否已收集到會增加共鳴／崩解的效果。
-const newWorld = (ctx) => ({ flags: new Set(), items: new Set(), party: new Set(), ammo: false, lineages: new Map(), tags: new Set(), defs: ctx.lineages, resonance: false, collapse: false });
-const cloneWorld = (w) => ({ flags: new Set(w.flags), items: new Set(w.items), party: new Set(w.party), ammo: w.ammo, lineages: new Map(w.lineages), tags: new Set(w.tags), defs: w.defs, resonance: w.resonance, collapse: w.collapse });
+// lineageFrom：每條譜系是從哪一階起算的（set_lineage＝9 以上全部；交織＝交織的階位），之後的同譜系晉升沿用，不會連帶拿到更低階的標籤。
+const newWorld = (ctx) => ({ flags: new Set(), items: new Set(), party: new Set(), ammo: false, lineages: new Map(), lineageFrom: new Map(), tags: new Set(), defs: ctx.lineages, resonance: false, collapse: false });
+const cloneWorld = (w) => ({ flags: new Set(w.flags), items: new Set(w.items), party: new Set(w.party), ammo: w.ammo, lineages: new Map(w.lineages), lineageFrom: new Map(w.lineageFrom), tags: new Set(w.tags), defs: w.defs, resonance: w.resonance, collapse: w.collapse });
 
 /** 免費世界裡，譜系 id 有沒有可能晉升到 rank：已達到 rank＋1（或更高階）、目標階位存在、potion 材料都已能免費取得。 */
 function promotable(world, id, rank) {
@@ -818,15 +885,37 @@ function promotable(world, id, rank) {
   return arr(isObj(target.potion) ? target.potion.materials : []).every((m) => isObj(m) && world.items.has(m.item));
 }
 
-/** 喝下 { id, rank }：記下譜系與階位，並加入已達到階位的 field 標籤。回傳是否有變化。 */
+/**
+ * 免費世界裡，能不能交織到 targetId 的 rank：已有其他譜系達到 rank＋1（或更高階）、它的 weave_at 含 rank、同一源流、
+ * 目標階位存在、目標 potion 的材料都已能免費取得。
+ */
+function weavable(world, targetId, rank) {
+  const to = world.defs.get(targetId);
+  const target = arr(to?.ranks).find((r) => isObj(r) && r.rank === rank);
+  if (!target || !isStr(to.source)) return false;
+  const from = [...world.lineages.entries()].some(([id, cur]) => {
+    const d = world.defs.get(id);
+    return id !== targetId && cur <= rank + 1 && d?.source === to.source && arr(d.weave_at).includes(rank);
+  });
+  return from && arr(isObj(target.potion) ? target.potion.materials : []).every((m) => isObj(m) && world.items.has(m.item));
+}
+
+/**
+ * 喝下 { id, rank }：記下譜系與階位，並加入已達到階位的 field 標籤。回傳是否有變化。
+ * g.from（選填）：交織時新譜系只從交織的階位開始（只加 rank ≤ from 的標籤，不會連帶拿到新譜系 9～7 的標籤）。
+ */
 function grantLineage(world, g, ctx) {
   const def = ctx.lineages.get(g.id);
   if (!def || !Number.isInteger(g.rank)) return false;
   let changed = false;
   const cur = world.lineages.get(g.id);
   if (cur === undefined || g.rank < cur) { world.lineages.set(g.id, g.rank); changed = true; }
+  // g.from：交織時是交織的階位；同譜系晉升沿用這條譜系起算的階位；set_lineage（沒有 from、也不是晉升）是 9 以上全部
+  const from = Number.isInteger(g.from) ? g.from : (g.promote ? (world.lineageFrom.get(g.id) ?? Infinity) : Infinity);
+  const prevFrom = world.lineageFrom.get(g.id);
+  if (prevFrom === undefined || from > prevFrom) { world.lineageFrom.set(g.id, from); changed = true; }
   for (const r of arr(def.ranks)) {
-    if (!isObj(r) || !Number.isInteger(r.rank) || r.rank < g.rank) continue;
+    if (!isObj(r) || !Number.isInteger(r.rank) || r.rank < g.rank || r.rank > from) continue;
     for (const t of arr(r.field)) if (isStr(t) && !world.tags.has(t)) { world.tags.add(t); changed = true; }
   }
   return changed;
@@ -843,7 +932,7 @@ function grantLineage(world, g, ctx) {
  * - 遭遇（battle 效果、物件／觸發點的 battle）假設打得贏：on_win.effects 與 on_win.dialogue 算入（在觸發它的地圖播放）。
  *   戰鬥中 phases 的 dialogue 不算（不保證會觸發）。
  * - 對話內沿 next／branches／choices 走；branch／choice 的 if 要可能成立才走；帶 use_echo 的節點或選項不往下走、不算它的效果。
- * - 收集 set_flag／give_item／join_party／give_ammo；set_lineage 記成 grant（第一階段不生效，第二階段立即生效）。
+ * - 收集 set_flag／give_item／join_party／set_party／give_ammo；set_lineage 記成 grant（第一階段不生效，第二階段立即生效）。
  * 物件 echo（第一階段）與 lock.on_tag（沒有對應的免費標籤時）不算入口；沒人引用的孤兒對話不算。
  */
 function explore(ctx, { world, startMaps, entries, lineageActive }) {
@@ -878,12 +967,17 @@ function explore(ctx, { world, startMaps, entries, lineageActive }) {
       if (has(e, 'give_item') && isStr(e.give_item) && !world.items.has(e.give_item)) { world.items.add(e.give_item); changed = true; }
       if (has(e, 'set_flag')) addFlag(e.set_flag);
       if (has(e, 'join_party') && isStr(e.join_party) && !world.party.has(e.join_party)) { world.party.add(e.join_party); changed = true; }
+      // M8：一次換整隊的隊友也可能在隊上（只加不刪，同離隊不移除的保守模型）
+      for (const id of has(e, 'set_party') ? arr(e.set_party) : []) if (isStr(id) && !world.party.has(id)) { world.party.add(id); changed = true; }
       if (has(e, 'give_ammo') && !world.ammo) { world.ammo = true; changed = true; }
       if (has(e, 'resonance') && !world.resonance) { world.resonance = true; changed = true; }
       if (has(e, 'collapse') && typeof e.collapse === 'number' && e.collapse > 0 && !world.collapse) { world.collapse = true; changed = true; }
       // M5 晉升：喝下靈劑之後的階段，材料都能免費取得時才算晉升（新階位的 field 標籤隨之免費）；硬喝會增加崩解
-      if (has(e, 'promote') && isObj(e.promote) && lineageActive && promotable(world, e.promote.lineage, e.promote.rank)) {
-        if (grantLineage(world, { id: e.promote.lineage, rank: e.promote.rank }, ctx)) changed = true;
+      const weave = isObj(e.promote) && e.promote.weave === true;
+      if (has(e, 'promote') && isObj(e.promote) && lineageActive
+        && (weave ? weavable(world, e.promote.lineage, e.promote.rank) : promotable(world, e.promote.lineage, e.promote.rank))) {
+        // 交織：新譜系只從交織的階位開始（from＝rank）；同譜系晉升：沿用這條譜系起算的階位（lineageFrom）
+        if (grantLineage(world, { id: e.promote.lineage, rank: e.promote.rank, from: weave ? e.promote.rank : undefined, promote: true }, ctx)) changed = true;
         const fc = arr(ctx.lineages.get(e.promote.lineage)?.ranks).find((r) => isObj(r) && r.rank === e.promote.rank)?.potion?.forced_collapse;
         if (typeof fc === 'number' && fc > 0 && !world.collapse) { world.collapse = true; changed = true; }
       }
@@ -904,9 +998,18 @@ function explore(ctx, { world, startMaps, entries, lineageActive }) {
       // 鐘塔之夢：入夢的目的地可達；醒來後播的對話也是入口（M5 的交換在夢境裡，必須算進來）
       if (has(e, 'enter_dream') && isObj(e.enter_dream)) addMap(e.enter_dream.map);
       if (has(e, 'wake') && isObj(e.wake) && isStr(e.wake.dialogue)) addEntry(e.wake.dialogue, mapCtx);
+      // 判定結局：每個 if 可能成立的結局對話都可能播（在同一張地圖），結局對話裡的 chapter_end 再接到 continue
+      if (has(e, 'resolve_ending') && e.resolve_ending === true) {
+        // 只有對話所在那一章的 endings（resolve_ending 判定的是這一章的結局）
+        const own = ctx.storyById.get(ctx.dialogueStory?.get(dlgId));
+        for (const en of arr(own?.endings)) if (isObj(en) && isStr(en.dialogue) && maybe(en.if, world)) addEntry(en.dialogue, mapCtx);
+      }
       if (has(e, 'chapter_end')) {
         const story = ctx.storyById.get(e.chapter_end);
-        if (isObj(story?.end_screen)) addDest(story.end_screen.continue);
+        if (isObj(story?.end_screen)) {
+          addDest(story.end_screen.continue);
+          for (const a of arr(story.end_screen.continue?.alt)) addDest(a); // 依條件分流的目的地都可能到
+        }
       }
       if (has(e, 'battle')) walkEncounter(e.battle, mapCtx);
     }
@@ -1001,6 +1104,8 @@ function explore(ctx, { world, startMaps, entries, lineageActive }) {
  */
 function analyzeFree(bundle, ctx) {
   ctx.storyById = new Map(arr(bundle.story).filter((s) => isObj(s) && isStr(s.id)).map((s) => [s.id, s]));
+  // 對話 id → 所在章節（resolve_ending 只判定這一章的結局）
+  ctx.dialogueStory = new Map([...ctx.storyById.values()].flatMap((s) => arr(s.dialogues).filter((d) => isObj(d) && isStr(d.id)).map((d) => [d.id, s.id])));
   const start = isObj(bundle.manifest) && isObj(bundle.manifest.start) ? bundle.manifest.start : {};
   const s1 = explore(ctx, { world: newWorld(ctx), startMaps: [start.map], entries: [{ dlg: start.dialogue, map: start.map }], lineageActive: false });
   let s2 = null;
@@ -1014,10 +1119,28 @@ function analyzeFree(bundle, ctx) {
       lineageActive: true,
     });
   }
-  return {
+  const out = {
     items1: s1.world.items, maps1: s1.maps,
     items2: s2 ? s2.world.items : new Set(), maps2: s2 ? s2.maps : new Set(), tags2: s2 ? s2.world.tags : new Set(),
   };
+  // M8：其他起點（manifest.alt_starts）各自再跑一次，結果另外記（不併進主線：主線要自己拿得到，起點也要自己拿得到）
+  out.alts = [];
+  for (const [i, a] of arr(bundle.manifest?.alt_starts).entries()) {
+    if (!isObj(a) || !isStr(a.map)) continue;
+    const st = isObj(a.state) ? a.state : {};
+    const world = newWorld(ctx);
+    for (const [f, v] of Object.entries(isObj(st.flags) ? st.flags : {})) if (v === true) world.flags.add(f);
+    for (const id of Object.keys(isObj(st.items) ? st.items : {})) world.items.add(id);
+    for (const id of arr(st.party)) if (isStr(id)) world.party.add(id);
+    if (Number.isInteger(st.ammo) && st.ammo > 0) world.ammo = true;
+    if (Number.isInteger(st.collapse) && st.collapse > 0) world.collapse = true;
+    if (isObj(st.resonance) && Object.values(st.resonance).some((n) => Number.isInteger(n) && n > 0)) world.resonance = true;
+    const lineageActive = isObj(st.lineage) && isStr(st.lineage.id);
+    if (lineageActive) grantLineage(world, { id: st.lineage.id, rank: st.lineage.rank }, ctx);
+    const r = explore(ctx, { world, startMaps: [a.map], entries: isStr(a.dialogue) ? [{ dlg: a.dialogue, map: a.map }] : [], lineageActive });
+    out.alts.push({ label: `manifest.json：alt_starts[${i}]（${a.id}）`, items: r.world.items, maps: r.maps, tags: r.world.tags, lineages: r.world.lineages, flags: r.world.flags });
+  }
+  return out;
 }
 
 /**
@@ -1045,6 +1168,15 @@ function conditionRefs(cond, key, out = []) {
 }
 
 /** 條件裡某個鍵的所有值（不限型別）。 */
+/** 同 conditionValues，但略過 not 底下的條件（「不能交織時才顯示」這類否定的條件不拿來比對）。 */
+function positiveConditionValues(cond, key, out = []) {
+  if (!isObj(cond)) return out;
+  if (has(cond, key)) out.push(cond[key]);
+  for (const c of arr(has(cond, 'all') ? cond.all : undefined)) positiveConditionValues(c, key, out);
+  for (const c of arr(has(cond, 'any') ? cond.any : undefined)) positiveConditionValues(c, key, out);
+  return out;
+}
+
 function conditionValues(cond, key, out = []) {
   if (!isObj(cond)) return out;
   if (has(cond, key)) out.push(cond[key]);
@@ -1056,7 +1188,7 @@ function conditionValues(cond, key, out = []) {
 
 /**
  * opts.noData：這個條件在畫面上求值時沒有遊戲資料（地圖的物件 if、出口 requires、觸發點 if、入夢 if），
- * 不可以用需要 data 的條件（can_promote）。
+ * 不可以用需要 data 的條件（DATA_CONDITIONS：can_promote、resonance_gte）。
  */
 function checkCond(cond, where, ctx, opts = {}) {
   const errs = checkCondition(cond, 'if');
@@ -1064,8 +1196,23 @@ function checkCond(cond, where, ctx, opts = {}) {
   if (errs.length === 0) {
     for (const id of conditionRefs(cond, 'item')) if (!ctx.items.has(id)) ctx.errors.push(`${where}：條件引用不存在的道具「${id}」`);
     for (const id of conditionRefs(cond, 'lineage')) if (!ctx.lineages.has(id)) ctx.errors.push(`${where}：條件引用不存在的譜系「${id}」`);
+    for (const id of conditionRefs(cond, 'ending')) if (!ctx.allEndings?.has(id)) ctx.errors.push(`${where}：條件 ending 引用不存在的結局「${id}」`);
     for (const id of conditionRefs(cond, 'in_party')) if (id !== HERO_ID && !ctx.characters.has(id)) ctx.errors.push(`${where}：條件 in_party 引用不存在的角色「${id}」`);
-    for (const n of conditionValues(cond, 'can_promote')) {
+    for (const v of conditionValues(cond, 'can_promote')) {
+      if (isObj(v)) {
+        // 物件寫法 { lineage, rank }：同譜系的下一階，或能交織到這條譜系
+        const def = ctx.lineages.get(v.lineage);
+        if (!def) { ctx.errors.push(`${where}：條件 can_promote 引用不存在的譜系「${v.lineage}」`); continue; }
+        const hasRank = (r) => arr(def.ranks).some((x) => isObj(x) && x.rank === r);
+        const same = hasRank(v.rank + 1) && canBeAt(v.lineage, v.rank + 1, ctx);
+        const weave = weaveSources(v.lineage, v.rank, ctx).length > 0;
+        if (!hasRank(v.rank) || (!same && !weave)) {
+          ctx.errors.push(`${where}：條件 can_promote { lineage: ${v.lineage}, rank: ${v.rank} } 永遠不會成立：`
+            + (!hasRank(v.rank) ? `譜系「${v.lineage}」沒有 rank ${v.rank}` : `主角不會是「${v.lineage}」的 rank ${v.rank + 1}（沒有 set_lineage、也沒有交織到那裡），也沒有能交織過來的譜系（要同一源流、weave_at 含 ${v.rank}、有 rank ${v.rank + 1}）`));
+        }
+        continue;
+      }
+      const n = v;
       const ok = [...ctx.lineages.values()].some((lin) => arr(lin.ranks).some((r) => isObj(r) && r.rank === n) && arr(lin.ranks).some((r) => isObj(r) && r.rank === n + 1));
       if (!ok) ctx.errors.push(`${where}：條件 can_promote ${n}：沒有任何譜系同時開放階位 ${n} 與 ${n + 1}，永遠不會成立`);
     }
@@ -1110,12 +1257,26 @@ function checkEffects(effects, where, ctx, opts = {}) {
       if (e[k] === HERO_ID) { if (k === 'leave_party') ctx.errors.push(`${where}：effects[${i}] leave_party 不可以讓主角離開隊伍`); }
       else if (!ctx.characters.has(e[k])) ctx.errors.push(`${where}：effects[${i}] ${k} 引用不存在的角色「${e[k]}」`);
     }
+    if (has(e, 'set_party') && Array.isArray(e.set_party)) {
+      for (const id of e.set_party) if (!ctx.characters.has(id)) ctx.errors.push(`${where}：effects[${i}] set_party 引用不存在的角色「${q(id)}」`);
+    }
+    if (has(e, 'promote_ally') && isObj(e.promote_ally)) {
+      const { id, rank } = e.promote_ally;
+      const lin = ctx.characters.get(id)?.lineage;
+      if (!ctx.characters.has(id)) ctx.errors.push(`${where}：effects[${i}] promote_ally 引用不存在的角色「${q(id)}」`);
+      else if (!isObj(lin) || !ctx.lineages.has(lin.id)) ctx.errors.push(`${where}：effects[${i}] promote_ally：角色「${id}」沒有譜系（characters.json 的 lineage）`);
+      else if (!arr(ctx.lineages.get(lin.id).ranks).some((r) => isObj(r) && r.rank === rank)) ctx.errors.push(`${where}：effects[${i}] promote_ally：角色「${id}」的譜系「${lin.id}」沒有開放階位 ${rank}`);
+      else if (Number.isInteger(lin.rank) && rank >= lin.rank) ctx.errors.push(`${where}：effects[${i}] promote_ally：角色「${id}」的階位 ${rank} 沒有強過預設（階 ${lin.rank}），永遠沒有效果`);
+    }
     if (has(e, 'goto')) checkDestination(e.goto, `${where}：effects[${i}] goto`, ctx);
     if (has(e, 'enter_dream')) checkDreamDest(e.enter_dream, `${where}：effects[${i}] enter_dream`, ctx);
     if (has(e, 'wake') && isObj(e.wake)) refDialogue(e.wake.dialogue, `${where}：effects[${i}]`, 'wake 的 dialogue', ctx);
     if (has(e, 'open_chat') && !ctx.guests.has(e.open_chat)) ctx.errors.push(`${where}：effects[${i}] open_chat 引用不存在的夢客「${e.open_chat}」`);
     // M5：晉升、交換、結局
     if (has(e, 'promote')) checkPromoteEffect(e.promote, `${where}：effects[${i}] promote`, ctx);
+    if (has(e, 'resonance') && ctx.resonanceEvents && !ctx.resonanceEvents.has(e.resonance)) {
+      ctx.errors.push(`${where}：effects[${i}] resonance「${e.resonance}」不在任何譜系的 resonance_events 裡（名稱寫錯了嗎？不在清單裡的事件永遠不會算進共鳴）`);
+    }
     if (has(e, 'open_trade')) {
       const gs = ctx.guests.get(e.open_trade);
       if (!gs) ctx.errors.push(`${where}：effects[${i}] open_trade 引用不存在的夢客「${e.open_trade}」`);
@@ -1132,12 +1293,61 @@ function checkEffects(effects, where, ctx, opts = {}) {
 }
 
 /** promote：譜系與目標階位存在、只能升一階（目標＋1 的階位存在）、目標階位有 potion。 */
+/** 掃整份資料的效果：{ set: Set（set_lineage 的譜系）, weave: Map（譜系 → 交織進來的最高階位） }。 */
+function scanLineageEntries(bundle) {
+  const set = new Set();
+  const weave = new Map();
+  const walk = (v) => {
+    if (Array.isArray(v)) { v.forEach(walk); return; }
+    if (!isObj(v)) return;
+    if (isObj(v.set_lineage) && isStr(v.set_lineage.id)) set.add(v.set_lineage.id);
+    if (isObj(v.promote) && v.promote.weave === true && isStr(v.promote.lineage) && Number.isInteger(v.promote.rank)) {
+      weave.set(v.promote.lineage, Math.max(weave.get(v.promote.lineage) ?? -Infinity, v.promote.rank));
+    }
+    for (const x of Object.values(v)) walk(x);
+  };
+  walk([bundle.story, bundle.items, bundle.encounters, bundle.maps]);
+  return { set, weave };
+}
+
+/** 譜系 id 在階位 rank 有沒有可能已經是目前譜系（set_lineage 取得，或交織進來的階位 ≥ rank）。 */
+function canBeAt(id, rank, ctx) {
+  return ctx.lineageEntry.set.has(id) || (ctx.lineageEntry.weave.get(id) ?? -Infinity) >= rank;
+}
+
+/** 同一源流可以交織的階位最多 3 個（learned 最多 4 段，見 lineage.js 的 MAX_LEARNED）。 */
+function checkWeaveCounts(lineages, errors) {
+  const bySource = new Map();
+  for (const l of lineages.values()) {
+    if (!isStr(l.source) || !Array.isArray(l.weave_at)) continue;
+    const set = bySource.get(l.source) ?? new Set();
+    for (const r of l.weave_at) if (Number.isInteger(r)) set.add(r);
+    bySource.set(l.source, set);
+  }
+  for (const [src, set] of bySource) {
+    if (set.size > 3) errors.push(`lineages：源流「${src}」可以交織的階位超過 3 個（${[...set].sort((a, b) => b - a).join('、')}；存檔的 learned 最多 4 段）`);
+  }
+}
+
+/** 有沒有其他譜系能在階位 rank 交織到 targetId：同一源流（非空）、weave_at 含 rank、有 rank＋1。 */
+function weaveSources(targetId, rank, ctx) {
+  const to = ctx.lineages.get(targetId);
+  return [...ctx.lineages.values()].filter((l) => l.id !== targetId && isStr(l.source) && l.source === to?.source
+    && arr(l.weave_at).includes(rank) && arr(l.ranks).some((r) => isObj(r) && r.rank === rank + 1));
+}
+
 function checkPromoteEffect(v, where, ctx) {
   const def = ctx.lineages.get(v.lineage);
   if (!def) { ctx.errors.push(`${where} 引用不存在的譜系「${v.lineage}」`); return; }
   const target = arr(def.ranks).find((r) => isObj(r) && r.rank === v.rank);
   if (!target) { ctx.errors.push(`${where}：譜系「${v.lineage}」沒有開放階位 ${v.rank}`); return; }
-  if (!arr(def.ranks).some((r) => isObj(r) && r.rank === v.rank + 1)) {
+  if (v.weave === true) {
+    if (weaveSources(v.lineage, v.rank, ctx).length === 0) {
+      ctx.errors.push(`${where} 是交織，但沒有任何譜系能在 rank ${v.rank} 交織到「${v.lineage}」（要同一源流、weave_at 含 ${v.rank}、而且有 rank ${v.rank + 1}）`);
+    }
+  } else if (arr(def.ranks).some((r) => isObj(r) && r.rank === v.rank + 1) && !canBeAt(v.lineage, v.rank + 1, ctx)) {
+    ctx.errors.push(`${where}：譜系「${v.lineage}」沒有用 set_lineage 取得、也沒有交織到 rank ${v.rank + 1} 以上，主角不會是這條譜系的 rank ${v.rank + 1}，這個晉升永遠不會成功${weaveSources(v.lineage, v.rank, ctx).length ? '（要交織請加 weave: true）' : ''}`);
+  } else if (!arr(def.ranks).some((r) => isObj(r) && r.rank === v.rank + 1)) {
     ctx.errors.push(`${where} 只能晉升一階：譜系「${v.lineage}」沒有 rank ${v.rank + 1}（目標 rank ${v.rank} 的上一階）`);
   }
   if (!isObj(target.potion)) ctx.errors.push(`${where} 的目標 譜系「${v.lineage}」rank ${v.rank} 沒有 potion（晉升要寫明靈劑材料與共鳴門檻）`);
@@ -1152,6 +1362,89 @@ function refDialogue(id, where, field, ctx, required = false) {
 }
 
 // ---------- manifest ----------
+
+/** M8：其他起點（標題畫面的「從第二部開始」之類）：{ id, label, chapter, map, spawn, dialogue?, state:{…} }。 */
+function checkAltStarts(manifest, ctx) {
+  const { errors } = ctx;
+  if (!Array.isArray(manifest.alt_starts)) { errors.push('manifest.json：alt_starts 必須是陣列'); return; }
+  if (manifest.alt_starts.length > 3) errors.push(`manifest.json：alt_starts 最多 3 個（標題畫面的子選單放不下更多），實際 ${manifest.alt_starts.length} 個`);
+  const ids = new Set();
+  manifest.alt_starts.forEach((a, i) => {
+    const W = `manifest.json：alt_starts[${i}]`;
+    if (!isObj(a)) { errors.push(`${W} 必須是物件`); return; }
+    const extra = extraKeys(a, ['id', 'label', 'chapter', 'map', 'spawn', 'dialogue', 'state']);
+    if (extra.length) errors.push(`${W} 有不認得的欄位：${extra.join('、')}`);
+    if (!isStr(a.id) || !GUEST_ID_RE.test(a.id)) errors.push(`${W}.id 必須是 [a-z0-9_]{1,32}`);
+    else if (ids.has(a.id)) errors.push(`${W}.id「${a.id}」重複`);
+    else ids.add(a.id);
+    if (!isStr(a.label)) errors.push(`${W}.label 必須是非空字串（標題畫面的選項文字）`);
+    if (!arr(manifest.chapters).includes(a.chapter)) errors.push(`${W}.chapter「${q(a.chapter)}」不在 chapters 裡（起點的章節要已開放）`);
+    const map = ctx.maps.get(a.map);
+    if (!map) errors.push(`${W}.map 引用不存在的地圖「${q(a.map)}」`);
+    else if (map.dream === true) errors.push(`${W}.map「${map.id}」是夢境地圖（起點必須是現實地圖，存檔才有醒來的位置）`);
+    else if (!arr(map.spawns).some((s) => isObj(s) && s.id === a.spawn)) errors.push(`${W}.spawn「${q(a.spawn)}」不在地圖「${map.id}」裡`);
+    refDialogue(a.dialogue, W, 'dialogue', ctx);
+    const st = a.state === undefined ? {} : a.state;
+    if (!isObj(st)) { errors.push(`${W}.state 必須是物件`); return; }
+    const extraSt = extraKeys(st, ['lineage', 'ending', 'flags', 'items', 'ammo', 'party', 'chapter_done', 'promotions', 'collapse', 'resonance', 'allies']);
+    if (extraSt.length) errors.push(`${W}.state 有不認得的欄位：${extraSt.join('、')}`);
+    if (st.lineage !== undefined) {
+      const l = st.lineage;
+      const def = isObj(l) ? ctx.lineages.get(l.id) : undefined;
+      if (!isObj(l) || extraKeys(l, ['id', 'rank']).length || !Number.isInteger(l.rank) || l.rank < 1 || l.rank > 9) {
+        errors.push(`${W}.state.lineage 必須是 { id, rank }（rank 是 1～9 的整數），實際為 ${JSON.stringify(l)}`);
+      } else if (!def) errors.push(`${W}.state.lineage 引用不存在的譜系「${q(l.id)}」`);
+      else for (let r = 9; r >= l.rank; r--) {
+        if (!arr(def.ranks).some((x) => isObj(x) && x.rank === r)) { errors.push(`${W}.state.lineage：譜系「${def.id}」沒有開放階位 ${r}`); break; }
+      }
+    }
+    if (st.ending !== undefined && !ctx.allEndings.has(st.ending)) errors.push(`${W}.state.ending 引用不存在的結局「${q(st.ending)}」`);
+    if (st.flags !== undefined && (!isObj(st.flags) || !Object.values(st.flags).every((v) => typeof v === 'boolean' || Number.isInteger(v)))) errors.push(`${W}.state.flags 的值只能是布林或整數`);
+    if (st.items !== undefined) {
+      if (!isObj(st.items)) errors.push(`${W}.state.items 必須是物件`);
+      else for (const [id, n] of Object.entries(st.items)) {
+        if (!ctx.items.has(id)) errors.push(`${W}.state.items 引用不存在的道具「${id}」`);
+        if (!Number.isInteger(n) || n <= 0) errors.push(`${W}.state.items「${id}」的數量必須是正整數`);
+      }
+    }
+    if (st.ammo !== undefined && (!Number.isInteger(st.ammo) || st.ammo < 0 || st.ammo > 12)) errors.push(`${W}.state.ammo 必須是 0～12 的整數`);
+    if (st.party !== undefined) {
+      if (!Array.isArray(st.party) || st.party.length + 1 > MAX_PARTY) errors.push(`${W}.state.party 必須是隊友 id 的陣列（加上主角最多 ${MAX_PARTY} 人）`);
+      else {
+        for (const id of st.party) if (id === HERO_ID || !ctx.characters.has(id)) errors.push(`${W}.state.party 引用不存在的角色「${q(id)}」`);
+        if (new Set(st.party).size !== st.party.length) errors.push(`${W}.state.party 有重複的隊友`);
+      }
+    }
+    // 已完成章節只能是起點之前的章節（起點那一章在裡面的話，章節結束時不會進結束畫面）
+    const before = arr(manifest.chapters).slice(0, Math.max(0, arr(manifest.chapters).indexOf(a.chapter)));
+    if (st.chapter_done !== undefined && (!Array.isArray(st.chapter_done) || !st.chapter_done.every((c) => before.includes(c)))) {
+      errors.push(`${W}.state.chapter_done 只能列起點那一章（${q(a.chapter)}）之前的已開放章節`);
+    }
+    // 晉升紀錄：存檔格式（四個欄位），而且每一筆的階位都要已經達到（rank ≥ 目前階位、< 9）
+    const curRank = isObj(st.lineage) && Number.isInteger(st.lineage.rank) ? st.lineage.rank : 10;
+    if (st.promotions !== undefined && (!Array.isArray(st.promotions) || st.promotions.length > 16 || !st.promotions.every((p) => isObj(p) && Object.keys(p).length === 4
+      && ctx.lineages.has(p.lineage) && Number.isInteger(p.rank) && p.rank >= curRank && p.rank < 9 && typeof p.forced === 'boolean' && (p.chapter === null || isStr(p.chapter))))) {
+      errors.push(`${W}.state.promotions 必須是 [{ lineage, rank, forced, chapter }]，而且每一筆的階位都已經達到（rank 介於目前階位與 8 之間）`);
+    }
+    if (st.collapse !== undefined && (!Number.isInteger(st.collapse) || st.collapse < 0 || st.collapse > 100)) errors.push(`${W}.state.collapse 必須是 0～100 的整數`);
+    if (st.resonance !== undefined && (!isObj(st.resonance) || !Object.values(st.resonance).every((n) => Number.isInteger(n) && n >= 0))) errors.push(`${W}.state.resonance 必須是 { 事件: 非負整數 }`);
+    // 最後直接建一次存檔、跑讀檔驗證與存讀來回：任何讀不回來的設定都在這裡擋下
+    if (isStr(a.id) && isObj(map) && map.dream !== true) {
+      try {
+        const s = newGameAt(a.id, { name: 'check', data: ctx.bundle });
+        const r = sanitizeLoadedState(s, ctx.bundle);
+        if (!r.ok) errors.push(`${W}：建出來的存檔讀檔驗證失敗（${r.reason}）`);
+        else {
+          // 讀檔時會被修正的設定（例如 allies 寫了不存在的隊友、沒開放或比預設弱的階位）也算錯：記憶體中與讀回來的不一樣
+          for (const w of r.warnings) errors.push(`${W}：建出來的存檔讀檔時會被修正（${w.code}：${w.message}）`);
+          deserialize(serialize(r.state));
+        }
+      } catch (e) {
+        errors.push(`${W}：建出來的存檔不合法（${e?.message ?? e}）`);
+      }
+    }
+  });
+}
 
 function checkManifest(manifest, ctx, storyIds, lineages) {
   const W = 'manifest.json';
@@ -1175,6 +1468,7 @@ function checkManifest(manifest, ctx, storyIds, lineages) {
       if (!Number.isInteger(v) || v < 0 || v > 99) errors.push(`${W}：start.echo_charges 必須是 0～99 的整數，實際為 ${JSON.stringify(v)}`);
     }
   }
+  if (manifest.alt_starts !== undefined) checkAltStarts(manifest, ctx);
   if (!Array.isArray(manifest.chapters)) {
     errors.push(`${W}：chapters 必須是陣列`);
   } else {
@@ -1348,6 +1642,15 @@ function checkLock(lock, where, ctx, mapId) {
     else if (!ctx.items.has(m[1])) errors.push(`${where}：lock.fallback 引用不存在的道具「${m[1]}」`);
     else if (!freelySolvable(lock, m[1], mapId, ctx.free)) {
       errors.push(`${where}：lock.fallback 道具「${m[1]}」無法從免費入口取得（不花殘響、沒有譜系時，必須能從 start／可達地圖的 on_enter／觸發點／look／locked、或已能用道具開的鎖的 on_item 對話裡拿到；條件不可能成立的選項／branch／物件／觸發點／出口、物件 echo、lock.on_tag、要花殘響的選項、孤兒對話、以及只靠這道鎖自己 on_item 的循環都不算）`);
+    } else {
+      // M8：從其他起點到得了這張地圖時，起點的玩家也要解得開（起點的預設存檔沒有主線前面拿到的東西）
+      for (const a of arr(ctx.free.alts)) {
+        if (!a.maps.has(mapId)) continue;
+        if (isStr(lock.flag) && a.flags.has(lock.flag)) continue; // 起點的預設存檔裡這道鎖已經開了
+        if (!arr(lock.solvable_by).some((t) => a.tags.has(t)) && !a.items.has(m[1])) {
+          errors.push(`${where}：從 ${a.label} 開始的話解不開：lock.fallback 道具「${m[1]}」拿不到，也沒有能解開的探索標籤`);
+        }
+      }
     }
   }
   if (lock.on_tag !== undefined) {
@@ -1434,6 +1737,13 @@ function checkDialogue(dlg, file, ctx, story = null) {
           else out.push(target(cw, 'next', c.next));
           if (c.if !== undefined) checkCond(c.if, cw, ctx);
           checkEffects(c.effects, cw, ctx, { story });
+          // M8 交織：同一個選項的 can_promote { lineage, rank } 和 promote 要指同一條譜系、同一階
+          const promotes = arr(c.effects).filter((e) => isObj(e) && isObj(e.promote)).map((e) => e.promote);
+          for (const cp of positiveConditionValues(c.if, 'can_promote').filter(isObj)) {
+            for (const p of promotes) {
+              if (p.rank === cp.rank && p.lineage !== cp.lineage) errors.push(`${cw}：條件 can_promote { lineage: ${cp.lineage}, rank: ${cp.rank} } 和效果 promote { lineage: ${p.lineage}, rank: ${p.rank} } 的譜系不一致`);
+            }
+          }
           if (usesEcho(c.effects) && !guaranteesEcho(c.if)) {
             errors.push(`${cw}：有 use_echo 的選項必須用 if 保證 echo_gte ≥ 1（例如 { "echo_gte": 1 }），否則殘響 0 時選了會出錯`);
           }

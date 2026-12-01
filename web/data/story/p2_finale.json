@@ -1,0 +1,504 @@
+{
+  "id": "p2_finale",
+  "title": "終章　盡頭之後",
+  "end_screen": {
+    "title": "第二部　鐵軌盡頭　完",
+    "subtitle": "第三部　製作中",
+    "credits": [
+      "致謝",
+      "劇本、程式、美術：Claude 與 teds-lin",
+      "謝謝你陪{name}走到鐵軌的盡頭。",
+      "也謝謝每一位回報問題、陪我們測試的玩家。"
+    ]
+  },
+  "endings": [
+    {
+      "id": "silenced",
+      "title": "汽笛之後",
+      "if": {
+        "any": [
+          {
+            "flag": "p2_let_silence"
+          },
+          {
+            "all": [
+              {
+                "promoted_forced": 6
+              },
+              {
+                "promoted_forced": 5
+              }
+            ]
+          }
+        ]
+      },
+      "dialogue": "dlg_p2end_silenced"
+    },
+    {
+      "id": "beyond_the_line",
+      "title": "越過盡頭",
+      "if": {
+        "flag": "p2c5_covered_three"
+      },
+      "dialogue": "dlg_p2end_beyond"
+    },
+    {
+      "id": "on_the_rails",
+      "title": "照著軌道",
+      "dialogue": "dlg_p2end_rails"
+    }
+  ],
+  "dialogues": [
+    {
+      "id": "dlg_p2f_opening",
+      "start": "o1",
+      "nodes": [
+        {
+          "id": "o1",
+          "speaker": null,
+          "text": "清晨。",
+          "next": "o2"
+        },
+        {
+          "id": "o2",
+          "speaker": null,
+          "text": "城裡第一次這麼安靜。可是這一次的安靜，是好的。",
+          "next": "o3"
+        },
+        {
+          "id": "o3",
+          "speaker": null,
+          "text": "遠處，早班電車的鈴聲響了一下。有人在街角大聲地打招呼，有人在吵著今天的麵包太貴。",
+          "next": "o4"
+        },
+        {
+          "id": "o4",
+          "speaker": null,
+          "text": "你推開辦公室的門。",
+          "effects": [
+            {
+              "resolve_ending": true
+            }
+          ],
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p2end_beyond",
+      "start": "b1",
+      "nodes": [
+        {
+          "id": "b1",
+          "speaker": null,
+          "text": "辦公室的桌上放著歐德莉的報告：第七小隊「協助在逃人員」，列入觀察。",
+          "branches": [
+            {
+              "if": {
+                "flag": "p2c6_saved_matilda"
+              },
+              "next": "b1m"
+            }
+          ],
+          "next": "b2"
+        },
+        {
+          "id": "b1m",
+          "speaker": null,
+          "text": "報告的最後多了一行：「證人瑪蒂達・霍爾開口作證，夜班案的證詞一致。」語氣，好像軟了一點。",
+          "next": "b1m2"
+        },
+        {
+          "id": "b1m2",
+          "speaker": null,
+          "text": "伊芙琳說，那一晚瑪蒂達坐在她店裡的窗邊，對著外面，一下一下地數鐘聲。數到十三的時候，她哭了。",
+          "next": "b2"
+        },
+        {
+          "id": "b2",
+          "speaker": null,
+          "text": "門縫底下塞進來一封信。沒有郵戳，信封上寫著：「給老搭檔」。",
+          "branches": [
+            {
+              "if": {
+                "flag": "p1_end_lamp_kept"
+              },
+              "next": "b2l"
+            }
+          ],
+          "next": "b3"
+        },
+        {
+          "id": "b2l",
+          "speaker": null,
+          "text": "馬洛看了很久，把信放進門口那個「待寄」的鐵盒。那個鐵盒裝過寄不出去的信，這是它第一次收到回信。",
+          "next": "b4"
+        },
+        {
+          "id": "b3",
+          "speaker": null,
+          "text": "馬洛看了很久，把信收進大衣內袋。",
+          "next": "b4"
+        },
+        {
+          "id": "b4",
+          "speaker": null,
+          "text": "娜拉帶著卡斯帕來了。卡斯帕講了一整個早上的夢，講到娜拉受不了，用扳手敲他的頭。",
+          "branches": [
+            {
+              "if": {
+                "flag": "p2_route_b"
+              },
+              "next": "b4b"
+            }
+          ],
+          "next": "b5"
+        },
+        {
+          "id": "b4b",
+          "speaker": null,
+          "text": "巴特也來了，身後跟著羅比。羅比一進門，就咧開嘴笑了。",
+          "next": "b5"
+        },
+        {
+          "id": "b5",
+          "speaker": null,
+          "text": "醫院傳來消息：老派克醒了。他說他做了一個好長的夢，「夢裡有一座鐘塔，大家用鐘點互相稱呼」。",
+          "next": "b6"
+        },
+        {
+          "id": "b6",
+          "speaker": null,
+          "text": "晚上。你在沙發上閉上眼睛。",
+          "next": "b7"
+        },
+        {
+          "id": "b7",
+          "speaker": "三點",
+          "text": "白天的名字，你知道了。在這裡，我還是三點。",
+          "branches": [
+            {
+              "if": {
+                "item": "pocket_watch"
+              },
+              "next": "b8"
+            }
+          ],
+          "next": "b9"
+        },
+        {
+          "id": "b8",
+          "speaker": null,
+          "text": "口袋裡的懷錶，秒針走過了三點，沒有再停。",
+          "next": "b9"
+        },
+        {
+          "id": "b9",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "any": [
+                  {
+                    "promoted_forced": 6
+                  },
+                  {
+                    "promoted_forced": 5
+                  }
+                ]
+              },
+              "next": "bf"
+            }
+          ],
+          "next": "b10"
+        },
+        {
+          "id": "bf",
+          "speaker": null,
+          "text": "偶爾，你會分不清遠處的聲音是鐘，還是汽笛。",
+          "next": "b10"
+        },
+        {
+          "id": "b10",
+          "speaker": null,
+          "text": "你沒有照著鋪好的軌道走。代價是，從此被人盯著。",
+          "next": "b11"
+        },
+        {
+          "id": "b11",
+          "speaker": null,
+          "text": "可是鐘塔裡，坐過的椅子，一張也沒有空下來。",
+          "effects": [
+            {
+              "chapter_end": "p2_finale"
+            }
+          ],
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p2end_rails",
+      "start": "r1",
+      "nodes": [
+        {
+          "id": "r1",
+          "speaker": null,
+          "text": "歐德莉的報告說，第七小隊「依規定協助」，表現優良。",
+          "next": "r2"
+        },
+        {
+          "id": "r2",
+          "speaker": null,
+          "text": "西奧在燈律院的看管室裡。馬洛每天下班都去，隔著鐵窗坐一個小時，什麼都不說。",
+          "branches": [
+            {
+              "if": {
+                "flag": "p2c6_saved_matilda"
+              },
+              "next": "r3m"
+            }
+          ],
+          "next": "r3n"
+        },
+        {
+          "id": "r3m",
+          "speaker": null,
+          "text": "瑪蒂達開口作證了。歐德莉第一次說：「九年前的案子，依規定可以申請重審。」——只說可以申請，沒有說結果。",
+          "next": "r3m2"
+        },
+        {
+          "id": "r3m2",
+          "speaker": null,
+          "text": "伊芙琳說，那一晚瑪蒂達坐在她店裡的窗邊，對著外面，一下一下地數鐘聲。數到十三的時候，她哭了。",
+          "next": "r4"
+        },
+        {
+          "id": "r3n",
+          "speaker": null,
+          "text": "瑪蒂達在燈律院一句話都沒說。她的手指，還在空中打著拍子。",
+          "next": "r4"
+        },
+        {
+          "id": "r4",
+          "speaker": null,
+          "text": "醫院傳來消息：老派克醒了。他說他做了一個好長的夢，「夢裡有一座鐘塔，大家用鐘點互相稱呼」。",
+          "branches": [
+            {
+              "if": {
+                "flag": "p2_route_b"
+              },
+              "next": "r4b"
+            }
+          ],
+          "next": "r5"
+        },
+        {
+          "id": "r4b",
+          "speaker": null,
+          "text": "巴特帶著羅比來道謝。羅比還不太會笑，可是他說，昨晚夢到了一列火車。",
+          "next": "r5"
+        },
+        {
+          "id": "r5",
+          "speaker": null,
+          "text": "晚上。你在沙發上閉上眼睛。",
+          "next": "r6"
+        },
+        {
+          "id": "r6",
+          "speaker": null,
+          "text": "三點的椅子空著。九點把一杯茶，輕輕放在那張椅子前面。",
+          "next": "r7"
+        },
+        {
+          "id": "r7",
+          "speaker": "九點",
+          "text": "……替他留的。",
+          "branches": [
+            {
+              "if": {
+                "item": "pocket_watch"
+              },
+              "next": "r8"
+            }
+          ],
+          "next": "r9"
+        },
+        {
+          "id": "r8",
+          "speaker": null,
+          "text": "口袋裡的懷錶，停在三點。",
+          "next": "r9"
+        },
+        {
+          "id": "r9",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "any": [
+                  {
+                    "promoted_forced": 6
+                  },
+                  {
+                    "promoted_forced": 5
+                  }
+                ]
+              },
+              "next": "rf"
+            }
+          ],
+          "next": "r10"
+        },
+        {
+          "id": "rf",
+          "speaker": null,
+          "text": "偶爾，你會分不清遠處的聲音是鐘，還是汽笛。",
+          "next": "r10"
+        },
+        {
+          "id": "r10",
+          "speaker": null,
+          "text": "你照實陳述了，城市也守住了。",
+          "next": "r11"
+        },
+        {
+          "id": "r11",
+          "speaker": null,
+          "text": "可是你知道，有些人，不是靠規定就能接回來的。",
+          "effects": [
+            {
+              "chapter_end": "p2_finale"
+            }
+          ],
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p2end_silenced",
+      "start": "s1",
+      "nodes": [
+        {
+          "id": "s1",
+          "speaker": null,
+          "text": "汽笛停了。第十三響也響了。",
+          "next": "s2"
+        },
+        {
+          "id": "s2",
+          "speaker": null,
+          "text": "——可是你聽不見。",
+          "next": "s3"
+        },
+        {
+          "id": "s3",
+          "speaker": null,
+          "text": "清晨的辦公室。艾妲端著茶走過來。",
+          "next": "s4"
+        },
+        {
+          "id": "s4",
+          "speaker": "艾妲",
+          "text": "昨晚，你數到幾？",
+          "next": "s5"
+        },
+        {
+          "id": "s5",
+          "speaker": null,
+          "text": "你想了很久。說不出來。",
+          "next": "s6"
+        },
+        {
+          "id": "s6",
+          "speaker": null,
+          "text": "城裡的人都說，昨晚的鐘聲很清楚。只有你覺得很安靜。安靜得，很舒服。",
+          "branches": [
+            {
+              "if": {
+                "flag": "p2_route_b"
+              },
+              "next": "s6b"
+            }
+          ],
+          "next": "s6c"
+        },
+        {
+          "id": "s6b",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "any": [
+                  {
+                    "flag": "p2c1_b_drank_tea"
+                  },
+                  {
+                    "flag": "p2_let_silence"
+                  }
+                ]
+              },
+              "next": "s6t"
+            }
+          ],
+          "next": "s6c"
+        },
+        {
+          "id": "s6t",
+          "speaker": "{name}",
+          "text": "（……原來，這就是那杯茶的味道。）",
+          "next": "s6c"
+        },
+        {
+          "id": "s6c",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "flag": "p2c6_saved_matilda"
+              },
+              "next": "s6m"
+            }
+          ],
+          "next": "s7"
+        },
+        {
+          "id": "s6m",
+          "speaker": null,
+          "text": "伊芙琳說，那一晚瑪蒂達坐在她店裡的窗邊，數到了十三。……你卻怎麼也想不起來，那一響是什麼聲音。",
+          "next": "s7"
+        },
+        {
+          "id": "s7",
+          "speaker": null,
+          "text": "晚上。鐘塔裡，十二點的椅子上坐著人。可是他不再回應鐘聲。",
+          "next": "s8"
+        },
+        {
+          "id": "s8",
+          "speaker": "六點",
+          "text": "他聽不見了。",
+          "next": "s9"
+        },
+        {
+          "id": "s9",
+          "speaker": null,
+          "text": "九點沒有開玩笑。",
+          "next": "s10"
+        },
+        {
+          "id": "s10",
+          "speaker": null,
+          "text": "不是失去聲音，是失去了「聽」。而你一直以為，那是休息。",
+          "effects": [
+            {
+              "chapter_end": "p2_finale"
+            }
+          ],
+          "next": "END"
+        }
+      ]
+    }
+  ]
+}

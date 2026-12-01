@@ -1,0 +1,98 @@
+{
+  "id": "night_carriage",
+  "name": "夜車・車廂",
+  "amb": "amb_machine",
+  "tiles": [
+    "#w#w#w#w#w#w#w#w#w#w#w##",
+    "#ss..s.ss.ss..s.ss.ss..#",
+    "#......................#",
+    "#......................#",
+    "#......................#",
+    "#......................#",
+    "#ss.ss..s..s.ss.ss.....#",
+    "########################"
+  ],
+  "legend": {
+    "#": "wall",
+    "w": "window",
+    ".": "floor",
+    "s": "carriage_seat"
+  },
+  "spawns": [
+    {
+      "id": "entry",
+      "x": 1,
+      "y": 3,
+      "dir": "right"
+    }
+  ],
+  "exits": [],
+  "triggers": [],
+  "objects": [
+    {
+      "id": "obj_p2p_sleeper_1",
+      "x": 4,
+      "y": 1,
+      "sprite": "sleeper",
+      "solid": true,
+      "look": "dlg_p2p_sleeper"
+    },
+    {
+      "id": "obj_p2p_sleeper_2",
+      "x": 10,
+      "y": 6,
+      "sprite": "sleeper",
+      "solid": true,
+      "look": "dlg_p2p_sleeper2"
+    },
+    {
+      "id": "obj_p2p_sleeper_3",
+      "x": 13,
+      "y": 1,
+      "sprite": "sleeper",
+      "solid": true,
+      "look": "dlg_p2p_sleeper"
+    },
+    {
+      "id": "obj_p2p_sleeper_4",
+      "x": 7,
+      "y": 6,
+      "sprite": "sleeper",
+      "solid": true,
+      "look": "dlg_p2p_sleeper2"
+    },
+    {
+      "id": "obj_p2p_mira",
+      "x": 19,
+      "y": 6,
+      "sprite": "mira",
+      "solid": true,
+      "look": "dlg_p2p_mira"
+    },
+    {
+      "id": "obj_p2p_cup",
+      "x": 20,
+      "y": 6,
+      "sprite": "tea_cup",
+      "solid": true,
+      "look": "dlg_p2p_cup"
+    },
+    {
+      "id": "obj_p2p_urn",
+      "x": 21,
+      "y": 1,
+      "sprite": "tea_urn",
+      "solid": true,
+      "look": "dlg_p2p_urn_look",
+      "echo": "dlg_p2p_urn_echo"
+    },
+    {
+      "id": "obj_p2p_tail",
+      "x": 22,
+      "y": 3,
+      "sprite": "carriage_door",
+      "solid": true,
+      "look": "dlg_p2p_tail"
+    }
+  ]
+}

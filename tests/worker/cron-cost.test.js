@@ -47,6 +47,46 @@ describe('Cron：清理 180 天未登入的玩家與過期的限流紀錄', () =
     await expectStatus(await w.fetch('/api/saves', { headers: auth(fresh.token) }), 200);
   });
 
+  /** 三位玩家各通關 chapter2、chapter3（秒數不同），讓前兩位過期後清理；回傳清理前後的統計。 */
+  async function purgeTwoOfThree() {
+    const now = Math.floor(Date.now() / 1000);
+    const ps = [await newPlayer(w), await newPlayer(w), await newPlayer(w)];
+    const secs = [30, 50, 70];
+    for (let i = 0; i < ps.length; i++) {
+      for (const [chapter, k] of [['chapter2', 1], ['chapter3', 2]]) {
+        const c = await w.fetch('/api/clear', { method: 'POST', headers: auth(ps[i].token, { 'content-type': 'application/json' }), body: JSON.stringify({ chapter, play_seconds: secs[i] * k, collapse: 0 }) });
+        expect(c.status).toBe(200);
+      }
+    }
+    const read = async () => Object.fromEntries((await w.db.prepare("SELECT chapter, players, total_seconds FROM chapter_stats WHERE chapter IN ('chapter2', 'chapter3')").all()).results.map((r) => [r.chapter, r]));
+    const before = await read();
+    for (const p of ps.slice(0, 2)) await w.db.prepare('UPDATE players SET last_seen = ? WHERE player_id = ?').bind(now - 180 * DAY - 10, p.player_id).run();
+    await w.scheduled(now * 1000);
+    return { before, after: await read() };
+  }
+  const expectDeducted = ({ before, after }) => {
+    expect(after.chapter2.players).toBe(before.chapter2.players - 2);
+    expect(after.chapter2.total_seconds).toBe(before.chapter2.total_seconds - 30 - 50);
+    expect(after.chapter3.players).toBe(before.chapter3.players - 2);
+    expect(after.chapter3.total_seconds).toBe(before.chapter3.total_seconds - 60 - 100);
+  };
+
+  it('一次刪多位、每人多章的玩家時，各章的統計（人數、總秒數）都只扣一次', async () => {
+    expectDeducted(await purgeTwoOfThree());
+  });
+
+  it('舊的逐筆 trigger 還在時（新 Worker 先部署、migration 0006 還沒套）也只扣一次：交給 trigger 扣', async () => {
+    await w.db.prepare(`CREATE TRIGGER clears_stats_delete AFTER DELETE ON clears
+      BEGIN
+        UPDATE chapter_stats SET players = players - 1, total_seconds = total_seconds - OLD.play_seconds WHERE chapter = OLD.chapter;
+      END`).run();
+    try {
+      expectDeducted(await purgeTwoOfThree());
+    } finally {
+      await w.db.prepare('DROP TRIGGER clears_stats_delete').run();
+    }
+  });
+
   it('刪除過期的 rate_limits（reset_at ≤ 現在），未過期的保留', async () => {
     const now = Math.floor(Date.now() / 1000);
     await w.db.batch([
@@ -335,7 +375,8 @@ describe('每種請求的 D1 讀寫列數（x-d1-rows 實測；上限是回歸�
 const PLAYER_KEYS = ['write', 'clear', 'rotate', 'rsv', 'transfer', 'dpass', 'dchat', 'dcall', 'dmin'];
 
 /**
- * 實測 Cron 刪除一個「3 格存檔＋每章一筆通關紀錄＋5 種玩家限流 bucket」的玩家要寫幾列（含索引與 trigger）。
+ * 實測 Cron 刪除一個「3 格存檔＋每章一筆通關紀錄＋PLAYER_KEYS 種玩家限流 bucket」的玩家要寫幾列。
+ * 只刪一人時，章節統計每章也要寫 1 列（統計是每次清理按章節彙總，人多時分攤掉；見 batchPurgeRows）。
  * 玩家的限流 bucket 平常不清（原地重設），只在玩家被刪時一起刪，所以算在每人列數裡。
  */
 async function purgeRowsPerPlayer(w) {
@@ -397,12 +438,56 @@ function metered(db) {
   };
 }
 
+/** 額度推算用的額外章節數（之後新增的章節；名稱只是佔位）。 */
+const FUTURE_CHAPTERS = Array.from({ length: 9 }, (_, i) => `future${i + 1}`);
+
+/**
+ * 實測一次清理 batch 人的寫入列數：600 個「3 格存檔＋每章通關＋玩家限流 bucket」的過期玩家（直接寫 SQL）。
+ * chapters：要模擬的章節清單。
+ */
+async function batchPurgeRows(chapters, batch) {
+  const w = await startWorker();
+  try {
+    const old = 1000;
+    const ids = JSON.stringify(Array.from({ length: 600 }, (_, i) => `z${String(i).padStart(4, '0')}`));
+    await w.db.batch([
+      w.db.prepare(`INSERT INTO players (player_id, token_hash, transfer_hash, created_at, last_seen)
+        SELECT value, 't' || value, 'x' || value, ?, ? FROM json_each(?)`).bind(old, old, ids),
+      w.db.prepare(`INSERT INTO saves (player_id, slot, version, data, data_sha256, summary, updated_at)
+        SELECT p.value, s.value, 1, '{}', 'h', '{}', ? FROM json_each(?) p, json_each('[1,2,3]') s`).bind(old, ids),
+      w.db.prepare(`INSERT INTO clears (player_id, chapter, ending, play_seconds, collapse, created_at)
+        SELECT p.value, c.value, NULL, 10, 0, ? FROM json_each(?) p, json_each(?) c`).bind(old, ids, JSON.stringify(chapters)),
+      w.db.prepare(`INSERT INTO rate_limits (bucket, count, reset_at)
+        SELECT 'pl:' || k.value || ':' || p.value, 1, 1 FROM json_each(?) p, json_each(?) k`).bind(ids, JSON.stringify(PLAYER_KEYS)),
+    ]);
+    const meter = metered(w.db);
+    const deleted = await purge(meter.db, Math.floor(Date.now() / 1000), { batch });
+    expect(deleted).toBe(batch);
+    // 被刪的玩家，存檔、通關紀錄、玩家限流 bucket 都要刪光（量到的才是完整的列數）
+    const left = (t, col) => w.db.prepare(`SELECT COUNT(*) AS n FROM ${t} WHERE ${col} NOT IN (SELECT player_id FROM players)`).first();
+    expect((await left('saves', 'player_id')).n).toBe(0);
+    expect((await left('clears', 'player_id')).n).toBe(0);
+    expect((await w.db.prepare("SELECT COUNT(*) AS n FROM rate_limits WHERE substr(bucket, 1, 3) = 'pl:'").first()).n).toBe((600 - batch) * PLAYER_KEYS.length);
+    return { written: meter.written() };
+  } finally {
+    await w.close();
+  }
+}
+
 describe('Cron 單次寫入列數上限（修訂 4 第 2、6 節）', () => {
+  it('每多一章，清理每人只多 1 列：章節統計按章節彙總扣除，不是每刪一筆就更新一次', async () => {
+    const chapters = String(readWranglerConfig().vars.CHAPTERS).split(',');
+    const now = await batchPurgeRows(chapters, 100);
+    const more = await batchPurgeRows([...chapters, ...FUTURE_CHAPTERS], 100);
+    // 100 人 × 多 9 章 × 每筆 1 列，加上統計每章最多 1 列
+    expect(more.written - now.written).toBeLessThanOrEqual(100 * FUTURE_CHAPTERS.length + FUTURE_CHAPTERS.length);
+  });
+
   it('一次最多刪 PURGE_BATCH 人；玩家部分的寫入 ≤ PURGE_BATCH × 實測每人列數', async () => {
     const v = readWranglerConfig().vars;
     const batch = Number(v.PURGE_BATCH);
     expect(batch).toBe(450); // M5 修正輪：建立玩家全域上限 60 → 15，PURGE_BATCH 340 → 450（每日清得完所有新帳號，每日上限仍 < 10 萬）
-    const w = await startWorker();
+    const w = await startWorker({ varsOverride: { RL_CLEAR_PER_HOUR: '100' } }); // 準備資料：每章回報一次通關（章節數可能超過每小時上限）
     try {
       const perPerson = await purgeRowsPerPlayer(w);
       // 600 個「3 格存檔＋每章通關」的過期玩家（直接寫 SQL，trigger 照常運作）
@@ -422,14 +507,16 @@ describe('Cron 單次寫入列數上限（修訂 4 第 2、6 節）', () => {
       const meter = metered(w.db);
       const deleted = await purge(meter.db, Math.floor(Date.now() / 1000), { batch });
       expect(deleted).toBe(batch);
-      expect(meter.written()).toBeLessThanOrEqual(batch * perPerson);
+      // 統計是按章節彙總：每人 (perPerson − 章數)，整批再加最多「章數」列
+      const chapterCount = String(v.CHAPTERS).split(',').length;
+      expect(meter.written()).toBeLessThanOrEqual(batch * (perPerson - chapterCount) + chapterCount);
       expect((await w.db.prepare("SELECT COUNT(*) AS n FROM players WHERE player_id LIKE 'z%'").first()).n).toBe(600 - batch);
       // scheduled() 用的是 vars 的 PURGE_BATCH
       await w.scheduled(Date.now());
       expect((await w.db.prepare("SELECT COUNT(*) AS n FROM players WHERE player_id LIKE 'z%'").first()).n).toBe(0);
       const stats = await w.db.prepare("SELECT players FROM chapter_stats WHERE chapter = 'prologue'").first();
       expect(stats?.players ?? 0).toBe(0);
-      writeFileSync(join(ROOT, 'test-results', 'cron-batch.txt'), `Cron 一次刪 ${deleted} 人：寫入 ${meter.written()} 列（每人上限 ${perPerson} 列 → 上限 ${batch * perPerson}）\n`);
+      writeFileSync(join(ROOT, 'test-results', 'cron-batch.txt'), `Cron 一次刪 ${deleted} 人：寫入 ${meter.written()} 列（每人 ${perPerson - chapterCount} 列＋統計最多 ${chapterCount} 列 → 上限 ${batch * (perPerson - chapterCount) + chapterCount}）\n`);
     } finally {
       await w.close();
     }
@@ -499,7 +586,7 @@ describe('惡意流量的每日寫入上限 < 10 萬列（修訂 4 第 6 節；�
     // 每個玩家每天最多一次 last_seen 更新（任何已登入請求，包括讀取）
     const lastSeen = n('MAX_PLAYERS') * (wr('GET /api/saves（當天第一次，更新 last_seen）') - wr('GET /api/saves'));
     // Cron：每天一次，最多 PURGE_BATCH 人
-    const w = await startWorker();
+    const w = await startWorker({ varsOverride: { RL_CLEAR_PER_HOUR: '100' } }); // 準備資料用；額度算式讀 wrangler.toml 的實際 vars
     let perPerson;
     let purgeLog;
     try {
@@ -507,7 +594,11 @@ describe('惡意流量的每日寫入上限 < 10 萬列（修訂 4 第 6 節；�
       purgeLog = await purgeRunRows(w); // 2026-11-07：每日清理執行紀錄（purge_runs）
     } finally { await w.close(); }
     expect(purgeLog).toBeLessThanOrEqual(3);
-    const cron = n('PURGE_BATCH') * perPerson;
+    // Cron：實測一次清理 PURGE_BATCH 個最壞情況的玩家（每人 3 格存檔、每章都通關、所有玩家 bucket）
+    const chapters = String(readWranglerConfig().vars.CHAPTERS).split(',');
+    const cron = (await batchPurgeRows(chapters, n('PURGE_BATCH'))).written;
+    // 直接寫 SQL 造的玩家和透過 API 建立的玩家要量到一樣的列數（新增玩家相關的資料表時，兩邊都要造）
+    expect(cron).toBe(n('PURGE_BATCH') * (perPerson - chapters.length) + chapters.length);
     // 限流紀錄清理：IP bucket 每天換鹽，建立後 Cron 刪除時再寫 1 列。每個請求最多新增幾列由下一個測試實測斷言：
     // 建立玩家／轉移（IPv6 的 /64＋/48）≤ 2；全域 bucket（g:player、g:transfer、g:write、g:wday）每天至多 4 列。
     // 玩家的 bucket（pl:*）原地重設、不每天清，只在玩家被刪時一起刪（已含在 Cron 每人列數）。
@@ -537,13 +628,19 @@ describe('惡意流量的每日寫入上限 < 10 萬列（修訂 4 第 6 節；�
     const dreamRlPurge = 3;
     const total = players + transfers + hourly + reserved + lastSeen + cron + purgeLog + rlPurge + raceWaste + passes + chats + dreamIpPurge + dreamRlPurge;
     const line = `惡意流量每日寫入上限：建立玩家 ${players}＋轉移 ${transfers}＋已登入每小時通道 ${hourly}（${hourlyReq} 次 × ${lane('每小時', plainKinds)} 列）`
-      + `＋保留通道 ${reserved}（${reservedReq} 次 × ${lane('保留', plainKinds)} 列）＋last_seen ${lastSeen}＋Cron ${cron}（${n('PURGE_BATCH')} 人 × ${perPerson} 列）＋清理執行紀錄 ${purgeLog}`
+      + `＋保留通道 ${reserved}（${reservedReq} 次 × ${lane('保留', plainKinds)} 列）＋last_seen ${lastSeen}＋Cron ${cron}（實測一次清理 ${n('PURGE_BATCH')} 人）＋清理執行紀錄 ${purgeLog}`
       + `＋限流紀錄清理 ${rlPurge}＋並行失敗路徑 ${raceWaste}`
       + `＋夢境通行證 ${passes}（成功 ${passReq} 次 × ${wr('POST /api/dream/pass')} 列＋失敗 ${passFailReq} 次 × ${wr('POST /api/dream/pass（Turnstile 失敗）')} 列）＋夢客對話 ${chats}（${aiCalls} 次 AI 呼叫 × ${rowsPerCall} 列）＋ip:dcall 清理 ${dreamIpPurge}＋夢境限流紀錄清理 ${dreamRlPurge}＝${total} 列`;
+    // 之後新增章節的推算：Cron 改用「多 9 章」實測一次清理 PURGE_BATCH 人的列數，其他項目不受章節數影響
+    const cronMore = (await batchPurgeRows([...chapters, ...FUTURE_CHAPTERS], n('PURGE_BATCH'))).written;
+    const projected = total - cron + cronMore;
+    const projLine = `再加 ${FUTURE_CHAPTERS.length} 章的推算：Cron ${cronMore}（實測一次清理 ${n('PURGE_BATCH')} 人）→ 每日上限 ${projected} 列`;
     mkdirSync(join(ROOT, 'test-results'), { recursive: true });
-    writeFileSync(join(ROOT, 'test-results', 'cron-cost-total.txt'), `${line}\n`);
+    writeFileSync(join(ROOT, 'test-results', 'cron-cost-total.txt'), `${line}\n${projLine}\n`);
     console.log(line);
-    expect(total).toBeLessThan(100000);
+    console.log(projLine);
+    expect(total).toBeLessThan(95000); // 目前開放的章節（第一、二部）留 5% 餘裕
+    expect(projected).toBeLessThan(100000); // 之後再加 9 章（例如第三部）仍在上限內；開工前要重新評估額度
   });
 
   it('每個請求新增的 IP 限流列數不超過算式假設（IPv6 建立玩家／轉移 ≤ 2）；玩家 bucket 不會被每日清理', async () => {

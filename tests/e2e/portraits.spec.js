@@ -78,7 +78,7 @@ test('頭像載入卡住：照常進標題（不等逾時）、對話照常、�
   await g.waitScene('Title', 15_000);
   expect(Date.now() - t0, '頭像在背景載入，不能讓標題等到逾時').toBeLessThan(8_000);
   await g.key('Enter');
-  await g.waitScene('Name');
+  await g.toName();
   await page.fill('.sl-name-input', '小明');
   await page.press('.sl-name-input', 'Enter');
   await g.waitDialogue();

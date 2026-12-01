@@ -1,0 +1,63 @@
+{
+  "id": "street_p2c5",
+  "name": "鐵橋街・17 號大門口",
+  "amb": "amb_wind",
+  "tiles": [
+    "##w###w####w##",
+    "######+#######",
+    ",,,,,=_=,,,,,,",
+    ",,,,,,,,,,,,,,",
+    ",,o,,~,,o,,,~,",
+    ",~,,,,,,,,~,,,",
+    "IIIIIIIIIIIIII",
+    "%%%%%%%%%%%%%%"
+  ],
+  "legend": {
+    "#": "facade",
+    "w": "window",
+    "+": "front_door",
+    ",": "cobblestone",
+    "=": "railing",
+    "_": "stoop",
+    "o": "gas_lamp",
+    "~": "mist",
+    "I": "iron_rail",
+    "%": "fog"
+  },
+  "spawns": [
+    {
+      "id": "default",
+      "x": 6,
+      "y": 3,
+      "dir": "down"
+    }
+  ],
+  "exits": [],
+  "triggers": [],
+  "objects": [
+    {
+      "id": "obj_p2c5_mira",
+      "x": 4,
+      "y": 3,
+      "sprite": "mira",
+      "solid": true,
+      "look": "dlg_p2c5_mira"
+    },
+    {
+      "id": "obj_p2c5_green",
+      "x": 3,
+      "y": 3,
+      "sprite": "landlady",
+      "solid": true,
+      "look": "dlg_p2c5_green"
+    },
+    {
+      "id": "obj_p2c5_to_belfry",
+      "x": 13,
+      "y": 3,
+      "sprite": "stairs_dark",
+      "solid": true,
+      "look": "dlg_p2c5_to_belfry"
+    }
+  ]
+}

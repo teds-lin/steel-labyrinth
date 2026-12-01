@@ -1,0 +1,191 @@
+{
+  "id": "office_p2c5",
+  "name": "白燈保全公司・辦公室",
+  "amb": "amb_machine",
+  "tiles": [
+    "##ww###L###ww#",
+    "#KKK.......CC#",
+    "#............#",
+    "#.DD....s....#",
+    "#.DD....t....#",
+    "#.......ss...#",
+    "#............#",
+    "#===.........#",
+    "#...........v#",
+    "######+#######"
+  ],
+  "legend": {
+    "#": "wall",
+    "w": "window",
+    "L": "wall_lamp",
+    "K": "bookshelf",
+    ".": "floor",
+    "C": "medicine_cabinet",
+    "D": "desk",
+    "s": "sofa",
+    "t": "tea_table",
+    "=": "counter",
+    "v": "stairs_down",
+    "+": "front_door"
+  },
+  "spawns": [
+    {
+      "id": "default",
+      "x": 6,
+      "y": 6,
+      "dir": "up"
+    },
+    {
+      "id": "door",
+      "x": 6,
+      "y": 8,
+      "dir": "up"
+    }
+  ],
+  "exits": [],
+  "triggers": [],
+  "objects": [
+    {
+      "id": "obj_p2c5_roster",
+      "x": 5,
+      "y": 1,
+      "sprite": "roster_board",
+      "solid": true,
+      "look": "dlg_p2c5_roster",
+      "if": {
+        "not_flag": "p2c5_departed"
+      }
+    },
+    {
+      "id": "obj_p2c5_audrey",
+      "x": 7,
+      "y": 6,
+      "sprite": "inspector",
+      "solid": true,
+      "look": "dlg_p2c5_audrey_office",
+      "if": {
+        "not_flag": "p2c5_departed"
+      }
+    },
+    {
+      "id": "obj_p2c5_ada",
+      "x": 10,
+      "y": 6,
+      "sprite": "ada",
+      "solid": true,
+      "look": "dlg_p2c5_ada_office",
+      "if": {
+        "not": {
+          "in_party": "ada"
+        }
+      }
+    },
+    {
+      "id": "obj_p2c5_herb",
+      "x": 2,
+      "y": 8,
+      "sprite": "herb",
+      "solid": true,
+      "look": "dlg_p2c5_herb_office",
+      "if": {
+        "not": {
+          "in_party": "herb"
+        }
+      }
+    },
+    {
+      "id": "obj_p2c5_marlo",
+      "x": 4,
+      "y": 4,
+      "sprite": "marlo",
+      "solid": true,
+      "look": "dlg_p2c5_marlo_office",
+      "if": {
+        "all": [
+          {
+            "any": [
+              {
+                "not_flag": "marlo_reported"
+              },
+              {
+                "flag": "p2_marlo_back"
+              }
+            ]
+          },
+          {
+            "not": {
+              "in_party": "marlo"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "obj_p2c5_badge",
+      "x": 4,
+      "y": 4,
+      "sprite": "badge_on_desk",
+      "solid": true,
+      "look": "dlg_p2p_badge",
+      "if": {
+        "all": [
+          {
+            "flag": "marlo_reported"
+          },
+          {
+            "not_flag": "p2_marlo_back"
+          }
+        ]
+      }
+    },
+    {
+      "id": "obj_p2c5_nara",
+      "x": 11,
+      "y": 3,
+      "sprite": "nara",
+      "solid": true,
+      "look": "dlg_p2c5_nara_office",
+      "if": {
+        "not": {
+          "in_party": "nara"
+        }
+      }
+    },
+    {
+      "id": "obj_p2c5_sofa",
+      "x": 9,
+      "y": 3,
+      "sprite": "sofa_bed",
+      "solid": true,
+      "look": "dlg_p2c5_sofa",
+      "dream": {
+        "if": {
+          "all": [
+            {
+              "flag": "dream_unlocked"
+            },
+            {
+              "flag": "p2_dream_open"
+            },
+            {
+              "flag": "p2c5_night"
+            }
+          ]
+        },
+        "map": "clocktower_p2c5",
+        "spawn": "center",
+        "prompt": "閉上眼睛。今晚，三點的椅子上會有人嗎？",
+        "yes": "躺下，聽鐘聲",
+        "no": "不睡了"
+      }
+    },
+    {
+      "id": "obj_p2c5_door",
+      "x": 6,
+      "y": 9,
+      "sprite": "office_door",
+      "solid": true,
+      "look": "dlg_p2c5_door"
+    }
+  ]
+}

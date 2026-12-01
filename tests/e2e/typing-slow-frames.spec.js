@@ -15,6 +15,16 @@ test('打字計時器在對話關閉、或打字結束後多觸發一次：不�
   await expect.poll(async () => (await sessionState(page)).scene, { timeout: 15_000 }).toBe('Title');
   await page.waitForTimeout(400);
   await page.keyboard.press('Enter'); // 「新遊戲」是預設選項
+  // 有其他起點時先出現子選單：「從頭開始」是預設選項
+  // （正常模式沒有 window.__SL：直接看 TitleScene 是否進了子選單）
+  const inSubmenu = () => page.evaluate(async () => {
+    const { session: s } = await window.__slImport('./src/session.js');
+    if (s.scene !== 'Title') return false;
+    const { game: phaser } = await window.__slImport('./src/main.js');
+    return phaser.scene.getScene('Title').inNewGameMenu === true;
+  });
+  await expect.poll(async () => (await sessionState(page)).scene === 'Name' || await inSubmenu(), { timeout: 10_000 }).toBe(true);
+  if (await inSubmenu()) await page.keyboard.press('Enter');
   await expect.poll(async () => (await sessionState(page)).scene, { timeout: 10_000 }).toBe('Name');
   await page.fill('.sl-name-input', '小明');
   await page.press('.sl-name-input', 'Enter');

@@ -1,0 +1,441 @@
+{
+  "id": "shift_hall",
+  "name": "煤渣區・夜班會堂",
+  "amb": "amb_machine",
+  "tiles": [
+    "WWWWWWWWWWWWWWWWWWWW",
+    "W.....====.....W...W",
+    "W..............W.oxW",
+    "W.PPPP....PPPP.W...W",
+    "W..............W...W",
+    "W.PPPP....PPPP.WW.WW",
+    "W..................W",
+    "W.PPPP....PPPP.....W",
+    "W..................W",
+    "W.PPPP....PPPP..D..W",
+    "W..................W",
+    "WWWWWWWW.WWWWWWWW.WW",
+    "....................",
+    "...........xx......."
+  ],
+  "legend": {
+    "W": "warehouse_wall",
+    ".": "floor",
+    "=": "counter",
+    "P": "pew",
+    "o": "stove",
+    "x": "crate",
+    "D": "desk"
+  },
+  "spawns": [
+    {
+      "id": "entry",
+      "x": 8,
+      "y": 10,
+      "dir": "up"
+    }
+  ],
+  "exits": [],
+  "triggers": [],
+  "objects": [
+    {
+      "id": "obj_p2c1_b_viola",
+      "x": 8,
+      "y": 2,
+      "sprite": "viola",
+      "solid": true,
+      "look": "dlg_p2c1_b_viola",
+      "if": {
+        "all": [
+          {
+            "all": [
+              {
+                "flag": "p2_route_b"
+              },
+              {
+                "flag": "p2c1_started"
+              },
+              {
+                "not_flag": "p2c2_started"
+              }
+            ]
+          },
+          {
+            "flag": "p2c1_b_met_viola"
+          },
+          {
+            "not_flag": "p2c1_b_door_done"
+          }
+        ]
+      }
+    },
+    {
+      "id": "obj_p2c1_b_worker1",
+      "x": 6,
+      "y": 4,
+      "sprite": "worker",
+      "solid": true,
+      "look": "dlg_p2c1_b_worker",
+      "if": {
+        "all": [
+          {
+            "flag": "p2_route_b"
+          },
+          {
+            "flag": "p2c1_started"
+          },
+          {
+            "not_flag": "p2c2_started"
+          }
+        ]
+      }
+    },
+    {
+      "id": "obj_p2c1_b_worker2",
+      "x": 11,
+      "y": 8,
+      "sprite": "worker",
+      "solid": true,
+      "look": "dlg_p2c1_b_worker",
+      "if": {
+        "all": [
+          {
+            "flag": "p2_route_b"
+          },
+          {
+            "flag": "p2c1_started"
+          },
+          {
+            "not_flag": "p2c2_started"
+          }
+        ]
+      }
+    },
+    {
+      "id": "obj_p2c1_b_aide",
+      "x": 16,
+      "y": 8,
+      "sprite": "aide",
+      "solid": true,
+      "look": "dlg_p2c1_b_aide",
+      "if": {
+        "all": [
+          {
+            "flag": "p2_route_b"
+          },
+          {
+            "flag": "p2c1_started"
+          },
+          {
+            "not_flag": "p2c2_started"
+          }
+        ]
+      }
+    },
+    {
+      "id": "obj_p2c1_b_roster",
+      "x": 17,
+      "y": 9,
+      "sprite": "roster_book",
+      "solid": true,
+      "look": "dlg_p2c1_b_roster_look",
+      "echo": "dlg_p2c1_b_roster_echo",
+      "if": {
+        "all": [
+          {
+            "flag": "p2_route_b"
+          },
+          {
+            "flag": "p2c1_started"
+          },
+          {
+            "not_flag": "p2c2_started"
+          }
+        ]
+      }
+    },
+    {
+      "id": "obj_p2c1_b_crate",
+      "x": 18,
+      "y": 3,
+      "sprite": "tea_crate",
+      "solid": true,
+      "look": "dlg_p2c1_b_crate_look",
+      "echo": "dlg_p2c1_b_crate_echo",
+      "if": {
+        "all": [
+          {
+            "flag": "p2_route_b"
+          },
+          {
+            "flag": "p2c1_started"
+          },
+          {
+            "not_flag": "p2c2_started"
+          }
+        ]
+      }
+    },
+    {
+      "id": "obj_p2c1_b_nara",
+      "x": 5,
+      "y": 12,
+      "sprite": "nara",
+      "solid": true,
+      "look": "dlg_p2c1_b_nara",
+      "if": {
+        "all": [
+          {
+            "all": [
+              {
+                "flag": "p2_route_b"
+              },
+              {
+                "flag": "p2c1_started"
+              },
+              {
+                "not_flag": "p2c2_started"
+              }
+            ]
+          },
+          {
+            "not_flag": "p2c1_met_nara"
+          }
+        ]
+      }
+    },
+    {
+      "id": "obj_p2c1_b_wrench",
+      "x": 6,
+      "y": 13,
+      "sprite": "work_glove",
+      "solid": true,
+      "look": "dlg_p2c1_b_alley_look",
+      "echo": "dlg_p2c1_b_wrench_echo",
+      "if": {
+        "all": [
+          {
+            "flag": "p2_route_b"
+          },
+          {
+            "flag": "p2c1_started"
+          },
+          {
+            "not_flag": "p2c2_started"
+          }
+        ]
+      }
+    },
+    {
+      "id": "obj_p2c1_b_deduce",
+      "x": 18,
+      "y": 7,
+      "sprite": "tea_urn",
+      "solid": true,
+      "look": "dlg_p2c1_b_deduce",
+      "if": {
+        "all": [
+          {
+            "flag": "p2_route_b"
+          },
+          {
+            "flag": "p2c1_started"
+          },
+          {
+            "not_flag": "p2c2_started"
+          }
+        ]
+      }
+    },
+    {
+      "id": "obj_p2c1_b_backdoor",
+      "x": 17,
+      "y": 11,
+      "sprite": "warehouse_door",
+      "solid": true,
+      "look": "dlg_p2c1_b_backdoor",
+      "if": {
+        "all": [
+          {
+            "flag": "p2_route_b"
+          },
+          {
+            "flag": "p2c1_started"
+          },
+          {
+            "not_flag": "p2c2_started"
+          }
+        ]
+      }
+    },
+    {
+      "id": "obj_p2c1_b_token",
+      "x": 16,
+      "y": 10,
+      "sprite": "shift_card",
+      "solid": true,
+      "look": "dlg_p2c1_b_token_look",
+      "echo": "dlg_p2c1_b_token_echo",
+      "if": {
+        "all": [
+          {
+            "all": [
+              {
+                "flag": "p2_route_b"
+              },
+              {
+                "flag": "p2c1_started"
+              },
+              {
+                "not_flag": "p2c2_started"
+              }
+            ]
+          },
+          {
+            "flag": "p2c1_b_door_done"
+          }
+        ]
+      }
+    },
+    {
+      "id": "obj_p2c6_viola",
+      "x": 8,
+      "y": 2,
+      "sprite": "viola",
+      "solid": true,
+      "look": "dlg_p2c6_viola",
+      "if": {
+        "all": [
+          {
+            "all": [
+              {
+                "flag": "p2c6_started"
+              },
+              {
+                "not_flag": "p2c7_started"
+              }
+            ]
+          },
+          {
+            "not_flag": "p2c6_boss_done"
+          }
+        ]
+      }
+    },
+    {
+      "id": "obj_p2c6_matilda",
+      "x": 10,
+      "y": 2,
+      "sprite": "matilda",
+      "solid": true,
+      "look": "dlg_p2c6_matilda",
+      "if": {
+        "all": [
+          {
+            "all": [
+              {
+                "flag": "p2c6_started"
+              },
+              {
+                "not_flag": "p2c7_started"
+              }
+            ]
+          },
+          {
+            "not_flag": "p2c6_matilda_done"
+          }
+        ]
+      }
+    },
+    {
+      "id": "obj_p2c6_worker1",
+      "x": 6,
+      "y": 4,
+      "sprite": "worker",
+      "solid": true,
+      "look": "dlg_p2c6_worker",
+      "if": {
+        "all": [
+          {
+            "flag": "p2c6_started"
+          },
+          {
+            "not_flag": "p2c7_started"
+          }
+        ]
+      }
+    },
+    {
+      "id": "obj_p2c6_deduce",
+      "x": 18,
+      "y": 4,
+      "sprite": "tea_crate",
+      "solid": true,
+      "look": "dlg_p2c6_deduce",
+      "if": {
+        "all": [
+          {
+            "flag": "p2c6_started"
+          },
+          {
+            "not_flag": "p2c7_started"
+          }
+        ]
+      }
+    },
+    {
+      "id": "obj_p2c6_boiler",
+      "x": 18,
+      "y": 1,
+      "sprite": "quench_tank",
+      "solid": true,
+      "look": "dlg_p2c6_boiler",
+      "if": {
+        "all": [
+          {
+            "flag": "p2c6_started"
+          },
+          {
+            "not_flag": "p2c7_started"
+          }
+        ]
+      }
+    },
+    {
+      "id": "obj_p2c6_rest",
+      "x": 16,
+      "y": 4,
+      "sprite": "sofa_bed",
+      "solid": true,
+      "look": "dlg_p2c6_rest",
+      "if": {
+        "all": [
+          {
+            "flag": "p2c6_started"
+          },
+          {
+            "not_flag": "p2c7_started"
+          }
+        ]
+      }
+    },
+    {
+      "id": "obj_p2c6_exit",
+      "x": 8,
+      "y": 11,
+      "sprite": "warehouse_door",
+      "solid": true,
+      "look": "dlg_p2c6_hall_exit",
+      "if": {
+        "all": [
+          {
+            "flag": "p2c6_started"
+          },
+          {
+            "not_flag": "p2c7_started"
+          }
+        ]
+      }
+    }
+  ]
+}

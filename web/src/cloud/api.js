@@ -132,9 +132,9 @@ export function createCloudApi({ baseUrl, fetch: fetchFn, getToken = () => null,
     stats: () => request('/api/stats', { auth: false }),
     /** M4：用 Turnstile token（action dream_pass）換夢境通行證。 */
     dreamPass: (turnstileToken) => request('/api/dream/pass', { method: 'POST', body: { turnstile_token: turnstileToken } }),
-    /** M4：和夢客說一句話：{ pass, guest, chapter, history, input }。 */
-    dreamChat: ({ pass, guest, chapter, history, input } = {}) => request('/api/dream/chat', {
-      method: 'POST', body: { pass, guest, chapter, history, input }, timeout: DREAM_CHAT_TIMEOUT_MS,
+    /** M4：和夢客說一句話：{ pass, guest, chapter, history, input, flags? }（flags：目前的遊戲旗標名稱，見 dream.js 的 flagsForDream）。 */
+    dreamChat: ({ pass, guest, chapter, history, input, flags } = {}) => request('/api/dream/chat', {
+      method: 'POST', body: { pass, guest, chapter, history, input, ...(Array.isArray(flags) ? { flags } : {}) }, timeout: DREAM_CHAT_TIMEOUT_MS,
     }),
   };
 }

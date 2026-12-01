@@ -1,6 +1,6 @@
 // 條件判斷（DATA-FORMAT「條件」一節）。
 // 未知寫法一律丟錯，不可當成成立；先整棵檢查再求值，避免 any/all 短路藏住壞寫法。
-// M5：evalCondition(cond, state, data)。can_promote 需要遊戲資料（譜系的 potion），沒有 data 時丟錯；其他條件不需要 data。
+// M5：evalCondition(cond, state, data)。can_promote、resonance_gte 需要遊戲資料（譜系的 potion、resonance_events），沒有 data 時丟錯；其他條件不需要 data。
 import { canPromoteTo, resonanceTotal } from './promotion.js';
 
 const isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
@@ -19,14 +19,15 @@ const LEAF = Object.freeze(Object.assign(Object.create(null), {
   in_party: isNonEmptyStr,
   ammo_gte: isNum,
   // M5 晉升與結局
-  can_promote: Number.isInteger,
+  can_promote: (v) => Number.isInteger(v) || (isObj(v) && Object.keys(v).length === 2 && isNonEmptyStr(v.lineage) && Number.isInteger(v.rank)), // 交織：{ lineage, rank }
   resonance_gte: isNonNegInt,
   collapse_lte: isNonNegInt,
   collapse_gte: isNonNegInt,
   promoted_forced: Number.isInteger, // 補充（依故事聖經）2：晉升到 N 的那一次是硬喝
+  ending: isNonEmptyStr, // M8：存檔記錄的結局 id（第二部開場依第一部結局分流）
 }));
 /** 求值時需要遊戲資料（data）的條件；validate 用它限制這些條件只能放在求值時有 data 的地方。 */
-export const DATA_CONDITIONS = Object.freeze(['can_promote']);
+export const DATA_CONDITIONS = Object.freeze(['can_promote', 'resonance_gte']); // resonance_gte：共鳴只算目前譜系的事件，要查譜系資料
 /** 只讀自有屬性（不吃原型鏈）。 */
 const own = (obj, k) => (isObj(obj) && Object.hasOwn(obj, k) ? obj[k] : undefined);
 
@@ -66,9 +67,10 @@ function evalChecked(cond, state, data) {
     case 'in_party': return Array.isArray(state?.party) && state.party.some((m) => m?.id === v);
     case 'ammo_gte': return (isNum(state?.ammo) ? state.ammo : 0) >= v;
     case 'can_promote': return canPromoteTo(v, state, data);
-    case 'resonance_gte': return resonanceTotal(state) >= v;
+    case 'resonance_gte': return resonanceTotal(state, data) >= v;
     case 'collapse_lte': return collapseOf(state) <= v;
     case 'collapse_gte': return collapseOf(state) >= v;
+    case 'ending': return state?.ending === v;
     case 'promoted_forced': {
       const list = Array.isArray(state?.promotions) ? state.promotions : [];
       const last = list.findLast((p) => isObj(p) && p.rank === v); // 同一階有多筆（理論上不會）以最後一筆為準
@@ -81,7 +83,7 @@ function evalChecked(cond, state, data) {
   }
 }
 
-/** 條件裡有沒有用到需要 data 的寫法（can_promote）。 */
+/** 條件裡有沒有用到需要 data 的寫法（DATA_CONDITIONS：can_promote、resonance_gte）。 */
 export function conditionNeedsData(cond) {
   if (!isObj(cond)) return false;
   return Object.entries(cond).some(([k, v]) => DATA_CONDITIONS.includes(k)
@@ -93,6 +95,6 @@ export function conditionNeedsData(cond) {
 export function evalCondition(cond, state, data) {
   const errors = checkCondition(cond);
   if (errors.length) throw new Error(`條件不合法：${errors.join('；')}`);
-  if (data == null && conditionNeedsData(cond)) throw new Error('條件 can_promote 需要遊戲資料（data）：請用 evalCondition(cond, state, data)');
+  if (data == null && conditionNeedsData(cond)) throw new Error('條件 can_promote／resonance_gte 需要遊戲資料（data）：請用 evalCondition(cond, state, data)');
   return evalChecked(cond, state, data);
 }

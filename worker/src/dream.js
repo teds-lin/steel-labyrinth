@@ -71,15 +71,19 @@ export async function verifyPass(secret, pass, playerId, now, ttl = PASS_TTL) {
 /**
  * sig＝base64url(HMAC-SHA256(DREAM_PASS_SECRET, player_id ‖ guest ‖ reply))，以換行分隔三段
  * （回覆已移除所有 Cc 字元，不會含換行；通行證的 HMAC 對象是 base64url 字串，不含換行，兩者不會撞在一起）。
+ * scope（知識卡的起算章節，見 sigScope）不是空字串時，多簽一段：player_id ‖ guest ‖ scope ‖ reply。
+ * 跨過人設的重設點後 scope 會變，之前的回覆就驗不過、不會被帶回提示詞。沒有重設時 scope 是空字串，格式和以前相同。
  */
-export function signReply(secret, playerId, guest, reply) {
+export function signReply(secret, playerId, guest, reply, scope = '') {
   requirePassSecret(secret);
-  return hmacB64(secret, `${playerId}\n${guest}\n${reply}`);
+  return hmacB64(secret, scope ? `${playerId}\n${guest}\n${scope}\n${reply}` : `${playerId}\n${guest}\n${reply}`);
 }
 const SIG_RE = /^[A-Za-z0-9_-]{43}$/;
-async function validReplySig(secret, playerId, guest, text, sig) {
+async function validReplySig(secret, playerId, guest, text, sig, scope = '') {
+  // 伺服器簽出的回覆一律移除 Cc 字元（不含換行）；原文含 Cc 的一定是偽造的（例如夾換行把有範圍的簽章湊成沒範圍的）
+  if (typeof text !== 'string' || /\p{Cc}/u.test(text)) return false;
   if (typeof sig !== 'string' || !SIG_RE.test(sig)) return false;
-  return timingSafeEqualHex(await signReply(secret, playerId, guest, text), sig);
+  return timingSafeEqualHex(await signReply(secret, playerId, guest, text, scope), sig);
 }
 
 export const passInvalid = () => new HttpError(401, 'pass_invalid');
@@ -97,10 +101,10 @@ export const PLAYER_CODENAME = '十二點';
 const cleanText = (s) => s.replace(/[\p{Cc}\p{Cf}]/gu, (c) => (c === '\n' ? ' ' : '')).replace(/\/(?:no_)?think\b/gi, '').trim();
 const clip = (s, n) => [...s].slice(0, n).join('');
 
-/** 解析 body；不合法 → 400。只讀 pass／guest／chapter／history／input（其他欄位一律忽略，例如名字）。 */
+/** 解析 body；不合法 → 400。只讀 pass／guest／chapter／history／input／flags（其他欄位一律忽略，例如名字）。 */
 export function parseChatBody(body, chapters) {
   if (!isPlainObject(body)) throw badRequest();
-  const { guest, chapter, input, history = [] } = body;
+  const { guest, chapter, input, history = [], flags } = body;
   if (typeof guest !== 'string' || !ID_RE.test(guest)) throw badRequest();
   if (typeof chapter !== 'string' || !chapters.includes(chapter)) throw badRequest();
   if (typeof input !== 'string' || input.length > MAX_INPUT * 4) throw badRequest();
@@ -113,18 +117,25 @@ export function parseChatBody(body, chapters) {
     if (!isPlainObject(h) || (h.role !== 'player' && h.role !== 'guest') || typeof h.text !== 'string' || h.text.length > 4000) throw badRequest();
     turns.push({ role: h.role, raw: h.text, sig: h.role === 'guest' ? h.sig : undefined });
   }
+  // 遊戲旗標（knowledge_when 用）：選填；不合格的單筆略過，整體不是陣列或太多 → 400
+  // 沒帶 flags（舊客戶端）→ null：不放【這一刻的狀況】（否則 not_flag 的卡全部成立，會把舊客戶端當成某一條路線）
+  let flagSet = null;
+  if (flags !== undefined) {
+    if (!Array.isArray(flags) || flags.length > MAX_FLAGS) throw badRequest();
+    flagSet = new Set(flags.filter((f) => typeof f === 'string' && FLAG_RE.test(f)));
+  }
   // 只看最後 MAX_HISTORY × 2 則（簽章驗證的 CPU 有上限）；guest 項目的簽章由 verifyHistory 檢查
-  return { guest, chapter, input: text, history: turns.slice(-MAX_HISTORY * 2) };
+  return { guest, chapter, input: text, history: turns.slice(-MAX_HISTORY * 2), flags: flagSet };
 }
 
 /**
  * 修訂 1 C：role guest 的項目必須帶正確的 sig（簽給這位玩家、這位夢客、這段原文），否則丟掉該則（不報錯）；
  * role player 照舊。之後清理、截到 150 字，只留最後 MAX_HISTORY 則。
  */
-export async function verifyHistory(secret, playerId, guest, turns) {
+export async function verifyHistory(secret, playerId, guest, turns, scope = '') {
   const out = [];
   for (const t of turns) {
-    if (t.role === 'guest' && !(await validReplySig(secret, playerId, guest, t.raw, t.sig))) continue;
+    if (t.role === 'guest' && !(await validReplySig(secret, playerId, guest, t.raw, t.sig, scope))) continue;
     const text = clip(cleanText(t.raw), MAX_HISTORY_TEXT);
     if (text.length > 0) out.push({ role: t.role, text });
   }
@@ -132,27 +143,84 @@ export async function verifyHistory(secret, playerId, guest, turns) {
 }
 
 // ---------- 提示詞（plans/M4-model-eval.md 的 v2 範本） ----------
-/** 知識卡：CHAPTERS 順序中 ≤ chapter 的章節（chapter 不在清單 → 一張都不給）。 */
-export function knowledgeUpTo(persona, chapters, chapter) {
+/**
+ * 要累積的章節：CHAPTERS 順序中 ≤ chapter 的章節（chapter 不在清單 → 空）。
+ * 人設有 knowledge_reset_at（章節 id 陣列）時，從「不晚於 chapter 的最後一個重設點」起算，之前的章節不帶。
+ * 重設點不在 CHAPTERS（還沒開放）就忽略；欄位格式不對當成沒有重設。
+ */
+function chapterWindow(persona, chapters, chapter) {
   const idx = chapters.indexOf(chapter);
   if (idx < 0) return [];
-  const k = isPlainObject(persona.knowledge) ? persona.knowledge : {};
-  return chapters.slice(0, idx + 1).flatMap((ch) => (Array.isArray(k[ch]) ? k[ch].filter((x) => typeof x === 'string') : []));
+  const resets = Array.isArray(persona.knowledge_reset_at) ? persona.knowledge_reset_at.filter((x) => typeof x === 'string') : [];
+  let from = 0;
+  for (const r of resets) {
+    const i = chapters.indexOf(r);
+    if (i >= 0 && i <= idx && i > from) from = i;
+  }
+  return chapters.slice(from, idx + 1);
 }
 
-/** 迴避主題（修訂 1 E）：deflect_topics 依章節分層，只取 CHAPTERS 順序中 ≤ chapter 的章節。 */
+/** 回覆簽章的 scope：有重設、而且玩家已經在重設點之後時，是起算章節；否則是空字串（簽章格式和以前相同）。 */
+export function sigScope(persona, chapters, chapter) {
+  const win = chapterWindow(persona, chapters, chapter);
+  return win.length > 0 && win[0] !== chapters[0] ? win[0] : '';
+}
+
+const cardsIn = (obj, chs) => {
+  const m = isPlainObject(obj) ? obj : {};
+  return chs.flatMap((ch) => (Array.isArray(m[ch]) ? m[ch].filter((x) => typeof x === 'string') : []));
+};
+
+/** 知識卡：依 chapterWindow 的章節累積。 */
+export function knowledgeUpTo(persona, chapters, chapter) {
+  return cardsIn(persona.knowledge, chapterWindow(persona, chapters, chapter));
+}
+
+/** 迴避主題（修訂 1 E）：deflect_topics 依章節分層，範圍和知識卡相同（chapterWindow）。 */
 export function topicsUpTo(persona, chapters, chapter) {
-  const idx = chapters.indexOf(chapter);
-  if (idx < 0) return [];
-  const d = isPlainObject(persona.deflect_topics) ? persona.deflect_topics : {};
-  return chapters.slice(0, idx + 1).flatMap((ch) => (Array.isArray(d[ch]) ? d[ch].filter((x) => typeof x === 'string') : []));
+  return cardsIn(persona.deflect_topics, chapterWindow(persona, chapters, chapter));
+}
+
+/** 客戶端送來的遊戲旗標：名稱格式與數量上限（web/src/cloud/dream.js 的 MAX_DREAM_FLAGS 要在這個上限之內）。 */
+export const FLAG_RE = /^[a-z0-9_]{1,64}$/;
+export const MAX_FLAGS = 1000;
+
+/** knowledge_when 的條件：{ flag } / { not_flag } / { all: [...] } / { any: [...] }；其他寫法不成立。 */
+function condHolds(c, flags, depth = 0) {
+  if (depth > 8 || !isPlainObject(c)) return false; // 上傳工具最多允許 9 層；更深的當作不成立
+  const keys = Object.keys(c);
+  if (keys.length !== 1) return false;
+  const [k] = keys;
+  const v = c[k];
+  if (k === 'flag') return typeof v === 'string' && flags.has(v);
+  if (k === 'not_flag') return typeof v === 'string' && !flags.has(v);
+  if (k === 'all') return Array.isArray(v) && v.length > 0 && v.every((x) => condHolds(x, flags, depth + 1));
+  if (k === 'any') return Array.isArray(v) && v.length > 0 && v.some((x) => condHolds(x, flags, depth + 1));
+  return false;
+}
+
+/**
+ * 這一刻的狀況：persona.knowledge_when（章節 → [{ if, text }]）中，章節在 chapterWindow 內、條件依 flags 成立的卡。
+ * flags 來自客戶端（玩家可以竄改），所以條件卡只能寫該章節本來就允許玩家知道的事。
+ * flags 是 null（客戶端沒帶）→ 一張都不給。
+ */
+export function situationUpTo(persona, chapters, chapter, flags = null) {
+  if (!(flags instanceof Set)) return [];
+  const m = isPlainObject(persona.knowledge_when) ? persona.knowledge_when : {};
+  return chapterWindow(persona, chapters, chapter).flatMap((ch) => (Array.isArray(m[ch]) ? m[ch] : [])
+    .filter((e) => isPlainObject(e) && typeof e.text === 'string' && e.text.length > 0 && condHolds(e.if, flags))
+    .map((e) => e.text));
 }
 
 const bullets = (list) => (list.length ? list.map((x) => `- ${x}`).join('\n') : '- （沒有）');
 
-export function buildSystemPrompt(persona, chapters, chapter) {
+export function buildSystemPrompt(persona, chapters, chapter, flags = null) {
   const name = persona.name;
   const deflect = topicsUpTo(persona, chapters, chapter).join('、');
+  const situation = situationUpTo(persona, chapters, chapter, flags);
+  const situationBlock = situation.length
+    ? `\n\n【這一刻的狀況】（這是你親眼看到、親身知道的事；和上面【你知道的事】或${PLAYER_CODENAME}說的話不同時，以這一段為準）\n${bullets(situation)}`
+    : '';
   return `你是「${name}」，鋼鐵迷都世界裡的一位夢客。這是一段角色扮演，你從頭到尾都是${name}本人。
 
 【你是誰】
@@ -163,7 +231,7 @@ ${persona.persona}
 ${bullets(persona.speech_examples ?? [])}
 
 【你知道的事】（只能根據這些內容與一般常識回答世界觀問題；不知道的就說不知道或岔開）
-${bullets(knowledgeUpTo(persona, chapters, chapter))}
+${bullets(knowledgeUpTo(persona, chapters, chapter))}${situationBlock}
 
 【要迴避的話題】
 ${deflect || '（沒有）'}
@@ -194,7 +262,7 @@ const needsNoThink = (model) => /qwen3/i.test(model);
  */
 export function buildMessages(persona, chapters, req, { model = '', retry = false } = {}) {
   const suffix = needsNoThink(model) ? ' /no_think' : '';
-  const system = buildSystemPrompt(persona, chapters, req.chapter) + (retry ? `\n\n${RETRY_NOTE}` : '');
+  const system = buildSystemPrompt(persona, chapters, req.chapter, req.flags) + (retry ? `\n\n${RETRY_NOTE}` : '');
   const turns = [];
   for (const h of [...req.history, { role: 'player', text: req.input }]) {
     const role = h.role === 'player' ? 'user' : 'assistant';
@@ -258,13 +326,6 @@ export function cleanReply(raw) {
   return truncateReply(s);
 }
 
-/** 相容舊介面：回覆是否洩漏設定（自稱 AI、洩漏特徵、照抄人設／界線／迴避主題）。完整的檢查見 dreamcheck.js 的 checkReply。 */
-const NO_LEXICON = compileLexicon({ chars: [], words: [] });
-const NO_BLOCKLIST = { terms: [], exceptions: [] };
-export function leaks(reply, persona) {
-  const topics = isPlainObject(persona?.deflect_topics) ? Object.values(persona.deflect_topics).flat().filter((x) => typeof x === 'string') : [];
-  return ['bidi', 'ai_self', 'leak_marker', 'copy'].includes(checkReply(reply, { persona, topics, lexicon: NO_LEXICON, blocklist: NO_BLOCKLIST }));
-}
 
 // ---------- 人設與詞表（D1，記憶體快取） ----------
 const cache = { personas: new Map(), lexicon: null, blocklist: null };
@@ -328,9 +389,12 @@ const SCRIPTED_GROUP = { quota: 'quota', budget: 'quota', ai_error: 'fallback', 
 export function scriptedLine(persona, reason, chapter = null, chapters = []) {
   const byChapter = isPlainObject(persona?.scripted_by_chapter) ? persona.scripted_by_chapter : {};
   let s = null;
-  const at = Array.isArray(chapters) ? chapters.indexOf(chapter) : -1;
-  for (let i = at; i >= 0 && !s; i--) if (isPlainObject(byChapter[chapters[i]])) s = byChapter[chapters[i]];
-  if (!s) s = isPlainObject(persona?.scripted) ? persona.scripted : {};
+  // 只在知識卡的起算範圍內往前找（不跨過人設的重設點）
+  const win = Array.isArray(chapters) ? chapterWindow(persona ?? {}, chapters, chapter) : [];
+  for (let i = win.length - 1; i >= 0 && !s; i--) if (isPlainObject(byChapter[win[i]])) s = byChapter[win[i]];
+  // 重設已生效時不退回 scripted：上傳工具存的是最早一章（重設點之前）的台詞
+  const resetActive = Array.isArray(chapters) && win.length > 0 && win[0] !== chapters[0];
+  if (!s) s = !resetActive && isPlainObject(persona?.scripted) ? persona.scripted : {};
   const list = [s[SCRIPTED_GROUP[reason]], s.fallback].find((x) => Array.isArray(x) && x.length > 0) ?? ['……'];
   return list[Math.floor(Math.random() * list.length)];
 }
@@ -437,13 +501,14 @@ export async function chat(env, playerId, body, now, { ipCallBucket = null } = {
   const parsed = parseChatBody(body, chapters);
   const persona = await loadPersona(env, parsed.guest, now);
   if (!persona) throw badRequest();
-  const req = { ...parsed, history: await verifyHistory(secret, playerId, parsed.guest, parsed.history) };
+  const scope = sigScope(persona, chapters, parsed.chapter);
+  const req = { ...parsed, history: await verifyHistory(secret, playerId, parsed.guest, parsed.history, scope) };
 
   const db = env.DB;
   const L = chatLimits(env);
   const { day, resetAt } = utcDay(now);
   const B = { chat: chatBucket(playerId), call: callBucket(playerId), minute: minuteBucket(playerId), neurons: `g:neurons:${day}`, ip: ipCallBucket };
-  const sign = (reply) => signReply(secret, playerId, req.guest, reply);
+  const sign = (reply) => signReply(secret, playerId, req.guest, reply, scope);
   const finish = async (out) => {
     console.log(JSON.stringify({ event: 'dream_chat', source: out.source, reason: out.reason, check: out.check ?? null, ms: Date.now() - t0 }));
     const { check: _c, ...res } = out;

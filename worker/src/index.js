@@ -457,13 +457,19 @@ export async function purgeRun(db, now, { batch = 500 } = {}) {
   if (results.length > 0) {
     const ids = JSON.stringify(results.map((r) => r.player_id));
     const rs = await db.batch([
+      // 章節統計按章節彙總扣除（每章最多寫 1 列），再刪通關紀錄（migration 0006 拿掉了逐筆更新統計的 trigger）。
+      // 舊的 trigger 還在時（Worker 先部署、0006 還沒套）交給 trigger 扣，不重複扣；所以部署與 migration 的先後順序都不會算錯。
+      db.prepare(`UPDATE chapter_stats SET players = players - x.n, total_seconds = total_seconds - x.s
+        FROM (SELECT chapter, COUNT(*) AS n, SUM(play_seconds) AS s FROM clears WHERE player_id IN (${PURGE_TARGETS}) GROUP BY chapter) AS x
+        WHERE chapter_stats.chapter = x.chapter
+          AND NOT EXISTS (SELECT 1 FROM sqlite_master WHERE type = 'trigger' AND name = 'clears_stats_delete')`).bind(stale, empty, ids),
       db.prepare(`DELETE FROM saves WHERE player_id IN (${PURGE_TARGETS})`).bind(stale, empty, ids),
       db.prepare(`DELETE FROM clears WHERE player_id IN (${PURGE_TARGETS})`).bind(stale, empty, ids),
       db.prepare(`DELETE FROM rate_limits WHERE bucket IN (SELECT k.value || t.player_id FROM (${PURGE_TARGETS}) t, json_each(?4) k)`)
         .bind(stale, empty, ids, PLAYER_BUCKET_PREFIXES),
       db.prepare(`DELETE FROM players WHERE player_id IN (${PURGE_TARGETS}) RETURNING player_id`).bind(stale, empty, ids),
     ]);
-    deleted = rs[3]?.results?.length ?? 0;
+    deleted = rs[4]?.results?.length ?? 0;
   }
   const [expiredRs] = await db.batch([purgeExpired(db, now)]);
   const summary = { at: now, deleted_players: deleted, expired_rate_limits: expiredRs?.meta?.changes ?? 0, batch, ms: Date.now() - t0 };

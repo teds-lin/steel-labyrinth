@@ -1,0 +1,150 @@
+{
+  "id": "signal_tower",
+  "name": "第七信號塔",
+  "on_enter": "dlg_p2c2_tower_arrive",
+  "amb": "amb_machine",
+  "tiles": [
+    "############",
+    "#==..DD...u#",
+    "#..........#",
+    "#..........#",
+    "#####.######",
+    "#...#......#",
+    "#...#......#",
+    "#..........#",
+    "#####.######",
+    "#..........#",
+    "#..........#",
+    "#..........#",
+    "#..........#",
+    "#####+######"
+  ],
+  "legend": {
+    "#": "wall",
+    ".": "floor",
+    "=": "counter",
+    "D": "desk",
+    "u": "stairs_up",
+    "+": "front_door"
+  },
+  "spawns": [
+    {
+      "id": "entry",
+      "x": 5,
+      "y": 12,
+      "dir": "up"
+    }
+  ],
+  "exits": [
+    {
+      "x": 5,
+      "y": 13,
+      "to": "elevated_line",
+      "spawn": "tower"
+    },
+    {
+      "x": 10,
+      "y": 1,
+      "to": "signal_top",
+      "spawn": "stairs",
+      "requires": {
+        "all": [
+          {
+            "flag": "p2c2_tower_open"
+          },
+          {
+            "flag": "p2c2_clue_log"
+          },
+          {
+            "flag": "p2c2_deduced"
+          },
+          {
+            "flag": "p2c2_got_glass"
+          }
+        ]
+      },
+      "blocked": "dlg_p2c2_roof_blocked"
+    }
+  ],
+  "triggers": [],
+  "objects": [
+    {
+      "id": "obj_p2c2_parker",
+      "x": 3,
+      "y": 2,
+      "sprite": "parker",
+      "solid": true,
+      "look": "dlg_p2c2_parker"
+    },
+    {
+      "id": "obj_p2c2_log",
+      "x": 6,
+      "y": 2,
+      "sprite": "signal_log",
+      "solid": true,
+      "look": "dlg_p2c2_log_look",
+      "echo": "dlg_p2c2_log_echo"
+    },
+    {
+      "id": "obj_p2c2_glass",
+      "x": 8,
+      "y": 3,
+      "sprite": "glass_shard",
+      "solid": false,
+      "look": "dlg_p2c2_glass"
+    },
+    {
+      "id": "obj_p2c2_drawer",
+      "x": 1,
+      "y": 2,
+      "sprite": "desk_drawer",
+      "solid": true,
+      "look": "dlg_p2c2_drawer_look",
+      "echo": "dlg_p2c2_drawer_echo"
+    },
+    {
+      "id": "obj_p2c2_phone",
+      "x": 1,
+      "y": 5,
+      "sprite": "phone",
+      "solid": true,
+      "look": "dlg_p2c2_phone",
+      "lock": {
+        "flag": "p2c2_tower_open",
+        "solvable_by": [
+          "voice"
+        ],
+        "fallback": "item:dispatch_card",
+        "on_tag": {
+          "voice": "dlg_p2c2_door_voice"
+        },
+        "on_item": "dlg_p2c2_door_card",
+        "locked": "dlg_p2c2_door_locked"
+      }
+    },
+    {
+      "id": "obj_p2c2_tower_door",
+      "x": 9,
+      "y": 1,
+      "sprite": "tower_door",
+      "solid": true,
+      "look": "dlg_p2c2_tower_door_look"
+    },
+    {
+      "id": "obj_p2c2_bench",
+      "x": 8,
+      "y": 6,
+      "sprite": "landing_bench",
+      "solid": true,
+      "look": "dlg_p2c2_rest"
+    },
+    {
+      "id": "obj_p2c2_marks",
+      "x": 10,
+      "y": 5,
+      "sprite": "tally_marks",
+      "solid": true,
+      "look": "dlg_p2c2_marks"
+    }
+  ]
+}

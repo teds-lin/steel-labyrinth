@@ -18,7 +18,7 @@ import { cloud, dream } from '../cloud-client.js';
 import { mountTurnstile } from '../ui/turnstile-panel.js';
 import { TURNSTILE_ACTIONS } from '../cloud/turnstile-config.js';
 import {
-  MAX_INPUT_CHARS, cleanChatInput, charCount, clampInput, buildHistory, scriptedKindFor, cleanReply, DREAM_MSG, chatQuotaView,
+  MAX_INPUT_CHARS, cleanChatInput, charCount, clampInput, buildHistory, scriptedKindFor, cleanReply, DREAM_MSG, chatQuotaView, flagsForDream,
 } from '../cloud/dream.js';
 import { waitText } from '../cloud/sync.js';
 
@@ -432,7 +432,7 @@ export class DreamChatScene extends Phaser.Scene {
     let r;
     let msg = null;
     try {
-      r = await dream.chat({ guest: guestId, chapter, history, input: text });
+      r = await dream.chat({ guest: guestId, chapter, history, input: text, flags: flagsForDream(session.state) });
       // 先寫紀錄（不管畫面還在不在）
       if (r.type === 'reply') {
         msg = { role: 'guest', text: r.text, source: r.source }; // text＝reply 原文（不 trim、不清字元）

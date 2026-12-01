@@ -202,11 +202,23 @@ export function game(page, { touch = false, data = 'data/' } = {}) {
   }
 
   /** 從標題開新遊戲到進入地圖（開場對話已開始播放）。 */
+  /**
+   * 按下「新遊戲」之後到命名畫面：manifest 有其他起點（例如從第二部開始）時，標題會先出現子選單，
+   * 選第一項「從頭開始」（預設已聚焦）。沒有子選單就直接等命名畫面。
+   */
+  async function toName() {
+    await page.waitForFunction(
+      () => window.__SL.currentScene() === 'Name' || (window.__SL.title()?.items ?? []).some((it) => it.label === '從頭開始'),
+      null, { timeout: 10_000 });
+    if ((await scene()) !== 'Name') await key('Enter');
+    await waitScene('Name');
+  }
+
   async function newGame(name = '艾琳') {
     await waitScene('Title', 15_000);
     await sleep(300);
     await key('Enter');
-    await waitScene('Name');
+    await toName();
     await page.fill('.sl-name-input', name);
     await page.press('.sl-name-input', 'Enter');
     await waitScene('Map');
@@ -510,7 +522,7 @@ export function game(page, { touch = false, data = 'data/' } = {}) {
   }
 
   return {
-    page, st, scene, dlg, key, sleep, tap, pointAt, tapChoice, advanceToChoice, press, act, waitScene, waitDialogue, finishDialogue, newGame,
+    page, st, scene, dlg, key, sleep, tap, pointAt, tapChoice, advanceToChoice, press, act, waitScene, waitDialogue, finishDialogue, newGame, toName,
     stepDir, goTo, faceObject, useOn, takeExit, mapData, noHScroll, pickMenu, pickChapterEnd,
     bt, battleWait, battleButton, battleTarget, battleCommand, fightBattle,
   };

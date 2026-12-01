@@ -7,7 +7,7 @@
       "rank": 9,
       "name": "入夢者",
       "field": [
-        "dream"
+        "dreamwalk"
       ],
       "skills": [
         "hypnosis"
@@ -15,6 +15,9 @@
       "stats": {
         "sp": 6,
         "will": 3
+      },
+      "field_labels": {
+        "dreamwalk": "探夢"
       }
     },
     {
@@ -30,7 +33,105 @@
         "hp": 6,
         "sp": 6,
         "will": 3
+      },
+      "field_labels": {
+        "calm": "安撫"
+      }
+    },
+    {
+      "rank": 7,
+      "name": "夢醫",
+      "field": [
+        "memory"
+      ],
+      "skills": [
+        "dream_mend"
+      ],
+      "stats": {
+        "hp": 6,
+        "sp": 6,
+        "will": 3
+      },
+      "field_labels": {
+        "memory": "取憶"
+      }
+    },
+    {
+      "rank": 6,
+      "name": "造夢師",
+      "field": [
+        "dreamcraft"
+      ],
+      "skills": [
+        "nightmare"
+      ],
+      "stats": {
+        "hp": 6,
+        "sp": 8,
+        "will": 4
+      },
+      "potion": {
+        "materials": [
+          {
+            "item": "quench_oil",
+            "count": 1
+          },
+          {
+            "item": "signal_glass",
+            "count": 1
+          },
+          {
+            "item": "lull_feather",
+            "count": 1
+          }
+        ],
+        "resonance": 16,
+        "forced_collapse": 40
+      },
+      "field_labels": {
+        "dreamcraft": "造夢"
+      }
+    },
+    {
+      "rank": 5,
+      "name": "夢旅人",
+      "field": [
+        "dreamroad"
+      ],
+      "skills": [
+        "dream_evade"
+      ],
+      "stats": {
+        "hp": 8,
+        "sp": 8,
+        "will": 3
+      },
+      "potion": {
+        "materials": [
+          {
+            "item": "bell_shard",
+            "count": 1
+          },
+          {
+            "item": "night_wax",
+            "count": 1
+          },
+          {
+            "item": "dream_sand",
+            "count": 1
+          }
+        ],
+        "resonance": 13,
+        "forced_collapse": 45
+      },
+      "field_labels": {
+        "dreamroad": "夢徑"
       }
     }
+  ],
+  "show_resonance": true,
+  "resonance_events": [
+    "fear_soothed",
+    "dream_mended"
   ]
 }

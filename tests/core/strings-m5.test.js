@@ -89,16 +89,17 @@ const VISIBLE = [
   /^story\[\]\.guests\[\]\.name$/, /^story\[\]\.guests\[\]\.scripted\.[a-z_]+\[\]$/, /^story\[\]\.guests\[\]\.trades\[\]\.label$/,
   /^story\[\]\.endings\[\]\.title$/,
   /^manifest\.title_footer$/, // 標題畫面底部的版本名稱
+  /^manifest\.alt_starts\[\]\.label$/, // 標題畫面的其他起點（M8）
   /^story\[\]\.dialogues\[\]\.nodes\[\]\.(speaker|text)$/, /^story\[\]\.dialogues\[\]\.nodes\[\]\.choices\[\]\.text$/,
 ];
 /** 不是玩家看得到的字串（id、引用、條件、效果、地形字元、顏色……）。 */
 const HIDDEN = [
-  /(^|\.)id$/, /^manifest\.(?!title_footer$)/, /^tiles\[\]\.color$/,
+  /(^|\.)id$/, /^manifest\.(?!title_footer$|alt_starts\[\]\.label$)/, /^tiles\[\]\.color$/,
   /\.(if|requires|not|all|any)(\.|\[|$)/, // 條件子樹
   /\.(effects|field_effects|battle_effects|add_ai)\[\]/, // 效果、AI 規則
   /^items\[\]\.target$/,
   /^portraits\[\]\.speakers\[\]$/, // M7 對話頭像：講者只用來對應頭像（顯示的名字在劇情的 speaker）
-  /^lineages\[\]\.source$/, /^lineages\[\]\.ranks\[\]\.(field|skills)\[\]$/, /^lineages\[\]\.ranks\[\]\.potion\.materials\[\]\.item$/,
+  /^lineages\[\]\.source$/, /^lineages\[\]\.resonance_events\[\]$/, /^lineages\[\]\.ranks\[\]\.(field|skills)\[\]$/, /^lineages\[\]\.ranks\[\]\.potion\.materials\[\]\.item$/,
   /^maps\[\]\.(tiles\[\]|legend\.\*|on_enter)$/, /^maps\[\]\.spawns\[\]\.dir$/,
   /^maps\[\]\.(bgm|amb)$/, /^story\[\]\.endings\[\]\.bgm$/, // 聲音 cue id（M6 P3）
   /^maps\[\]\.objects\[\]\.(sprite|look|echo|guest|battle)$/, /^maps\[\]\.objects\[\]\.lock\./, /^maps\[\]\.objects\[\]\.dream\.(map|spawn)$/,

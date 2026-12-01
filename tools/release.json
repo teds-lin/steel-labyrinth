@@ -1,3 +1,4 @@
 {
-  "unlocked": ["prologue", "chapter1", "chapter2", "chapter3", "chapter4", "chapter5", "chapter6", "chapter7", "finale"]
+  "unlocked": ["prologue", "chapter1", "chapter2", "chapter3", "chapter4", "chapter5", "chapter6", "chapter7", "finale",
+    "p2_prologue", "p2_chapter1", "p2_chapter2", "p2_chapter3", "p2_chapter4", "p2_chapter5", "p2_chapter6", "p2_chapter7", "p2_finale"]
 }

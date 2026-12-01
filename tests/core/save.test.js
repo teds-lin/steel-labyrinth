@@ -19,7 +19,7 @@ const throwingBackend = () => ({
 
 describe('serialize / deserialize', () => {
   it('版本常數', () => {
-    expect(CURRENT_VERSION).toBe(4);
+    expect(CURRENT_VERSION).toBe(5);
     expect(SLOT_COUNT).toBe(3);
     expect(KEY_PREFIX).toBe('steel-labyrinth:save:');
   });

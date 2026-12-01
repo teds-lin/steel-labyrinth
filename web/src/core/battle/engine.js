@@ -11,10 +11,10 @@
 import { createRng, chance, nextInt } from '../rng.js';
 import { applyEffects as applyGameEffects } from '../effects.js';
 import { CT_THRESHOLD, nextActor, previewOrder } from './turnorder.js';
-import { applyEffectMut, hitChance, ONCE_PER_ACTION } from './effects.js';
-import { decideIntentMut, targetsFor, chooseTarget } from './ai.js';
+import { applyEffectMut, hitChance, ONCE_PER_ACTION, defeat, checkPhases, NIGHTMARE_PCT, NIGHTMARE_CAP } from './effects.js';
+import { decideIntentMut, targetsFor, chooseTarget, redirectTarget } from './ai.js';
 import { makePartyUnit, makeEnemyUnit } from './units.js';
-import { findIn, skillDef, enemyDef, unitOf, hasStatus, hpRatio } from './statcalc.js';
+import { findIn, skillDef, enemyDef, unitOf, hasStatus, hpRatio, UNTIL_ACTION } from './statcalc.js';
 import { deriveStats } from '../stats.js';
 
 export const BATTLE_VERSION = 1;
@@ -42,6 +42,7 @@ function encounterDef(data, id) {
 /** 回合開始：狀態與增益減益的回合數 −1，歸 0 的移除（送出 expire）。 */
 function tickDurations(u, log) {
   for (const key of Object.keys(u.status)) {
+    if (UNTIL_ACTION.includes(key)) continue;
     u.status[key] -= 1;
     if (u.status[key] <= 0) { delete u.status[key]; log.push({ type: 'expire', uid: u.uid, kind: 'status', key }); }
   }
@@ -68,7 +69,7 @@ function checkEnd(draft, log) {
 }
 
 /** 推進到下一位「醒著」的行動者；睡眠中的人輪到時跳過（sleep_skip）並減少回合。 */
-function proceed(draft, log) {
+function proceed(draft, log, data) {
   draft.actor = null;
   for (let i = 0; i < MAX_SKIPS; i++) {
     if (checkEnd(draft, log)) return;
@@ -77,9 +78,21 @@ function proceed(draft, log) {
     const u = unitOf(draft, r.uid);
     const asleep = hasStatus(u, 'sleep');
     const bound = hasStatus(u, 'bind'); // 影縛：跳過行動（受傷不解除，回合數照樣減少）
+    const nightmare = hasStatus(u, 'nightmare'); // 和睡眠一樣，在回合數遞減之前判斷
     tickDurations(u, log);
     if (asleep || bound) {
       log.push({ type: asleep ? 'sleep_skip' : 'bind_skip', uid: u.uid });
+      // M8 噩夢：睡眠中被跳過的回合扣血（不會讓人醒來；每跳最多 NIGHTMARE_CAP）。
+      // 敵人比照一般傷害：跨過門檻進入階段；打倒時只觸發 on_kill 階段，之後才倒下。
+      if (asleep && nightmare && u.alive) {
+        const amount = Math.min(NIGHTMARE_CAP, Math.max(1, Math.round((u.stats.hp * NIGHTMARE_PCT) / 100)));
+        u.hp = Math.max(0, u.hp - amount);
+        log.push({ type: 'nightmare', uid: u.uid, amount, hp: u.hp });
+        if (u.hp === 0) {
+          if (u.side === 'enemy') checkPhases(draft, u, data, log, { onKill: true });
+          defeat(draft, u, data, log);
+        } else if (u.side === 'enemy') checkPhases(draft, u, data, log);
+      }
       u.ct -= CT_THRESHOLD;
       continue;
     }
@@ -96,13 +109,17 @@ function endAction(draft, actor, data, log) {
   if (checkEnd(draft, log)) return;
   actor.ct -= CT_THRESHOLD;
   actor.acted += 1;
+  // M8：誤認、轉向只影響「下一次」行動，行動後解除（在決定下一次意圖之前，所以不會影響下一次）
+  for (const k of UNTIL_ACTION) if (Object.hasOwn(actor.status, k)) delete actor.status[k];
   if (actor.side === 'enemy' && actor.alive) decideIntentMut(draft, actor, data);
-  proceed(draft, log);
+  proceed(draft, log, data);
 }
 
 // ---------- 執行技能 ----------
 
 function performMut(draft, actor, skill, targetUid, data, log, extra = {}, opts = {}) {
+  // M8 定式：記下連續用同一招的次數（用道具會中斷）
+  actor.combo = extra.item ? null : (actor.combo?.skill === skill.id ? { skill: skill.id, n: actor.combo.n + 1 } : { skill: skill.id, n: 1 });
   const targets = targetsFor(draft, actor, skill.target, targetUid);
   log.push({ type: 'action', uid: actor.uid, skill: skill.id, ...extra, target: SINGLE.includes(skill.target) ? (targetUid ?? null) : null, targets: targets.map((t) => t.uid) });
   if (extra.item) {
@@ -177,7 +194,7 @@ export function startBattle(encId, state, data, seed, opts = {}) {
     draft.outcome = 'lost_control';
     log.push({ type: 'lost_control' });
   }
-  proceed(draft, log);
+  proceed(draft, log, data);
   draft.opening = log;
   return draft;
 }
@@ -271,7 +288,7 @@ export function act(battle, command, data) {
       if (cost.sp > 0 && hasStatus(actor, 'silence')) throw new Error(`禁聲中，無法使用消耗靈性的技能「${skill.id}」`);
       if (cost.sp > actor.sp) throw new Error(`靈性不足，無法使用「${skill.id}」`);
       if (cost.ammo > draft.ammo) throw new Error(`子彈不足，無法使用「${skill.id}」`);
-      const target = confuseTarget(draft, actor, skill, checkTarget(draft, actor, skill, command.target), log);
+      const target = redirectTarget(draft, actor, skill.target, confuseTarget(draft, actor, skill, checkTarget(draft, actor, skill, command.target), log), log);
       performMut(draft, actor, skill, target, data, log);
       break;
     }
@@ -281,7 +298,7 @@ export function act(battle, command, data) {
       const def = battleItemDef(data, id);
       if (!def) throw new Error(`道具「${id}」不能在戰鬥中使用`);
       const skill = itemAsSkill(def);
-      const target = confuseTarget(draft, actor, skill, checkTarget(draft, actor, skill, command.target), log);
+      const target = redirectTarget(draft, actor, skill.target, confuseTarget(draft, actor, skill, checkTarget(draft, actor, skill, command.target), log), log);
       performMut(draft, actor, skill, target, data, log, { item: id });
       break;
     }
@@ -311,12 +328,15 @@ function retarget(draft, actor, skill, target, log) {
   if (!SINGLE.includes(skill.target)) return null;
   const orig = target ? unitOf(draft, target) : null;
   if (orig && orig.alive) return target;
-  const side = orig ? orig.side : (skill.target === 'enemy' ? (actor.side === 'party' ? 'enemy' : 'party') : actor.side);
+  const opp = actor.side === 'party' ? 'enemy' : 'party';
+  let side = orig ? orig.side : (skill.target === 'enemy' ? opp : actor.side);
+  // M8：誤認讓「對敵」技能的目標落在自己陣營；那一側沒有自己以外的存活者時，退回打對方陣營（不會打到自己）
+  if (skill.target === 'enemy' && side === actor.side && !draft.units.some((u) => u.alive && u.side === side && u.uid !== actor.uid)) side = opp;
   const list = draft.units.filter((u) => u.side === side);
   const start = orig ? list.findIndex((u) => u.uid === orig.uid) : -1;
   for (let k = 1; k <= list.length; k++) {
     const u = list[(start + k + list.length) % list.length];
-    if (u.alive) {
+    if (u.alive && !(skill.target === 'enemy' && u.uid === actor.uid)) {
       log.push({ type: 'retarget', uid: actor.uid, from: target ?? null, to: u.uid });
       return u.uid;
     }
@@ -333,6 +353,7 @@ export function advanceEnemy(battle, data) {
   if (!actor.intent) decideIntentMut(draft, actor, data); // 保險：理論上一定已有意圖
   const skill = skillDef(data, actor.intent.skill);
   const log = [];
+  // M8：敵人的誤認、轉向在中狀態的當下就改寫了意圖（redirectIntentMut），這裡不再改，預兆顯示的就是實際會打的
   const target = retarget(draft, actor, skill, actor.intent.target, log);
   // 規格補充 2 第 3 條：被預兆揭露的意圖，執行時對我方的傷害與崩解減半。
   performMut(draft, actor, skill, target, data, log, {}, { foreseen: actor.revealed === true });

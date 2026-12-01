@@ -1,0 +1,210 @@
+{
+  "id": "loco_shed",
+  "name": "調車場・機車庫",
+  "amb": "amb_machine",
+  "tiles": [
+    "WWWWWWWWWWWWWWWWWW",
+    "W................W",
+    "W..====....====..W",
+    "W................W",
+    "W................W",
+    "W.......oo.......W",
+    "W.......oo.......W",
+    "W................W",
+    "W................W",
+    "W................W",
+    "W................W",
+    "WWWWWWWW+WWWWWWWWW"
+  ],
+  "legend": {
+    "W": "warehouse_wall",
+    ".": "concrete_floor",
+    "=": "rail_track",
+    "o": "crate",
+    "+": "front_door"
+  },
+  "spawns": [
+    {
+      "id": "entry",
+      "x": 8,
+      "y": 10,
+      "dir": "up"
+    }
+  ],
+  "exits": [],
+  "triggers": [
+    {
+      "id": "trg_p2c4_boss_1",
+      "x": 1,
+      "y": 7,
+      "dialogue": "dlg_p2c4_boss_start",
+      "if": {
+        "not_flag": "p2c4_boss_done"
+      }
+    },
+    {
+      "id": "trg_p2c4_boss_2",
+      "x": 2,
+      "y": 7,
+      "dialogue": "dlg_p2c4_boss_start",
+      "if": {
+        "not_flag": "p2c4_boss_done"
+      }
+    },
+    {
+      "id": "trg_p2c4_boss_3",
+      "x": 3,
+      "y": 7,
+      "dialogue": "dlg_p2c4_boss_start",
+      "if": {
+        "not_flag": "p2c4_boss_done"
+      }
+    },
+    {
+      "id": "trg_p2c4_boss_4",
+      "x": 4,
+      "y": 7,
+      "dialogue": "dlg_p2c4_boss_start",
+      "if": {
+        "not_flag": "p2c4_boss_done"
+      }
+    },
+    {
+      "id": "trg_p2c4_boss_5",
+      "x": 5,
+      "y": 7,
+      "dialogue": "dlg_p2c4_boss_start",
+      "if": {
+        "not_flag": "p2c4_boss_done"
+      }
+    },
+    {
+      "id": "trg_p2c4_boss_6",
+      "x": 6,
+      "y": 7,
+      "dialogue": "dlg_p2c4_boss_start",
+      "if": {
+        "not_flag": "p2c4_boss_done"
+      }
+    },
+    {
+      "id": "trg_p2c4_boss_7",
+      "x": 7,
+      "y": 7,
+      "dialogue": "dlg_p2c4_boss_start",
+      "if": {
+        "not_flag": "p2c4_boss_done"
+      }
+    },
+    {
+      "id": "trg_p2c4_boss_8",
+      "x": 8,
+      "y": 7,
+      "dialogue": "dlg_p2c4_boss_start",
+      "if": {
+        "not_flag": "p2c4_boss_done"
+      }
+    },
+    {
+      "id": "trg_p2c4_boss_9",
+      "x": 9,
+      "y": 7,
+      "dialogue": "dlg_p2c4_boss_start",
+      "if": {
+        "not_flag": "p2c4_boss_done"
+      }
+    },
+    {
+      "id": "trg_p2c4_boss_10",
+      "x": 10,
+      "y": 7,
+      "dialogue": "dlg_p2c4_boss_start",
+      "if": {
+        "not_flag": "p2c4_boss_done"
+      }
+    },
+    {
+      "id": "trg_p2c4_boss_11",
+      "x": 11,
+      "y": 7,
+      "dialogue": "dlg_p2c4_boss_start",
+      "if": {
+        "not_flag": "p2c4_boss_done"
+      }
+    },
+    {
+      "id": "trg_p2c4_boss_12",
+      "x": 12,
+      "y": 7,
+      "dialogue": "dlg_p2c4_boss_start",
+      "if": {
+        "not_flag": "p2c4_boss_done"
+      }
+    },
+    {
+      "id": "trg_p2c4_boss_13",
+      "x": 13,
+      "y": 7,
+      "dialogue": "dlg_p2c4_boss_start",
+      "if": {
+        "not_flag": "p2c4_boss_done"
+      }
+    },
+    {
+      "id": "trg_p2c4_boss_14",
+      "x": 14,
+      "y": 7,
+      "dialogue": "dlg_p2c4_boss_start",
+      "if": {
+        "not_flag": "p2c4_boss_done"
+      }
+    },
+    {
+      "id": "trg_p2c4_boss_15",
+      "x": 15,
+      "y": 7,
+      "dialogue": "dlg_p2c4_boss_start",
+      "if": {
+        "not_flag": "p2c4_boss_done"
+      }
+    },
+    {
+      "id": "trg_p2c4_boss_16",
+      "x": 16,
+      "y": 7,
+      "dialogue": "dlg_p2c4_boss_start",
+      "if": {
+        "not_flag": "p2c4_boss_done"
+      }
+    }
+  ],
+  "objects": [
+    {
+      "id": "obj_p2c4_rest",
+      "x": 2,
+      "y": 9,
+      "sprite": "tool_rack",
+      "solid": true,
+      "look": "dlg_p2c4_rest"
+    },
+    {
+      "id": "obj_p2c4_mule",
+      "x": 8,
+      "y": 3,
+      "sprite": "iron_mule",
+      "solid": true,
+      "look": "dlg_p2c4_boss_start",
+      "if": {
+        "not_flag": "p2c4_boss_done"
+      }
+    },
+    {
+      "id": "obj_p2c4_exit",
+      "x": 8,
+      "y": 11,
+      "sprite": "office_door",
+      "solid": true,
+      "look": "dlg_p2c4_shed_exit"
+    }
+  ]
+}

@@ -107,5 +107,91 @@
     "speakers": [
       "伊格納"
     ]
+  },
+  {
+    "id": "bart",
+    "speakers": [
+      "巴特"
+    ]
+  },
+  {
+    "id": "mira",
+    "speakers": [
+      "蜜拉",
+      "小女孩"
+    ]
+  },
+  {
+    "id": "beck",
+    "speakers": [
+      "站長貝克"
+    ]
+  },
+  {
+    "id": "nara",
+    "speakers": [
+      "娜拉"
+    ]
+  },
+  {
+    "id": "viola",
+    "speakers": [
+      "薇歐拉"
+    ]
+  },
+  {
+    "id": "duran",
+    "speakers": [
+      "管事杜蘭"
+    ]
+  },
+  {
+    "id": "silas",
+    "speakers": [
+      "信號手席拉斯"
+    ]
+  },
+  {
+    "id": "evelyn",
+    "speakers": [
+      "伊芙琳",
+      "老闆娘"
+    ]
+  },
+  {
+    "id": "stitcher",
+    "speakers": [
+      "縫口人"
+    ]
+  },
+  {
+    "id": "horn",
+    "speakers": [
+      "調度長霍恩"
+    ]
+  },
+  {
+    "id": "guest_six",
+    "speakers": [
+      "六點"
+    ]
+  },
+  {
+    "id": "theo",
+    "speakers": [
+      "西奧"
+    ]
+  },
+  {
+    "id": "matilda",
+    "speakers": [
+      "瑪蒂達"
+    ]
+  },
+  {
+    "id": "egmont",
+    "speakers": [
+      "司笛人艾格蒙"
+    ]
   }
 ]

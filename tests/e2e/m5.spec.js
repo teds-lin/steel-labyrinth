@@ -81,7 +81,7 @@ test.describe('M5 晉升', () => {
     const rest = await g.finishDialogue();
     expect(rest).toContain('(旁白)：鏡面恢復了平靜。');
     const s = await g.st();
-    expect(s.lineage).toEqual({ id: 'trace', rank: 8 });
+    expect(s.lineage).toMatchObject({ id: 'trace', rank: 8 });
     expect(s.items).toEqual({});
     expect(s.resonance).toEqual({});
     expect(s.promotions).toEqual([{ lineage: 'trace', rank: 8, forced: false, chapter: 'fx_ch4' }]);
@@ -128,7 +128,7 @@ test.describe('M5 晉升', () => {
     expect(t.join('\n')).toMatch(/唱詩蠟 0／1/);
     expect(await hud(page).then((x) => x.promotion)).toBeFalsy();
     const s = await g.st();
-    expect(s.lineage).toEqual({ id: 'trace', rank: 9 });
+    expect(s.lineage).toMatchObject({ id: 'trace', rank: 9 });
     expect(s.items).toEqual({ echo_moss: 1 });
     expect(s.pending).toBeNull();
   });

@@ -5,7 +5,7 @@ import { nextFloat, chance } from '../rng.js';
 import { HERO_ID } from '../stats.js';
 import { effectiveStat, hpRatio, hasStatus, BATTLE_STATUSES, MOD_STATS, enemyDef, unitOf } from './statcalc.js';
 import { makeEnemyUnit } from './units.js';
-import { decideIntentMut } from './ai.js';
+import { decideIntentMut, redirectIntentMut, restoreIntentTarget } from './ai.js';
 
 export { BATTLE_STATUSES, MOD_STATS };
 export const CRIT_CHANCE = 5;
@@ -20,6 +20,12 @@ export const FORESEEN_MULT = 0.5;
 const foresee = (v) => Math.max(1, Math.round(v * FORESEEN_MULT));
 /** 規格補充 3 第 2 條：睡眠中的目標受到的第一次傷害 × 這個值（其他倍率之後、round 之前），然後醒來。 */
 export const SLEEP_MULT = 1.5;
+/** M8 定式：連續第幾次用同一招起加成、加成倍率；噩夢：睡眠中被跳過的回合扣最大生命的比例。 */
+export const STANCE_STREAK = 3;
+export const STANCE_MULT = 1.3;
+export const NIGHTMARE_PCT = 8;
+/** 噩夢每跳的上限（Boss 生命多，比例扣血太重）。 */
+export const NIGHTMARE_CAP = 12;
 /** 這些積木一次行動只作用一次（不分目標）；其他積木逐一作用在每個目標上。 */
 export const ONCE_PER_ACTION = Object.freeze(['collapse', 'summon']);
 
@@ -38,6 +44,7 @@ const SPEC = Object.freeze(Object.assign(Object.create(null), {
   buff: { stat: [true, (v) => MOD_STATS.includes(v)], pct: [false, posNum], amount: [false, posInt], turns: [true, posInt] },
   debuff: { stat: [true, (v) => MOD_STATS.includes(v)], pct: [false, posNum], amount: [false, posInt], turns: [true, posInt] },
   status: { status: [true, (v) => BATTLE_STATUSES.includes(v)], chance: [false, (v) => isNum(v) && v > 0 && v <= 100], turns: [true, posInt] },
+  cure: { status: [true, (v) => BATTLE_STATUSES.includes(v)] }, // M8：解除指定狀態（例如解除禁聲的道具）
   reveal_intent: {},
   collapse: { amount: [true, nonZeroInt] },
   summon: { enemy: [true, (v) => typeof v === 'string' && v !== ''], max: [true, posInt] },
@@ -120,7 +127,7 @@ function rollDrops(draft, unit, data, log) {
  * 生命降到門檻以下 → 進入該階段。一次跨過多個門檻時依門檻由高到低依序觸發（同門檻依資料順序），每段只觸發一次。
  * onKill：這一擊把敵人打倒了——只觸發標了 on_kill: true 的階段（例如潮兆的第十三響），其他階段跳過（M5 最後修正 2）。
  */
-function checkPhases(draft, unit, data, log, { onKill = false } = {}) {
+export function checkPhases(draft, unit, data, log, { onKill = false } = {}) {
   const def = enemyDef(data, unit.id);
   const phases = (Array.isArray(def.phases) ? def.phases : []).map((ph, index) => ({ ph, index }))
     .sort((a, b) => b.ph.hp_lte_pct - a.ph.hp_lte_pct || a.index - b.index);
@@ -134,7 +141,7 @@ function checkPhases(draft, unit, data, log, { onKill = false } = {}) {
 }
 
 /** 讓 unit 倒下：清掉狀態與意圖；敵人擲掉落。 */
-function defeat(draft, unit, data, log) {
+export function defeat(draft, unit, data, log) {
   unit.hp = 0;
   unit.alive = false;
   unit.status = {};
@@ -179,6 +186,8 @@ export function applyEffectMut(draft, effect, sourceUid, targetUid, data, log, o
         });
         if (crit) log.push({ type: 'crit', source: source.uid, target: target.uid });
       }
+      // M8 定式：期間連續第 STANCE_STREAK 次用同一招起，傷害 × STANCE_MULT
+      if (hasStatus(source, 'stance') && (source.combo?.n ?? 0) >= STANCE_STREAK) amount = Math.max(1, Math.round(amount * STANCE_MULT));
       const foreseen = opts.foreseen === true && target.side === 'party';
       if (foreseen) amount = foresee(amount);
       target.hp = Math.max(0, target.hp - amount);
@@ -217,15 +226,34 @@ export function applyEffectMut(draft, effect, sourceUid, targetUid, data, log, o
       return;
     }
     case 'status': {
-      const p = statusChance(effect.chance ?? 100, source, target);
+      // M8 噩夢：只對睡著的目標有效，而且睡著時必定生效（「先催眠再噩夢」只擲一次骰）
+      if (effect.status === 'nightmare' && !hasStatus(target, 'sleep')) {
+        log.push({ type: 'status_no_effect', source: source.uid, target: target.uid, status: effect.status });
+        return;
+      }
+      const p = effect.status === 'nightmare' ? 100 : statusChance(effect.chance ?? 100, source, target);
       let ok = true;
       if (p < 100) [ok, draft.rng] = chance(draft.rng, p);
       if (!ok) {
         log.push({ type: 'status_resisted', source: source.uid, target: target.uid, status: effect.status });
         return;
       }
+      const refresh = effect.status === 'stance' && hasStatus(target, 'stance'); // 定式寫在攻擊技能上，每次都會重上：只更新回合數，不再送事件
       target.status[effect.status] = effect.turns;
+      if (refresh) return;
       log.push({ type: 'status', source: source.uid, target: target.uid, status: effect.status, turns: effect.turns });
+      if (effect.status === 'deceived' || effect.status === 'misdirect') redirectIntentMut(draft, target, data, log);
+      return;
+    }
+    case 'cure': {
+      if (!Object.hasOwn(target.status, effect.status)) {
+        log.push({ type: 'cure_none', source: source.uid, target: target.uid, status: effect.status });
+        return;
+      }
+      delete target.status[effect.status];
+      log.push({ type: 'cure', source: source.uid, target: target.uid, status: effect.status });
+      // 解除敵人的誤認、轉向：意圖的目標改回一般選法（不擲骰）
+      if ((effect.status === 'deceived' || effect.status === 'misdirect') && target.side === 'enemy' && target.intent) restoreIntentTarget(draft, target, data);
       return;
     }
     case 'reveal_intent': {

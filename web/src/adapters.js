@@ -48,6 +48,8 @@ const WARNING_TEXT = {
   dream_return_relocated: '夢醒後要回去的位置異常，已移到該地圖的起點',
   woke_up: '夢境已經不存在，你從夢中醒來了',
   ending_reset: '存檔記錄的結局已經不存在，已清除',
+  allies_reset: '存檔記錄的隊友階位異常，已改回預設',
+  playtime_base_clamped: '存檔記錄的遊戲時間異常，已調整',
 };
 
 /** 讀檔警告（core 給的是除錯用的詳細訊息）轉成給玩家看的提示，詳細內容留在 console。 */

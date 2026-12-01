@@ -1,0 +1,116 @@
+{
+  "id": "apothecary",
+  "name": "溫特藥材行",
+  "amb": "amb_machine",
+  "tiles": [
+    "##w###KKK###w#",
+    "#CCC......CCC#",
+    "#............#",
+    "#..=======...#",
+    "#............#",
+    "#............#",
+    "#..........v.#",
+    "#............#",
+    "#............#",
+    "######+#######"
+  ],
+  "legend": {
+    "#": "wall",
+    "w": "window",
+    "K": "bookshelf",
+    "C": "medicine_cabinet",
+    ".": "floor",
+    "=": "counter",
+    "v": "stairs_down",
+    "+": "front_door"
+  },
+  "spawns": [
+    {
+      "id": "door",
+      "x": 6,
+      "y": 8,
+      "dir": "up"
+    },
+    {
+      "id": "cellar",
+      "x": 10,
+      "y": 6,
+      "dir": "left"
+    }
+  ],
+  "exits": [
+    {
+      "x": 6,
+      "y": 9,
+      "to": "herb_lane",
+      "spawn": "shop",
+      "requires": {
+        "any": [
+          {
+            "not_flag": "p2c3_night"
+          },
+          {
+            "flag": "p2c3_boss_done"
+          }
+        ]
+      },
+      "blocked": "dlg_p2c3_shop_door_blocked"
+    }
+  ],
+  "triggers": [],
+  "objects": [
+    {
+      "id": "obj_p2c3_evelyn",
+      "x": 6,
+      "y": 2,
+      "sprite": "evelyn",
+      "solid": true,
+      "look": "dlg_p2c3_evelyn"
+    },
+    {
+      "id": "obj_p2c3_courier",
+      "x": 4,
+      "y": 6,
+      "sprite": "courier",
+      "solid": true,
+      "look": "dlg_p2c3_courier",
+      "if": {
+        "all": [
+          {
+            "flag": "p2c3_courier_due"
+          },
+          {
+            "not_flag": "p2c3_night"
+          }
+        ]
+      }
+    },
+    {
+      "id": "obj_p2c3_cart",
+      "x": 3,
+      "y": 6,
+      "sprite": "cart",
+      "solid": true,
+      "look": "dlg_p2c3_cart_look",
+      "echo": "dlg_p2c3_cart_echo",
+      "if": {
+        "all": [
+          {
+            "flag": "p2c3_courier_due"
+          },
+          {
+            "not_flag": "p2c3_night"
+          }
+        ]
+      }
+    },
+    {
+      "id": "obj_p2c3_stairs",
+      "x": 11,
+      "y": 6,
+      "sprite": "stairs_dark",
+      "solid": true,
+      "look": "dlg_p2c3_cellar_stairs"
+    }
+  ]
+}

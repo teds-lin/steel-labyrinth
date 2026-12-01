@@ -14,7 +14,7 @@ import { partyStatus, availableSkills } from '../core/stats.js';
 import { cloudPages } from './cloud-pages.js';
 import { applyTrade } from '../core/trade.js';
 import { guestFor } from '../core/dream.js';
-import { promotionProgress, tradeRows, tradeConfirm, tradeDoneText } from '../ui/m5-view.js';
+import { promotionProgress, tradeRows, tradeConfirm, tradeDoneText, memberLineageLabel } from '../ui/m5-view.js';
 import {
   FEEDBACK_LABEL, FEEDBACK_TITLE, FEEDBACK_BODY, FEEDBACK_GO, FEEDBACK_CANCEL, feedbackBlockedText, feedbackNoteForDisplay, openFeedback,
   REPORT_COPY_LABEL, REPORT_COPIED, REPORT_COPY_FAILED, REPORT_PRIVACY,
@@ -559,12 +559,13 @@ export class MenuScene extends Phaser.Scene {
     this.showTrade(page, tradeDoneText(c));
   }
 
+  /** 隊員頁的譜系：主角讀 state.lineage，隊友晉升過的用 allies（m5-view 的 memberLineageLabel）。 */
   lineageName(id) {
-    const lin = id === 'hero' ? session.state?.lineage : (session.data?.characters ?? []).find((c) => c.id === id)?.lineage;
-    if (!lin) return null;
-    const def = (session.data?.lineages ?? []).find((l) => l.id === lin.id);
-    const rank = def?.ranks?.find((r) => r.rank === lin.rank);
-    return rank ? `${rank.name}（階 ${lin.rank}）` : null;
+    try {
+      return memberLineageLabel(id, session.state, session.data);
+    } catch {
+      return null;
+    }
   }
 
   slotItems(kind) {

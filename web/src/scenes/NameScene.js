@@ -4,10 +4,16 @@ import { session } from '../session.js';
 import { addText, Button, addPixelText } from '../ui/widgets.js';
 import { DEFAULT_NAME, MAX_NAME_LENGTH, sanitizeName, nameLength } from '../core/name.js';
 import { newGame } from '../core/state.js';
+import { newGameAt } from '../core/chapter.js';
 import { enterMap } from '../core/grid.js';
 
 export class NameScene extends Phaser.Scene {
   constructor() { super('Name'); }
+
+  /** data.altStart（選填）：標題畫面選的其他起點 id（manifest.alt_starts）。 */
+  init(data) {
+    this.altStart = typeof data?.altStart === 'string' ? data.altStart : null;
+  }
 
   create() {
     session.scene = 'Name';
@@ -72,13 +78,17 @@ export class NameScene extends Phaser.Scene {
     this.confirmed = true;
     const { manifest, maps } = session.data;
     const name = sanitizeName(this.inputEl.value);
-    let state = newGame({ name, manifest, maps });
-    // 新遊戲：先播 start.dialogue，再處理起始地圖的 on_enter（enterMap 只會回傳一次）
-    const entered = enterMap(state, session.data, manifest.start.map, manifest.start.spawn);
+    // 其他起點：預設存檔由 manifest.alt_starts 決定（地圖、對話也從那裡來）
+    const alt = this.altStart ? (manifest.alt_starts ?? []).find((a) => a?.id === this.altStart) : null;
+    if (this.altStart && !alt) console.warn(`找不到起點「${this.altStart}」，改成從頭開始`);
+    const start = alt ?? manifest.start;
+    let state = alt ? newGameAt(alt.id, { name, data: session.data }) : newGame({ name, manifest, maps });
+    // 新遊戲：先播起點的 dialogue，再處理起始地圖的 on_enter（enterMap 只會回傳一次）
+    const entered = enterMap(state, session.data, start.map, start.spawn);
     state = entered.state;
     session.reset();
     session.setState(state);
-    const intro = [...new Set([manifest.start.dialogue, entered.dialogue].filter((d) => typeof d === 'string'))];
+    const intro = [...new Set([start.dialogue, entered.dialogue].filter((d) => typeof d === 'string'))];
     this.inputEl.blur();
     this.scene.start('Map', { intro });
   }

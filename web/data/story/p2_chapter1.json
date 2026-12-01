@@ -1,0 +1,2828 @@
+{
+  "id": "p2_chapter1",
+  "title": "第一章　煤渣區",
+  "end_screen": {
+    "title": "第一章　完",
+    "subtitle": "第二章　信號塔",
+    "continue": {
+      "map": "office_p2c2",
+      "spawn": "door",
+      "dialogue": "dlg_p2c2_opening",
+      "alt": [
+        {
+          "if": {
+            "flag": "p2_route_b"
+          },
+          "map": "cinder_dorm",
+          "spawn": "bed",
+          "dialogue": "dlg_p2c2_b_opening"
+        }
+      ]
+    }
+  },
+  "guests": [
+    {
+      "id": "three",
+      "name": "三點",
+      "sprite": "guest_three",
+      "scripted": {
+        "greeting": [
+          "……十二點。歡迎回來。",
+          "你來了。鐘面的光暗了一點，不過還在走。",
+          "坐吧。慢慢說。"
+        ],
+        "fallback": [
+          "我沒聽清楚。你再說一次？",
+          "齒輪卡了一下。再說一次吧。",
+          "嗯……換個方式說說看。"
+        ],
+        "quota": [
+          "夢境變得模糊了，今天先聊到這裡吧。",
+          "發條快鬆了。今天就聊到這裡。",
+          "鐘面的光撐不住了。下次再說，十二點。"
+        ],
+        "filtered": [
+          "……我好像說錯話了，當我沒說。",
+          "這句話的齒輪不太對，我收回。",
+          "嗯，換個說法……還是算了，當我沒說。"
+        ],
+        "not_open": [
+          "（啟用雲端存檔後，可以和夢客自由交談。）",
+          "三點看著你，像在等你先開口。（啟用雲端存檔後，可以自由交談。）",
+          "（夢境還沒有接上。啟用雲端存檔後，就能和三點自由交談。）"
+        ]
+      }
+    },
+    {
+      "id": "nine",
+      "name": "九點",
+      "sprite": "guest_nine",
+      "scripted": {
+        "greeting": [
+          "十二點！三個月沒見，我還以為你要把我忘了。",
+          "來啦？今天想換點什麼？",
+          "喲，老主顧回來了。"
+        ],
+        "fallback": [
+          "咦？霧把你的話吹散了，再說一次嘛。",
+          "我剛剛在算帳，沒聽到。再說一次？",
+          "鐘聲太吵了！等它敲完再說。"
+        ],
+        "quota": [
+          "夢境變得模糊了，今天先聊到這裡吧。",
+          "今天的生意做完囉。下次再來！",
+          "我的嘴巴今天營業到這裡。回來再聊，十二點！"
+        ],
+        "filtered": [
+          "哎呀，剛剛那句不算，當我沒說。",
+          "我收回那句話。做生意的，總要留點退路。",
+          "這句話太貴了，我不賣。換個話題吧？"
+        ],
+        "not_open": [
+          "（啟用雲端存檔後，可以和夢客自由交談。）",
+          "九點朝你比了個手勢，可是你一個字也聽不見。（啟用雲端存檔後，可以自由交談。）",
+          "（夢境還沒有接上。啟用雲端存檔後，就能和九點自由交談。）"
+        ]
+      },
+      "trades": [
+        {
+          "id": "nine_p2_incense",
+          "label": "兩撮煤煙灰換一支鎮靜香。煤煙灰拿來做什麼？秘密。",
+          "give": [
+            {
+              "item": "soot_ash",
+              "count": 2
+            }
+          ],
+          "get": [
+            {
+              "item": "sedative_incense",
+              "count": 1
+            }
+          ],
+          "if": {
+            "flag": "p2c1_started"
+          },
+          "once": false
+        },
+        {
+          "id": "nine_p2_tonic",
+          "label": "一顆霧珠換一瓶提神藥水。老規矩。",
+          "give": [
+            {
+              "item": "fog_pearl",
+              "count": 1
+            }
+          ],
+          "get": [
+            {
+              "item": "tonic",
+              "count": 1
+            }
+          ],
+          "if": {
+            "flag": "p2c1_started"
+          },
+          "once": false
+        }
+      ]
+    }
+  ],
+  "dialogues": [
+    {
+      "id": "dlg_p2c1_opening",
+      "start": "o1",
+      "nodes": [
+        {
+          "id": "o1",
+          "speaker": null,
+          "text": "早上。老賀伯把值班表釘在門邊的小黑板上，敲了敲。",
+          "effects": [
+            {
+              "set_flag": "p2c1_started"
+            }
+          ],
+          "next": "o2"
+        },
+        {
+          "id": "o2",
+          "speaker": "老賀伯",
+          "text": "平常是三個人一組出任務。誰去、誰留，你決定。",
+          "next": "o3"
+        },
+        {
+          "id": "o3",
+          "speaker": "老賀伯",
+          "text": "不過今天不行。煤渣區那邊不歡迎一大群穿制服的人，先帶一個就好。",
+          "branches": [
+            {
+              "if": {
+                "flag": "marlo_reported"
+              },
+              "next": "o5"
+            }
+          ],
+          "next": "o4"
+        },
+        {
+          "id": "o4",
+          "speaker": "馬洛",
+          "text": "煤渣區不歸教會管，歸工廠管。說話小心。",
+          "next": "o5"
+        },
+        {
+          "id": "o5",
+          "speaker": "{name}",
+          "text": "（去黑板那裡排今天的值班吧。）",
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p2c1_roster",
+      "start": "r0",
+      "nodes": [
+        {
+          "id": "r0",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "flag": "p2_route_b"
+              },
+              "next": "b"
+            }
+          ],
+          "next": "r1"
+        },
+        {
+          "id": "r1",
+          "speaker": null,
+          "text": "值班表。今天只能帶一個人去煤渣區。",
+          "branches": [
+            {
+              "if": {
+                "flag": "p2_roster_set"
+              },
+              "next": "ask"
+            }
+          ],
+          "next": "tip"
+        },
+        {
+          "id": "tip",
+          "speaker": "老賀伯",
+          "text": "名字寫上去就算數。之後隨時可以回來改，出了門就不行了。",
+          "next": "ask"
+        },
+        {
+          "id": "ask",
+          "speaker": null,
+          "text": "今天要帶誰？",
+          "choices": [
+            {
+              "text": "艾妲",
+              "next": "ada",
+              "effects": [
+                {
+                  "set_party": [
+                    "ada"
+                  ]
+                },
+                {
+                  "set_flag": "p2_roster_set"
+                },
+                {
+                  "set_flag": "p2c1_party_chosen"
+                }
+              ]
+            },
+            {
+              "text": "馬洛",
+              "next": "marlo",
+              "if": {
+                "not_flag": "marlo_reported"
+              },
+              "effects": [
+                {
+                  "set_party": [
+                    "marlo"
+                  ]
+                },
+                {
+                  "set_flag": "p2_roster_set"
+                },
+                {
+                  "set_flag": "p2c1_party_chosen"
+                }
+              ]
+            },
+            {
+              "text": "老賀伯",
+              "next": "herb",
+              "effects": [
+                {
+                  "set_party": [
+                    "herb"
+                  ]
+                },
+                {
+                  "set_flag": "p2_roster_set"
+                },
+                {
+                  "set_flag": "p2c1_party_chosen"
+                }
+              ]
+            },
+            {
+              "text": "再想想",
+              "next": "END"
+            }
+          ]
+        },
+        {
+          "id": "ada",
+          "speaker": "艾妲",
+          "text": "交給我吧。工廠的人，大多睡得不好，我看得出來。",
+          "next": "END"
+        },
+        {
+          "id": "marlo",
+          "speaker": "馬洛",
+          "text": "……好。我好久沒在白天走過煤渣區了。",
+          "next": "END"
+        },
+        {
+          "id": "herb",
+          "speaker": "老賀伯",
+          "text": "我？……也好，我的老腿也該動一動了。",
+          "next": "END"
+        },
+        {
+          "id": "b",
+          "speaker": "{name}",
+          "text": "（這裡沒有要排的班。）",
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p2c1_ada_office",
+      "start": "a1",
+      "nodes": [
+        {
+          "id": "a1",
+          "speaker": "艾妲",
+          "text": "蜜拉今天早上跟葛林太太一起吃了麵包。……她還是在數。",
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p2c1_marlo_office",
+      "start": "m1",
+      "nodes": [
+        {
+          "id": "m1",
+          "speaker": "馬洛",
+          "text": "工廠的人不喜歡被問問題。先聽，再問。",
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p2c1_herb_office",
+      "start": "h1",
+      "nodes": [
+        {
+          "id": "h1",
+          "speaker": "老賀伯",
+          "text": "煤渣區站的末班車，往北環。……昨晚那班車，就是從那裡開出來的。",
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p2c1_door",
+      "start": "d0",
+      "nodes": [
+        {
+          "id": "d0",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "flag": "p2c1_night"
+              },
+              "next": "night"
+            },
+            {
+              "if": {
+                "flag": "p2c1_party_chosen"
+              },
+              "next": "d1"
+            }
+          ],
+          "next": "no"
+        },
+        {
+          "id": "no",
+          "speaker": "{name}",
+          "text": "（先去黑板排好今天的值班。）",
+          "next": "END"
+        },
+        {
+          "id": "d1",
+          "speaker": null,
+          "text": "要出發去煤渣區嗎？",
+          "choices": [
+            {
+              "text": "出發",
+              "next": "go"
+            },
+            {
+              "text": "再等一下",
+              "next": "END"
+            }
+          ]
+        },
+        {
+          "id": "go",
+          "speaker": null,
+          "text": "你們搭上往工業區的電車。窗外的天空越來越灰，空氣裡有鐵鏽的味道。",
+          "effects": [
+            {
+              "goto": {
+                "map": "cinder_street",
+                "spawn": "tram",
+                "dialogue": "dlg_p2c1_street_arrive"
+              }
+            }
+          ],
+          "next": "END"
+        },
+        {
+          "id": "night",
+          "speaker": null,
+          "text": "今天就到這裡嗎？",
+          "choices": [
+            {
+              "text": "結束今天",
+              "next": "end"
+            },
+            {
+              "text": "再待一下",
+              "next": "END"
+            }
+          ]
+        },
+        {
+          "id": "end",
+          "speaker": null,
+          "text": "你關上辦公室的燈。窗外，煤渣區的方向還有幾根煙囪在冒煙。",
+          "effects": [
+            {
+              "chapter_end": "p2_chapter1"
+            }
+          ],
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p2c1_street_arrive",
+      "start": "s0",
+      "nodes": [
+        {
+          "id": "s0",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "flag": "p2c1_street_seen"
+              },
+              "next": "END"
+            }
+          ],
+          "next": "s1"
+        },
+        {
+          "id": "s1",
+          "speaker": null,
+          "text": "煤渣區，鑄造街。白天的街上全是穿工作服的人，大家走路都慢慢的，臉上帶著剛睡飽的表情。",
+          "next": "s2"
+        },
+        {
+          "id": "s2",
+          "speaker": null,
+          "text": "牆上、電線桿上，到處貼著同一張傳單：「夜班之後，好好睡一覺。」",
+          "effects": [
+            {
+              "set_flag": "p2c1_street_seen"
+            }
+          ],
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p2c1_worker1",
+      "start": "w1",
+      "nodes": [
+        {
+          "id": "w1",
+          "speaker": "工人",
+          "text": "最近啊，睡得可好了。一覺到天亮，連夢都不做。去了一次聚會，就再也不失眠了。",
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p2c1_worker2",
+      "start": "w1",
+      "nodes": [
+        {
+          "id": "w1",
+          "speaker": "工人",
+          "text": "聚會？下了夜班，大家一起喝杯茶，睡一覺。不用錢，還發點心。",
+          "next": "w2"
+        },
+        {
+          "id": "w2",
+          "speaker": "工人",
+          "text": "……奇怪，你這麼一問，我好像想不起來聚會上大家都聊了什麼。",
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p2c1_owen",
+      "start": "o1",
+      "nodes": [
+        {
+          "id": "o1",
+          "speaker": "歐文",
+          "text": "是你們！白燈的人！",
+          "next": "o2"
+        },
+        {
+          "id": "o2",
+          "speaker": null,
+          "text": "歐文站在鑄造廠門口，笑得很大聲，聲音在整條街上迴盪。",
+          "next": "o3"
+        },
+        {
+          "id": "o3",
+          "speaker": "歐文",
+          "text": "我最近睡不好。大家都叫我去聚會，我不去。我才剛學會說話，可不想再閉上嘴。",
+          "branches": [
+            {
+              "if": {
+                "flag": "borrowed_karl_voice"
+              },
+              "next": "karl"
+            }
+          ],
+          "next": "END"
+        },
+        {
+          "id": "karl",
+          "speaker": "歐文",
+          "text": "……還有啊，有時候半夜，我還會聽見卡爾的聲音叫我。很奇怪吧？",
+          "next": "karl2"
+        },
+        {
+          "id": "karl2",
+          "speaker": "{name}",
+          "text": "（卡爾的聲音。……那時候，借過那個聲音的人，是我。）",
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p2c1_flyer_look",
+      "start": "f1",
+      "nodes": [
+        {
+          "id": "f1",
+          "speaker": null,
+          "text": "傳單上的漿糊塗得很厚，乾了之後有一點蠟的光澤。",
+          "branches": [
+            {
+              "if": {
+                "flag": "p2c1_clue_flyer"
+              },
+              "next": "f3"
+            }
+          ],
+          "next": "f2"
+        },
+        {
+          "id": "f2",
+          "speaker": "{name}",
+          "text": "（【回溯】看看這層漿糊。）",
+          "next": "END"
+        },
+        {
+          "id": "f3",
+          "speaker": "{name}",
+          "text": "（漿糊裡混著白蠟，封著一段沒有聲音的歌。）",
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p2c1_flyer_echo",
+      "start": "e0",
+      "nodes": [
+        {
+          "id": "e0",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "flag": "p2c1_clue_flyer"
+              },
+              "next": "known"
+            }
+          ],
+          "next": "e1"
+        },
+        {
+          "id": "e1",
+          "speaker": null,
+          "text": "你按住傳單。銀光從漿糊裡浮出來，冷冷的，像蠟。",
+          "next": "e2"
+        },
+        {
+          "id": "e2",
+          "speaker": null,
+          "text": "蠟裡封著一段歌。一群人張著嘴在唱，可是一點聲音都沒有。",
+          "next": "e3"
+        },
+        {
+          "id": "e3",
+          "speaker": "{name}",
+          "text": "（詩班燭蠟。……聖歌會換了一個名字，又回來了。）",
+          "effects": [
+            {
+              "set_flag": "p2c1_clue_flyer"
+            },
+            {
+              "resonance": "clue_found"
+            }
+          ],
+          "next": "END"
+        },
+        {
+          "id": "known",
+          "speaker": null,
+          "text": "銀光裡，那群人又張開嘴，唱著沒有聲音的歌。",
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p2c1_station_stairs",
+      "start": "s0",
+      "nodes": [
+        {
+          "id": "s0",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "flag": "p2c1_clue_toolbox"
+              },
+              "next": "go"
+            }
+          ],
+          "next": "s1"
+        },
+        {
+          "id": "s1",
+          "speaker": "{name}",
+          "text": "往煤渣區站的樓梯。……先去鑄造廠看看吧。",
+          "next": "END"
+        },
+        {
+          "id": "go",
+          "speaker": null,
+          "text": "你們爬上高架月台的鐵樓梯。",
+          "effects": [
+            {
+              "goto": {
+                "map": "cinder_station",
+                "spawn": "stairs",
+                "dialogue": "dlg_p2c1_station_arrive"
+              }
+            }
+          ],
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p2c1_foundry_arrive",
+      "start": "a0",
+      "nodes": [
+        {
+          "id": "a0",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "flag": "p2c1_foundry_seen"
+              },
+              "next": "END"
+            }
+          ],
+          "next": "a1"
+        },
+        {
+          "id": "a1",
+          "speaker": null,
+          "text": "鑄造廠裡熱得像夏天。吊車的鏈條垂在半空中，有人正爬在上面敲敲打打。",
+          "effects": [
+            {
+              "set_flag": "p2c1_foundry_seen"
+            }
+          ],
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p2c1_nara",
+      "start": "n0",
+      "nodes": [
+        {
+          "id": "n0",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "flag": "p2c1_met_nara"
+              },
+              "next": "again"
+            },
+            {
+              "if": {
+                "flag": "p2_route_b"
+              },
+              "next": "again"
+            }
+          ],
+          "next": "n1"
+        },
+        {
+          "id": "n1",
+          "speaker": "女技師",
+          "text": "喂，下面那幾個！別站在鏈條底下，掉下來我可不負責。",
+          "next": "n2"
+        },
+        {
+          "id": "n2",
+          "speaker": null,
+          "text": "一個年輕女孩從吊車上滑下來，扳手插在腰間，護目鏡推在帽簷上。",
+          "next": "n3"
+        },
+        {
+          "id": "n3",
+          "speaker": "娜拉",
+          "text": "娜拉・布洛克。煤渣區站維修廠的，被借來修這台老吊車。……你們是誰？穿得那麼整齊，不像工廠的人。",
+          "next": "n4"
+        },
+        {
+          "id": "n4",
+          "speaker": null,
+          "text": "你說明了來意。娜拉聽到「夜班聚會」四個字，手停了一下。",
+          "next": "n5"
+        },
+        {
+          "id": "n5",
+          "speaker": "娜拉",
+          "text": "我哥哥卡斯帕，上個月開始去那個聚會。回來之後一直睡。睡得很好。",
+          "next": "n6"
+        },
+        {
+          "id": "n6",
+          "speaker": "娜拉",
+          "text": "可是他不做夢了。他以前每天早上都要跟我講他的夢，講得口沫橫飛，煩死人。現在……什麼都不講。",
+          "next": "n7"
+        },
+        {
+          "id": "n7",
+          "speaker": "娜拉",
+          "text": "我跟你們一起查。別說「女孩子」那一套，我一個人扛得動一根鋼樑。……卡斯帕那顆腦袋要是生鏽了，我就親手拆開來上油。",
+          "effects": [
+            {
+              "set_flag": "p2c1_met_nara"
+            },
+            {
+              "join_party": "nara"
+            }
+          ],
+          "next": "n8"
+        },
+        {
+          "id": "n8",
+          "speaker": "娜拉",
+          "text": "對了，淬火槽邊那瓶淬火油你們拿去。你們這種查案的，什麼怪東西都用得上吧？反正廠裡多的是。",
+          "effects": [
+            {
+              "give_item": "quench_oil"
+            },
+            {
+              "set_flag": "p2c1_got_oil"
+            }
+          ],
+          "next": "n9"
+        },
+        {
+          "id": "n9",
+          "speaker": null,
+          "text": "（得到了淬火油。）",
+          "next": "END"
+        },
+        {
+          "id": "again",
+          "speaker": "娜拉",
+          "text": "卡斯帕的工具箱在後院。我帶你們去。",
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p2c1_quench",
+      "start": "q1",
+      "nodes": [
+        {
+          "id": "q1",
+          "speaker": null,
+          "text": "淬火槽裡的黑油冒著熱氣。燒紅的鐵浸進去，會「嘶」一聲變硬。",
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p2c1_duran",
+      "start": "d0",
+      "nodes": [
+        {
+          "id": "d0",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "flag": "p2c1_duran_exposed"
+              },
+              "next": "after"
+            },
+            {
+              "if": {
+                "flag": "p2c1_timesheet"
+              },
+              "next": "expose"
+            }
+          ],
+          "next": "d1"
+        },
+        {
+          "id": "d1",
+          "speaker": "管事杜蘭",
+          "text": "白燈？保全公司來工廠做什麼？我們廠裡沒有人請假，也沒有人失蹤。",
+          "next": "d2"
+        },
+        {
+          "id": "d2",
+          "speaker": "管事杜蘭",
+          "text": "出勤表你們隨便看。每個人都準時打卡。",
+          "next": "END"
+        },
+        {
+          "id": "expose",
+          "speaker": null,
+          "text": "要揭穿他嗎？",
+          "choices": [
+            {
+              "text": "「這些名字，是你描上去的。」",
+              "next": "ex"
+            },
+            {
+              "text": "先不說",
+              "next": "END"
+            }
+          ]
+        },
+        {
+          "id": "ex",
+          "speaker": "{name}",
+          "text": "十幾個人的名字，一筆一筆描得那麼工整。他們早就不來上工了，是你在替他們打卡。",
+          "next": "ex2"
+        },
+        {
+          "id": "ex2",
+          "speaker": null,
+          "text": "杜蘭的臉一下子白了。他看了看門口，壓低聲音。",
+          "next": "ex3"
+        },
+        {
+          "id": "ex3",
+          "speaker": "管事杜蘭",
+          "text": "……工錢照付，是聚會那邊出的錢。他們說，睡飽的人才能好好上工。等他們睡夠了，就會回來。",
+          "next": "ex4"
+        },
+        {
+          "id": "ex4",
+          "speaker": "管事杜蘭",
+          "text": "我只是……只是不想讓上面知道少了人。",
+          "effects": [
+            {
+              "set_flag": "p2c1_duran_exposed"
+            },
+            {
+              "resonance": "lie_exposed"
+            }
+          ],
+          "next": "END"
+        },
+        {
+          "id": "after",
+          "speaker": "管事杜蘭",
+          "text": "……拜託別跟上面說。",
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p2c1_timesheet_look",
+      "start": "t1",
+      "nodes": [
+        {
+          "id": "t1",
+          "speaker": null,
+          "text": "牆上的出勤表，每一格都打了勾。字跡很整齊，整齊得有點怪。",
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p2c1_timesheet_echo",
+      "start": "e0",
+      "nodes": [
+        {
+          "id": "e0",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "flag": "p2c1_timesheet"
+              },
+              "next": "known"
+            }
+          ],
+          "next": "e1"
+        },
+        {
+          "id": "e1",
+          "speaker": null,
+          "text": "你按住出勤表。銀光一格一格亮起來。",
+          "next": "e2"
+        },
+        {
+          "id": "e2",
+          "speaker": null,
+          "text": "深夜，空蕩蕩的辦公室裡，杜蘭拿著同一支筆，把十幾個人的名字描了一遍又一遍。",
+          "next": "e3"
+        },
+        {
+          "id": "e3",
+          "speaker": "{name}",
+          "text": "（這些人一個月沒來上工了。是管事在替他們打卡。）",
+          "effects": [
+            {
+              "set_flag": "p2c1_timesheet"
+            }
+          ],
+          "next": "END"
+        },
+        {
+          "id": "known",
+          "speaker": null,
+          "text": "銀光裡，那支筆又描過一個名字。",
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p2c1_toolbox",
+      "start": "t0",
+      "nodes": [
+        {
+          "id": "t0",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "flag": "p2c1_clue_toolbox"
+              },
+              "next": "known"
+            },
+            {
+              "if": {
+                "flag": "p2c1_met_nara"
+              },
+              "next": "t1"
+            }
+          ],
+          "next": "no"
+        },
+        {
+          "id": "no",
+          "speaker": null,
+          "text": "一個上了鎖的舊工具箱，箱蓋上用油漆寫著「卡斯帕」。",
+          "next": "END"
+        },
+        {
+          "id": "t1",
+          "speaker": "娜拉",
+          "text": "這是我哥的工具箱。……你們那個什麼【回溯】，用得上吧？",
+          "next": "END"
+        },
+        {
+          "id": "known",
+          "speaker": null,
+          "text": "工具箱裡只剩幾把生鏽的扳手。",
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p2c1_toolbox_echo",
+      "start": "e0",
+      "nodes": [
+        {
+          "id": "e0",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "flag": "p2c1_clue_toolbox"
+              },
+              "next": "known"
+            },
+            {
+              "if": {
+                "not_flag": "p2c1_met_nara"
+              },
+              "next": "lock"
+            }
+          ],
+          "next": "e1"
+        },
+        {
+          "id": "lock",
+          "speaker": "{name}",
+          "text": "（工具箱上了鎖。先找到它的主人吧。）",
+          "next": "END"
+        },
+        {
+          "id": "e1",
+          "speaker": null,
+          "text": "你按住工具箱。銀光從鎖孔裡滲出來。",
+          "next": "e2"
+        },
+        {
+          "id": "e2",
+          "speaker": null,
+          "text": "一個高個子的年輕人把扳手一支一支收好，鎖上箱子。他打了個好大的哈欠，口袋裡露出一張硬紙牌。",
+          "next": "e3"
+        },
+        {
+          "id": "e3",
+          "speaker": null,
+          "text": "紙牌正面寫著「夜班聚會　入場」，背面印著一行小字：「北環貨運」。",
+          "next": "e4"
+        },
+        {
+          "id": "e4",
+          "speaker": null,
+          "text": "娜拉打開工具箱的夾層。那張入場牌還在，大概是他換外套時忘了拿。",
+          "next": "e5"
+        },
+        {
+          "id": "e5",
+          "speaker": "{name}",
+          "text": "（得到了夜班入場牌。……北環貨運。）",
+          "effects": [
+            {
+              "set_flag": "p2c1_clue_toolbox"
+            },
+            {
+              "resonance": "clue_found"
+            },
+            {
+              "give_item": "shift_token"
+            }
+          ],
+          "next": "END"
+        },
+        {
+          "id": "known",
+          "speaker": null,
+          "text": "銀光裡，年輕人又打了一個哈欠。",
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p2c1_station_arrive",
+      "start": "a0",
+      "nodes": [
+        {
+          "id": "a0",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "flag": "p2c1_station_seen"
+              },
+              "next": "END"
+            }
+          ],
+          "next": "a1"
+        },
+        {
+          "id": "a1",
+          "speaker": null,
+          "text": "煤渣區站。高架月台上風很大，鐵軌一路往北延伸，消失在灰濛濛的天空裡。",
+          "effects": [
+            {
+              "set_flag": "p2c1_station_seen"
+            }
+          ],
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p2c1_clerk",
+      "start": "c0",
+      "nodes": [
+        {
+          "id": "c0",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "flag": "p2c1_deduced"
+              },
+              "next": "after"
+            }
+          ],
+          "next": "c1"
+        },
+        {
+          "id": "c1",
+          "speaker": "站務員",
+          "text": "夜班聚會？喔，散場以後大家都來搭末班車，往北環的那一班。每天晚上擠得滿滿的。",
+          "next": "c2"
+        },
+        {
+          "id": "c2",
+          "speaker": "站務員",
+          "text": "奇怪的是，他們明明住在煤渣區，卻每個人都買到北環終點站的票。",
+          "next": "c3"
+        },
+        {
+          "id": "c3",
+          "speaker": "娜拉",
+          "text": "{name}，聚會的人為什麼要搭往北環的末班車？",
+          "next": "ask"
+        },
+        {
+          "id": "ask",
+          "speaker": null,
+          "text": "你的推理是？",
+          "choices": [
+            {
+              "text": "他們住在北環。",
+              "next": "ng1"
+            },
+            {
+              "text": "車上有人發茶，讓他們在車上睡著，送到終點站。",
+              "next": "ok1"
+            },
+            {
+              "text": "聚會其實在北環。",
+              "next": "ng2"
+            }
+          ]
+        },
+        {
+          "id": "ng1",
+          "speaker": "娜拉",
+          "text": "他們的家都在煤渣區，站務員剛剛說了。再想想。",
+          "effects": [
+            {
+              "set_flag": "p2c1_deduce_wrong"
+            }
+          ],
+          "next": "ask"
+        },
+        {
+          "id": "ng2",
+          "speaker": "娜拉",
+          "text": "聚會在煤渣區辦的，傳單上寫的。再想想。",
+          "effects": [
+            {
+              "set_flag": "p2c1_deduce_wrong"
+            }
+          ],
+          "next": "ask"
+        },
+        {
+          "id": "ok1",
+          "speaker": "{name}",
+          "text": "昨晚的夜車上，所有人都喝了車上發的茶，一路睡到終點站。站長說，整趟路上沒有人拉過汽笛。",
+          "branches": [
+            {
+              "if": {
+                "not_flag": "p2c1_deduce_wrong"
+              },
+              "next": "ok2"
+            }
+          ],
+          "next": "ok3"
+        },
+        {
+          "id": "ok2",
+          "speaker": null,
+          "text": "（推理正確。腦中那條線，喀的一聲接上了。）",
+          "effects": [
+            {
+              "resonance": "deduction_correct"
+            }
+          ],
+          "next": "ok3"
+        },
+        {
+          "id": "ok3",
+          "speaker": "娜拉",
+          "text": "……所以那班車，是用來載人的。把睡著的人，載到北環去。",
+          "effects": [
+            {
+              "set_flag": "p2c1_deduced"
+            }
+          ],
+          "next": "END"
+        },
+        {
+          "id": "after",
+          "speaker": "站務員",
+          "text": "月台盡頭那兩個人在搬什麼？……桶子？",
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p2c1_platform",
+      "start": "p0",
+      "nodes": [
+        {
+          "id": "p0",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "flag": "p2c1_platform_done"
+              },
+              "next": "END"
+            }
+          ],
+          "next": "p1"
+        },
+        {
+          "id": "p1",
+          "speaker": null,
+          "text": "月台盡頭，兩個穿工作服的人正把一個鐵皮茶桶往高架邊緣推。",
+          "next": "p2"
+        },
+        {
+          "id": "p2",
+          "speaker": null,
+          "text": "他們看見你們，二話不說就把桶子推了下去。「哐啷」一聲，桶子在底下的石板路上摔得粉碎。",
+          "next": "p3"
+        },
+        {
+          "id": "p3",
+          "speaker": "夜班信徒",
+          "text": "……聽得見的人，不要多管閒事。",
+          "effects": [
+            {
+              "battle": "enc_p2c1_platform"
+            }
+          ],
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p2c1_platform_after",
+      "start": "f1",
+      "nodes": [
+        {
+          "id": "f1",
+          "speaker": null,
+          "text": "兩個信徒倒在月台上，嘴裡還在哼著沒有聲音的調子。",
+          "next": "f2"
+        },
+        {
+          "id": "f2",
+          "speaker": null,
+          "text": "茶桶的碎片散在高架底下，有一塊卡在月台邊的欄杆上。桶底的標籤朝上，勉強認得出幾個字。",
+          "next": "f3"
+        },
+        {
+          "id": "f3",
+          "speaker": "娜拉",
+          "text": "「上城・苦艾街・溫特藥材行」……上城的藥材行？",
+          "effects": [
+            {
+              "set_flag": "p2c1_platform_done"
+            }
+          ],
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p2c1_urn_look",
+      "start": "u1",
+      "nodes": [
+        {
+          "id": "u1",
+          "speaker": null,
+          "text": "卡在欄杆上的茶桶碎片，桶底還黏著一張標籤，被茶水泡得發皺。",
+          "next": "u2"
+        },
+        {
+          "id": "u2",
+          "speaker": "{name}",
+          "text": "標籤上寫著「上城・苦艾街・溫特藥材行」。被茶水泡過的紙，好像還記得什麼。",
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p2c1_urn_echo",
+      "start": "e0",
+      "nodes": [
+        {
+          "id": "e0",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "flag": "p2c1_clue_label"
+              },
+              "next": "known"
+            }
+          ],
+          "next": "e1"
+        },
+        {
+          "id": "e1",
+          "speaker": null,
+          "text": "你按住碎片。銀光順著標籤的邊緣浮起來。",
+          "next": "e2"
+        },
+        {
+          "id": "e2",
+          "speaker": null,
+          "text": "一輛貨車停在月台下。戴著藥材行帽子的人把一箱箱茶葉搬下來，箱子側面蓋著「北環貨運」的章。",
+          "next": "e3"
+        },
+        {
+          "id": "e3",
+          "speaker": "{name}",
+          "text": "（茶葉是從上城的藥材行送來的。……真的是藥材行嗎？）",
+          "effects": [
+            {
+              "set_flag": "p2c1_clue_label"
+            },
+            {
+              "resonance": "clue_found"
+            }
+          ],
+          "next": "END"
+        },
+        {
+          "id": "known",
+          "speaker": null,
+          "text": "銀光裡，那人又搬下一箱茶葉。",
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p2c1_go_back",
+      "start": "g0",
+      "nodes": [
+        {
+          "id": "g0",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "flag": "p2c1_platform_done"
+              },
+              "next": "g1"
+            }
+          ],
+          "next": "no"
+        },
+        {
+          "id": "no",
+          "speaker": "{name}",
+          "text": "（事情還沒查完。）",
+          "next": "END"
+        },
+        {
+          "id": "g1",
+          "speaker": null,
+          "text": "要回辦公室回報嗎？",
+          "choices": [
+            {
+              "text": "回去",
+              "next": "go"
+            },
+            {
+              "text": "再看看",
+              "next": "END"
+            }
+          ]
+        },
+        {
+          "id": "go",
+          "speaker": null,
+          "text": "天黑了。你們搭著最後一班電車回到辦公室。",
+          "effects": [
+            {
+              "goto": {
+                "map": "office_p2c1",
+                "spawn": "door",
+                "dialogue": "dlg_p2c1_night"
+              }
+            }
+          ],
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p2c1_night",
+      "start": "n1",
+      "nodes": [
+        {
+          "id": "n1",
+          "speaker": null,
+          "text": "回到辦公室時，窗外的路燈都亮了。",
+          "effects": [
+            {
+              "set_flag": "p2c1_night"
+            }
+          ],
+          "next": "n2"
+        },
+        {
+          "id": "n2",
+          "speaker": null,
+          "text": "娜拉第一次進辦公室，好奇地四處張望，最後盯著老賀伯桌上的茶壺。",
+          "next": "n3"
+        },
+        {
+          "id": "n3",
+          "speaker": "娜拉",
+          "text": "你們這裡的茶壺，比我們廠裡的鍋爐還舊。",
+          "next": "n4"
+        },
+        {
+          "id": "n4",
+          "speaker": "老賀伯",
+          "text": "那是我的茶壺。",
+          "next": "n5"
+        },
+        {
+          "id": "n5",
+          "speaker": "娜拉",
+          "text": "……很、很有味道的茶壺。",
+          "next": "n6"
+        },
+        {
+          "id": "n6",
+          "speaker": null,
+          "text": "你把今天的事說了一遍：入場牌背面的北環貨運、末班車上的茶，還有茶桶上那家上城藥材行的標籤。",
+          "branches": [
+            {
+              "if": {
+                "flag": "p2c1_duran_exposed"
+              },
+              "next": "n6b"
+            }
+          ],
+          "next": "n7"
+        },
+        {
+          "id": "n6b",
+          "speaker": null,
+          "text": "……還有，鑄造廠的管事一直在替睡著的人打卡，工錢是聚會那邊出的。",
+          "next": "n7"
+        },
+        {
+          "id": "n7",
+          "speaker": "老賀伯",
+          "text": "溫特藥材行……我記得那家店，在苦艾街，開了很多年了。明天再查。今晚先休息吧。",
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p2c1_sofa",
+      "start": "s0",
+      "nodes": [
+        {
+          "id": "s0",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "flag": "p2c1_night"
+              },
+              "next": "s2"
+            }
+          ],
+          "next": "s1"
+        },
+        {
+          "id": "s1",
+          "speaker": "{name}",
+          "text": "（現在還不是睡覺的時候。）",
+          "next": "END"
+        },
+        {
+          "id": "s2",
+          "speaker": null,
+          "text": "沙發的彈簧嘎吱一聲。毯子摺得好好的放在扶手上。",
+          "effects": [
+            {
+              "clear_flag": "dream_rested"
+            }
+          ],
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p2c1_dream_arrive",
+      "start": "a1",
+      "nodes": [
+        {
+          "id": "a1",
+          "speaker": null,
+          "text": "鐘聲停了。鐘塔的石板地涼涼的，鐘面的光比記憶中暗一點。",
+          "effects": [
+            {
+              "set_flag": "p2c1_dreamed"
+            }
+          ],
+          "next": "a2"
+        },
+        {
+          "id": "a2",
+          "speaker": "九點",
+          "text": "這三個月你每次都坐一下就醒，今天總算肯坐久一點了。",
+          "next": "a3"
+        },
+        {
+          "id": "a3",
+          "speaker": "三點",
+          "text": "……十二點。歡迎回來。",
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p2c1_three_look",
+      "start": "t1",
+      "nodes": [
+        {
+          "id": "t1",
+          "speaker": "三點",
+          "text": "十二點。齒輪又開始轉了。",
+          "next": "ask"
+        },
+        {
+          "id": "ask",
+          "speaker": null,
+          "text": "要和三點說什麼？",
+          "choices": [
+            {
+              "text": "自由交談",
+              "next": "chat",
+              "effects": [
+                {
+                  "open_chat": "three"
+                }
+              ]
+            },
+            {
+              "text": "「有人在茶裡加了東西，讓人睡著。」",
+              "next": "q1"
+            },
+            {
+              "text": "沒事",
+              "next": "bye"
+            }
+          ]
+        },
+        {
+          "id": "chat",
+          "speaker": "三點",
+          "text": "說吧。我聽著。",
+          "next": "END"
+        },
+        {
+          "id": "q1",
+          "speaker": "三點",
+          "text": "……齒輪轉得太順的時候，要聽聽看是誰在上油。",
+          "next": "ask"
+        },
+        {
+          "id": "bye",
+          "speaker": "三點",
+          "text": "嗯。慢慢來。",
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p2c1_nine_look",
+      "start": "n1",
+      "nodes": [
+        {
+          "id": "n1",
+          "speaker": "九點",
+          "text": "十二點！三個月沒好好做生意，我的貨都要發霉了。",
+          "next": "ask"
+        },
+        {
+          "id": "ask",
+          "speaker": null,
+          "text": "要和九點說什麼？",
+          "choices": [
+            {
+              "text": "自由交談",
+              "next": "chat",
+              "effects": [
+                {
+                  "open_chat": "nine"
+                }
+              ]
+            },
+            {
+              "text": "交換",
+              "next": "trade",
+              "effects": [
+                {
+                  "open_trade": "nine"
+                }
+              ]
+            },
+            {
+              "text": "「上城苦艾街的藥材行，妳知道嗎？」",
+              "next": "q1"
+            },
+            {
+              "text": "沒事",
+              "next": "bye"
+            }
+          ]
+        },
+        {
+          "id": "chat",
+          "speaker": "九點",
+          "text": "好啊，聊什麼都行。聊完記得交換。",
+          "next": "END"
+        },
+        {
+          "id": "trade",
+          "speaker": "九點",
+          "text": "煤煙灰、霧珠都收。鎮靜香、提神藥水都有。",
+          "next": "END"
+        },
+        {
+          "id": "q1",
+          "speaker": "九點",
+          "text": "……茶？藥材行？",
+          "next": "q1b"
+        },
+        {
+          "id": "q1b",
+          "speaker": null,
+          "text": "她頓了一下，然後笑著揮揮手。",
+          "next": "q1c"
+        },
+        {
+          "id": "q1c",
+          "speaker": "九點",
+          "text": "這個話題太貴了，我不賣。換一個吧？",
+          "next": "ask"
+        },
+        {
+          "id": "bye",
+          "speaker": "九點",
+          "text": "慢走！記得帶伴手禮回來。",
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p2c1_chair_twelve",
+      "start": "c0",
+      "nodes": [
+        {
+          "id": "c0",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "flag": "dream_rested"
+              },
+              "next": "again"
+            }
+          ],
+          "next": "c1"
+        },
+        {
+          "id": "c1",
+          "speaker": null,
+          "text": "你在刻著「十二」的椅子上坐下。霧輕輕裹住肩膀，腦中的雜音一點一點退去。",
+          "effects": [
+            {
+              "heal_party": true
+            },
+            {
+              "collapse": -10
+            },
+            {
+              "set_flag": "dream_rested"
+            }
+          ],
+          "next": "c2"
+        },
+        {
+          "id": "c2",
+          "speaker": null,
+          "text": "（全隊的生命與靈性回滿了，崩解下降了。每次入夢可以在這裡休息一次。）",
+          "next": "END"
+        },
+        {
+          "id": "again",
+          "speaker": null,
+          "text": "椅子還留著你的溫度。這一趟夢，已經歇夠了。",
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p2c1_chair_six",
+      "start": "c1",
+      "nodes": [
+        {
+          "id": "c1",
+          "speaker": null,
+          "text": "椅背上刻著「六」。你摸了摸，冰冰的，像很久沒人坐過。",
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p2c1_tower_door",
+      "start": "g1",
+      "nodes": [
+        {
+          "id": "g1",
+          "speaker": null,
+          "text": "南邊的門虛掩著。",
+          "next": "gask"
+        },
+        {
+          "id": "gask",
+          "speaker": null,
+          "text": "要醒來嗎？",
+          "choices": [
+            {
+              "text": "醒來",
+              "next": "g2"
+            },
+            {
+              "text": "再待一會兒",
+              "next": "stay"
+            }
+          ]
+        },
+        {
+          "id": "g2",
+          "speaker": "九點",
+          "text": "要回來喔，十二點！",
+          "next": "g3"
+        },
+        {
+          "id": "g3",
+          "speaker": null,
+          "text": "你推開門。鐘聲在背後響了一下，光把你整個吞了進去。",
+          "effects": [
+            {
+              "wake": true
+            }
+          ],
+          "next": "END"
+        },
+        {
+          "id": "stay",
+          "speaker": null,
+          "text": "你把手從門把上移開。霧在腳邊慢慢流動。",
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p2c1_b_opening",
+      "start": "o1",
+      "nodes": [
+        {
+          "id": "o1",
+          "speaker": null,
+          "text": "早上。窗外的煙囪又開始冒煙了。",
+          "effects": [
+            {
+              "set_flag": "p2c1_started"
+            },
+            {
+              "set_flag": "p2c1_b_morning"
+            }
+          ],
+          "next": "o2"
+        },
+        {
+          "id": "o2",
+          "speaker": null,
+          "text": "巴特坐在對面的床上。他弟弟的床鋪還是空的，被子摺得整整齊齊，好像昨晚根本沒人睡過。",
+          "next": "o3"
+        },
+        {
+          "id": "o3",
+          "speaker": "巴特",
+          "text": "你要去那個聚會，對吧？……幫我看看他。他叫羅比，左邊眉毛上有一道疤。",
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p2c1_b_bart",
+      "start": "b1",
+      "nodes": [
+        {
+          "id": "b1",
+          "speaker": "巴特",
+          "text": "羅比以前很愛笑的。……拜託你了。",
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p2c1_b_dorm_door",
+      "start": "d1",
+      "nodes": [
+        {
+          "id": "d1",
+          "speaker": null,
+          "text": "要去夜班會堂嗎？聚會在夜班之後開始。",
+          "choices": [
+            {
+              "text": "出發",
+              "next": "go"
+            },
+            {
+              "text": "待在宿舍",
+              "next": "END"
+            }
+          ]
+        },
+        {
+          "id": "go",
+          "speaker": null,
+          "text": "天黑之後，你跟著下夜班的工人，走進鑄造街盡頭的老倉庫。",
+          "effects": [
+            {
+              "goto": {
+                "map": "shift_hall",
+                "spawn": "entry",
+                "dialogue": "dlg_p2c1_b_meeting"
+              }
+            }
+          ],
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p2c1_b_meeting",
+      "start": "m0",
+      "nodes": [
+        {
+          "id": "m0",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "flag": "p2c1_b_met_viola"
+              },
+              "next": "END"
+            }
+          ],
+          "next": "m1"
+        },
+        {
+          "id": "m1",
+          "speaker": null,
+          "text": "夜班會堂。工廠改建的大廳裡擺滿了長椅，一排一排坐滿了人。沒有人交談，大家安安靜靜地等著。",
+          "next": "m2"
+        },
+        {
+          "id": "m2",
+          "speaker": null,
+          "text": "講台上站著一個女人，穿著灰色的工作服，肩上披著一條雪白的詩班披肩。她的嘴沒有被封住。",
+          "next": "m3"
+        },
+        {
+          "id": "m3",
+          "speaker": "薇歐拉",
+          "text": "聽得見的人，不用再怕了。",
+          "next": "m4"
+        },
+        {
+          "id": "m4",
+          "speaker": "薇歐拉",
+          "text": "這裡的每一個人，都聽得見那個聲音。半夜多出來的那一響，耳朵裡停不下來的潮聲……你們不是瘋了。你們只是被選中了。",
+          "next": "m5"
+        },
+        {
+          "id": "m5",
+          "speaker": "薇歐拉",
+          "text": "等最濃的那一夜，我們會一起，讓那個聲音停下來。",
+          "next": "m6"
+        },
+        {
+          "id": "m6",
+          "speaker": "{name}",
+          "text": "（讓那個聲音停下來……她說的是第十三響。）",
+          "next": "m7"
+        },
+        {
+          "id": "m7",
+          "speaker": null,
+          "text": "散場前，每個人都分到一杯茶。茶是溫的，有一點蠟燭的味道。",
+          "next": "ask"
+        },
+        {
+          "id": "ask",
+          "speaker": null,
+          "text": "要喝下這杯茶嗎？",
+          "choices": [
+            {
+              "text": "喝下茶",
+              "next": "drink",
+              "effects": [
+                {
+                  "set_flag": "p2c1_b_drank_tea"
+                },
+                {
+                  "collapse": 5
+                }
+              ]
+            },
+            {
+              "text": "假裝喝下，偷偷倒掉",
+              "next": "pour",
+              "effects": [
+                {
+                  "set_flag": "p2c1_b_poured_tea"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "drink",
+          "speaker": null,
+          "text": "你喝下了茶。",
+          "next": "drink2"
+        },
+        {
+          "id": "drink2",
+          "speaker": null,
+          "text": "那一瞬間，耳朵裡的潮聲不見了。什麼都聽不見。四周安靜得像被一床厚棉被蓋住。",
+          "next": "drink3"
+        },
+        {
+          "id": "drink3",
+          "speaker": "{name}",
+          "text": "（……原來這麼安靜。）",
+          "next": "end"
+        },
+        {
+          "id": "pour",
+          "speaker": null,
+          "text": "你把杯子湊到嘴邊，趁旁邊的人低頭，把茶倒進長椅的縫裡。",
+          "next": "end"
+        },
+        {
+          "id": "end",
+          "speaker": "薇歐拉",
+          "text": "……下次也要來喔。我們等你。",
+          "next": "end2"
+        },
+        {
+          "id": "end2",
+          "speaker": null,
+          "text": "大廳裡的人一個一個閉上眼睛。只有你，和遠處角落裡一個戴帽子的身影，還睜著眼。",
+          "effects": [
+            {
+              "set_flag": "p2c1_b_met_viola"
+            }
+          ],
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p2c1_b_nara",
+      "start": "n0",
+      "nodes": [
+        {
+          "id": "n0",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "flag": "p2c1_met_nara"
+              },
+              "next": "again"
+            }
+          ],
+          "next": "n1"
+        },
+        {
+          "id": "n1",
+          "speaker": null,
+          "text": "你走到後巷透氣，冰冷的金屬突然抵上你的下巴。是一把大扳手。",
+          "next": "n2"
+        },
+        {
+          "id": "n2",
+          "speaker": "女技師",
+          "text": "別動。你也是他們的人？",
+          "next": "n3"
+        },
+        {
+          "id": "n3",
+          "speaker": "女技師",
+          "text": "我哥哥卡斯帕，在哪裡？他一個月前進了這扇門，就再也沒回家。",
+          "next": "n4"
+        },
+        {
+          "id": "n4",
+          "speaker": null,
+          "text": "你說了實話：你聽得見潮聲，但你不是聖歌會的人。你也在找人。",
+          "next": "n5"
+        },
+        {
+          "id": "n5",
+          "speaker": "女技師",
+          "text": "……聖歌會？我不知道那是什麼。我只知道我哥哥不見了。",
+          "next": "n6"
+        },
+        {
+          "id": "n6",
+          "speaker": null,
+          "text": "她慢慢放下扳手，護目鏡後面的眼睛紅紅的。",
+          "next": "n7"
+        },
+        {
+          "id": "n7",
+          "speaker": "娜拉",
+          "text": "娜拉・布洛克。煤渣區站的維修工。……既然你進得去，那你就幫我進去。",
+          "branches": [
+            {
+              "if": {
+                "flag": "p2_route_b"
+              },
+              "next": "join"
+            }
+          ],
+          "next": "join"
+        },
+        {
+          "id": "join",
+          "speaker": null,
+          "text": "（娜拉加入了隊伍。）",
+          "effects": [
+            {
+              "set_flag": "p2c1_met_nara"
+            },
+            {
+              "join_party": "nara"
+            }
+          ],
+          "next": "END"
+        },
+        {
+          "id": "again",
+          "speaker": "娜拉",
+          "text": "茶水間在大廳後面。我聞過，那個茶的味道不對。",
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p2c1_b_wrench_echo",
+      "start": "e0",
+      "nodes": [
+        {
+          "id": "e0",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "flag": "p2c1_b_clue_wrench"
+              },
+              "next": "known"
+            },
+            {
+              "if": {
+                "not_flag": "p2c1_met_nara"
+              },
+              "next": "no"
+            }
+          ],
+          "next": "e1"
+        },
+        {
+          "id": "no",
+          "speaker": "{name}",
+          "text": "（地上只有一些煤渣。）",
+          "next": "END"
+        },
+        {
+          "id": "e1",
+          "speaker": null,
+          "text": "你借來娜拉的扳手，按住握把。銀光從磨亮的金屬裡浮出來。",
+          "next": "e2"
+        },
+        {
+          "id": "e2",
+          "speaker": null,
+          "text": "一個月的每一個晚上，她都坐在這條後巷裡，抱著扳手，盯著會堂的後門。從夜班結束，等到天亮。",
+          "next": "e3"
+        },
+        {
+          "id": "e3",
+          "speaker": "{name}",
+          "text": "（她等了一個月。每天晚上。）",
+          "effects": [
+            {
+              "set_flag": "p2c1_b_clue_wrench"
+            },
+            {
+              "resonance": "clue_found"
+            }
+          ],
+          "next": "END"
+        },
+        {
+          "id": "known",
+          "speaker": null,
+          "text": "銀光裡，女孩又抱緊了扳手。",
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p2c1_b_aide",
+      "start": "a0",
+      "nodes": [
+        {
+          "id": "a0",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "flag": "p2c1_b_aide_exposed"
+              },
+              "next": "after"
+            },
+            {
+              "if": {
+                "flag": "p2c1_b_roster"
+              },
+              "next": "expose"
+            }
+          ],
+          "next": "a1"
+        },
+        {
+          "id": "a1",
+          "speaker": "薇歐拉的助手",
+          "text": "卡斯帕？喔，他回家休息了。睡飽了就會回來。",
+          "next": "END"
+        },
+        {
+          "id": "expose",
+          "speaker": null,
+          "text": "要揭穿他嗎？",
+          "choices": [
+            {
+              "text": "「名冊上寫著『已送北環』。」",
+              "next": "ex"
+            },
+            {
+              "text": "先不說",
+              "next": "END"
+            }
+          ]
+        },
+        {
+          "id": "ex",
+          "speaker": "{name}",
+          "text": "名冊上，卡斯帕的名字後面寫著「已送北環」。他沒有回家。",
+          "next": "ex2"
+        },
+        {
+          "id": "ex2",
+          "speaker": null,
+          "text": "助手的筆掉在地上。他左右看了看，聲音發抖。",
+          "next": "ex3"
+        },
+        {
+          "id": "ex3",
+          "speaker": "薇歐拉的助手",
+          "text": "我、我只負責記名字……北環貨運的車，每天晚上都會來接。睡得最好的那幾個，就被接走了。",
+          "next": "ex4"
+        },
+        {
+          "id": "ex4",
+          "speaker": "薇歐拉的助手",
+          "text": "接去哪裡我真的不知道！我發誓！",
+          "effects": [
+            {
+              "set_flag": "p2c1_b_aide_exposed"
+            },
+            {
+              "resonance": "lie_exposed"
+            }
+          ],
+          "next": "END"
+        },
+        {
+          "id": "after",
+          "speaker": "薇歐拉的助手",
+          "text": "……別跟薇歐拉說是我講的。",
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p2c1_b_roster_look",
+      "start": "r1",
+      "nodes": [
+        {
+          "id": "r1",
+          "speaker": null,
+          "text": "助手桌上攤著一本名冊，密密麻麻寫滿了名字。",
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p2c1_b_roster_echo",
+      "start": "e0",
+      "nodes": [
+        {
+          "id": "e0",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "flag": "p2c1_b_roster"
+              },
+              "next": "known"
+            }
+          ],
+          "next": "e1"
+        },
+        {
+          "id": "e1",
+          "speaker": null,
+          "text": "你按住名冊。銀光沿著一行一行的名字亮起來。",
+          "next": "e2"
+        },
+        {
+          "id": "e2",
+          "speaker": null,
+          "text": "助手翻到其中一頁，在「卡斯帕・布洛克」後面工整地寫下：「已送北環」。",
+          "next": "e3"
+        },
+        {
+          "id": "e3",
+          "speaker": "{name}",
+          "text": "（卡斯帕沒有回家。他被送到北環去了。）",
+          "effects": [
+            {
+              "set_flag": "p2c1_b_roster"
+            }
+          ],
+          "next": "END"
+        },
+        {
+          "id": "known",
+          "speaker": null,
+          "text": "銀光裡，筆尖又寫下「已送北環」。",
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p2c1_b_crate_look",
+      "start": "c0",
+      "nodes": [
+        {
+          "id": "c0",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "flag": "p2c1_got_oil"
+              },
+              "next": "c3"
+            },
+            {
+              "if": {
+                "not_flag": "p2c1_met_nara"
+              },
+              "next": "c_solo"
+            }
+          ],
+          "next": "c1"
+        },
+        {
+          "id": "c_solo",
+          "speaker": null,
+          "text": "茶水間堆著好幾個茶葉箱。箱子上貼著標籤：「上城・苦艾街・溫特藥材行」，側面蓋著「北環貨運」的章。",
+          "next": "END"
+        },
+        {
+          "id": "c1",
+          "speaker": null,
+          "text": "茶水間堆著好幾個茶葉箱。箱子上貼著標籤：「上城・苦艾街・溫特藥材行」，側面蓋著「北環貨運」的章。",
+          "next": "c2"
+        },
+        {
+          "id": "c2",
+          "speaker": "娜拉",
+          "text": "對了，這個給你。調東西用的，你們喝靈劑的人不是都要調藥嗎？",
+          "effects": [
+            {
+              "give_item": "quench_oil"
+            },
+            {
+              "set_flag": "p2c1_got_oil"
+            }
+          ],
+          "next": "c2b"
+        },
+        {
+          "id": "c2b",
+          "speaker": null,
+          "text": "（得到了淬火油。）",
+          "next": "END"
+        },
+        {
+          "id": "c3",
+          "speaker": null,
+          "text": "茶葉箱上的標籤：「上城・苦艾街・溫特藥材行」。側面的章：「北環貨運」。",
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p2c1_b_crate_echo",
+      "start": "e0",
+      "nodes": [
+        {
+          "id": "e0",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "flag": "p2c1_b_clue_crate"
+              },
+              "next": "known"
+            }
+          ],
+          "next": "e1"
+        },
+        {
+          "id": "e1",
+          "speaker": null,
+          "text": "你按住茶葉箱。銀光從木板的縫隙裡滲出來。",
+          "next": "e2"
+        },
+        {
+          "id": "e2",
+          "speaker": null,
+          "text": "送貨的人戴著藥材行的帽子，把箱子一個一個堆好。帽子太大了，一直往下滑。",
+          "next": "e3"
+        },
+        {
+          "id": "e3",
+          "speaker": null,
+          "text": "他把帽子摘下來擦汗——頭髮裡夾著一小塊白蠟。",
+          "next": "e4"
+        },
+        {
+          "id": "e4",
+          "speaker": "{name}",
+          "text": "（送貨的人，不太像藥材行的夥計。）",
+          "effects": [
+            {
+              "set_flag": "p2c1_b_clue_crate"
+            },
+            {
+              "resonance": "clue_found"
+            }
+          ],
+          "next": "END"
+        },
+        {
+          "id": "known",
+          "speaker": null,
+          "text": "銀光裡，那人又把太大的帽子往上推。",
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p2c1_b_deduce",
+      "start": "d0",
+      "nodes": [
+        {
+          "id": "d0",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "flag": "p2c1_b_deduced"
+              },
+              "next": "after"
+            },
+            {
+              "if": {
+                "not_flag": "p2c1_met_nara"
+              },
+              "next": "solo"
+            },
+            {
+              "if": {
+                "flag": "p2c1_b_clue_crate"
+              },
+              "next": "d1"
+            }
+          ],
+          "next": "no"
+        },
+        {
+          "id": "solo",
+          "speaker": "{name}",
+          "text": "茶桶裡的茶已經涼了。……先到外面透透氣，理一理頭緒吧。",
+          "next": "END"
+        },
+        {
+          "id": "no",
+          "speaker": "娜拉",
+          "text": "茶水間還沒看過。那些茶，從哪裡來的？",
+          "next": "END"
+        },
+        {
+          "id": "d1",
+          "speaker": "娜拉",
+          "text": "{name}，茶葉真的是那家藥材行送的嗎？",
+          "next": "ask"
+        },
+        {
+          "id": "ask",
+          "speaker": null,
+          "text": "你的推理是？",
+          "choices": [
+            {
+              "text": "是。藥材行是聖歌會的。",
+              "next": "ng1"
+            },
+            {
+              "text": "不是。有人冒用藥材行的名字。",
+              "next": "ok1"
+            },
+            {
+              "text": "不知道，要去問。",
+              "next": "ng2"
+            }
+          ]
+        },
+        {
+          "id": "ng1",
+          "speaker": "娜拉",
+          "text": "藥材行的夥計，頭髮裡會夾著蠟嗎？再想想。",
+          "effects": [
+            {
+              "set_flag": "p2c1_b_deduce_wrong"
+            }
+          ],
+          "next": "ask"
+        },
+        {
+          "id": "ng2",
+          "speaker": "娜拉",
+          "text": "去問？問誰？問薇歐拉嗎？再想想。",
+          "effects": [
+            {
+              "set_flag": "p2c1_b_deduce_wrong"
+            }
+          ],
+          "next": "ask"
+        },
+        {
+          "id": "ok1",
+          "speaker": "{name}",
+          "text": "送貨人的帽子不合頭，頭髮裡夾著白蠟。他是聖歌會的人，只是借了藥材行的名字。",
+          "branches": [
+            {
+              "if": {
+                "not_flag": "p2c1_b_deduce_wrong"
+              },
+              "next": "ok2"
+            }
+          ],
+          "next": "ok3"
+        },
+        {
+          "id": "ok2",
+          "speaker": null,
+          "text": "（推理正確。腦中那條線，喀的一聲接上了。）",
+          "effects": [
+            {
+              "resonance": "deduction_correct"
+            }
+          ],
+          "next": "ok3"
+        },
+        {
+          "id": "ok3",
+          "speaker": "娜拉",
+          "text": "……冒用別人的名字。真噁心。走吧，從後門出去。",
+          "effects": [
+            {
+              "set_flag": "p2c1_b_deduced"
+            }
+          ],
+          "branches": [
+            {
+              "if": {
+                "not_flag": "p2c1_got_oil"
+              },
+              "next": "oil"
+            }
+          ],
+          "next": "END"
+        },
+        {
+          "id": "oil",
+          "speaker": "娜拉",
+          "text": "啊，對了，這個給你。調東西用的，你們喝靈劑的人不是都要調藥嗎？",
+          "effects": [
+            {
+              "give_item": "quench_oil"
+            },
+            {
+              "set_flag": "p2c1_got_oil"
+            }
+          ],
+          "next": "oil2"
+        },
+        {
+          "id": "oil2",
+          "speaker": null,
+          "text": "（得到了淬火油。）",
+          "next": "END"
+        },
+        {
+          "id": "after",
+          "speaker": "娜拉",
+          "text": "後門在那邊。走吧。",
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p2c1_b_backdoor",
+      "start": "b0",
+      "nodes": [
+        {
+          "id": "b0",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "flag": "p2c1_b_door_done"
+              },
+              "next": "leave"
+            },
+            {
+              "if": {
+                "flag": "p2c1_b_deduced"
+              },
+              "next": "b1"
+            }
+          ],
+          "next": "no"
+        },
+        {
+          "id": "no",
+          "speaker": "{name}",
+          "text": "（還不能走。卡斯帕的下落還沒弄清楚。）",
+          "next": "END"
+        },
+        {
+          "id": "b1",
+          "speaker": null,
+          "text": "後門前站著兩個穿工作服的人，像兩根柱子。",
+          "next": "b2"
+        },
+        {
+          "id": "b2",
+          "speaker": "夜班信徒",
+          "text": "聽得見的人，不可以走。",
+          "effects": [
+            {
+              "battle": "enc_p2c1_b_door"
+            }
+          ],
+          "next": "END"
+        },
+        {
+          "id": "leave",
+          "speaker": null,
+          "text": "要離開會堂嗎？",
+          "choices": [
+            {
+              "text": "離開",
+              "next": "end"
+            },
+            {
+              "text": "再看看",
+              "next": "END"
+            }
+          ]
+        },
+        {
+          "id": "end",
+          "speaker": null,
+          "text": "你們從後門溜出去。夜班的汽笛響了一聲——然後又停了，停得太快，好像被誰捏住了嘴。",
+          "effects": [
+            {
+              "chapter_end": "p2_chapter1"
+            }
+          ],
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p2c1_b_door_after",
+      "start": "f1",
+      "nodes": [
+        {
+          "id": "f1",
+          "speaker": null,
+          "text": "兩個信徒倒在門邊。其中一個的口袋裡，掉出一張硬紙牌。",
+          "next": "f2"
+        },
+        {
+          "id": "f2",
+          "speaker": null,
+          "text": "是一張夜班入場牌。娜拉撿起來，翻到背面。「……北環貨運。」",
+          "effects": [
+            {
+              "set_flag": "p2c1_b_door_done"
+            }
+          ],
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p2c1_b_token_echo",
+      "start": "e0",
+      "nodes": [
+        {
+          "id": "e0",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "flag": "p2c1_b_clue_token"
+              },
+              "next": "known"
+            }
+          ],
+          "next": "e1"
+        },
+        {
+          "id": "e1",
+          "speaker": null,
+          "text": "你按住入場牌。銀光從硬紙板裡浮出來。",
+          "next": "e2"
+        },
+        {
+          "id": "e2",
+          "speaker": null,
+          "text": "上一個拿著它的人，是一個高個子的年輕人。他把入場牌交給門口的信徒，打了個好大的哈欠，被扶上一輛貨車。",
+          "next": "e3"
+        },
+        {
+          "id": "e3",
+          "speaker": "娜拉",
+          "text": "我哥。……那是我哥。",
+          "next": "e4"
+        },
+        {
+          "id": "e4",
+          "speaker": "{name}",
+          "text": "（卡斯帕被北環貨運的車載走了。）",
+          "effects": [
+            {
+              "set_flag": "p2c1_b_clue_token"
+            },
+            {
+              "resonance": "clue_found"
+            }
+          ],
+          "next": "END"
+        },
+        {
+          "id": "known",
+          "speaker": null,
+          "text": "銀光裡，高個子的年輕人又打了一個哈欠。",
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p2c1_b_worker",
+      "start": "w1",
+      "nodes": [
+        {
+          "id": "w1",
+          "speaker": "工人",
+          "text": "……噓。快開始了。",
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p2c1_b_viola",
+      "start": "v0",
+      "nodes": [
+        {
+          "id": "v0",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "flag": "p2c1_b_door_done"
+              },
+              "next": "v2"
+            }
+          ],
+          "next": "v1"
+        },
+        {
+          "id": "v1",
+          "speaker": "薇歐拉",
+          "text": "聽得見的人，今晚好好睡吧。……你也是。",
+          "next": "END"
+        },
+        {
+          "id": "v2",
+          "speaker": null,
+          "text": "講台上已經沒有人了。只剩一杯沒喝完的茶。",
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p2c1_b_alley_look",
+      "start": "a0",
+      "nodes": [
+        {
+          "id": "a0",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "flag": "p2c1_met_nara"
+              },
+              "next": "a2"
+            }
+          ],
+          "next": "a1"
+        },
+        {
+          "id": "a1",
+          "speaker": null,
+          "text": "後巷的地上散著煤渣。牆角有人坐過的痕跡，坐了很多次。",
+          "next": "END"
+        },
+        {
+          "id": "a2",
+          "speaker": "{name}",
+          "text": "娜拉每天晚上坐的地方。她的扳手也許記得什麼。",
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p2c1_b_token_look",
+      "start": "t1",
+      "nodes": [
+        {
+          "id": "t1",
+          "speaker": null,
+          "text": "一張夜班入場牌，背面印著「北環貨運」。",
+          "next": "END"
+        }
+      ]
+    }
+  ]
+}

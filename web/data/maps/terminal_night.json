@@ -1,0 +1,65 @@
+{
+  "id": "terminal_night",
+  "name": "北環終點站・月台",
+  "amb": "amb_wind",
+  "tiles": [
+    "WWWWWWWWWWWWWWWWWWWW",
+    "Wu..g.....g.....g..W",
+    "W..................W",
+    "W..cc..............W",
+    "W..................W",
+    "W..................W",
+    "W..................W",
+    "W..................W",
+    "IIIIIIIIIIIIIIII.III",
+    "====================",
+    "====================",
+    "WWWWWWWWWWWWWWWWWWWW"
+  ],
+  "legend": {
+    "W": "warehouse_wall",
+    "u": "stairs_up",
+    ".": "concrete_floor",
+    "g": "gas_lamp",
+    "c": "crate",
+    "I": "iron_rail",
+    "=": "rail_track"
+  },
+  "spawns": [
+    {
+      "id": "stairs",
+      "x": 1,
+      "y": 2,
+      "dir": "down"
+    }
+  ],
+  "exits": [],
+  "triggers": [],
+  "objects": [
+    {
+      "id": "obj_p2p_baker",
+      "x": 8,
+      "y": 4,
+      "sprite": "stationmaster",
+      "solid": true,
+      "look": "dlg_p2p_stationmaster"
+    },
+    {
+      "id": "obj_p2p_ticket",
+      "x": 13,
+      "y": 6,
+      "sprite": "ticket",
+      "solid": false,
+      "look": "dlg_p2p_ticket_look",
+      "echo": "dlg_p2p_ticket_echo"
+    },
+    {
+      "id": "obj_p2p_carriage_door",
+      "x": 16,
+      "y": 8,
+      "sprite": "carriage_door",
+      "solid": true,
+      "look": "dlg_p2p_carriage_door"
+    }
+  ]
+}

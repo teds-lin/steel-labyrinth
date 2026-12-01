@@ -53,10 +53,10 @@ MAX_PLAYER_SECONDS = "36000"
 # 統計：完成人數少於這個數的章節不公開
 STATS_MIN_PLAYERS = "3"
 # 允許回報通關的章節，必須等於 web/data/manifest.json 的 chapters（tests/worker/clear-stats.test.js 把關）
-CHAPTERS = "prologue,chapter1,chapter2,chapter3,chapter4,chapter5,chapter6,chapter7,finale"
+CHAPTERS = "prologue,chapter1,chapter2,chapter3,chapter4,chapter5,chapter6,chapter7,finale,p2_prologue,p2_chapter1,p2_chapter2,p2_chapter3,p2_chapter4,p2_chapter5,p2_chapter6,p2_chapter7,p2_finale"
 # M5：允許回報的結局（逗號分隔的「章節:結局」；ending 必須是該 chapter 的結局），必須等於公開資料所有 story 的「story.id:endings[].id」
 # （tests/worker/clear-ending.test.js 把關）；空字串＝還沒有結局，ending 只能送 null
-ENDINGS = "finale:fog_walker,finale:lamp_kept,finale:dawn"
+ENDINGS = "finale:fog_walker,finale:lamp_kept,finale:dawn,p2_finale:silenced,p2_finale:beyond_the_line,p2_finale:on_the_rails"
 
 # ---------- M4 鐘塔之夢（docs/API.md「鐘塔之夢」；模型與 neurons 依 steel-labyrinth-design/plans/M4-model-eval.md） ----------
 # Turnstile：siteverify 回傳的 hostname 必須在清單內（逗號分隔）。本機與 E2E 用 --var 覆寫（見 worker/README.md）。

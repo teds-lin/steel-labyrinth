@@ -135,7 +135,7 @@ web/data/
 ```jsonc
 { "schema_version": 1,
   "player": { "name": "雷恩・葛雷" },
-  "lineage": null,                      // 或 { "id": "trace", "rank": 9 }
+  "lineage": null,                      // 或 { "id": "trace", "rank": 9 }（存檔 v5 起多一個 learned，見「存檔 v5」）
   "location": { "map": "attic", "x": 2, "y": 2, "dir": "down" },
   "flags": { "door_open": true },
   "items": { "attic_key": 1 },
@@ -150,7 +150,7 @@ web/data/
 讀檔一律經過 `deserialize`（格式）與 `sanitizeLoadedState(state, data)`（語意）：
 - 數值：`echo.charges` 為 0～99 的整數、`collapse` 為 0～100 的整數、`playtime_s` ≥ 0、道具數量為正整數，否則拒絕讀檔。
 - 名字：重新經過 `sanitizeName`。
-- 譜系：`lineage` 為 null，或 id 存在於資料中、rank 是該譜系已開放的階位，否則拒絕。
+- 譜系：`lineage` 為 null，或 id 存在於資料中、rank 是該譜系已開放的階位，否則拒絕（存檔 v5 起改看 `learned` 的每一段，見「存檔 v5」）。
 - 位置：地圖必須存在（否則拒絕）；座標不是整數、超出範圍、在 solid 地形或 solid 物件上、方向不合法時，**改放到該地圖第一個 spawn** 並附上警告，不拒絕。
 - 拒絕時回傳 `{ ok:false, reason }`，存檔槽在畫面上顯示為「已損壞」或「版本較新」。
 
@@ -185,7 +185,7 @@ web/data/
 | `will` | 意志（減免崩解、抵抗異常狀態） |
 | `eva` | 閃避率（%） |
 
-能力值＝`characters.base`＋該角色譜系**已達到的所有階位**（rank ≥ 目前階位）的 `stats` 加總＋裝備（M2 沒有裝備）。由 `deriveStats` 算出，存檔不存。
+能力值＝`characters.base`＋該角色譜系**已達到的所有階位**（rank ≥ 目前階位；主角交織過時依 `lineage.learned` 的每一段，見「交織與共鳴事件」）的 `stats` 加總＋裝備（M2 沒有裝備）。由 `deriveStats` 算出，存檔不存。
 
 ## characters.json
 ```json
@@ -222,7 +222,8 @@ web/data/
 | `heal` | `pct`（生命上限的 %）或 `amount` | 回復生命，不超過上限 |
 | `sp` | `amount` | 回復／扣除靈性 |
 | `buff`／`debuff` | `stat`、`pct`、`turns` | 能力值 ±pct%；同一能力值同類效果取最新的覆蓋 |
-| `status` | `status`（sleep／confuse／taunt／guard）、`chance`（%）、`turns` | 機率受目標 `will` 減免：實際機率＝chance × 50 ÷ (50＋will) |
+| `status` | `status`（sleep／confuse／taunt／guard／bind／silence，M8 加上 deceived／misdirect／decoy／nightmare／stance）、`chance`（%）、`turns` | 機率受目標 `will` 減免：實際機率＝chance × 50 ÷ (50＋will)。nightmare 例外，見「戰鬥的新狀態與積木（M8）」 |
+| `cure` | `status` | 移除目標的指定狀態（M8）；目標沒有這個狀態時送出 `cure_none`，畫面顯示「沒有○○」 |
 | `reveal_intent` | — | 顯示目標敵人下一次行動（技能與目標） |
 | `collapse` | `amount` | 增加主角崩解：實際值＝round(amount × 50 ÷ (50＋主角 will))；主角不在場也照算 |
 | `summon` | `enemy`、`max` | 召喚敵人，場上同種敵人不超過 max |
@@ -237,6 +238,7 @@ web/data/
   同一跳有多人達到 100：ct 高者先；再平手時我方先於敵方，同陣營依隊伍順序。睡眠中的角色照樣累積 ct，但輪到時跳過並減少睡眠回合。
 - **敵人意圖**：敵人在戰鬥開始時、以及每次行動後，立刻決定「下一次行動」（技能與目標）並記在戰鬥狀態裡。
   預兆顯示的就是這個意圖，所以必定成真；目標若在那之前倒下，改打隊伍中下一位存活者（依隊伍順序）。
+  敵人中了誤認或轉向（M8）時，意圖的目標在中狀態的當下就改寫，揭露的意圖跟著更新，所以仍然必定成真。
 
 ## enemies.json
 ```jsonc
@@ -270,7 +272,9 @@ web/data/
 | `{ "give_ammo": 6 }` | 子彈增加（上限 12） |
 | `{ "heal_party": true }` | 全隊生命與靈性回滿 |
 | `{ "goto": { "map": "office", "spawn": "door", "dialogue": "dlg_x" } }` | 對話結束後移動到其他地圖（dialogue 選填） |
-- story 的 `end_screen` 可以加 `"continue": { "map": …, "spawn": …, "dialogue": … }`：章節結束畫面出現「繼續」，進入下一章。
+| `{ "set_party": ["ally_a", "ally_b"] }` | 一次換整隊（M8，見「隊伍（M8）」） |
+| `{ "promote_ally": { "id": "ally_a", "rank": 7 } }` | 隊友晉升（M8，見「隊伍（M8）」） |
+- story 的 `end_screen` 可以加 `"continue": { "map": …, "spawn": …, "dialogue": … }`：章節結束畫面出現「繼續」，進入下一章（下一章要已開放；依條件分流的 `alt` 見「跨部銜接」）。
 - 新增條件：`{ "in_party": "ada" }`、`{ "ammo_gte": 1 }`。
 
 ## 存檔 v2（新增的事實欄位）
@@ -373,7 +377,7 @@ web/data/
     "potion": { "materials": [ { "item": "echo_moss", "count": 2 }, { "item": "choir_wax", "count": 1 } ],
                 "resonance": 12, "forced_collapse": 40 } }
   ```
-  - `materials`：喝下時消耗的道具。`resonance`：主角在**目前階位期間**累積的共鳴合計門檻（`state.resonance` 各事件數加總，晉升後歸零重新累積）。`forced_collapse`：共鳴不足仍硬喝時增加的崩解（喝下仍會晉升）。
+  - `materials`：喝下時消耗的道具。`resonance`：主角在**目前階位期間**累積的共鳴合計門檻（`state.resonance` 各事件數加總，晉升後歸零重新累積；譜系有 `resonance_events` 時只算這些事件，見「交織與共鳴事件」）。`forced_collapse`：共鳴不足仍硬喝時增加的崩解（喝下仍會晉升）。
 - 對話效果 `{ "promote": { "lineage": "trace", "rank": 8 } }`：
   - 只能晉升到目前階位的下一階（數字減 1）；材料不足 → 效果不執行並把 `state.pending` 加入 `{ promote_failed: "materials" }`（畫面顯示原因）。
   - 共鳴足夠 → 晉升；共鳴不足 → 晉升並增加 `forced_collapse`。
@@ -413,7 +417,7 @@ web/data/
 ## 補充（2026-10-18，依 M5 引擎實作）
 1. `startDialogue(dlg, state, data)`、`evalCondition`、`applyEffect(s)` 都接受 `data`；含 `can_promote`／`promote`／`promoted_forced` 的對話必須傳 `data`。
 2. `can_promote` 只能用在對話（節點 branches、選項 if）、交換與結局的條件；**不能**用在地圖物件 `if`、出口 `requires`、觸發點 `if`、入夢 `if`（這些求值時沒有 data，validate 會報錯）。晉升請在 look 對話裡分歧。
-3. pending 的新項目：`{ type: "open_trade", guest }`、`{ type: "resolve_ending" }`、`{ type: "promote_failed", promote_failed: "materials"|"rank"|"lineage", lineage, rank, missing: [{ item, have, need }] }`。
+3. pending 的新項目：`{ type: "open_trade", guest }`、`{ type: "resolve_ending" }`、`{ type: "promote_failed", promote_failed: "materials"|"rank"|"lineage"|"weave", lineage, rank, missing: [{ item, have, need }] }`。
 4. 存檔 v4 另有 `ending`（null 或結局 id），讀檔時不在任何章節 endings 裡就清成 null 並警告 `ending_reset`。
 5. 交換 id 必須跨夢客唯一；同一夢客在不同章節可以重用同一個 id（`once` 旗標跨章節共用）。
 6. 晉升後新階位的探索標籤（voice、shadow）算免費解法（與喝下讀痕者後的 trace 同理），前提是晉升材料能從免費入口取得（validate 檢查）。
@@ -463,3 +467,103 @@ web/data/
 6. 音訊目錄的 cue（公開）：`bgm_theme`、`bgm_city`、`bgm_dream`、`bgm_battle`、`bgm_boss`；
    `amb_rain`、`amb_rain_in`（隔窗：雨聲加低通）、`amb_rain_sea`（雨聲加遠方霧笛）、`amb_machine`、`amb_harbor`、`amb_sewer`、`amb_wind`、`amb_clock`。
    環境音的隨機單次音（遠方鐘聲、霧笛）寫在目錄 cue 的 `scatter`，是程式合成，不下載音檔。
+
+## 存檔 v5（2026-11-29）
+- `lineage`：null，或 `{ id, rank, learned }`。`learned` 依序記下每一段走過的譜系與階位範圍 `[{ id, from, to }]`（`from ≥ to`，1～9）：
+  - 段與段相接（下一段的 `from` ＝ 上一段的 `to` − 1），最後一段就是目前的 `id` 與 `rank`。
+  - 只走一條譜系時只有一段 `{ id, from: 9, to: rank }`。`set_lineage` 把 `learned` 重設成這一段；同譜系 `promote` 把最後一段的 `to` 改成新階位。
+  - 格式：第一段從 9 開始、相鄰兩段是不同的譜系（交織＝改走另一條）；最多 4 段。
+  - 讀檔驗證：每一段的譜系都要存在、範圍內的每一階都要已開放、而且和目前譜系同一源流（`source`），否則拒絕（`unknown_lineage`）。所以譜系資料的階位必須從 9 開始連續（`npm run check` 把關）。
+  - 記憶體中 `learned` 不合法是程式錯誤：晉升時丟錯，存檔照原樣寫出、讀回時被拒絕（不悄悄重設，避免交織紀錄不見）。
+- `allies`：`{ "<隊友 id>": { "rank": N } }`，隊友的目前階位（沒有的隊友用 `characters.json` 的預設）；最多 32 筆。讀檔時不存在的隊友、主角、該隊友譜系沒有開放的階位、或比預設還弱（階位不可倒退）會被移除並警告（`allies_reset`）。
+- `playtime_base`：時間起點（≥ 0）。大於 `playtime_s` 時調成 `playtime_s` 並警告（`playtime_base_clamped`）。
+- v4 → v5 遷移：`lineage` 一律改寫成 `{ id, rank, learned: [{ id, from: 9, to: rank }] }`（誤帶的 `learned` 與多餘欄位都丟掉）、`allies` 補 `{}`、`playtime_base` 補 0。
+- 能力值、技能、探索標籤依 `learned` 合併計算，見下一節「交織與共鳴事件」。
+
+## 交織與共鳴事件（2026-11-29）
+- 譜系資料的新欄位（都選填）：
+  - `source`：源流（非空字串）。交織只能在同一源流。
+  - `weave_at`：可以交織的階位（1～9 的整數陣列）。例如 `[N]` 表示從這條譜系的階 N＋1 晉升到階 N 時，可以改走同一源流的另一條譜系；這條譜系必須有 rank＋1，而且要寫 `source`。
+  - `resonance_events`：這條譜系的本性對應的共鳴事件（不重複的非空字串陣列）。主角的共鳴合計只算目前譜系的這些事件；沒有這個欄位、或還沒有譜系時全部計入。
+- 效果 `{ "promote": { "lineage": "<另一條譜系>", "rank": N, "weave": true } }`：交織。條件是目前階位是 rank＋1、rank 在目前譜系的 `weave_at` 裡、目標是同一源流的另一條譜系、目標有階位 rank；材料、共鳴門檻、硬喝的崩解都用目標階位的 `potion`；共鳴以換之前的譜系計。成功時 `lineage.learned` 多一段 `{ id, from: rank, to: rank }`。失敗原因 `promote_failed`：`rank`（不是下一階）、`weave`（不能在這裡換到這條譜系）、`materials`。
+- 條件 `can_promote` 的物件寫法 `{ "lineage": "<另一條譜系>", "rank": N }`：lineage 是目前譜系時同整數寫法；是其他譜系時，能交織到那裡而且材料齊全才成立。
+- 條件 `resonance_gte` 和 `can_promote` 一樣需要遊戲資料（要查目前譜系的 `resonance_events`），只能用在對話（選項、branches）、交換與結局的條件，不能放在地圖的條件。
+- 能力值、技能、探索標籤依 `lineage.learned` 合併：每一段譜系只算 from～to 範圍內的階位（交織後保留舊譜系；新譜系只從交織的階位開始，不會拿到它更低階的東西）。
+- `promotionStatus` 多一個 `weaves`：下一階可以交織到的譜系 `[{ lineage, rank, name, canPromote }]`（目前譜系沒有下一階時 `next` 是 null，`weaves` 照樣列出）。選單的晉升進度會列出這些選項。
+- 交織的上限：`learned` 最多 4 段，所以同一源流可以交織的階位（各譜系 `weave_at` 的聯集）最多 3 個（`npm run check` 把關）；已到上限時再交織會失敗（`weave`）。
+- validate 另外檢查：
+  - 同一個選項的 `can_promote { lineage, rank }` 和 `promote` 要指同一條譜系；
+  - 只靠交織才到得了的譜系，晉升時沒寫 `weave: true` 會報錯；
+  - 有譜系定義 `resonance_events` 時，每個 `resonance` 效果都要在某條譜系的清單裡。所以只要有一條譜系寫了清單，主角會走的譜系都要寫（沒寫清單、靠「全部計入」的譜系，它用到的事件名稱也必須出現在別條譜系的清單裡，否則會報錯）。
+
+## 跨部銜接（2026-11-29）
+- **章節結束後的「繼續」**：`end_screen.continue` 存在，而且 `manifest.chapters` 裡有下一章（已開放）時才顯示。有結局的章節（例如第一部終章）也一樣：結局畫面多一個「繼續」。下一章還沒開放時，結局畫面照舊只有「存檔」「回標題」。
+- **`continue.alt`**（選填）：`[{ "if": 條件, "map", "spawn", "dialogue"? }]`，依序比對，第一個 `if` 成立的取代預設的目的地（例如依路線旗標去不同的據點）。`if` 求值時沒有遊戲資料，不能用 `can_promote`／`resonance_gte`。讀檔修復（夢中讀檔、醒來位置不合法時改成這一章的起點）也用同一套分流。
+- **條件 `{ "ending": "<id>" }`**：存檔記錄的結局 id（`state.ending`）。id 必須是某一章 `endings` 裡的結局。
+- **效果 `{ "mark_playtime_base": true }`**：把目前的 `playtime_s` 記成 `playtime_base`。通關回報（`/api/clear` 的 `play_seconds`）送 `playtime_s − playtime_base`，所以新的一部從開場起算，不會因為前一部玩很久而超過伺服器的遊戲時間上限。
+- **其他起點**：章節資料夾裡的 `alt_starts.json`（陣列），跟著章節一起開放，build-data 併進 `manifest.alt_starts`。
+  - 格式：`{ "id", "label", "chapter", "map", "spawn", "dialogue"?, "state": { "lineage"?: { id, rank }, "ending"?, "flags"?, "items"?, "ammo"?, "party"?: [隊友 id], "chapter_done"?, "promotions"? } }`。
+  - 標題畫面有其他起點時，「新遊戲」先問從哪裡開始（「從頭開始」、各起點的 `label`、「返回」）。
+  - 取名之後依 `state` 建立存檔：譜系的 `learned` 從 9 開始，位置、章節、計時從零開始，殘響次數 0。
+  - `state` 另可設 `collapse`（0～100）、`resonance`（`{ 事件: 次數 }`）；最多 3 個起點。
+  - validate 檢查：
+    - 格式與引用：章節要已開放，地圖不能是夢境，spawn、對話、譜系、道具、隊友、結局都要存在；
+    - 欄位規則：
+      - `lineage.rank` 是 1～9 的整數；
+      - 隊友不重複；
+      - `chapter_done` 只能是起點之前的章節；
+      - `promotions` 符合存檔格式，而且階位已經達到。
+    - 直接用起點建一次存檔，跑讀檔驗證與存讀來回。
+  - 免費可達性：每個起點各跑一次，結果**不併進主線**。主線（從頭玩）要自己拿得到所有東西；從起點開始的玩家，到得了的鎖也要解得開，起點之後的晉升材料也要拿得到。
+  - 隊伍上限：起點的隊友也算進去。
+  - 從起點開始的玩家沒有前一部的旗標、道具、崩解、共鳴，`state` 要寫齊後面劇情會讀到的部分，例如 `dream_unlocked`。起點的 `state.flags` 裡已經打開的鎖（`lock.flag` 為 true），起點的檢查會跳過。
+  - 每一條開場（`continue` 與每個 `alt` 的對話、每個起點的對話）都要放 `mark_playtime_base`，否則那條路線的通關時間會含前一部（validate 不強制，寫劇本時注意）。
+- **路線建議**：`state.ending` 之後會被新的一部的結局覆寫，所以開場依結局分流時，請在開場對話裡把路線記成旗標，之後一律讀旗標。
+- **免費可達性與隊伍上限都走得到「判定結局 → 結局對話 → 章節結束 → continue」**：
+  - `resolve_ending` 會把每個 `if` 可能成立的結局對話當入口；
+  - `ending` 條件在免費可達性裡一律當成可能成立；
+  - 隊伍上限檢查裡，走過結局對話的世界會記住自己的結局，`continue.alt` 依條件互斥。
+
+## 譜系延伸檔（2026-11-29，M8）
+- 後面的章節要替既有的譜系加階位時，寫在那一章的 `lineage_ext/<譜系 id>.json`：`{ "id": "<譜系 id>", "ranks": [ … ], "weave_at": [ … ], "resonance_events": [ … ], "show_resonance": true }`。
+- build-data 讀完所有開放章節後才合併：`ranks` 接在後面（不可和已有的階位重複），`weave_at`、`resonance_events` 取聯集，`show_resonance` 覆寫；其他欄位一律中止（`_` 開頭的私有欄位照樣剝除）。
+- 基礎譜系必須在某個開放章節的 `lineages/` 裡；章節沒開放，延伸的階位就不會出現在公開 repo。階位連續、交織等規則照舊由 validate 檢查。
+
+## 隊伍（2026-11-29，M8）
+- 效果 `{ "set_party": ["ally_a", "ally_b"] }`：一次換整隊（只列隊友，不含主角、不重複，加上主角最多 3 人；`[]` 是主角一人）。主角保留目前的生命與靈性；原本就在隊上的隊友保留，新加入的回滿（同 `join_party`）；不在名單的隊友離隊。validate 檢查角色存在；隊伍上限檢查認得它（換好整隊之後再入隊會被追蹤）。
+- 效果 `{ "promote_ally": { "id": "ally_a", "rank": 7 } }`：隊友晉升，寫進存檔的 `allies`（不論在不在隊上）。階位只升不降：已經比 rank 強就不變（重播同一段對話不會倒退）。角色必須有譜系（`characters.json` 的 `lineage`），而且譜系有開放這一階（validate 檢查；執行時資料錯誤丟錯）。
+- 隊友的能力值與技能：依 `allies` 的階位（比 `characters.json` 的預設強時才用）計算該譜系 rank ≥ 目前階位的所有階位。
+- 晉升時目前的生命、靈性不會跟著補（和主角晉升一樣）；需要時在同一段對話加 `heal_party`。`promote_ally` 的階位必須比預設強（validate 檢查），執行時沒有變強就不寫入。
+- 隊伍上限檢查（補充 2026-10-20 第 7 條）的假設 B 只算含 `join_party`／`leave_party` 的對話；只有 `set_party` 的對話（值班表）玩家可以不碰，所以「不換人」的情況也會被檢查。值班表和其他自由入口一樣被視為可以任意順序重播。
+- **建議寫法**（避免隊伍上限誤報、也避免執行時超員）：
+  - 劇情強制入隊放在章節開場（`continue` 的對話）或接續裡，保證比同一章的值班表先發生；而且因為上一章的值班表可能已經選滿，開場要**用 `set_party` 一次排好隊伍**（含強制入隊的人），或先 `leave_party`／`set_party` 騰出空位再 `join_party`。
+  - 或者在值班表與強制入隊的**對話裡**用 `branches` 讀同一個旗標守門（由效果設定、會被追蹤）。模型不看地圖物件的 `if` 與觸發點的 `once`，只靠它們防重播會被當成可以重播。
+  - 值班表給一個沒有效果的「不換」選項。
+
+## 戰鬥的新狀態與積木（2026-11-29，M8）
+- 新的 `status`：
+  - `deceived`（誤認）：下一次「對敵」單體技能改打自己人（隨機、不含自己）；沒有其他自己人時照原本的目標。
+  - `misdirect`（轉向）：下一次「對敵」單體技能改打對方陣營的另一個目標（隨機）；只有一個目標時照原本的目標。
+  - `decoy`（分身）：敵人 AI 選目標時和 `taunt` 一樣優先；閃避 +30（`DECOY_EVA`）。閃避只影響敵人打我方，所以分身只對我方有意義。
+  - `nightmare`（噩夢）：睡眠中被跳過的回合，扣最大生命的 8%（`NIGHTMARE_PCT`，至少 1，每跳最多 12：`NIGHTMARE_CAP`）；
+    這個傷害不會讓人醒來，可能打倒目標。敵人比照一般傷害：跨過門檻就進入階段，打倒時只觸發 `on_kill` 階段，之後才倒下。
+  - `stance`（定式）：期間連續第 3 次（`STANCE_STREAK`）起用同一招，傷害 × 1.3（`STANCE_MULT`）；換招或用道具重新計算。
+- 誤認與轉向不參加回合遞減，持續到中狀態的人「下一次行動」結束才解除（`turns` 寫 1 即可，畫面不顯示回合數）。
+  - 我方：行動時改目標，在混亂之後判斷（混亂先選目標，誤認、轉向再改）。
+  - 敵人：中狀態的當下就改寫已決定的意圖（送出帶 `intent: true` 的 deceived／misdirect 事件），行動時照意圖打；
+    解除發生在決定下一次意圖之前，所以下一次意圖不受影響。
+  - 改寫後的目標先倒下時，在同一側找下一位存活者，但不會找到自己；那一側只剩自己時退回打對方陣營。
+  - 意圖不是「對敵」單體技能（治療、全體技能等）時不改目標，狀態照樣留到行動後才解除（等於白白中了）。
+  - 改寫意圖時不重新判斷 AI 規則的 `if`（例如「目標睡著才用」的技能，轉向後的新目標可能沒睡）；技能裡的 `collapse` 照樣生效。
+  - 用 `cure` 解除敵人的誤認、轉向時，意圖的目標改回一般選法（不擲骰）。
+- 噩夢只對睡著的目標有效：目標沒睡著時送出 `status_no_effect`、不擲骰；睡著時必定生效（不看 `chance`）。
+  所以「先催眠再噩夢」寫成同一招的兩個積木（先 `sleep` 再 `nightmare`），只會擲一次骰；`nightmare` 的 `turns` 至少要和 `sleep` 一樣長。
+- 新積木 `{ "type": "cure", "status": "silence" }`：移除目標的指定狀態（例如解除禁聲的道具）。
+- 回合數在「輪到這個人、行動之前」遞減，所以作用在自己身上、要留到下一次行動的增益要寫 `turns: 2`：
+  - 下一擊加攻：`{ "type": "buff", "stat": "atk", "pct": 30, "turns": 2, "on": "self" }`。
+  - 全隊閃避：`{ "type": "buff", "stat": "eva", "amount": 70, "turns": 2 }`，目標 `ally_all`。閃避沒有上限，加到 100 以上就是必定閃避，而且全部閃避時整招的 collapse 也不生效，所以通常不要加滿。
+    每個人的增益各自在自己的回合遞減：施放者大約保護兩輪，排在施放者後面、敵人前面行動的隊友保護約一輪。`turns: 1` 會讓這些隊友在敵人出手前就失效。
+- 嘲諷、分身只影響「之後才決定」的意圖：敵人已經決定好的下一步不會改，所以施放後的第一輪不受保護。
+- 睡眠、影縛跳過的回合照樣遞減，所以給睡著的隊友加增益，可能在他真正行動前就沒了。
+- 定式不要寫成單獨的「擺架式」技能（那一招本身就會打斷連續）：寫成攻擊技能附帶 `{ "type": "status", "status": "stance", "turns": 4, "on": "self" }`，連續用同一招就會累積。已經有定式時重上只更新回合數，不再送事件。
+- 戰鬥紀錄文字見 `web/src/battle-view.js`。狀態名稱與技能名稱的字都要在像素字型的收錄清單裡，`tests/ui/typography.test.js` 把關；沒收錄的字要重新抽字（`tools/pixel-font-subset.py`）。

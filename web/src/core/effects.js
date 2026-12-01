@@ -2,9 +2,10 @@
 // battle／goto／enter_dream／wake／open_chat／open_trade／resolve_ending 不在這裡執行：寫進 state.pending（陣列，依序累加），
 // 由畫面在對話結束後用 takePending 取出處理。promote 失敗時也在 pending 加入 { type:'promote_failed', … }（畫面顯示原因）；成功時加入 { type:'promoted', lineage, rank, forced }（晉升演出）。
 // M5：applyEffect(effect, state, data)／applyEffects(effects, state, data)。promote 需要遊戲資料（data），沒有時丟錯。
+import { freshLineage } from './lineage.js';
 import { spendEcho, clampCollapse } from './echo.js';
 import { applyPromote } from './promotion.js';
-import { HERO_ID, MAX_AMMO, MAX_PARTY } from './stats.js';
+import { HERO_ID, MAX_AMMO, MAX_PARTY, characterDef } from './stats.js';
 
 export { MAX_AMMO, MAX_PARTY };
 
@@ -34,6 +35,9 @@ const RULES = Object.freeze(Object.assign(Object.create(null), {
   leave_party: isNonEmptyStr,
   give_ammo: (v) => Number.isInteger(v) && v > 0,
   heal_party: (v) => v === true,
+  // M8：一次換整隊（隊友 id，不含主角、不重複，加上主角最多 MAX_PARTY 人）；隊友晉升（寫進存檔的 allies）
+  set_party: (v) => Array.isArray(v) && v.length <= MAX_PARTY - 1 && v.every((id) => isNonEmptyStr(id) && id !== HERO_ID) && new Set(v).size === v.length,
+  promote_ally: (v) => isObj(v) && exactKeys(v, ['id', 'rank'], []) && isNonEmptyStr(v.id) && v.id !== HERO_ID && Number.isInteger(v.rank),
   goto: (v) => isObj(v) && exactKeys(v, ['map', 'spawn'], ['dialogue']) && isNonEmptyStr(v.map) && isNonEmptyStr(v.spawn)
     && (v.dialogue === undefined || isNonEmptyStr(v.dialogue)),
   // 鐘塔之夢（M4）：同 battle／goto，寫進 pending，由畫面在對話結束後處理
@@ -41,7 +45,8 @@ const RULES = Object.freeze(Object.assign(Object.create(null), {
   wake: (v) => v === true || (isObj(v) && exactKeys(v, ['dialogue'], []) && isNonEmptyStr(v.dialogue)), // 補充：醒來後播的對話
   open_chat: isNonEmptyStr,
   // M5：晉升、交換、結局
-  promote: (v) => isObj(v) && exactKeys(v, ['lineage', 'rank'], []) && isNonEmptyStr(v.lineage) && Number.isInteger(v.rank),
+  mark_playtime_base: (v) => v === true, // M8：把目前的遊戲時間記成時間起點（第二部開場；通關回報扣掉它）
+  promote: (v) => isObj(v) && exactKeys(v, ['lineage', 'rank'], ['weave']) && isNonEmptyStr(v.lineage) && Number.isInteger(v.rank) && (v.weave === undefined || typeof v.weave === 'boolean'),
   open_trade: isNonEmptyStr,
   resolve_ending: (v) => v === true,
 }));
@@ -108,10 +113,12 @@ export function applyEffect(effect, state, data) {
       return pushPending(state, { type: 'open_trade', guest: v });
     case 'resolve_ending':
       return pushPending(state, { type: 'resolve_ending' });
+    case 'mark_playtime_base':
+      return { ...state, playtime_base: Number.isFinite(state.playtime_s) ? state.playtime_s : 0 };
     case 'promote':
       return applyPromote(v, state, data);
     case 'set_lineage':
-      return { ...state, lineage: { id: v.id, rank: v.rank } };
+      return { ...state, lineage: freshLineage(v.id, v.rank) };
     case 'join_party': {
       const party = partyOf(state);
       if (party.some((m) => m?.id === v)) return { ...state, party: party.map((m) => ({ ...m })) };
@@ -127,6 +134,23 @@ export function applyEffect(effect, state, data) {
     }
     case 'heal_party':
       return { ...state, party: partyOf(state).map((m) => ({ ...m, hp: null, sp: null })) };
+    case 'set_party': {
+      // 主角保留目前的生命與靈性；原本就在隊上的隊友保留，新加入的回滿（同 join_party）
+      const party = partyOf(state);
+      const hero = party.find((m) => m?.id === HERO_ID) ?? { id: HERO_ID, hp: null, sp: null };
+      return { ...state, party: [{ ...hero }, ...v.map((id) => { const m = party.find((x) => x?.id === id); return m ? { ...m } : { id, hp: null, sp: null }; })] };
+    }
+    case 'promote_ally': {
+      const def = characterDef(v.id, data);
+      const lin = def?.lineage;
+      if (!lin || typeof lin.id !== 'string') throw new Error(`promote_ally：角色「${v.id}」不存在或沒有譜系`);
+      const linDef = Array.isArray(data?.lineages) ? data.lineages.find((l) => l?.id === lin.id) : undefined;
+      if (!linDef || !Array.isArray(linDef.ranks) || !linDef.ranks.some((r) => r?.rank === v.rank)) throw new Error(`promote_ally：角色「${v.id}」的譜系「${lin.id}」沒有開放階位 ${v.rank}`);
+      const cur = Math.min(lin.rank, Number.isInteger(state.allies?.[v.id]?.rank) ? state.allies[v.id].rank : lin.rank);
+      const next = Math.min(cur, v.rank); // 階位只升不降（重播不會倒退）
+      if (next >= lin.rank) return { ...state, allies: { ...(state.allies ?? {}) } }; // 不比預設強：不寫入
+      return { ...state, allies: { ...(state.allies ?? {}), [v.id]: { rank: next } } };
+    }
     default:
       throw new Error(`未知的效果寫法「${k}」`);
   }

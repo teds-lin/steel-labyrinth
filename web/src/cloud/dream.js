@@ -58,6 +58,27 @@ export function clampInput(s, n = MAX_INPUT_CHARS) {
 
 const isSig = (v) => typeof v === 'string' && v !== '';
 
+/** 送給伺服器的遊戲旗標上限（伺服器 worker/src/dream.js 的 MAX_FLAGS 是 1000）。 */
+export const MAX_DREAM_FLAGS = 800;
+const DREAM_FLAG_RE = /^[a-z0-9_]{1,64}$/;
+/** flags 的 JSON 預算（伺服器的請求上限是 24KB，要留空間給 history 與輸入）。 */
+export const MAX_DREAM_FLAGS_BYTES = 12 * 1024;
+/**
+ * 目前的遊戲旗標 → 聊天時送給伺服器的名稱清單（伺服器依夢客人設的條件卡挑選「這一刻的狀況」）。
+ * 只送值為 true、名稱是小寫英數底線的旗標（引擎自動記的 enter:地圖 不送），排序、截在個數與位元組上限內。
+ */
+export function flagsForDream(state) {
+  const f = state && typeof state.flags === 'object' && state.flags !== null && !Array.isArray(state.flags) ? state.flags : {};
+  const out = [];
+  let bytes = 2;
+  for (const k of Object.keys(f).filter((x) => f[x] === true && DREAM_FLAG_RE.test(x)).sort()) {
+    if (out.length >= MAX_DREAM_FLAGS || bytes + k.length + 3 > MAX_DREAM_FLAGS_BYTES) break;
+    out.push(k);
+    bytes += k.length + 3;
+  }
+  return out;
+}
+
 /**
  * 對話紀錄 → 送給伺服器的 history（API.md 鐘塔之夢 修訂 1 C）：
  * - 玩家說的話：最多 MAX_HISTORY_CHARS 字；被每分鐘 429 擋下的（unsent）不送；
@@ -174,9 +195,9 @@ export function createDreamClient({ api, now = monotonicNow } = {}) {
     },
 
     /** 說一句話。沒有有效通行證時不送請求，直接回 pass_invalid。 */
-    async chat({ guest, chapter, history, input }) {
+    async chat({ guest, chapter, history, input, flags }) {
       if (!this.hasPass()) return { type: 'pass_invalid' };
-      const r = await api.dreamChat({ pass, guest, chapter, history, input });
+      const r = await api.dreamChat({ pass, guest, chapter, history, input, ...(Array.isArray(flags) ? { flags } : {}) });
       const out = interpretChat(r);
       if (out.type === 'pass_invalid') this.clearPass();
       if (out.type === 'reply' && out.remaining !== null) remaining = out.remaining;

@@ -1,0 +1,133 @@
+{
+  "id": "abacus",
+  "source": "mirror",
+  "nature": "讓一切可以預測",
+  "show_resonance": true,
+  "resonance_events": [
+    "pattern_solved",
+    "mechanism_cracked"
+  ],
+  "ranks": [
+    {
+      "rank": 9,
+      "name": "算籌師",
+      "field": [
+        "cipher"
+      ],
+      "skills": [
+        "weak_calc"
+      ],
+      "stats": {
+        "sp": 6,
+        "will": 2
+      },
+      "field_labels": {
+        "cipher": "拆解"
+      }
+    },
+    {
+      "rank": 8,
+      "name": "推演家",
+      "field": [
+        "patrol"
+      ],
+      "skills": [
+        "first_move"
+      ],
+      "stats": {
+        "sp": 4,
+        "spd": 1
+      },
+      "field_labels": {
+        "patrol": "推演"
+      }
+    },
+    {
+      "rank": 7,
+      "name": "機率師",
+      "field": [
+        "gamble"
+      ],
+      "skills": [
+        "fortune"
+      ],
+      "stats": {
+        "hp": 4,
+        "sp": 4,
+        "will": 2
+      },
+      "field_labels": {
+        "gamble": "賭局"
+      }
+    },
+    {
+      "rank": 6,
+      "name": "校準者",
+      "field": [
+        "engine"
+      ],
+      "skills": [
+        "calibrate"
+      ],
+      "stats": {
+        "hp": 8,
+        "sp": 6,
+        "atk": 1,
+        "will": 3
+      },
+      "potion": {
+        "materials": [
+          {
+            "item": "quench_oil",
+            "count": 1
+          },
+          {
+            "item": "signal_glass",
+            "count": 1
+          },
+          {
+            "item": "brass_tally",
+            "count": 1
+          }
+        ],
+        "resonance": 16,
+        "forced_collapse": 40
+      },
+      "field_labels": {
+        "engine": "差分機"
+      }
+    },
+    {
+      "rank": 5,
+      "name": "定式師",
+      "field": [],
+      "skills": [
+        "form"
+      ],
+      "stats": {
+        "hp": 10,
+        "sp": 4,
+        "atk": 2,
+        "spd": 1
+      },
+      "potion": {
+        "materials": [
+          {
+            "item": "bell_shard",
+            "count": 1
+          },
+          {
+            "item": "night_wax",
+            "count": 1
+          },
+          {
+            "item": "gear_core",
+            "count": 1
+          }
+        ],
+        "resonance": 13,
+        "forced_collapse": 45
+      }
+    }
+  ]
+}

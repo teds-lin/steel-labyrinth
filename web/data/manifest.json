@@ -8,7 +8,16 @@
     "chapter5",
     "chapter6",
     "chapter7",
-    "finale"
+    "finale",
+    "p2_prologue",
+    "p2_chapter1",
+    "p2_chapter2",
+    "p2_chapter3",
+    "p2_chapter4",
+    "p2_chapter5",
+    "p2_chapter6",
+    "p2_chapter7",
+    "p2_finale"
   ],
   "start": {
     "map": "attic",
@@ -52,7 +61,48 @@
       "lighthouse",
       "lighthouse_top",
       "office_ch7",
-      "office_dawn"
+      "office_dawn",
+      "cinder_dorm",
+      "cinder_street",
+      "night_carriage",
+      "office_p2",
+      "terminal_night",
+      "cinder_station",
+      "clocktower_p2c1",
+      "foundry",
+      "office_p2c1",
+      "shift_hall",
+      "elevated_line",
+      "office_p2c2",
+      "signal_top",
+      "signal_tower",
+      "apothecary",
+      "apothecary_cellar",
+      "clocktower_p2c3",
+      "herb_lane",
+      "office_p2c3",
+      "clocktower_p2c4",
+      "loco_shed",
+      "office_p2c4",
+      "switch_yard",
+      "yard_office",
+      "belfry_base",
+      "belfry_stairs",
+      "belfry_top",
+      "clocktower_p2c5",
+      "office_p2c5",
+      "street_p2c5",
+      "clocktower_p2c6",
+      "cold_cars",
+      "north_freight",
+      "office_p2c6",
+      "clocktower_p2c7",
+      "last_train",
+      "office_p2c7",
+      "rail_end",
+      "signal_house",
+      "signal_house_top",
+      "office_p2_dawn"
     ],
     "story": [
       "prologue",
@@ -63,14 +113,84 @@
       "chapter5",
       "chapter6",
       "chapter7",
-      "finale"
+      "finale",
+      "p2_prologue",
+      "p2_chapter1",
+      "p2_chapter2",
+      "p2_chapter3",
+      "p2_chapter4",
+      "p2_chapter5",
+      "p2_chapter6",
+      "p2_chapter7",
+      "p2_finale"
     ],
     "lineages": [
       "trace",
       "archive",
       "dream",
-      "watch"
+      "watch",
+      "forge",
+      "abacus"
     ]
   },
-  "title_footer": "第一部　霧中鐘聲"
+  "title_footer": "第一部　霧中鐘聲",
+  "alt_starts": [
+    {
+      "id": "start_part2",
+      "label": "從第二部開始",
+      "chapter": "p2_prologue",
+      "map": "office_p2",
+      "spawn": "default",
+      "dialogue": "dlg_p2p_opening",
+      "state": {
+        "lineage": {
+          "id": "trace",
+          "rank": 7
+        },
+        "ending": "lamp_kept",
+        "party": [
+          "ada"
+        ],
+        "flags": {
+          "marlo_trusted": true,
+          "p1_end_lamp_kept": true,
+          "p2_new_game": true,
+          "dream_unlocked": true,
+          "met_guests": true
+        },
+        "items": {
+          "revolver": 1,
+          "pocket_watch": 1,
+          "sedative_incense": 2,
+          "tonic": 1
+        },
+        "ammo": 6,
+        "chapter_done": [
+          "prologue",
+          "chapter1",
+          "chapter2",
+          "chapter3",
+          "chapter4",
+          "chapter5",
+          "chapter6",
+          "chapter7",
+          "finale"
+        ],
+        "promotions": [
+          {
+            "lineage": "trace",
+            "rank": 8,
+            "forced": false,
+            "chapter": "chapter4"
+          },
+          {
+            "lineage": "trace",
+            "rank": 7,
+            "forced": false,
+            "chapter": "chapter7"
+          }
+        ]
+      }
+    }
+  ]
 }

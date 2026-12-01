@@ -840,5 +840,901 @@
       }
     ],
     "drops": []
+  },
+  {
+    "id": "soot_wisp",
+    "name": "煤煙魂",
+    "sprite": "soot_wisp",
+    "rank": 9,
+    "stats": {
+      "hp": 26,
+      "sp": 0,
+      "atk": 8,
+      "def": 2,
+      "spd": 11,
+      "will": 4,
+      "eva": 10
+    },
+    "skills": [
+      "attack",
+      "soot_cough"
+    ],
+    "ai": [
+      {
+        "skill": "soot_cough",
+        "weight": 1,
+        "if": {
+          "turn_gte": 2
+        }
+      },
+      {
+        "skill": "attack",
+        "weight": 2
+      }
+    ],
+    "drops": [
+      {
+        "item": "soot_ash",
+        "chance": 50
+      }
+    ]
+  },
+  {
+    "id": "shift_acolyte",
+    "name": "夜班信徒",
+    "sprite": "shift_acolyte",
+    "rank": 9,
+    "stats": {
+      "hp": 38,
+      "sp": 0,
+      "atk": 10,
+      "def": 4,
+      "spd": 9,
+      "will": 2,
+      "eva": 5
+    },
+    "skills": [
+      "attack",
+      "whisper_minor"
+    ],
+    "ai": [
+      {
+        "skill": "whisper_minor",
+        "weight": 1,
+        "if": {
+          "turn_gte": 2
+        }
+      },
+      {
+        "skill": "attack",
+        "weight": 3
+      }
+    ],
+    "drops": [
+      {
+        "item": "soot_ash",
+        "chance": 30
+      },
+      {
+        "item": "hush_thread",
+        "chance": 20
+      }
+    ]
+  },
+  {
+    "id": "signalman_silas",
+    "name": "信號手 席拉斯",
+    "sprite": "silas",
+    "rank": 7,
+    "stats": {
+      "hp": 235,
+      "sp": 0,
+      "atk": 16,
+      "def": 7,
+      "spd": 11,
+      "will": 14,
+      "eva": 5
+    },
+    "skills": [
+      "attack",
+      "silas_whistle",
+      "silas_switch",
+      "call_shift"
+    ],
+    "ai": [
+      {
+        "skill": "silas_whistle",
+        "weight": 2,
+        "if": {
+          "turn_gte": 2
+        }
+      },
+      {
+        "skill": "attack",
+        "weight": 3
+      }
+    ],
+    "phases": [
+      {
+        "hp_lte_pct": 50,
+        "add_ai": [
+          {
+            "skill": "silas_switch",
+            "weight": 2,
+            "if": {
+              "not": {
+                "allies_lte": 1
+              }
+            }
+          },
+          {
+            "skill": "call_shift",
+            "weight": 1,
+            "if": {
+              "allies_lte": 1
+            }
+          }
+        ],
+        "dialogue": "dlg_p2c2_boss_phase2"
+      }
+    ],
+    "drops": []
+  },
+  {
+    "id": "stitcher_h",
+    "name": "縫口人",
+    "sprite": "stitcher",
+    "rank": 7,
+    "stats": {
+      "hp": 230,
+      "sp": 0,
+      "atk": 15,
+      "def": 8,
+      "spd": 9,
+      "will": 14,
+      "eva": 0
+    },
+    "skills": [
+      "attack",
+      "stitch_mouth_h",
+      "call_thread"
+    ],
+    "ai": [
+      {
+        "skill": "stitch_mouth_h",
+        "weight": 2
+      },
+      {
+        "skill": "attack",
+        "weight": 2
+      }
+    ],
+    "phases": [
+      {
+        "hp_lte_pct": 50,
+        "add_ai": [
+          {
+            "skill": "call_thread",
+            "weight": 1,
+            "if": {
+              "allies_lte": 1
+            }
+          }
+        ],
+        "dialogue": "dlg_p2c3_boss_phase2"
+      }
+    ],
+    "drops": []
+  },
+  {
+    "id": "stitcher",
+    "name": "縫口人",
+    "sprite": "stitcher",
+    "rank": 7,
+    "stats": {
+      "hp": 275,
+      "sp": 0,
+      "atk": 16,
+      "def": 8,
+      "spd": 9,
+      "will": 14,
+      "eva": 0
+    },
+    "skills": [
+      "attack",
+      "stitch_mouth",
+      "seal_lines",
+      "call_thread"
+    ],
+    "ai": [
+      {
+        "skill": "stitch_mouth",
+        "weight": 2
+      },
+      {
+        "skill": "attack",
+        "weight": 2
+      }
+    ],
+    "phases": [
+      {
+        "hp_lte_pct": 50,
+        "add_ai": [
+          {
+            "skill": "seal_lines",
+            "weight": 1
+          },
+          {
+            "skill": "call_thread",
+            "weight": 1,
+            "if": {
+              "allies_lte": 1
+            }
+          }
+        ],
+        "dialogue": "dlg_p2c3_boss_phase2"
+      }
+    ],
+    "drops": []
+  },
+  {
+    "id": "freight_guard",
+    "name": "貨運打手",
+    "sprite": "freight_guard",
+    "rank": 8,
+    "stats": {
+      "hp": 48,
+      "sp": 0,
+      "atk": 12,
+      "def": 6,
+      "spd": 8,
+      "will": 6,
+      "eva": 3
+    },
+    "skills": [
+      "attack",
+      "crowbar_hit"
+    ],
+    "ai": [
+      {
+        "skill": "crowbar_hit",
+        "weight": 1,
+        "if": {
+          "turn_gte": 2
+        }
+      },
+      {
+        "skill": "attack",
+        "weight": 2
+      }
+    ],
+    "drops": [
+      {
+        "item": "tonic",
+        "chance": 10
+      }
+    ]
+  },
+  {
+    "id": "iron_mule_h",
+    "name": "鐵騾",
+    "sprite": "iron_mule",
+    "rank": 7,
+    "stats": {
+      "hp": 200,
+      "sp": 0,
+      "atk": 14,
+      "def": 8,
+      "spd": 8,
+      "will": 16,
+      "eva": 0
+    },
+    "skills": [
+      "attack",
+      "mule_ram",
+      "mule_whistle",
+      "mule_smoke"
+    ],
+    "ai": [
+      {
+        "skill": "mule_ram",
+        "weight": 2
+      },
+      {
+        "skill": "attack",
+        "weight": 2
+      }
+    ],
+    "phases": [
+      {
+        "hp_lte_pct": 50,
+        "add_ai": [
+          {
+            "skill": "mule_whistle",
+            "weight": 1
+          },
+          {
+            "skill": "mule_smoke",
+            "weight": 1,
+            "if": {
+              "allies_lte": 1
+            }
+          }
+        ],
+        "dialogue": "dlg_p2c4_boss_phase2"
+      }
+    ],
+    "drops": []
+  },
+  {
+    "id": "iron_mule",
+    "name": "鐵騾",
+    "sprite": "iron_mule",
+    "rank": 7,
+    "stats": {
+      "hp": 240,
+      "sp": 0,
+      "atk": 15,
+      "def": 9,
+      "spd": 8,
+      "will": 16,
+      "eva": 0
+    },
+    "skills": [
+      "attack",
+      "mule_ram",
+      "mule_whistle",
+      "mule_smoke"
+    ],
+    "ai": [
+      {
+        "skill": "mule_ram",
+        "weight": 2
+      },
+      {
+        "skill": "attack",
+        "weight": 2
+      }
+    ],
+    "phases": [
+      {
+        "hp_lte_pct": 50,
+        "add_ai": [
+          {
+            "skill": "mule_whistle",
+            "weight": 2
+          },
+          {
+            "skill": "mule_smoke",
+            "weight": 1,
+            "if": {
+              "allies_lte": 1
+            }
+          }
+        ],
+        "dialogue": "dlg_p2c4_boss_phase2"
+      }
+    ],
+    "drops": []
+  },
+  {
+    "id": "bell_breaker",
+    "name": "破鐘人",
+    "sprite": "bell_breaker",
+    "rank": 7,
+    "stats": {
+      "hp": 280,
+      "sp": 0,
+      "atk": 17,
+      "def": 9,
+      "spd": 8,
+      "will": 14,
+      "eva": 0
+    },
+    "skills": [
+      "attack",
+      "break_bell",
+      "bell_quake",
+      "call_shift"
+    ],
+    "ai": [
+      {
+        "skill": "break_bell",
+        "weight": 2
+      },
+      {
+        "skill": "attack",
+        "weight": 2
+      }
+    ],
+    "phases": [
+      {
+        "hp_lte_pct": 50,
+        "add_ai": [
+          {
+            "skill": "bell_quake",
+            "weight": 2
+          },
+          {
+            "skill": "call_shift",
+            "weight": 1,
+            "if": {
+              "allies_lte": 1
+            }
+          }
+        ],
+        "dialogue": "dlg_p2c5_boss_phase2"
+      }
+    ],
+    "drops": []
+  },
+  {
+    "id": "bell_breaker_h",
+    "name": "破鐘人",
+    "sprite": "bell_breaker",
+    "rank": 7,
+    "stats": {
+      "hp": 215,
+      "sp": 0,
+      "atk": 14,
+      "def": 8,
+      "spd": 8,
+      "will": 14,
+      "eva": 0
+    },
+    "skills": [
+      "attack",
+      "break_bell",
+      "bell_quake",
+      "call_shift"
+    ],
+    "ai": [
+      {
+        "skill": "break_bell",
+        "weight": 2
+      },
+      {
+        "skill": "attack",
+        "weight": 2
+      }
+    ],
+    "phases": [
+      {
+        "hp_lte_pct": 50,
+        "add_ai": [
+          {
+            "skill": "bell_quake",
+            "weight": 1
+          },
+          {
+            "skill": "call_shift",
+            "weight": 1,
+            "if": {
+              "allies_lte": 1
+            }
+          }
+        ],
+        "dialogue": "dlg_p2c5_boss_phase2"
+      }
+    ],
+    "drops": []
+  },
+  {
+    "id": "lamp_warden",
+    "name": "燈律院執行官",
+    "sprite": "lamp_warden",
+    "rank": 8,
+    "stats": {
+      "hp": 60,
+      "sp": 0,
+      "atk": 12,
+      "def": 8,
+      "spd": 9,
+      "will": 12,
+      "eva": 3
+    },
+    "skills": [
+      "attack",
+      "shield_bash",
+      "suppress"
+    ],
+    "ai": [
+      {
+        "skill": "shield_bash",
+        "weight": 2
+      },
+      {
+        "skill": "suppress",
+        "weight": 1
+      },
+      {
+        "skill": "attack",
+        "weight": 1
+      }
+    ],
+    "drops": []
+  },
+  {
+    "id": "violetta",
+    "name": "夜班主持 薇歐拉",
+    "sprite": "viola",
+    "rank": 7,
+    "stats": {
+      "hp": 320,
+      "sp": 0,
+      "atk": 18,
+      "def": 9,
+      "spd": 10,
+      "will": 16,
+      "eva": 5
+    },
+    "skills": [
+      "attack",
+      "sleep_tea",
+      "night_shift",
+      "call_shift"
+    ],
+    "ai": [
+      {
+        "skill": "sleep_tea",
+        "weight": 1,
+        "if": {
+          "turn_gte": 2
+        }
+      },
+      {
+        "skill": "night_shift",
+        "weight": 1
+      },
+      {
+        "skill": "attack",
+        "weight": 2
+      }
+    ],
+    "phases": [
+      {
+        "hp_lte_pct": 50,
+        "add_ai": [
+          {
+            "skill": "call_shift",
+            "weight": 1,
+            "if": {
+              "allies_lte": 1
+            }
+          }
+        ],
+        "dialogue": "dlg_p2c6_boss_phase2"
+      }
+    ],
+    "drops": []
+  },
+  {
+    "id": "violetta_h",
+    "name": "夜班主持 薇歐拉",
+    "sprite": "viola",
+    "rank": 7,
+    "stats": {
+      "hp": 190,
+      "sp": 0,
+      "atk": 13,
+      "def": 7,
+      "spd": 10,
+      "will": 16,
+      "eva": 5
+    },
+    "skills": [
+      "attack",
+      "sleep_tea",
+      "night_shift",
+      "call_shift"
+    ],
+    "ai": [
+      {
+        "skill": "sleep_tea",
+        "weight": 1,
+        "if": {
+          "turn_gte": 3
+        }
+      },
+      {
+        "skill": "night_shift",
+        "weight": 1
+      },
+      {
+        "skill": "attack",
+        "weight": 2
+      }
+    ],
+    "phases": [
+      {
+        "hp_lte_pct": 50,
+        "add_ai": [
+          {
+            "skill": "call_shift",
+            "weight": 1,
+            "if": {
+              "allies_lte": 1
+            }
+          }
+        ],
+        "dialogue": "dlg_p2c6_boss_phase2"
+      }
+    ],
+    "drops": []
+  },
+  {
+    "id": "matilda_hollow",
+    "name": "瑪蒂達",
+    "sprite": "matilda",
+    "rank": 8,
+    "stats": {
+      "hp": 160,
+      "sp": 0,
+      "atk": 14,
+      "def": 6,
+      "spd": 9,
+      "will": 14,
+      "eva": 0
+    },
+    "skills": [
+      "attack",
+      "silent_conduct",
+      "chorus"
+    ],
+    "ai": [
+      {
+        "skill": "silent_conduct",
+        "weight": 1
+      },
+      {
+        "skill": "chorus",
+        "weight": 1
+      },
+      {
+        "skill": "attack",
+        "weight": 1
+      }
+    ],
+    "drops": []
+  },
+  {
+    "id": "whistler_egmont",
+    "name": "司笛人 艾格蒙",
+    "sprite": "egmont",
+    "rank": 6,
+    "stats": {
+      "hp": 350,
+      "sp": 0,
+      "atk": 17,
+      "def": 9,
+      "spd": 11,
+      "will": 18,
+      "eva": 5
+    },
+    "skills": [
+      "attack",
+      "copper_whistle",
+      "line_whistle_1",
+      "line_whistle_2",
+      "line_whistle_3",
+      "whistle_wall",
+      "call_shift"
+    ],
+    "ai": [
+      {
+        "skill": "copper_whistle",
+        "weight": 2
+      },
+      {
+        "skill": "attack",
+        "weight": 1
+      }
+    ],
+    "phases": [
+      {
+        "hp_lte_pct": 60,
+        "add_ai": [
+          {
+            "skill": "line_whistle_1",
+            "weight": 2,
+            "if": {
+              "turn_gte": 1
+            }
+          },
+          {
+            "skill": "line_whistle_2",
+            "weight": 3,
+            "if": {
+              "turn_gte": 6
+            }
+          },
+          {
+            "skill": "line_whistle_3",
+            "weight": 4,
+            "if": {
+              "turn_gte": 10
+            }
+          },
+          {
+            "skill": "call_shift",
+            "weight": 1,
+            "if": {
+              "allies_lte": 1
+            }
+          }
+        ],
+        "dialogue": "dlg_p2c7_boss_phase2"
+      },
+      {
+        "hp_lte_pct": 25,
+        "add_ai": [
+          {
+            "skill": "whistle_wall",
+            "weight": 3
+          }
+        ],
+        "dialogue": "dlg_p2c7_thirteenth",
+        "on_kill": true
+      }
+    ],
+    "drops": []
+  },
+  {
+    "id": "whistler_egmont_h",
+    "name": "司笛人 艾格蒙",
+    "sprite": "egmont",
+    "rank": 6,
+    "stats": {
+      "hp": 260,
+      "sp": 0,
+      "atk": 14,
+      "def": 8,
+      "spd": 11,
+      "will": 18,
+      "eva": 5
+    },
+    "skills": [
+      "attack",
+      "copper_whistle",
+      "line_whistle_1",
+      "line_whistle_2",
+      "line_whistle_3",
+      "whistle_wall",
+      "call_shift"
+    ],
+    "ai": [
+      {
+        "skill": "copper_whistle",
+        "weight": 2
+      },
+      {
+        "skill": "attack",
+        "weight": 1
+      }
+    ],
+    "phases": [
+      {
+        "hp_lte_pct": 60,
+        "add_ai": [
+          {
+            "skill": "line_whistle_1",
+            "weight": 2,
+            "if": {
+              "turn_gte": 1
+            }
+          },
+          {
+            "skill": "line_whistle_2",
+            "weight": 3,
+            "if": {
+              "turn_gte": 6
+            }
+          },
+          {
+            "skill": "line_whistle_3",
+            "weight": 4,
+            "if": {
+              "turn_gte": 10
+            }
+          },
+          {
+            "skill": "call_shift",
+            "weight": 1,
+            "if": {
+              "allies_lte": 1
+            }
+          }
+        ],
+        "dialogue": "dlg_p2c7_boss_phase2"
+      },
+      {
+        "hp_lte_pct": 25,
+        "add_ai": [
+          {
+            "skill": "whistle_wall",
+            "weight": 3
+          }
+        ],
+        "dialogue": "dlg_p2c7_thirteenth",
+        "on_kill": true
+      }
+    ],
+    "drops": []
+  },
+  {
+    "id": "whistler_egmont_waned",
+    "name": "司笛人 艾格蒙",
+    "sprite": "egmont",
+    "rank": 6,
+    "stats": {
+      "hp": 240,
+      "sp": 0,
+      "atk": 13,
+      "def": 8,
+      "spd": 11,
+      "will": 18,
+      "eva": 5
+    },
+    "skills": [
+      "attack",
+      "copper_whistle",
+      "line_whistle_1",
+      "line_whistle_2",
+      "line_whistle_3",
+      "whistle_wall",
+      "call_shift"
+    ],
+    "ai": [
+      {
+        "skill": "copper_whistle",
+        "weight": 2
+      },
+      {
+        "skill": "attack",
+        "weight": 1
+      }
+    ],
+    "phases": [
+      {
+        "hp_lte_pct": 60,
+        "add_ai": [
+          {
+            "skill": "line_whistle_1",
+            "weight": 2,
+            "if": {
+              "turn_gte": 1
+            }
+          },
+          {
+            "skill": "line_whistle_2",
+            "weight": 3,
+            "if": {
+              "turn_gte": 6
+            }
+          },
+          {
+            "skill": "line_whistle_3",
+            "weight": 4,
+            "if": {
+              "turn_gte": 10
+            }
+          },
+          {
+            "skill": "call_shift",
+            "weight": 1,
+            "if": {
+              "allies_lte": 1
+            }
+          }
+        ],
+        "dialogue": "dlg_p2c7_boss_phase2"
+      },
+      {
+        "hp_lte_pct": 25,
+        "dialogue": "dlg_p2c7_thirteenth",
+        "on_kill": true
+      }
+    ],
+    "drops": []
   }
 ]

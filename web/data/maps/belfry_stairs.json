@@ -1,0 +1,244 @@
+{
+  "id": "belfry_stairs",
+  "name": "舊城鐘樓・螺旋梯",
+  "amb": "amb_clock",
+  "tiles": [
+    "TTTTTTTTTTTT",
+    "T.........uT",
+    "T..........T",
+    "T..........T",
+    "TTTTTT.TTTTT",
+    "T....T.....T",
+    "T....T.....T",
+    "T..........T",
+    "TTTTTT.TTTTT",
+    "T..........T",
+    "T..........T",
+    "T..........T",
+    "TTT.TTTTTTTT",
+    "T..........T",
+    "T..........T",
+    "TTTTTTTTTTTT"
+  ],
+  "legend": {
+    "T": "tower_wall",
+    ".": "stone_floor",
+    "u": "stairs_up"
+  },
+  "spawns": [
+    {
+      "id": "bottom",
+      "x": 2,
+      "y": 14,
+      "dir": "up"
+    }
+  ],
+  "exits": [
+    {
+      "x": 10,
+      "y": 1,
+      "to": "belfry_top",
+      "spawn": "stairs"
+    }
+  ],
+  "triggers": [
+    {
+      "id": "trg_p2c5_stair1_1",
+      "x": 1,
+      "y": 11,
+      "dialogue": "dlg_p2c5_stair_1",
+      "if": {
+        "not_flag": "p2c5_stair_1_won"
+      }
+    },
+    {
+      "id": "trg_p2c5_stair1_2",
+      "x": 2,
+      "y": 11,
+      "dialogue": "dlg_p2c5_stair_1",
+      "if": {
+        "not_flag": "p2c5_stair_1_won"
+      }
+    },
+    {
+      "id": "trg_p2c5_stair1_3",
+      "x": 3,
+      "y": 11,
+      "dialogue": "dlg_p2c5_stair_1",
+      "if": {
+        "not_flag": "p2c5_stair_1_won"
+      }
+    },
+    {
+      "id": "trg_p2c5_stair1_4",
+      "x": 4,
+      "y": 11,
+      "dialogue": "dlg_p2c5_stair_1",
+      "if": {
+        "not_flag": "p2c5_stair_1_won"
+      }
+    },
+    {
+      "id": "trg_p2c5_stair1_5",
+      "x": 5,
+      "y": 11,
+      "dialogue": "dlg_p2c5_stair_1",
+      "if": {
+        "not_flag": "p2c5_stair_1_won"
+      }
+    },
+    {
+      "id": "trg_p2c5_stair1_6",
+      "x": 6,
+      "y": 11,
+      "dialogue": "dlg_p2c5_stair_1",
+      "if": {
+        "not_flag": "p2c5_stair_1_won"
+      }
+    },
+    {
+      "id": "trg_p2c5_stair1_7",
+      "x": 7,
+      "y": 11,
+      "dialogue": "dlg_p2c5_stair_1",
+      "if": {
+        "not_flag": "p2c5_stair_1_won"
+      }
+    },
+    {
+      "id": "trg_p2c5_stair1_8",
+      "x": 8,
+      "y": 11,
+      "dialogue": "dlg_p2c5_stair_1",
+      "if": {
+        "not_flag": "p2c5_stair_1_won"
+      }
+    },
+    {
+      "id": "trg_p2c5_stair1_9",
+      "x": 9,
+      "y": 11,
+      "dialogue": "dlg_p2c5_stair_1",
+      "if": {
+        "not_flag": "p2c5_stair_1_won"
+      }
+    },
+    {
+      "id": "trg_p2c5_stair1_10",
+      "x": 10,
+      "y": 11,
+      "dialogue": "dlg_p2c5_stair_1",
+      "if": {
+        "not_flag": "p2c5_stair_1_won"
+      }
+    },
+    {
+      "id": "trg_p2c5_stair2_1",
+      "x": 1,
+      "y": 3,
+      "dialogue": "dlg_p2c5_stair_2",
+      "if": {
+        "not_flag": "p2c5_stair_2_won"
+      }
+    },
+    {
+      "id": "trg_p2c5_stair2_2",
+      "x": 2,
+      "y": 3,
+      "dialogue": "dlg_p2c5_stair_2",
+      "if": {
+        "not_flag": "p2c5_stair_2_won"
+      }
+    },
+    {
+      "id": "trg_p2c5_stair2_3",
+      "x": 3,
+      "y": 3,
+      "dialogue": "dlg_p2c5_stair_2",
+      "if": {
+        "not_flag": "p2c5_stair_2_won"
+      }
+    },
+    {
+      "id": "trg_p2c5_stair2_4",
+      "x": 4,
+      "y": 3,
+      "dialogue": "dlg_p2c5_stair_2",
+      "if": {
+        "not_flag": "p2c5_stair_2_won"
+      }
+    },
+    {
+      "id": "trg_p2c5_stair2_5",
+      "x": 5,
+      "y": 3,
+      "dialogue": "dlg_p2c5_stair_2",
+      "if": {
+        "not_flag": "p2c5_stair_2_won"
+      }
+    },
+    {
+      "id": "trg_p2c5_stair2_6",
+      "x": 6,
+      "y": 3,
+      "dialogue": "dlg_p2c5_stair_2",
+      "if": {
+        "not_flag": "p2c5_stair_2_won"
+      }
+    },
+    {
+      "id": "trg_p2c5_stair2_7",
+      "x": 7,
+      "y": 3,
+      "dialogue": "dlg_p2c5_stair_2",
+      "if": {
+        "not_flag": "p2c5_stair_2_won"
+      }
+    },
+    {
+      "id": "trg_p2c5_stair2_8",
+      "x": 8,
+      "y": 3,
+      "dialogue": "dlg_p2c5_stair_2",
+      "if": {
+        "not_flag": "p2c5_stair_2_won"
+      }
+    },
+    {
+      "id": "trg_p2c5_stair2_9",
+      "x": 9,
+      "y": 3,
+      "dialogue": "dlg_p2c5_stair_2",
+      "if": {
+        "not_flag": "p2c5_stair_2_won"
+      }
+    },
+    {
+      "id": "trg_p2c5_stair2_10",
+      "x": 10,
+      "y": 3,
+      "dialogue": "dlg_p2c5_stair_2",
+      "if": {
+        "not_flag": "p2c5_stair_2_won"
+      }
+    }
+  ],
+  "objects": [
+    {
+      "id": "obj_p2c5_ringer",
+      "x": 2,
+      "y": 5,
+      "sprite": "bellringer",
+      "solid": true,
+      "look": "dlg_p2c5_ringer"
+    },
+    {
+      "id": "obj_p2c5_rest",
+      "x": 8,
+      "y": 2,
+      "sprite": "stone_bench",
+      "solid": true,
+      "look": "dlg_p2c5_rest"
+    }
+  ]
+}

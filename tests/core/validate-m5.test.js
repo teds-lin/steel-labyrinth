@@ -136,6 +136,15 @@ describe('validate M5：promote 效果與 can_promote 條件', () => {
     expectError(b, /promote.*只能晉升一階.*rank 7/);
   });
 
+  it('譜系的階位必須從 9 開始連續（存檔 v5 讀檔會檢查 learned 範圍內的每一階）', () => {
+    const b = fixture();
+    b.lineages[0].ranks.push({ rank: 6, name: '跳階' });
+    expectError(b, /譜系「trace」的階位必須從 9 開始連續，缺少 rank 7/);
+    const b2 = fixture();
+    b2.lineages[0].ranks = b2.lineages[0].ranks.filter((r) => r.rank !== 9);
+    expectError(b2, /譜系「trace」的階位必須從 9 開始連續，缺少 rank 9/);
+  });
+
   it('目標階位沒有 potion → 報錯', () => {
     const b = fixture();
     delete rank8(b).potion;
@@ -168,10 +177,16 @@ describe('validate M5：promote 效果與 can_promote 條件', () => {
     }
   });
 
-  it('resonance_gte／collapse_lte／collapse_gte 在地圖條件可以用', () => {
+  it('collapse_lte／collapse_gte 在地圖條件可以用', () => {
     const b = fixture();
-    b.maps[0].objects[0].if = { any: [{ resonance_gte: 3 }, { collapse_lte: 50 }, { collapse_gte: 0 }] };
+    b.maps[0].objects[0].if = { any: [{ collapse_lte: 50 }, { collapse_gte: 0 }] };
     expectOk(b);
+  });
+
+  it('resonance_gte 和 can_promote 一樣要查譜系資料（共鳴只算目前譜系的事件），不能放在地圖條件', () => {
+    const b = fixture();
+    b.maps[0].objects[0].if = { resonance_gte: 3 };
+    expectError(b, /resonance_gte/);
   });
 });
 

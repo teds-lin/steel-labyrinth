@@ -1,4 +1,5 @@
 // 鐘塔之夢（DATA-FORMAT「鐘塔之夢（M4 起）」）：入夢、醒來、夢客的預寫台詞。純函式，不修改輸入。
+import { pickContinue } from './continue.js';
 import { DIRS, enterMap, mapSize, canMove } from './grid.js';
 import { END } from './dialogue.js';
 
@@ -78,11 +79,13 @@ function placeOf(target, data) {
  * 該章的起點（DATA-FORMAT 補充（2026-10-18）2）：前一章的 end_screen.continue；
  * 序章（manifest.chapters[0]）、不認得的章節、前一章沒有可用的 continue → manifest.start。都找不到回 null。
  */
-export function chapterStartPlace(chapter, data) {
+export function chapterStartPlace(chapter, data, state) {
   const chapters = Array.isArray(data?.manifest?.chapters) ? data.manifest.chapters : [];
   const i = chapters.indexOf(chapter);
   const prev = i > 0 ? findById(data?.story, chapters[i - 1]) : undefined;
-  return placeOf(prev?.end_screen?.continue, data) ?? placeOf(data?.manifest?.start, data);
+  // 上一章的 continue 依 state 分流 alt（和結局畫面的「繼續」、讀檔修復同一套）
+  const cont = prev?.end_screen?.continue;
+  return placeOf(cont ? pickContinue(cont, state) : null, data) ?? placeOf(data?.manifest?.start, data);
 }
 
 /**
@@ -93,7 +96,7 @@ export function chapterStartPlace(chapter, data) {
 export function wakeUp(state, data) {
   const loc = validReturn(state.dream_return, state, data);
   if (loc) return { state: { ...state, location: loc, dream_return: null }, relocated: false };
-  const start = chapterStartPlace(state.chapter, data);
+  const start = chapterStartPlace(state.chapter, data, state);
   if (!start) throw new Error('醒來的位置不合法，而且找不到這一章的起點');
   return { state: { ...state, location: start, dream_return: null }, relocated: true };
 }

@@ -3,6 +3,11 @@
   "source": "mirror",
   "nature": "看穿真相",
   "show_resonance": true,
+  "resonance_events": [
+    "clue_found",
+    "deduction_correct",
+    "lie_exposed"
+  ],
   "ranks": [
     {
       "rank": 9,
@@ -88,6 +93,83 @@
       "field_labels": {
         "shadow": "換影"
       }
+    },
+    {
+      "rank": 6,
+      "name": "織謊者",
+      "field": [
+        "falsify"
+      ],
+      "skills": [
+        "false_word"
+      ],
+      "stats": {
+        "hp": 8,
+        "sp": 6,
+        "atk": 1,
+        "will": 3
+      },
+      "potion": {
+        "materials": [
+          {
+            "item": "quench_oil",
+            "count": 1
+          },
+          {
+            "item": "signal_glass",
+            "count": 1
+          },
+          {
+            "item": "ash_letter",
+            "count": 1
+          }
+        ],
+        "resonance": 16,
+        "forced_collapse": 40
+      },
+      "field_labels": {
+        "falsify": "假證"
+      }
+    },
+    {
+      "rank": 5,
+      "name": "鏡行者",
+      "field": [
+        "mirror"
+      ],
+      "skills": [
+        "mirror_double"
+      ],
+      "stats": {
+        "hp": 10,
+        "sp": 6,
+        "spd": 1,
+        "will": 3
+      },
+      "potion": {
+        "materials": [
+          {
+            "item": "bell_shard",
+            "count": 1
+          },
+          {
+            "item": "night_wax",
+            "count": 1
+          },
+          {
+            "item": "twin_mirror",
+            "count": 1
+          }
+        ],
+        "resonance": 13,
+        "forced_collapse": 45
+      },
+      "field_labels": {
+        "mirror": "鏡門"
+      }
     }
+  ],
+  "weave_at": [
+    6
   ]
 }

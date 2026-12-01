@@ -63,12 +63,16 @@ describe('2. 一擊打倒時，只有 on_kill 的階段補播', () => {
     expect(r.log.filter((x) => x.type === 'phase').map((x) => x.dialogue)).toEqual(['dlg_ch5_boss_phase2', 'dlg_ch5_boss_phase3']);
   });
 
-  it('原稿只有潮兆（含 _nocap）的第十三響階段標 on_kill: true', () => {
+  it('只有第十三響的階段標 on_kill: true（潮兆含 _nocap；之後各部的第十三響階段也一樣）', () => {
     const marked = data.enemies.flatMap((en) => (en.phases ?? []).filter((p) => p.on_kill !== undefined).map((p) => [en.id, p.dialogue, p.on_kill]));
-    expect(marked.sort()).toEqual([
+    expect(marked).toEqual(expect.arrayContaining([
       ['tide_omen', 'dlg_ch7_thirteenth', true],
       ['tide_omen_nocap', 'dlg_ch7_thirteenth', true],
-    ]);
+    ]));
+    for (const [id, dlg, on] of marked) {
+      expect(on, id).toBe(true);
+      expect(dlg, id).toMatch(/_thirteenth$/);
+    }
   });
 
   it('validate：on_kill 必須是 true/false', () => {
@@ -126,7 +130,7 @@ function beforeAsk(state, dlgId) {
 describe('5. 第四章藥櫃：共鳴不足時老賀伯先提醒一句', () => {
   const ch4 = (resonance) => base('chapter4', {
     lineage: { id: 'trace', rank: 9 }, flags: { ch4_night: true },
-    items: { echo_moss: 2, choir_wax: 1 }, resonance: { test: resonance },
+    items: { echo_moss: 2, choir_wax: 1 }, resonance: { clue_found: resonance },
   });
   it('共鳴不足（7 < 8）：選項前老賀伯提醒崩解；不新增回頭選項', () => {
     const low = beforeAsk(ch4(7), 'dlg_ch4_cabinet');
@@ -145,7 +149,7 @@ describe('5. 第四章藥櫃：共鳴不足時老賀伯先提醒一句', () => {
 
 describe('5. 第七章十二號椅子：共鳴不足時夢客先提醒一句', () => {
   const ch7 = (resonance, forced8 = false) => base('chapter7', {
-    lineage: { id: 'trace', rank: 8 }, items: { shade_ink: 2, lagging_glass: 1 }, resonance: { test: resonance },
+    lineage: { id: 'trace', rank: 8 }, items: { shade_ink: 2, lagging_glass: 1 }, resonance: { clue_found: resonance },
     promotions: [promo(8, forced8)], location: { map: 'dream_tower_ch7', x: 0, y: 0, facing: 'down' },
   });
   it.each([[false], [true]])('共鳴不足（11 < 12，階 8 硬喝：%s）：選項前多一句夢客的提醒；選項不變', (forced8) => {

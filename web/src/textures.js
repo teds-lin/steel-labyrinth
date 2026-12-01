@@ -341,6 +341,15 @@ const TILE_PAINTERS = {
     noise(ctx, c, r, 24, 0.12);
     px(ctx, 'rgba(122,106,160,0.18)', 3, 3, 8, 6); // 彩繪玻璃投下的淡紫光斑
   },
+  carriage_seat: (ctx, c) => { // 車廂的雙人座：絨布椅背與坐墊
+    px(ctx, '#3a3230', 0, 0, S, S);
+    px(ctx, shade(c, -0.4), 1, 2, S - 2, 19);
+    px(ctx, c, 2, 3, S - 4, 8);                // 椅背
+    px(ctx, shade(c, 0.25), 2, 3, S - 4, 1);
+    px(ctx, shade(c, -0.15), 11, 4, 2, 7);     // 兩個座位之間的縫
+    px(ctx, shade(c, 0.1), 2, 12, S - 4, 7);   // 坐墊
+    px(ctx, shade(c, -0.5), 1, 20, S - 2, 2);
+  },
   pew: (ctx, c) => {
     px(ctx, '#4e4a52', 0, 0, S, S);
     px(ctx, shade(c, -0.45), 0, 3, S, 17);
@@ -839,6 +848,208 @@ const ICONS = {
   tide_omen: [ // 潮兆：從港底升起的灰白巨物，表面浮著許多閉著的嘴
     '...llllll...', '.llfllllfll.', '.lkklflkklf.', 'llfllllllfll', 'lflkkllflkkl', 'llllfllllfll',
     'fkklllkklflf', 'lllflllllfll', 'nlfllkklllfn', 'nnllflllflnn', 'NnnnllllnnnN', 'NNnnnnnnnnNN'],
+  // ---- M8 ----
+  sleeper: [ // 坐著睡著的乘客
+    '............', '....hhhh....', '...hhhhhh...', '...pppppp...', '...phhhhp...', '...pwwwwp...',
+    '..bbbbbbbb..', '.bbbbbbbbbb.', '.pbbbbbbbbp.', '.MMMMMMMMMM.', '.M........M.', '.M........M.'],
+  mira: [ // 綁辮子、大了一號的灰毛衣、捏著手帕的小女孩
+    '............', '....hhhh....', '...hhhhhh...', '..hhpppphh..', '...pkppkp...', '....pppp....',
+    '...gggggg...', '..gggggggg..', '..pgggggxp..', '...gggggg...', '....k..k....', '....k..k....'],
+  stationmaster: [ // 戴大盤帽、留小鬍子的站長
+    '....CCCC....', '..CCCCCCCC..', '...hpppph...', '...pkppkp...', '...phhhhp...', '..CCCBBCCC..',
+    '.CCCCBBCCCC.', '.pCCCCCCCCp.', '..CCCCCCCC..', '..CCCCCCCC..', '...CC..CC...', '...kk..kk...'],
+  bart: [ // 亂髮、灰工作衫、吊帶
+    '...mmmmmm...', '..mmmmmmmm..', '..mmppppmm..', '...pkppkp...', '...pppppp...', '..gqggggqg..',
+    '.ggqggggqgg.', '.pgqggggqgp.', '..gqggggqg..', '..CCCCCCCC..', '...CC..CC...', '...kk..kk...'],
+  recruiter: [ // 灰工作服、手上一疊傳單
+    '...GGGGGG...', '..GGGGGGGG..', '...hpppph...', '...pkppkp...', '...pppppp...', '..GGGwwGGG..',
+    '.GGGGwwGGGG.', '.pGGGGGGGxx.', '..GGGGGGGxx.', '..GGGGGGGG..', '...GG..GG...', '...kk..kk...'],
+  worker: [ // 鴨舌帽、藍工作衫
+    '...gggggg...', '..gggggggg..', '...hpppph...', '...pkppkp...', '...pppppp...', '..bbbwwbbb..',
+    '.bbbbbbbbbb.', '.pbbbbbbbbp.', '..bbbbbbbb..', '..CCCCCCCC..', '...CC..CC...', '...kk..kk...'],
+  nara: [ // 工作帽上推著護目鏡、吊帶工作褲、扳手
+    '...qqqqqq...', '..qiiqqiiq..', '..kkppppkk..', '...pkppkp...', '...pppppp...', '..uwwwwwwu..',
+    '.puuuuuuuup.', '.puuuuuuuuS.', '..uuuuuuuuS.', '..uuuuuuuu..', '...uu..uu...', '...kk..kk...'],
+  duran: [ // 眼鏡、背心、白襯衫
+    '....ssss....', '...ssssss...', '...spppps...', '...ckppkc...', '...pppppp...', '..mmmwwmmm..',
+    '.mmmmwwmmmm.', '.pmmmwwmmmp.', '..mmmmmmmm..', '..MMMMMMMM..', '...MM..MM...', '...kk..kk...'],
+  clerk: [ // 藍制服的站務員
+    '...uuuuuu...', '..uuuuuuuu..', '...hpppph...', '...pkppkp...', '...pppppp...', '..uuuwwuuu..',
+    '.uuuuwwuuuu.', '.puuuuuuuup.', '..uuuuuuuu..', '..CCCCCCCC..', '...CC..CC...', '...kk..kk...'],
+  viola: [ // 黑長髮、灰工作服，肩上披著白色的長披肩
+    '...kkkkkk...', '..kkkkkkkk..', '..kkppppkk..', '..kpkppkpk..', '..kppppppk..', '..xxxxxxxx..',
+    '.xxxggggxxx.', '.pxxggggxxp.', '..xgggggx...', '..gggggggg..', '..GGGGGGGG..', '...kk..kk...'],
+  aide: [ // 油頭、灰背心
+    '....kkkk....', '...kkkkkk...', '...kpppkk...', '...pkppkp...', '...pppppp...', '..GGGwwGGG..',
+    '.GGGGwwGGGG.', '.pGGGwwGGGp.', '..GGGGGGGG..', '..KKKKKKKK..', '...KK..KK...', '...kk..kk...'],
+  letter_box: [ // 寫著粉筆字的小鐵盒
+    '............', '............', '............', '............', '.GGGGGGGGGG.', '.GllllllllG.',
+    '.GGGGGGGGGG.', '.GgwwwwwwgG.', '.GgwwwwwwgG.', '.GggggggggG.', '.GGGGGGGGGG.', '............'],
+  lina_letter: [ // 字跡歪扭的信
+    '............', '............', '............', '............', '..wwwwwwww..', '..wkwkkwkw..',
+    '..wwwwwwww..', '..wkkwkkww..', '..wwwwwwww..', '..wkwkkkww..', '..wwwwwwww..', '............'],
+  ticket: [ // 踩過的車票
+    '............', '............', '............', '............', '............', '...yyyyyy...',
+    '...ykkyyy...', '...yyyyky...', '...yykkyy...', '...yyyyyy...', '............', '............'],
+  carriage_door: [ // 車廂門
+    '.GGGGGGGGGG.', '.GggggggggG.', '.GgvvvvvvgG.', '.GgvvvvvvgG.', '.GgvvvvvvgG.', '.GggggggggG.',
+    '.GgggggggoG.', '.GggggggggG.', '.GggggggggG.', '.GggggggggG.', '.GggggggggG.', '.GGGGGGGGGG.'],
+  tea_cup: [ // 紙杯
+    '............', '............', '............', '............', '............', '............',
+    '...wwwwww...', '...wmmmmw...', '...wwwwwww..', '...wwwwwww..', '....wwww....', '............'],
+  tea_urn: [ // 鐵皮茶桶
+    '....GGGG....', '...GggggG...', '..GggggggG..', '..GgggggggG.', '..GggggggG..', '..GggggggG..',
+    '..GggggggG..', '..GggggggGSS', '..GggggggG.S', '..GggggggG..', '..GGGGGGGG..', '...G....G...'],
+  flyer: [ // 立著的傳單看板
+    '............', '..xxxxxxxx..', '..xkkkkkkx..', '..xxxxxxxx..', '..xkkxkkxx..', '..xxxxxxxx..',
+    '..xkxkkkxx..', '..xxxxxxxx..', '..xxxxxxxx..', '.....mm.....', '.....mm.....', '....mmmm....'],
+  work_glove: [ // 工作手套
+    '............', '............', '............', '....q.q.q...', '....q.q.q...', '...qqqqqqq..',
+    '...qqqqqqq..', '..qqqqqqqq..', '...qqqqqq...', '...qqqqqq...', '...xxxxxx...', '............'],
+  roster_board: [ // 值班表黑板
+    '............', '.mmmmmmmmmm.', '.mKKKKKKKKm.', '.mKwwKwKwKm.', '.mKKKKKKKKm.', '.mKwKwwKKKm.',
+    '.mKKKKKKKKm.', '.mKwwKwKwKm.', '.mmmmmmmmmm.', '..m......m..', '..m......m..', '.mm......mm.'],
+  quench_tank: [ // 淬火槽
+    '............', '............', '.GGGGGGGGGG.', '.GkkkkkkkkG.', '.GkKkkkKkkG.', '.GkkkkkkkkG.',
+    '.GGGGGGGGGG.', '.GggggggggG.', '.GggggggggG.', '.GggggggggG.', '.GGGGGGGGGG.', '............'],
+  timesheet: [ // 出勤表
+    '............', '.wwwwwwwwww.', '.wkwkwkwkww.', '.wwwwwwwwww.', '.wkwkwkwkww.', '.wwwwwwwwww.',
+    '.wkwkwkwkww.', '.wwwwwwwwww.', '.wkwkwkwkww.', '.wwwwwwwwww.', '............', '............'],
+  toolbox: [ // 紅色工具箱
+    '............', '............', '............', '....rrrr....', '....r..r....', '.rrrrrrrrrr.',
+    '.rddddddddr.', '.rrrrBrrrrr.', '.rddddddddr.', '.rddddddddr.', '.rrrrrrrrrr.', '............'],
+  broken_urn: [ // 摔破的茶桶
+    '............', '............', '............', '............', '............', '.....GG.....',
+    '..GgG..Gg...', '.GggG..GgG..', '.GggGGGgggG.', '.GggggggggG.', '..GGGGGGGG..', '............'],
+  roster_book: [ // 名冊
+    '............', '............', '............', '............', '..MMMMMMMM..', '..MwwwwwwM..',
+    '..MwkwkkwM..', '..MwwwwwwM..', '..MwkkwkwM..', '..MMMMMMMM..', '............', '............'],
+  tea_crate: [ // 茶葉箱
+    '............', '............', '.qqqqqqqqqq.', '.qmmmmmmmmq.', '.qmxxxxxmmq.', '.qmxkkkxmmq.',
+    '.qmxxxxxmmq.', '.qmmmmmmmmq.', '.qmmmmrrmmq.', '.qmmmmrrmmq.', '.qqqqqqqqqq.', '............'],
+  shift_card: [ // 入場牌
+    '............', '............', '............', '............', '...wwwwww...', '...wkkkkw...',
+    '...wwwwww...', '...wkkwkw...', '...wwwwww...', '............', '............', '............'],
+  soot_wisp: [ // 煤灰團：黑煙、兩點火光
+    '............', '....KKKK....', '...KkkkkK...', '..KkkkkkkK..', '.KkkokkokkK.', '.KkkkkkkkkK.',
+    '.KkkkkkkkkK.', '..KkkkkkkK..', '.K.KkkkkK.K.', 'K...KkkK...K', '.....KK.....', '............'],
+  shift_acolyte: [ // 灰工作服、抿著嘴
+    '...GGGGGG...', '..GGGGGGGG..', '...hpppph...', '...pkppkp...', '...pkkkkp...', '..GGGwwGGG..',
+    '.GGGGGGGGGG.', '.pGGGGGGGGp.', '..GGGGGGGG..', '..CCCCCCCC..', '...CC..CC...', '...kk..kk...'],
+  winding_key: [ // 黃銅發條鑰匙
+    '............', '............', '............', '............', '.....BB.....', '....B..B....',
+    '.....BB.....', '......B.....', '......B.....', '......BB....', '......B.....', '............'],
+  signalman: [ // 信號員制服、鴨舌帽
+    '...CCCCCC...', '..CCCCCCCC..', '...hpppph...', '...pkppkp...', '...pppppp...', '..CCCwwCCC..',
+    '.CCCCwwCCCC.', '.pCCCCCCCCp.', '..CCCCCCCC..', '..CCCCCCCC..', '...CC..CC...', '...kk..kk...'],
+  silas: [ // 瘦長、帽子壓得很低、手上纏著黑線
+    '...CCCCCC...', '..CCCCCCCC..', '...CCCCCC...', '...pkppkp...', '...pppppp...', '...KKwwKK...',
+    '..KKKwwKKK..', '.kKKKKKKKKk.', '.kKKKKKKKKk.', '...KKKKKK...', '...KK..KK...', '...kk..kk...'],
+  parker: [ // 坐著睡著、花白大鬍子的老信號員
+    '............', '...CCCCCC...', '..CCCCCCCC..', '...pppppp...', '...phhhhp...', '...llllll...',
+    '..CllllllC..', '.CCCllllCCC.', '.pCCCCCCCCp.', '.MMMMMMMMMM.', '.M........M.', '.M........M.'],
+  signal_log: [ // 攤開的調度日誌
+    '............', '............', '............', '............', '.wwwwwwwwww.', '.wkwkkMkwkw.',
+    '.wwwwwMwwww.', '.wkkwwMwkkw.', '.wwwwwMwwww.', '.MMMMMMMMMM.', '............', '............'],
+  glass_shard: [ // 紅色的碎玻璃
+    '............', '............', '............', '............', '............', '.....r......',
+    '....rrd.....', '....rdrr....', '...rrrdr....', '....rrr.....', '............', '............'],
+  phone: [ // 掛壁電話
+    '....GGGG....', '...GkkkkG...', '...GkGGkG...', '...GGGGGG...', '...GggggG...', '...GgkkgG...',
+    '...GggggG...', '...GGGGGG...', '.....k......', '....kkk.....', '............', '............'],
+  tower_door: [ // 包鐵的鐵門、紅色小燈
+    '.GGGGGGGGGG.', '.GggggggggG.', '.GgGGGGGGgG.', '.GgGkkkkGgG.', '.GgGkkkkGgG.', '.GgGGGGGGgG.',
+    '.GggggggrrG.', '.GggggggrrG.', '.GgGGGGGGgG.', '.GgGkkkkGgG.', '.GggggggggG.', '.GGGGGGGGGG.'],
+  evelyn: [ // 髮髻插著藥匙、圍裙口袋塞滿紙包
+    '...mmmmmm...', '..mmmmmmmmy.', '..mmppppmm..', '...pkppkp...', '...pppppp...', '..eeewweee..',
+    '.eewwwwwwee.', '.pewxwwxwep.', '..ewwwwwwe..', '..eeeeeeee..', '...ee..ee...', '...kk..kk...'],
+  courier: [ // 戴著太大的藥材行帽子
+    '..eeeeeeee..', '.eeeeeeeeee.', '...hpppph...', '...pkppkp...', '...pppppp...', '..qqqwwqqq..',
+    '.qqqqwwqqqq.', '.pqqqqqqqqp.', '..qqqqqqqq..', '..CCCCCCCC..', '...CC..CC...', '...kk..kk...'],
+  cart: [ // 堆著茶葉箱的小推車
+    '............', '............', '..qqqqqqq...', '..qmmmmmq...', '..qmxxxmq...', '..qqqqqqq...',
+    '..qmmmmmq...', '..qqqqqqq...', '.MMMMMMMMMM.', '.M........M.', '..kk....kk..', '..kk....kk..'],
+  ledger: [ // 厚厚的進貨帳本
+    '............', '............', '............', '...MMMMMM...', '...MyyyyM...', '...MyMMyM...',
+    '...MyyyyM...', '...MyyyyM...', '...MMMMMM...', '...wwwwww...', '............', '............'],
+  neighbor: [ // 圍裙、拿著小掃把的鄰居
+    '....ssss....', '...ssssss...', '...spppps...', '...pkppkp...', '...pppppp...', '..bbbwwbbb..',
+    '.bbbwwwwbbbm', '.pbbwwwwbbpm', '..bbwwwwbbm.', '..bbbbbbbb..', '...bb..bb...', '...kk..kk...'],
+  washed_door: [ // 刷洗過一塊的木門
+    '.MMMMMMMMMM.', '.MmmmmmmmmM.', '.MmyyyymmmM.', '.MmyyyyymmM.', '.MmmyyyymmM.', '.MmmmmmmmmM.',
+    '.MmmmmmmBmM.', '.MmmmmmmmmM.', '.MmmmmmmmmM.', '.MmmmmmmmmM.', '.MmmmmmmmmM.', '.MMMMMMMMMM.'],
+  stitcher: [ // 矮胖、皮圍裙、腰上一排彎針
+    '............', '....hhhh....', '...hpppph...', '...pkppkp...', '...pkkkkp...', '.mmmmmmmmmm.',
+    'mmmmmmmmmmmm', 'pmmmmmmmmmmp', 'mmSsSsSsSsmm', '.mmmmmmmmmm.', '..MM....MM..', '..kk....kk..'],
+  phone__open: [ // 話筒拿起來、垂在線上的掛壁電話
+    '....GGGG....', '...GkkkkG...', '...GkGGkG...', '...GGGGGG...', '...GggggG...', '...GgkkgG...',
+    '...GggggG...', '...GGGGGG...', '..k.........', '..k.........', '.kkk........', '............'],
+  potion_cabinet__open: [ // 門板打開、裡面放著帳本的櫃子
+    '.mmmmmmmmmm.', 'mMmmmmmmmmMm', 'mM.yyyyyy.Mm', 'mM.yMMMy..Mm', 'mM.yyyyyy.Mm', 'mM........Mm',
+    'mM.qqqqqq.Mm', 'mM........Mm', 'mM........Mm', 'mmmmmmmmmmmm', '.m........m.', '.m........m.'],
+  guest_six: [ // 戴鴨舌帽、臉蒙著霧的夢客
+    '............', '...uuuuuu...', '..uuuuuuuu..', '..ffffffff..', '..ffllllff..', '..ffffffff..',
+    '..bbbwwbbb..', '.bbbbBbbbbb.', '.fbbbbbbbbf.', '..bbbbbbbb..', '...bb..bb...', '...kk..kk...'],
+  iron_mule: [ // 黑色的小調車機車、煙囪噴黑霧、鍋爐纏著黑線
+    '..KK........', '.KkkK.......', '..kk..KKKK..', '..kk.KkkkkK.', 'KKKKKKkKkKkK', 'KkkkkkkkkkkK',
+    'KkKkKkKkKkkK', 'KkkkkkkkkkkK', 'KKKKKKKKKKKK', '.GG.GG.GG.G.', '.GG.GG.GG.G.', '............'],
+  switch_lever: [ // 轉轍器的拉桿
+    '............', '.......r....', '......r.....', '.....G......', '....G.......', '...G........',
+    '..GGGG......', '.GggggG.....', '.GGGGGG.....', '...GG.......', '..GGGG......', '............'],
+  chalk_marks: [ // 枕木上的粉筆小圈
+    '............', '............', '............', '............', '.mmmmmmmmmm.', '.mxxmmmmmmm.',
+    '.mxmxmmxxmm.', '.mxxmmmxmxm.', '.mmmmmmxxmm.', '.mmmmmmmmmm.', '............', '............'],
+  dovecote: [ // 木頭鴿舍、睡著的鴿子
+    '.....mm.....', '....mmmm....', '...mmmmmm...', '..mmmmmmmm..', '..MkkMMkkM..', '..MllMMllM..',
+    '..MMMMMMMM..', '..MkkMMkkM..', '..MllMMllM..', '..MMMMMMMM..', '....m..m....', '....m..m....'],
+  rail_sign: [ // 鐵路路牌
+    '............', '.wwwwwwwwww.', '.wbbbbbbbbw.', '.wbwwbbwwbw.', '.wbbbbbbbbw.', '.wwwwwwwwww.',
+    '.....GG.....', '.....GG.....', '.....GG.....', '.....GG.....', '....GGGG....', '............'],
+  handcar: [ // 手搖車
+    '............', '............', '.....GG.....', '....G..G....', '...GGGGGG...', '.....GG.....',
+    '.mmmmmmmmmm.', '.mMMMMMMMMm.', '.mmmmmmmmmm.', '.kk......kk.', '.kk......kk.', '............'],
+  horn: [ // 禿頭紅臉、背心別著徽章的調度長
+    '............', '....pppp....', '...pppppp...', '...pkppkp...', '...rrrrrr...', '..mmmwwmmm..',
+    '.mmmBwwmmmm.', '.pmmmwwmmmp.', '..mmmmmmmm..', '..CCCCCCCC..', '...CC..CC...', '...kk..kk...'],
+  brass_tally: [ // 刻滿刻痕的黃銅小棒
+    '............', '............', '............', '............', '............', '..BBBBBBBB..',
+    '..BkBkBkBB..', '..BBBBBBBB..', '............', '............', '............', '............'],
+  bellringer: [ // 裹著毯子睡著的老敲鐘人
+    '............', '....llll....', '...llllll...', '...pppppp...', '...phhhhp...', '..qqqqqqqq..',
+    '.qqqqqqqqqq.', '.qqqqqqqqqq.', '.qqqqqqqqqq.', '..qqqqqqqq..', '............', '............'],
+  bell_breaker: [ // 高大的光頭、鐵口罩、扛著大鎚
+    'GG..pppp....', 'GG.pppppp...', '.G.pkppkp...', '.G.GGGGGG...', '.G.GGGGGG...', '.GKKKKKKKK..',
+    'KGKKKKKKKKK.', 'pGKKKKKKKKp.', '.GKKKKKKKK..', '..KKKKKKKK..', '...KK..KK...', '...kk..kk...'],
+  theo: [ // 深藍長大衣、疲憊的臉
+    '...CCCCCC...', '..CCCCCCCC..', '..CCppppCC..', '..CpkppkpC..', '..CphhhhpC..', '..CCCwwCCC..',
+    '.CCCCwwCCCC.', '.pCCCCCCCCp.', '..CCCCCCCC..', '..CCCCCCCC..', '..CCCCCCCC..', '...kk..kk...'],
+  freight_guard: [ // 拿著撬棍的打手
+    '....kkkk....', '...kkkkkk...', '...hpppph...', '...pkppkp...', '...pppppp...', '..qqqwwqqq.S',
+    '.qqqqqqqqqS.', '.pqqqqqqqSp.', '..qqqqqqSq..', '..CCCCCCCC..', '...CC..CC...', '...kk..kk...'],
+  lamp_warden: [ // 灰色立領制服、白手套、倒過來的白燈徽章
+    '...gggggg...', '..gggggggg..', '...hpppph...', '...pkppkp...', '...pppppp...', '..gggxxggg..',
+    '.ggggxxgggg.', '.xggggggggx.', '..gggggggg..', '..GGGGGGGG..', '...GG..GG...', '...kk..kk...'],
+  kaspar: [ // 瘦削、深色頭髮的年輕人，靠著牆
+    '............', '....kkkk....', '...kkkkkk...', '...kppppk...', '...pkppkp...', '...pppppp...',
+    '..uuwwwwuu..', '.puuuuuuuup.', '..uuuuuuuu..', '.MMMMMMMMMM.', '.M........M.', '.M........M.'],
+  ben: [ // 圍裙太長的學徒
+    '............', '....mmmm....', '...mmmmmm...', '...pppppp...', '...pkppkp...', '...pppppp...',
+    '..wwwwwwww..', '.pwwwwwwwwp.', '..wwwwwwww..', '..wwwwwwww..', '..wwwwwwww..', '...kk..kk...'],
+  heating_pipe: [ // 冒著蒸氣的暖氣管
+    '....l..l....', '...l..l.....', '....l..l....', '............', 'GGGGGGGGGGGG', 'GggggggggggG',
+    'GGGGGGGGGGGG', '.....GG.....', '.....GG.....', '.....GG.....', '....GGGG....', '............'],
+  conductor: [ // 穿列車長制服、帽子歪掉的人
+    '....CCCC....', '..CCCCCCCC..', '...hpppph...', '...pkppkp...', '...pppppp...', '..CCCBBCCC..',
+    '.CCCCBBCCCC.', '.pCCCCCCCCp.', '..CCCCCCCC..', '..CCCCCCCC..', '...CC..CC...', '...kk..kk...'],
+  stoker: [ // 滿臉煤灰、被繩子綁著的司爐
+    '............', '....kkkk....', '...kkkkkk...', '...KKKKKK...', '...KkKKkK...', '...KKKKKK...',
+    '..qqqqqqqq..', '.qyyyyyyyyq.', '.qqqqqqqqqq.', '..qyyyyyyq..', '..qqqqqqqq..', '...kk..kk...'],
+  diff_engine: [ // 一整面牆的差分機齒輪
+    'GGGGGGGGGGGG', 'GBBGGBBGGBBG', 'GBkBGBkBGBkG', 'GBBGGBBGGBBG', 'GGGGGGGGGGGG', 'GGBBGGGBBGGG',
+    'GBkkBGBkkBGG', 'GGBBGGGBBGGG', 'GGGGGGGGGGGG', 'GoGGoGGoGGoG', 'GGGGGGGGGGGG', '............'],
+  egmont: [ // 瘦高、列車長外套、脖子上掛一排銅哨
+    '...KKKKKK...', '..KKKKKKKK..', '...hpppph...', '...pkppkp...', '...pppppp...', '..KBKBKBKK..',
+    '.KKKKKKKKKK.', '.pKKKKKKKKp.', '..KKKKKKKK..', '..KKKKKKKK..', '...KK..KK...', '...kk..kk...'],
   unknown: [
     '............', '.kkkkkkkkkk.', '.kmmmmmmmmk.', '.kmmyyyymmk.', '.kmmmmmymmk.', '.kmmmmymmmk.',
     '.kmmmymmmmk.', '.kmmmmmmmmk.', '.kmmmymmmmk.', '.kmmmmmmmmk.', '.kkkkkkkkkk.', '............'],
@@ -1008,6 +1219,140 @@ function bgLamp(ctx, x, y) {
 }
 
 const BG_PAINTERS = {
+  north_freight: (ctx, rand) => { // 夜裡的貨運倉庫區：一排排倉庫、冷藏車、探照燈
+    bgGradient(ctx, '#181c22', '#2c3036', 150);
+    for (let x = 0; x < BG_W; x += 90) { px(ctx, '#2a2c30', x + 5, 60, 80, 90); px(ctx, '#3a3c40', x + 5, 56, 80, 6); px(ctx, '#15171c', x + 30, 110, 30, 40); }
+    px(ctx, '#3a3836', 0, 150, BG_W, 100);
+    for (let x = 0; x < BG_W; x += 70) { px(ctx, '#c8d0d8', x + 4, 165, 60, 34); px(ctx, '#a4aeb8', x + 4, 165, 60, 4); px(ctx, 'rgba(216,236,246,0.35)', x + 8, 172, 52, 2); }
+    bgLamp(ctx, 120, 50);
+    bgFog(ctx, rand, 120, 220, 8, 0.14);
+  },
+  salt_marsh: (ctx, rand) => { // 鐵軌盡頭的鹽沼：斷掉的高架、白霧、遠處的燈
+    bgGradient(ctx, '#2a3038', '#5a6068', 140);
+    for (let i = 0; i < 6; i++) px(ctx, '#f0a848', 220 + rand() * 120, 100 + rand() * 20, 2, 2);
+    px(ctx, '#3a3c40', 0, 120, 200, 10); for (let x = 20; x < 200; x += 40) px(ctx, '#2a2e38', x, 130, 8, 40);
+    px(ctx, '#3f6066', 0, 160, BG_W, 90);
+    for (let i = 0; i < 40; i++) px(ctx, 'rgba(233,239,233,0.25)', rand() * BG_W, 165 + rand() * 80, 10 + rand() * 20, 2);
+    bgFog(ctx, rand, 90, 200, 18, 0.24);
+  },
+  signal_house: (ctx, rand) => { // 舊信號室頂樓：巨大的差分機、窗外的霧
+    bgGradient(ctx, '#1a1c20', '#2a2c30');
+    px(ctx, '#15171c', 260, 20, 80, 70); px(ctx, '#2c3646', 264, 24, 72, 62);
+    for (let y = 30; y < 150; y += 26) for (let x = 20; x < 230; x += 26) { ctx.fillStyle = shade('#a08040', (rand() - 0.5) * 0.3); ctx.beginPath(); ctx.arc(x + 11, y + 11, 10, 0, Math.PI * 2); ctx.fill(); px(ctx, '#15171c', x + 9, y + 9, 4, 4); }
+    px(ctx, '#2e2a26', 0, 160, BG_W, 90);
+    for (let y = 160; y < BG_H; y += 9) px(ctx, '#28241f', 0, y, BG_W, 1);
+    bgLamp(ctx, 300, 120);
+  },
+  switch_yard: (ctx, rand) => { // 夜裡的調車場：交錯的鐵軌、轉轍器、霧
+    bgGradient(ctx, '#1a1e24', '#30343a', 150);
+    bgFog(ctx, rand, 60, 160, 16, 0.18);
+    px(ctx, '#3a3836', 0, 150, BG_W, 100);
+    for (let i = 0; i < 6; i++) { const y = 160 + i * 15; px(ctx, '#2a2826', 0, y, BG_W, 6); for (let x = (i % 2) * 12; x < BG_W; x += 24) px(ctx, '#4a4440', x, y - 2, 10, 10); px(ctx, '#9aa4ae', 0, y, BG_W, 1); px(ctx, '#9aa4ae', 0, y + 5, BG_W, 1); }
+    for (const x of [80, 200, 300]) { px(ctx, '#2a2e38', x, 120, 3, 34); px(ctx, '#8a3b2e', x - 2, 116, 7, 6); }
+    bgLamp(ctx, 140, 90);
+  },
+  loco_shed: (ctx, rand) => { // 機車庫：高高的木樑、轉盤、工具櫃
+    bgGradient(ctx, '#1e1a18', '#2e2824');
+    for (let x = 0; x < BG_W; x += 60) px(ctx, '#3a2c22', x, 0, 10, 150);
+    px(ctx, '#3a2c22', 0, 30, BG_W, 8);
+    for (const [x, y] of [[30, 70], [300, 60]]) { px(ctx, '#15171c', x, y, 30, 40); px(ctx, '#2c3646', x + 2, y + 2, 26, 36); }
+    px(ctx, '#4f3824', 270, 100, 70, 50); for (let y = 105; y < 150; y += 12) px(ctx, '#3a2a1c', 272, y, 66, 2);
+    px(ctx, '#3a3632', 0, 150, BG_W, 100);
+    for (let r = 90; r > 20; r -= 14) { ctx.strokeStyle = 'rgba(154,164,174,0.25)'; ctx.beginPath(); ctx.ellipse(180, 200, r, r * 0.3, 0, 0, Math.PI * 2); ctx.stroke(); }
+    bgLamp(ctx, 180, 60);
+  },
+  belfry: (ctx, rand) => { // 舊城鐘樓：石牆、大鐘、木樑
+    bgGradient(ctx, '#1c1a1e', '#2c2a2e');
+    for (let y = 0; y < 170; y += 12) { const off = (y / 12) % 2 ? 16 : 0; for (let x = -off; x < BG_W; x += 32) px(ctx, shade('#3e3a40', (rand() - 0.5) * 0.25), x + 1, y + 1, 30, 10); }
+    px(ctx, '#3a2c22', 0, 20, BG_W, 10);
+    px(ctx, '#8a6a30', 150, 30, 60, 6);
+    ctx.fillStyle = '#a08040'; ctx.beginPath(); ctx.moveTo(150, 36); ctx.lineTo(210, 36); ctx.lineTo(225, 110); ctx.lineTo(135, 110); ctx.closePath(); ctx.fill();
+    px(ctx, '#c8a050', 155, 40, 4, 60); px(ctx, '#6a5020', 132, 108, 96, 6);
+    px(ctx, '#34302c', 0, 170, BG_W, 80);
+    for (let y = 170; y < BG_H; y += 10) px(ctx, '#2e2a26', 0, y, BG_W, 1);
+    bgFog(ctx, rand, 120, 200, 4, 0.1);
+  },
+  elevated_line: (ctx, rand) => { // 高架的維修步道：欄杆、霧、遠處的煙囪
+    bgGradient(ctx, '#1e2228', '#3a3e44', 150);
+    for (const [x, h] of [[30, 90], [90, 120], [200, 100], [300, 130]]) { px(ctx, '#2a2c30', x, 150 - h, 14, h); for (let i = 0; i < 3; i++) px(ctx, 'rgba(70,70,74,0.4)', x - 4 + rand() * 8, 150 - h - 12 - i * 10, 20, 8); }
+    bgFog(ctx, rand, 90, 170, 14, 0.2);
+    px(ctx, '#3a3c40', 0, 150, BG_W, 100);
+    for (let x = 0; x < BG_W; x += 16) px(ctx, '#2a2e38', x, 130, 3, 26);
+    px(ctx, '#2a2e38', 0, 128, BG_W, 3); px(ctx, '#2a2e38', 0, 142, BG_W, 2);
+    for (let y = 160; y < BG_H; y += 12) px(ctx, '#34363a', 0, y, BG_W, 2);
+    bgLamp(ctx, 260, 100);
+  },
+  signal_top: (ctx, rand) => { // 信號塔頂：一排操縱桿、窗外的城市燈火
+    bgGradient(ctx, '#161a22', '#262a30');
+    px(ctx, '#15171c', 20, 20, 320, 90); px(ctx, '#1e2a3a', 24, 24, 312, 82);
+    for (let i = 0; i < 40; i++) px(ctx, rand() < 0.7 ? '#f0a848' : '#d8ecf6', 28 + rand() * 300, 60 + rand() * 40, 2, 2);
+    px(ctx, '#3a3c40', 0, 110, BG_W, 6);
+    for (let x = 40; x < 330; x += 22) { px(ctx, '#7a5636', x, 120, 4, 40); px(ctx, x % 44 ? '#8a3b2e' : '#a9b6c2', x - 2, 116, 8, 6); }
+    px(ctx, '#4f3824', 20, 158, 320, 14);
+    px(ctx, '#2e2a26', 0, 172, BG_W, 78);
+    for (let y = 172; y < BG_H; y += 9) px(ctx, '#28241f', 0, y, BG_W, 1);
+    px(ctx, '#f4f1e8', 120, 180, 3, 2); px(ctx, '#f4f1e8', 128, 184, 2, 2); px(ctx, '#f4f1e8', 136, 179, 3, 2); // 地上的白蠟滴
+  },
+  cellar: (ctx, rand) => { // 藥材行的地窖：石牆、一箱箱藥材、一盞油燈
+    bgGradient(ctx, '#1a1614', '#2a2420');
+    for (let y = 0; y < 160; y += 12) { const off = (y / 12) % 2 ? 16 : 0; for (let x = -off; x < BG_W; x += 32) px(ctx, shade('#3a322c', (rand() - 0.5) * 0.25), x + 1, y + 1, 30, 10); }
+    for (const [x, y, w, h] of [[20, 110, 60, 50], [80, 125, 40, 35], [260, 105, 70, 55], [300, 80, 40, 25]]) { px(ctx, '#5a4030', x, y, w, h); px(ctx, '#6a4e3a', x, y, w, 3); px(ctx, '#4a3426', x + w / 2 - 1, y, 2, h); }
+    bgLamp(ctx, 180, 70);
+    px(ctx, '#3a3632', 0, 160, BG_W, 90);
+    for (let y = 160; y < BG_H; y += 11) for (let x = (y / 11) % 2 ? 0 : 15; x < BG_W; x += 30) px(ctx, '#423e38', x, y, 28, 9);
+  },
+  night_carriage: (ctx, rand) => { // 夜車車廂：一排車窗、行李架、兩側座椅
+    bgGradient(ctx, '#2a2422', '#3a302c');
+    px(ctx, '#4a3c34', 0, 20, BG_W, 6);
+    for (let x = 14; x < BG_W; x += 68) {
+      px(ctx, '#15171c', x, 40, 50, 60); px(ctx, '#2c3646', x + 2, 42, 46, 56);
+      px(ctx, 'rgba(216,236,246,0.12)', x + 6, 46, 10, 48);
+      if (rand() < 0.6) px(ctx, '#f0a848', x + 30 + Math.floor(rand() * 10), 70 + Math.floor(rand() * 20), 2, 2); // 遠處的燈
+    }
+    px(ctx, '#5a4a40', 0, 108, BG_W, 4);
+    for (let x = 0; x < BG_W; x += 60) { px(ctx, '#6a2e2a', x + 4, 118, 50, 34); px(ctx, '#7f3a34', x + 6, 120, 46, 6); }
+    px(ctx, '#3a3230', 0, 152, BG_W, 98);
+    for (let y = 152; y < BG_H; y += 10) px(ctx, '#332c2a', 0, y, BG_W, 1);
+    bgFog(ctx, rand, 150, 240, 6, 0.12);
+  },
+  cinder_alley: (ctx, rand) => { // 工業區的巷子：磚牆、煙囪、一盞路燈
+    bgGradient(ctx, '#1a1c22', '#2c2a2a', 150);
+    for (const [x, w, h] of [[20, 24, 120], [110, 18, 140], [250, 26, 110], [320, 20, 130]]) {
+      px(ctx, '#2a2420', x, 150 - h, w, h); px(ctx, '#3a302a', x, 150 - h, w, 4);
+      for (let i = 0; i < 4; i++) px(ctx, 'rgba(60,60,64,0.35)', x - 6 + rand() * 10, 150 - h - 14 - i * 12, 18 + i * 6, 10);
+    }
+    for (let y = 60; y < 150; y += 10) {
+      const off = (y / 10) % 2 ? 14 : 0;
+      for (let x = -off; x < BG_W; x += 28) if (rand() < 0.5) px(ctx, shade('#3e302a', (rand() - 0.5) * 0.2), x + 1, y + 1, 26, 8);
+    }
+    bgLamp(ctx, 190, 80);
+    px(ctx, '#3a3836', 0, 150, BG_W, 100);
+    for (let y = 150; y < BG_H; y += 9) for (let x = (y / 9) % 2 ? 0 : 12; x < BG_W; x += 24) px(ctx, '#45423e', x, y, 22, 7);
+    bgFog(ctx, rand, 120, 230, 10, 0.16);
+  },
+  cinder_station: (ctx, rand) => { // 高架月台：鐵欄杆、鐵軌往遠處延伸、灰色的天
+    bgGradient(ctx, '#4a5058', '#6a6e72', 150);
+    for (let i = 0; i < 8; i++) px(ctx, 'rgba(90,90,96,0.35)', rand() * BG_W, 20 + rand() * 60, 60 + rand() * 60, 8);
+    px(ctx, '#3a3c40', 0, 110, BG_W, 10);
+    for (let x = 0; x < BG_W; x += 18) px(ctx, '#2a2e38', x, 96, 3, 24);
+    px(ctx, '#2a2e38', 0, 96, BG_W, 3);
+    px(ctx, '#5c5f63', 0, 150, BG_W, 100);
+    for (let y = 150; y < BG_H; y += 12) px(ctx, '#53565a', 0, y, BG_W, 1);
+    px(ctx, '#4c4a48', 0, 120, BG_W, 30);
+    for (let x = 0; x < BG_W; x += 14) px(ctx, '#3a3836', x, 122, 8, 26);
+    px(ctx, '#9aa4ae', 0, 126, BG_W, 2); px(ctx, '#9aa4ae', 0, 142, BG_W, 2);
+    bgLamp(ctx, 60, 70); bgLamp(ctx, 300, 70);
+  },
+  shift_hall: (ctx, rand) => { // 工廠改建的會堂：高窗、一排排長椅、講台
+    bgGradient(ctx, '#22201e', '#2e2a26');
+    for (let x = 30; x < BG_W; x += 80) { px(ctx, '#15171c', x, 20, 30, 50); px(ctx, '#3e4c63', x + 2, 22, 26, 46); px(ctx, 'rgba(216,236,246,0.1)', x + 4, 24, 6, 42); }
+    px(ctx, '#4a3e34', 120, 80, 120, 30); px(ctx, '#5a4a3e', 120, 80, 120, 4); // 講台
+    for (let y = 130; y < 200; y += 22) for (let x = 10; x < BG_W; x += 90) { px(ctx, '#5a4030', x, y, 70, 6); px(ctx, '#4a3426', x, y + 6, 70, 10); }
+    px(ctx, '#3a3028', 0, 200, BG_W, 50);
+    for (let y = 200; y < BG_H; y += 8) px(ctx, '#332a24', 0, y, BG_W, 1);
+    bgLamp(ctx, 180, 50);
+    bgFog(ctx, rand, 100, 200, 5, 0.1);
+  },
   training_room: (ctx, rand) => {
     bgGradient(ctx, '#1d1a1a', '#2a2420');
     // 磚牆

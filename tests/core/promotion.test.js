@@ -45,8 +45,8 @@ describe('條件：can_promote／resonance_gte／collapse_lte／collapse_gte', (
   });
 
   it('resonance_gte 用目前階位期間的共鳴合計', () => {
-    expect(evalCondition({ resonance_gte: 13 }, base())).toBe(true);
-    expect(evalCondition({ resonance_gte: 14 }, base())).toBe(false);
+    expect(evalCondition({ resonance_gte: 13 }, base(), data())).toBe(true);
+    expect(evalCondition({ resonance_gte: 14 }, base(), data())).toBe(false);
   });
 
   it('collapse_lte／collapse_gte', () => {
@@ -88,7 +88,7 @@ describe('效果：promote', () => {
   it('共鳴足夠：晉升、消耗材料、共鳴歸零、記錄 promotions（forced false）、崩解不變', () => {
     const s0 = base({ resonance: { lie_exposed: 12 } });
     const s = applyEffect(PROMOTE8, s0, data());
-    expect(s.lineage).toEqual({ id: 'trace', rank: 8 });
+    expect(s.lineage).toEqual({ id: 'trace', rank: 8, learned: [{ id: 'trace', from: 9, to: 8 }] });
     expect(s.items).toEqual({});
     expect(s.resonance).toEqual({});
     expect(s.collapse).toBe(10);
@@ -239,6 +239,7 @@ describe('promotionStatus(state, data)：給晉升畫面用', () => {
       canPromote: false,
       forced: false,
       forcedCollapse: 40,
+      weaves: [],
     });
   });
 
@@ -251,7 +252,7 @@ describe('promotionStatus(state, data)：給晉升畫面用', () => {
 
   it('沒有譜系、或已經是最高開放階位 → next null', () => {
     for (const s of [base({ lineage: null }), base({ lineage: { id: 'trace', rank: 7 } }), base({ lineage: { id: 'ghost', rank: 9 } })]) {
-      expect(promotionStatus(s, data())).toEqual({ next: null, materials: [], resonance: { have: 13, need: 0 }, canPromote: false, forced: false, forcedCollapse: 0 });
+      expect(promotionStatus(s, data())).toEqual({ next: null, materials: [], resonance: { have: 13, need: 0 }, canPromote: false, forced: false, forcedCollapse: 0, weaves: [] });
     }
   });
 
