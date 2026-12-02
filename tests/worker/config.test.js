@@ -40,7 +40,7 @@ describe('wrangler.toml', () => {
 
   it('vars：修訂 2 的全域上限、容量、統計門檻、章節白名單', () => {
     expect(Number(cfg.vars.RL_PLAYER_GLOBAL_PER_HOUR)).toBe(15); // 修訂 3；M5 修正輪由 60 調降（每日最多約 375 個新帳號，Cron 每日清得完）
-    expect(Number(cfg.vars.RL_TRANSFER_GLOBAL_PER_HOUR)).toBe(120); // 修訂 3a
+    expect(Number(cfg.vars.RL_TRANSFER_GLOBAL_PER_HOUR)).toBe(60); // 修訂 3a 的 120；2026-12-02 調降，留額度給之後的章節
     expect(Number(cfg.vars.RL_WRITE_GLOBAL_PER_HOUR)).toBe(100); // 修訂 4a（保留通道之外；原 400 在修訂 4 的算式下超過免費額度）
     expect(Number(cfg.vars.RL_WRITE_GLOBAL_PER_DAY)).toBe(4000); // 修訂 4a：保留通道的全域每日預算
     expect(Number(cfg.vars.PURGE_BATCH)).toBe(450); // 修訂 4 第 2 節；M5 修正輪：建立玩家全域上限降到 15 後，用省下的寫入額度調高（≥ 每日最多新建帳號數 15 × 25）

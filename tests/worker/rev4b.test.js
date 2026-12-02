@@ -5,11 +5,12 @@
 import { describe, it, expect } from 'vitest';
 import {
   startWorker, newPlayer, newSecrets, json, auth, putSave, expectError, sampleSave, d1Rows,
-  tsToken,
+  tsToken, readWranglerConfig,
 } from './helpers.js';
 import { generateTransferCode } from '../../worker/src/codes.js';
 
 const DAY = 86400;
+const TRANSFER_GLOBAL = Number(readWranglerConfig().vars.RL_TRANSFER_GLOBAL_PER_HOUR);
 const nowSec = () => Math.floor(Date.now() / 1000);
 const dayCount = async (s) => (await s.db.prepare("SELECT COALESCE(SUM(count), 0) AS n FROM rate_limits WHERE bucket LIKE 'g:wday:%'").first()).n;
 const bucketCount = async (s, bucket) => (await s.db.prepare('SELECT count FROM rate_limits WHERE bucket = ?').bind(bucket).first())?.count ?? 0;
@@ -116,7 +117,7 @@ describe('修訂 4b 第 2 節：轉移額度用完後無法以碰撞探測轉移
     try {
       const victim = await newPlayer(s);
       const att = await newPlayer(s);
-      await fill(s, 'g:transfer', 120);
+      await fill(s, 'g:transfer', TRANSFER_GLOBAL);
       const before = await s.db.prepare('SELECT transfer_hash FROM players WHERE player_id = ?').bind(att.player_id).first();
       const hit = await rotate(s, att.token, victim.transfer_code);
       const miss = await rotate(s, att.token);
@@ -135,7 +136,7 @@ describe('修訂 4b 第 2 節：轉移額度用完後無法以碰撞探測轉移
     const s = await startWorker();
     try {
       const victim = await newPlayer(s);
-      await fill(s, 'g:transfer', 120);
+      await fill(s, 'g:transfer', TRANSFER_GLOBAL);
       const count = async () => (await s.db.prepare('SELECT COUNT(*) AS n FROM players').first()).n;
       const n0 = await count();
       const hit = await s.fetch('/api/player', json({ token: newSecrets().token, transfer_code: victim.transfer_code, turnstile_token: tsToken('create_player') }, { 'cf-connecting-ip': s.nextIp() }));

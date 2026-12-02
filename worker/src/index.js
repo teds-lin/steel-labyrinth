@@ -128,7 +128,7 @@ async function ipBuckets(request, env, kind, now, { name, fallback, name48, fall
 
 const PLAYER_IP_LIMITS = { name: 'RL_PLAYER_PER_HOUR', fallback: 5, name48: 'RL_PLAYER_PER_HOUR_V6_48', fallback48: 10 };
 const TRANSFER_IP_LIMITS = { name: 'RL_TRANSFER_PER_HOUR', fallback: 10, name48: 'RL_TRANSFER_PER_HOUR_V6_48', fallback48: 20 };
-const globalTransfer = (env) => ({ bucket: 'g:transfer', limit: limitOf(env, 'RL_TRANSFER_GLOBAL_PER_HOUR', 120) });
+const globalTransfer = (env) => ({ bucket: 'g:transfer', limit: limitOf(env, 'RL_TRANSFER_GLOBAL_PER_HOUR', 60) });
 
 /**
  * 計入轉移額度（ip:transfer〔IPv6 另加 /48〕＋g:transfer）。轉移嘗試本身，以及 POST /api/player 與 rotate

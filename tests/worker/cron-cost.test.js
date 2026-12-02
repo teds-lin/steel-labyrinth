@@ -557,7 +557,7 @@ async function concurrentRejectedWrites() {
   return wasted;
 }
 
-describe('惡意流量的每日寫入上限 < 10 萬列（修訂 4 第 6 節；用 wrangler.toml 的實際 vars 計算）', () => {
+describe('惡意流量的每日寫入上限 < 95,000 列（10 萬列留 5% 餘裕；修訂 4 第 6 節；用 wrangler.toml 的實際 vars 計算）', () => {
   it('上限＝各全域額度 × 25 個時間窗 × 該類請求的最大寫入列數＋保留通道每日預算＋last_seen＋Cron＋限流紀錄清理＋並行失敗路徑', async () => {
     const v = readWranglerConfig().vars;
     const n = (k) => { const x = Number(v[k]); expect(Number.isInteger(x) && x > 0, k).toBe(true); return x; };
@@ -640,7 +640,7 @@ describe('惡意流量的每日寫入上限 < 10 萬列（修訂 4 第 6 節；�
     console.log(line);
     console.log(projLine);
     expect(total).toBeLessThan(95000); // 目前開放的章節（第一、二部）留 5% 餘裕
-    expect(projected).toBeLessThan(100000); // 之後再加 9 章（例如第三部）仍在上限內；開工前要重新評估額度
+    expect(projected).toBeLessThan(95000); // 之後再加 9 章（例如第三部）仍留 5% 餘裕；開新的一部前要重新評估額度
   });
 
   it('每個請求新增的 IP 限流列數不超過算式假設（IPv6 建立玩家／轉移 ≤ 2）；玩家 bucket 不會被每日清理', async () => {
