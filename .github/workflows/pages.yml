@@ -4,18 +4,24 @@ on:
     branches: [main]
   workflow_dispatch:
 permissions:
-  contents: read
-  pages: write
-  id-token: write
+  contents: read # 各 job 只另外給自己需要的權限
 concurrency:
   group: pages
   cancel-in-progress: true
 jobs:
-  deploy:
+  # 建置和部署拆成兩個 job，部署可以單獨重試、單獨重跑：
+  # - 剛上傳的網頁檔偶爾要過幾秒到一分鐘才查得到（actions/deploy-pages#451），太早部署會失敗：No artifacts named …
+  # - 網頁檔名稱帶 run_attempt，部署從 build 的 output 取得名稱：
+  #   「Re-run failed jobs」只重跑 deploy，沿用原本那份；「Re-run all jobs」用新名稱，不會出現兩份同名（Multiple artifacts）。
+  # - 只重跑最新的那個 run：重跑舊 run 會把網站換回舊版。網頁檔保留 3 天，更久以後要補發就用 workflow_dispatch 開新的 run。
+  # - deploy-pages 內建重試發布後（actions/deploy-pages#455），可以升版並拿掉下面自製的重試。
+  build:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+    permissions:
+      contents: read
+      pages: read # configure-pages 讀取 Pages 設定
+    outputs:
+      artifact: github-pages-${{ github.run_attempt }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -34,5 +40,37 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: web
-      - id: deployment
+          name: github-pages-${{ github.run_attempt }}
+          retention-days: 3
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy3.outputs.page_url || steps.deploy2.outputs.page_url || steps.deploy1.outputs.page_url }}
+    steps:
+      # 最多試 3 次：先等 10 秒再第一次部署，失敗後等 30 秒、再失敗等 60 秒；第三次仍失敗，job 就失敗。
+      - run: sleep 10
+      - id: deploy1
         uses: actions/deploy-pages@v4
+        continue-on-error: true
+        with:
+          artifact_name: ${{ needs.build.outputs.artifact }}
+      - if: steps.deploy1.outcome == 'failure'
+        run: sleep 30
+      - id: deploy2
+        if: steps.deploy1.outcome == 'failure'
+        uses: actions/deploy-pages@v4
+        continue-on-error: true
+        with:
+          artifact_name: ${{ needs.build.outputs.artifact }}
+      - if: steps.deploy2.outcome == 'failure'
+        run: sleep 60
+      - id: deploy3
+        if: steps.deploy2.outcome == 'failure'
+        uses: actions/deploy-pages@v4
+        with:
+          artifact_name: ${{ needs.build.outputs.artifact }}
