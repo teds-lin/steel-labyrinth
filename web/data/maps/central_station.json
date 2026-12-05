@@ -1,0 +1,123 @@
+{
+  "id": "central_station",
+  "name": "晨冠中央車站",
+  "amb": "amb_machine",
+  "tiles": [
+    "wwwwwwwwwwwwwwwwwwwwwwww",
+    "========================",
+    "IIIIIIIIII....IIIIIIIIII",
+    "........................",
+    "...g......g....g......g.",
+    "........................",
+    "........................",
+    "........................",
+    "...g......g....g......g.",
+    "........................",
+    "........................",
+    "........................",
+    "........................",
+    "##########++############"
+  ],
+  "legend": {
+    "w": "window",
+    "=": "rail_track",
+    "I": "iron_rail",
+    ".": "stone_floor",
+    "g": "gas_lamp",
+    "#": "wall",
+    "+": "front_door"
+  },
+  "spawns": [
+    {
+      "id": "platform",
+      "x": 11,
+      "y": 3,
+      "dir": "down"
+    }
+  ],
+  "exits": [
+    {
+      "x": 10,
+      "y": 13,
+      "to": "lodge_p3c1",
+      "spawn": "door",
+      "requires": {
+        "flag": "p3c1_met_carver"
+      },
+      "blocked": "dlg_p3c1_station_blocked"
+    },
+    {
+      "x": 11,
+      "y": 13,
+      "to": "lodge_p3c1",
+      "spawn": "door",
+      "requires": {
+        "flag": "p3c1_met_carver"
+      },
+      "blocked": "dlg_p3c1_station_blocked"
+    }
+  ],
+  "triggers": [],
+  "objects": [
+    {
+      "id": "obj_p3c1_carver",
+      "x": 8,
+      "y": 6,
+      "sprite": "carver",
+      "solid": true,
+      "look": "dlg_p3c1_carver",
+      "if": {
+        "not_flag": "p3c1_met_carver"
+      }
+    },
+    {
+      "id": "obj_p3c1_paper_1",
+      "x": 4,
+      "y": 9,
+      "sprite": "loose_drafts",
+      "solid": true,
+      "look": "dlg_p3c1_paper_1",
+      "if": {
+        "not_flag": "p3c1_paper_1"
+      }
+    },
+    {
+      "id": "obj_p3c1_paper_2",
+      "x": 15,
+      "y": 5,
+      "sprite": "loose_drafts",
+      "solid": true,
+      "look": "dlg_p3c1_paper_2",
+      "if": {
+        "not_flag": "p3c1_paper_2"
+      }
+    },
+    {
+      "id": "obj_p3c1_paper_3",
+      "x": 19,
+      "y": 10,
+      "sprite": "loose_drafts",
+      "solid": true,
+      "look": "dlg_p3c1_paper_3",
+      "if": {
+        "not_flag": "p3c1_paper_3"
+      }
+    },
+    {
+      "id": "obj_p3c1_porter",
+      "x": 20,
+      "y": 4,
+      "sprite": "clerk",
+      "solid": true,
+      "look": "dlg_p3c1_porter"
+    },
+    {
+      "id": "obj_p3c1_traveller",
+      "x": 13,
+      "y": 11,
+      "sprite": "worker",
+      "solid": true,
+      "look": "dlg_p3c1_traveller"
+    }
+  ]
+}

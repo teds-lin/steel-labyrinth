@@ -1,0 +1,39 @@
+{
+  "id": "lodge_p3_dawn",
+  "name": "晨燈會館・清晨",
+  "amb": null,
+  "tiles": [
+    "##ww###L###ww#",
+    "#B..B..B...K.#",
+    "#............#",
+    "#............#",
+    "#...DDDD.....#",
+    "#...DDDD.....#",
+    "#............#",
+    "#ss..........#",
+    "#............#",
+    "######+#######"
+  ],
+  "legend": {
+    "#": "wall",
+    "w": "window",
+    "L": "wall_lamp",
+    "B": "bed",
+    "K": "bookshelf",
+    ".": "floor",
+    "D": "desk",
+    "s": "sofa",
+    "+": "front_door"
+  },
+  "spawns": [
+    {
+      "id": "center",
+      "x": 6,
+      "y": 6,
+      "dir": "up"
+    }
+  ],
+  "exits": [],
+  "triggers": [],
+  "objects": []
+}

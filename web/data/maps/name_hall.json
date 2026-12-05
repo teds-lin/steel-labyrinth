@@ -1,0 +1,174 @@
+{
+  "id": "name_hall",
+  "name": "銘名廳",
+  "amb": null,
+  "tiles": [
+    "##################",
+    "#................#",
+    "#................#",
+    "#................#",
+    "#................#",
+    "M................#",
+    "M................#",
+    "M................#",
+    ".................#",
+    "M................#",
+    "M................#",
+    "M................#",
+    "#................#",
+    "#................#",
+    "#................#",
+    "#................#",
+    "#................#",
+    "#########.########"
+  ],
+  "legend": {
+    "#": "wall",
+    "M": "mirror",
+    ".": "stone_floor"
+  },
+  "spawns": [
+    {
+      "id": "entry",
+      "x": 1,
+      "y": 8,
+      "dir": "right"
+    },
+    {
+      "id": "gate",
+      "x": 9,
+      "y": 16,
+      "dir": "up"
+    }
+  ],
+  "exits": [
+    {
+      "x": 0,
+      "y": 8,
+      "to": "name_hall_door",
+      "spawn": "hall"
+    }
+  ],
+  "triggers": [],
+  "objects": [
+    {
+      "id": "obj_p3c5_stone",
+      "x": 9,
+      "y": 8,
+      "sprite": "name_stone",
+      "solid": true,
+      "look": "dlg_p3c5_stone"
+    },
+    {
+      "id": "obj_p3c5_hall_theo",
+      "x": 6,
+      "y": 10,
+      "sprite": "theo",
+      "solid": true,
+      "look": "dlg_p3c5_hall_theo"
+    },
+    {
+      "id": "obj_p3c5_hall_louis",
+      "x": 12,
+      "y": 8,
+      "sprite": "carver",
+      "solid": true,
+      "look": "dlg_p3c5_comfort",
+      "if": {
+        "all": [
+          {
+            "flag": "p3_theo_free"
+          },
+          {
+            "not": {
+              "all": [
+                {
+                  "flag": "p3c5_fetch"
+                },
+                {
+                  "not": {
+                    "flag": "p3c5_proposal"
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "obj_p3c5_hall_louis_h",
+      "x": 12,
+      "y": 8,
+      "sprite": "carver",
+      "solid": true,
+      "look": "dlg_p3c5_hall_louis",
+      "if": {
+        "flag": "p3_theo_held"
+      }
+    },
+    {
+      "id": "obj_p3c5_hall_odile",
+      "x": 9,
+      "y": 12,
+      "sprite": "inspector",
+      "solid": true,
+      "look": "dlg_p3c5_comfort",
+      "if": {
+        "all": [
+          {
+            "flag": "p3_theo_held"
+          },
+          {
+            "not": {
+              "all": [
+                {
+                  "flag": "p3c5_fetch"
+                },
+                {
+                  "not": {
+                    "flag": "p3c5_proposal"
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "obj_p3c5_hall_odile_f",
+      "x": 9,
+      "y": 12,
+      "sprite": "inspector",
+      "solid": true,
+      "look": "dlg_p3c5_hall_odile",
+      "if": {
+        "all": [
+          {
+            "flag": "p3_theo_free"
+          },
+          {
+            "flag": "p3c5_proposal"
+          }
+        ]
+      }
+    },
+    {
+      "id": "obj_p3c5_hall_mirrors",
+      "x": 1,
+      "y": 6,
+      "sprite": "standing_mirror",
+      "solid": true,
+      "look": "dlg_p3c5_hall_mirrors"
+    },
+    {
+      "id": "obj_p3c5_front_door",
+      "x": 9,
+      "y": 17,
+      "sprite": "night_gate",
+      "solid": true,
+      "look": "dlg_p3c5_front_door"
+    }
+  ]
+}

@@ -1,8 +1,8 @@
 // 效果（DATA-FORMAT「效果」「地圖與對話的擴充」）。一律回傳新 state，不原地修改。未知寫法丟錯。
 // battle／goto／enter_dream／wake／open_chat／open_trade／resolve_ending 不在這裡執行：寫進 state.pending（陣列，依序累加），
 // 由畫面在對話結束後用 takePending 取出處理。promote 失敗時也在 pending 加入 { type:'promote_failed', … }（畫面顯示原因）；成功時加入 { type:'promoted', lineage, rank, forced }（晉升演出）。
-// M5：applyEffect(effect, state, data)／applyEffects(effects, state, data)。promote 需要遊戲資料（data），沒有時丟錯。
-import { freshLineage } from './lineage.js';
+// M5：applyEffect(effect, state, data)／applyEffects(effects, state, data)。promote、begin_part、ensure_rank 需要遊戲資料（data），沒有時丟錯。
+import { freshLineage, learnedOf, withRank } from './lineage.js';
 import { spendEcho, clampCollapse } from './echo.js';
 import { applyPromote } from './promotion.js';
 import { HERO_ID, MAX_AMMO, MAX_PARTY, characterDef } from './stats.js';
@@ -11,6 +11,7 @@ export { MAX_AMMO, MAX_PARTY };
 
 const isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 const isNonEmptyStr = (v) => typeof v === 'string' && v !== '';
+const isStrList = (v) => Array.isArray(v) && v.every(isNonEmptyStr) && new Set(v).size === v.length;
 /** 物件剛好有 required 的鍵，其餘只能是 optional 的鍵。 */
 function exactKeys(v, required, optional) {
   const keys = Object.keys(v);
@@ -49,7 +50,13 @@ const RULES = Object.freeze(Object.assign(Object.create(null), {
   promote: (v) => isObj(v) && exactKeys(v, ['lineage', 'rank'], ['weave']) && isNonEmptyStr(v.lineage) && Number.isInteger(v.rank) && (v.weave === undefined || typeof v.weave === 'boolean'),
   open_trade: isNonEmptyStr,
   resolve_ending: (v) => v === true,
+  // 跨部交接：每一部開場清掉前一部用不到的旗標與劇情道具（DATA-FORMAT「跨部交接」）
+  begin_part: (v) => isObj(v) && exactKeys(v, ['id', 'keep_flags', 'keep_items'], []) && isNonEmptyStr(v.id) && isStrList(v.keep_flags) && isStrList(v.keep_items),
+  // 防禦性補階（M9）：保留 learned，只把最後一段的階位補到 v；只升不降；清空共鳴（DATA-FORMAT「跨部交接」）
+  ensure_rank: (v) => Number.isInteger(v) && v >= 1 && v <= 9,
 }));
+/** begin_part 設的自動旗標（每一部只執行一次） */
+export const partBegunFlag = (id) => `part_begun:${id}`;
 /** 只讀自有屬性的計數（不吃原型鏈）；不是數字時當 0。 */
 const count = (obj, k) => {
   const n = isObj(obj) && Object.hasOwn(obj, k) ? obj[k] : 0;
@@ -139,6 +146,31 @@ export function applyEffect(effect, state, data) {
       const party = partyOf(state);
       const hero = party.find((m) => m?.id === HERO_ID) ?? { id: HERO_ID, hp: null, sp: null };
       return { ...state, party: [{ ...hero }, ...v.map((id) => { const m = party.find((x) => x?.id === id); return m ? { ...m } : { id, hp: null, sp: null }; })] };
+    }
+    case 'begin_part': {
+      if (!Array.isArray(data?.items)) throw new Error('begin_part 需要遊戲資料（道具定義）');
+      const done = partBegunFlag(v.id);
+      if (isObj(state.flags) && state.flags[done] === true) return { ...state, flags: { ...state.flags }, items: { ...(state.items ?? {}) } };
+      // 旗標：只留 keep_flags 裡目前有設的（自動旗標 enter:／trigger:／trade: 也一起清掉）
+      const flags = Object.create(null);
+      for (const f of v.keep_flags) if (isObj(state.flags) && Object.hasOwn(state.flags, f) && state.flags[f] === true) flags[f] = true;
+      for (const f of Object.keys(isObj(state.flags) ? state.flags : {})) if (f.startsWith('part_begun:') && state.flags[f] === true) flags[f] = true; // 前幾部的記號一律保留（開場重播也不會再清一次）
+      flags[done] = true;
+      // 道具：keep_items，以及有效果（battle_effects 或 field_effects）的消耗品照留；劇情道具與找不到定義的清掉
+      const hasEffects = (id) => { const def = data.items.find((x) => isObj(x) && x.id === id); return !!def && (Array.isArray(def.battle_effects) || Array.isArray(def.field_effects)); };
+      const items = {};
+      for (const [id, n] of Object.entries(isObj(state.items) ? state.items : {})) if (v.keep_items.includes(id) || hasEffects(id)) items[id] = n;
+      return { ...state, flags: { ...flags }, items };
+    }
+    case 'ensure_rank': {
+      if (!Array.isArray(data?.lineages)) throw new Error('ensure_rank 需要遊戲資料（譜系定義）');
+      const lin = state.lineage;
+      if (!isObj(lin) || !Number.isInteger(lin.rank) || lin.rank <= v) return { ...state }; // 沒有譜系、或已經達到：不變
+      const def = Array.isArray(data?.lineages) ? data.lineages.find((l) => isObj(l) && l.id === lin.id) : undefined;
+      // 最後一段補到 v 之後，from～v 每一階都要開放（讀檔檢查逐階驗證；缺任何一階都會建出讀不回來的存檔）
+      const from = learnedOf(lin).at(-1).from;
+      for (let r = from; r >= v; r--) if (!(def && Array.isArray(def.ranks) && def.ranks.some((x) => x?.rank === r))) throw new Error(`ensure_rank：譜系「${lin.id}」沒有開放階位 ${r}`);
+      return { ...state, lineage: withRank(lin, v), resonance: {} }; // 不補 promotions 紀錄、不播晉升演出
     }
     case 'promote_ally': {
       const def = characterDef(v.id, data);

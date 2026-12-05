@@ -1,0 +1,178 @@
+{
+  "id": "lamp_street",
+  "name": "晨冠・燈街（夜）",
+  "amb": "amb_wind",
+  "tiles": [
+    "FFFFFFFFFFFFFFFFFF..FF",
+    "FFFFFFFFFFFFFFFFFF..FF",
+    "FFsFFFFsFFFFsFFFFF..FF",
+    "..g.....g.....g.......",
+    "......................",
+    "cccccccccccccccccccccc",
+    "cccccccccccccccccccccc",
+    "cccccccccccccccccccccc",
+    "......................",
+    "..g.....g.....g....g..",
+    "FFsFFFFsFFFFFFFFFFFFFF",
+    "FFFFFFFFFFFFFFFFFFFFFF",
+    "FFFFFFFFFFFFFFFFFFFFFF",
+    "FFFFFFFFFFFFFFFFFFFFFF"
+  ],
+  "legend": {
+    "F": "facade",
+    "s": "stoop",
+    ".": "stone_floor",
+    "c": "cobblestone",
+    "g": "gas_lamp"
+  },
+  "spawns": [
+    {
+      "id": "entry",
+      "x": 1,
+      "y": 6,
+      "dir": "right"
+    }
+  ],
+  "exits": [
+    {
+      "x": 0,
+      "y": 3,
+      "to": "lodge_p3c1",
+      "spawn": "door",
+      "requires": {
+        "flag": "p3c1_street_done"
+      },
+      "blocked": "dlg_p3c1_street_blocked"
+    },
+    {
+      "x": 0,
+      "y": 4,
+      "to": "lodge_p3c1",
+      "spawn": "door",
+      "requires": {
+        "flag": "p3c1_street_done"
+      },
+      "blocked": "dlg_p3c1_street_blocked"
+    },
+    {
+      "x": 0,
+      "y": 5,
+      "to": "lodge_p3c1",
+      "spawn": "door",
+      "requires": {
+        "flag": "p3c1_street_done"
+      },
+      "blocked": "dlg_p3c1_street_blocked"
+    },
+    {
+      "x": 0,
+      "y": 6,
+      "to": "lodge_p3c1",
+      "spawn": "door",
+      "requires": {
+        "flag": "p3c1_street_done"
+      },
+      "blocked": "dlg_p3c1_street_blocked"
+    },
+    {
+      "x": 0,
+      "y": 7,
+      "to": "lodge_p3c1",
+      "spawn": "door",
+      "requires": {
+        "flag": "p3c1_street_done"
+      },
+      "blocked": "dlg_p3c1_street_blocked"
+    },
+    {
+      "x": 0,
+      "y": 8,
+      "to": "lodge_p3c1",
+      "spawn": "door",
+      "requires": {
+        "flag": "p3c1_street_done"
+      },
+      "blocked": "dlg_p3c1_street_blocked"
+    }
+  ],
+  "triggers": [],
+  "objects": [
+    {
+      "id": "obj_p3c1_man",
+      "x": 8,
+      "y": 4,
+      "sprite": "rumpled_man",
+      "solid": true,
+      "look": "dlg_p3c1_man"
+    },
+    {
+      "id": "obj_p3c1_wisps",
+      "x": 18,
+      "y": 2,
+      "sprite": "paper_wisp",
+      "solid": true,
+      "look": "dlg_p3c1_wisps",
+      "if": {
+        "all": [
+          {
+            "flag": "p3c1_man_seen"
+          },
+          {
+            "not_flag": "p3c1_street_done"
+          }
+        ]
+      }
+    },
+    {
+      "id": "obj_p3c1_warden",
+      "x": 12,
+      "y": 8,
+      "sprite": "lamp_warden",
+      "solid": true,
+      "look": "dlg_p3c1_warden",
+      "if": {
+        "flag": "p3c1_street_done"
+      }
+    },
+    {
+      "id": "obj_p3c1_child",
+      "x": 7,
+      "y": 10,
+      "sprite": "street_child",
+      "solid": true,
+      "look": "dlg_p3c1_child",
+      "if": {
+        "flag": "p3c1_street_done"
+      }
+    },
+    {
+      "id": "obj_p3c1_switchbox",
+      "x": 21,
+      "y": 9,
+      "sprite": "switch_box",
+      "solid": true,
+      "look": "dlg_p3c1_switchbox",
+      "if": {
+        "flag": "p3c1_street_done"
+      }
+    },
+    {
+      "id": "obj_p3c1_scrap",
+      "x": 16,
+      "y": 4,
+      "sprite": "loose_drafts",
+      "solid": true,
+      "look": "dlg_p3c1_scrap",
+      "if": {
+        "all": [
+          {
+            "flag": "p3c1_street_done"
+          },
+          {
+            "not_flag": "p3c1_scrap_taken"
+          }
+        ]
+      }
+    }
+  ]
+}

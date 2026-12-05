@@ -1,0 +1,232 @@
+{
+  "id": "lodge_p3c5",
+  "name": "晨燈會館",
+  "amb": null,
+  "tiles": [
+    "##ww###L###ww#",
+    "#B..B..B...K.#",
+    "#............#",
+    "#............#",
+    "#...DDDD.....#",
+    "#...DDDD.....#",
+    "#............#",
+    "#ss..........#",
+    "#............#",
+    "######+#######"
+  ],
+  "legend": {
+    "#": "wall",
+    "w": "window",
+    "L": "wall_lamp",
+    "B": "bed",
+    "K": "bookshelf",
+    ".": "floor",
+    "D": "desk",
+    "s": "sofa",
+    "+": "front_door"
+  },
+  "spawns": [
+    {
+      "id": "door",
+      "x": 6,
+      "y": 8,
+      "dir": "up"
+    },
+    {
+      "id": "center",
+      "x": 6,
+      "y": 6,
+      "dir": "up"
+    }
+  ],
+  "exits": [],
+  "triggers": [],
+  "objects": [
+    {
+      "id": "obj_p3c5_roster",
+      "x": 12,
+      "y": 2,
+      "sprite": "roster_board",
+      "solid": true,
+      "look": "dlg_p3c5_roster"
+    },
+    {
+      "id": "obj_p3c5_bed",
+      "x": 1,
+      "y": 2,
+      "sprite": "bed_foot",
+      "solid": true,
+      "look": "dlg_p3c5_bed",
+      "if": {
+        "not": {
+          "all": [
+            {
+              "flag": "p3c5_night"
+            },
+            {
+              "not_flag": "p3c5_woke"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "obj_p3c5_bed_night",
+      "x": 1,
+      "y": 2,
+      "sprite": "bed_foot",
+      "solid": true,
+      "look": "dlg_p3c5_bed_night",
+      "if": {
+        "all": [
+          {
+            "flag": "p3c5_night"
+          },
+          {
+            "not_flag": "p3c5_woke"
+          }
+        ]
+      }
+    },
+    {
+      "id": "obj_p3c5_invite",
+      "x": 8,
+      "y": 5,
+      "sprite": "lina_letter",
+      "solid": true,
+      "look": "dlg_p3c5_invite"
+    },
+    {
+      "id": "obj_p3c5_window",
+      "x": 3,
+      "y": 1,
+      "sprite": "window_sill",
+      "solid": true,
+      "look": "dlg_p3c5_prophecy",
+      "if": {
+        "all": [
+          {
+            "lineage": "abacus"
+          },
+          {
+            "rank_lte": 4
+          }
+        ]
+      }
+    },
+    {
+      "id": "obj_p3c5_lodge_ada",
+      "x": 3,
+      "y": 6,
+      "sprite": "ada",
+      "solid": true,
+      "look": "dlg_p3c5_lodge_ada",
+      "if": {
+        "not": {
+          "in_party": "ada"
+        }
+      }
+    },
+    {
+      "id": "obj_p3c5_lodge_marlo",
+      "x": 10,
+      "y": 6,
+      "sprite": "marlo",
+      "solid": true,
+      "look": "dlg_p3c5_lodge_marlo",
+      "if": {
+        "not": {
+          "in_party": "marlo"
+        }
+      }
+    },
+    {
+      "id": "obj_p3c5_lodge_herb",
+      "x": 2,
+      "y": 8,
+      "sprite": "herb",
+      "solid": true,
+      "look": "dlg_p3c5_lodge_herb",
+      "if": {
+        "not": {
+          "in_party": "herb"
+        }
+      }
+    },
+    {
+      "id": "obj_p3c5_lodge_nara",
+      "x": 12,
+      "y": 3,
+      "sprite": "nara",
+      "solid": true,
+      "look": "dlg_p3c5_lodge_nara",
+      "if": {
+        "not": {
+          "in_party": "nara"
+        }
+      }
+    },
+    {
+      "id": "obj_p3c5_lodge_theo",
+      "x": 9,
+      "y": 2,
+      "sprite": "theo",
+      "solid": true,
+      "look": "dlg_p3c5_lodge_theo",
+      "if": {
+        "all": [
+          {
+            "not": {
+              "in_party": "theo"
+            }
+          },
+          {
+            "any": [
+              {
+                "flag": "p3_theo_held"
+              },
+              {
+                "flag": "p3c5_night"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "obj_p3c5_lodge_odile",
+      "x": 7,
+      "y": 7,
+      "sprite": "inspector",
+      "solid": true,
+      "look": "dlg_p3c5_answer",
+      "if": {
+        "all": [
+          {
+            "flag": "p3c5_woke"
+          },
+          {
+            "not": {
+              "any": [
+                {
+                  "flag": "p3_side_church"
+                },
+                {
+                  "flag": "p3_side_tower"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "obj_p3c5_lodge_door",
+      "x": 6,
+      "y": 9,
+      "sprite": "office_door",
+      "solid": true,
+      "look": "dlg_p3c5_lodge_door"
+    }
+  ]
+}

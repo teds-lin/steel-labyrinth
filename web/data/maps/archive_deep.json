@@ -1,0 +1,291 @@
+{
+  "id": "archive_deep",
+  "name": "燈律院・檔案庫",
+  "on_enter": "dlg_p3c6_deep_arrive",
+  "amb": "amb_sewer",
+  "tiles": [
+    "############################",
+    "#u....#....K.K.K.K...#.....#",
+    "#.....#....K.K.K.K...#.....#",
+    "#.....#....K.K.K.K...#.....#",
+    "#.....#..............#.....#",
+    "#.....#.DD.K.K.K.K...#.....#",
+    "#.....#....K.K.K.K...#.....#",
+    "#..........................#",
+    "#.....#....K.K.K.K...#.....#",
+    "#.....#....K.K.K.K...#.....#",
+    "#.....#..............#.....#",
+    "#.....###.#..........#.....#",
+    "#.....#...#..........#.....#",
+    "......#...#..........#.....#",
+    "#.....#...#..........#.....#",
+    "############################"
+  ],
+  "legend": {
+    "#": "wall",
+    ".": "stone_floor",
+    "K": "bookshelf",
+    "D": "desk",
+    "u": "stairs_up"
+  },
+  "spawns": [
+    {
+      "id": "stairs",
+      "x": 2,
+      "y": 1,
+      "dir": "down"
+    },
+    {
+      "id": "grille",
+      "x": 1,
+      "y": 13,
+      "dir": "right"
+    }
+  ],
+  "exits": [],
+  "triggers": [
+    {
+      "id": "trg_p3c6_exit",
+      "x": 6,
+      "y": 7,
+      "dialogue": "dlg_p3c6_boss_start",
+      "if": {
+        "all": [
+          {
+            "flag": "p3c6_knew_nossen"
+          },
+          {
+            "not": {
+              "flag": "p3c6_boss_done"
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "objects": [
+    {
+      "id": "obj_p3c6_stairs",
+      "x": 1,
+      "y": 1,
+      "sprite": "stairs_dark",
+      "solid": true,
+      "look": "dlg_p3c6_stairs"
+    },
+    {
+      "id": "obj_p3c6_grille",
+      "x": 0,
+      "y": 13,
+      "sprite": "iron_grille",
+      "solid": true,
+      "look": "dlg_p3c6_grille"
+    },
+    {
+      "id": "obj_p3c6_logbook",
+      "x": 3,
+      "y": 2,
+      "sprite": "ledger",
+      "solid": true,
+      "look": "dlg_p3c6_logbook"
+    },
+    {
+      "id": "obj_p3c6_captain",
+      "x": 3,
+      "y": 7,
+      "sprite": "grey_captain",
+      "solid": true,
+      "look": "dlg_p3c6_captain",
+      "if": {
+        "flag": "p3c6_boss_done"
+      }
+    },
+    {
+      "id": "obj_p3c6_men_a",
+      "x": 2,
+      "y": 10,
+      "sprite": "lamp_warden",
+      "solid": true,
+      "look": "dlg_p3c6_men",
+      "if": {
+        "flag": "p3c6_boss_done"
+      }
+    },
+    {
+      "id": "obj_p3c6_men_b",
+      "x": 4,
+      "y": 10,
+      "sprite": "lamp_warden",
+      "solid": true,
+      "look": "dlg_p3c6_men",
+      "if": {
+        "all": [
+          {
+            "flag": "p3c6_boss_done"
+          },
+          {
+            "not": {
+              "any": [
+                {
+                  "in_party": "herb"
+                },
+                {
+                  "in_party": "theo"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "obj_p3c6_clerk",
+      "x": 10,
+      "y": 5,
+      "sprite": "old_clerk",
+      "solid": true,
+      "look": "dlg_p3c6_clerk"
+    },
+    {
+      "id": "obj_p3c6_drawer",
+      "x": 12,
+      "y": 2,
+      "sprite": "desk_drawer",
+      "solid": true,
+      "look": "dlg_p3c6_drawer"
+    },
+    {
+      "id": "obj_p3c6_machine",
+      "x": 19,
+      "y": 2,
+      "sprite": "diff_engine",
+      "solid": true,
+      "look": "dlg_p3c6_machine"
+    },
+    {
+      "id": "obj_p3c6_rulings",
+      "x": 14,
+      "y": 9,
+      "sprite": "file_shelf",
+      "solid": true,
+      "look": "dlg_p3c6_rulings"
+    },
+    {
+      "id": "obj_p3c6_registry",
+      "x": 18,
+      "y": 5,
+      "sprite": "roster_book",
+      "solid": true,
+      "look": "dlg_p3c6_registry"
+    },
+    {
+      "id": "obj_p3c6_rest",
+      "x": 19,
+      "y": 12,
+      "sprite": "sofa_bed",
+      "solid": true,
+      "look": "dlg_p3c6_rest"
+    },
+    {
+      "id": "obj_p3c6_sealed",
+      "x": 15,
+      "y": 13,
+      "sprite": "sealed_cabinet",
+      "solid": true,
+      "look": "dlg_p3c6_sealed_look",
+      "lock": {
+        "flag": "p3c6_sealed_open",
+        "solvable_by": [
+          "alias",
+          "mass_sleep",
+          "engine"
+        ],
+        "fallback": "item:sealed_cabinet_key",
+        "on_tag": {
+          "alias": "dlg_p3c6_sealed_alias",
+          "mass_sleep": "dlg_p3c6_sealed_sleep",
+          "engine": "dlg_p3c6_sealed_engine"
+        },
+        "on_item": "dlg_p3c6_sealed_key",
+        "locked": "dlg_p3c6_sealed_locked"
+      }
+    },
+    {
+      "id": "obj_p3c6_route_door",
+      "x": 9,
+      "y": 11,
+      "sprite": "side_door",
+      "solid": true,
+      "look": "dlg_p3c6_route_door",
+      "if": {
+        "not_flag": "p3c6_route_open"
+      }
+    },
+    {
+      "id": "obj_p3c6_route_crate",
+      "x": 7,
+      "y": 12,
+      "sprite": "supply_box",
+      "solid": true,
+      "look": "dlg_p3c6_route_crate"
+    },
+    {
+      "id": "obj_p3c6_deep_odile",
+      "x": 8,
+      "y": 7,
+      "sprite": "inspector",
+      "solid": true,
+      "look": "dlg_p3c6_deep_odile",
+      "if": {
+        "flag": "p3_side_church"
+      }
+    },
+    {
+      "id": "obj_p3c6_louis",
+      "x": 12,
+      "y": 7,
+      "sprite": "carver",
+      "solid": true,
+      "look": "dlg_p3c6_louis",
+      "if": {
+        "flag": "p3c6_louis"
+      }
+    },
+    {
+      "id": "obj_p3c6_inner_gate",
+      "x": 21,
+      "y": 7,
+      "sprite": "iron_grille",
+      "solid": true,
+      "look": "dlg_p3c6_inner_gate",
+      "if": {
+        "not": {
+          "flag": "p3c6_louis"
+        }
+      }
+    },
+    {
+      "id": "obj_p3c6_deep_cab",
+      "x": 24,
+      "y": 2,
+      "sprite": "file_shelf",
+      "solid": true,
+      "look": "dlg_p3c6_deep"
+    },
+    {
+      "id": "obj_p3c6_rope",
+      "x": 26,
+      "y": 8,
+      "sprite": "bell_rope",
+      "solid": true,
+      "look": "dlg_p3c6_rope"
+    },
+    {
+      "id": "obj_p3c6_iron_cab",
+      "x": 23,
+      "y": 13,
+      "sprite": "desk_drawer",
+      "solid": true,
+      "look": "dlg_p3c6_iron_cab"
+    }
+  ]
+}

@@ -1,0 +1,116 @@
+{
+  "id": "night_coach",
+  "name": "夜車・車廂",
+  "amb": "amb_wind",
+  "tiles": [
+    "#ww#ww#ww#ww#ww#ww#ww#",
+    "#.SS.SS.SS.SS.SS.SS..#",
+    "#....................#",
+    "#S...................#",
+    "#....................#",
+    "#.SS.SS.SS.SS.SS.SS..#",
+    "#....................#",
+    "#ww#ww#ww#ww#ww#ww#ww#"
+  ],
+  "legend": {
+    "#": "wall",
+    "w": "window",
+    "S": "carriage_seat",
+    ".": "floor"
+  },
+  "spawns": [
+    {
+      "id": "seat",
+      "x": 13,
+      "y": 4,
+      "dir": "up"
+    }
+  ],
+  "exits": [],
+  "triggers": [],
+  "objects": [
+    {
+      "id": "obj_p3c1_b_pickers",
+      "x": 2,
+      "y": 3,
+      "sprite": "grey_worker",
+      "solid": true,
+      "look": "dlg_p3c1_b_pickers"
+    },
+    {
+      "id": "obj_p3c1_b_picker_2",
+      "x": 2,
+      "y": 2,
+      "sprite": "grey_worker",
+      "solid": true,
+      "look": "dlg_p3c1_b_picker_2"
+    },
+    {
+      "id": "obj_p3c1_b_ledger",
+      "x": 6,
+      "y": 3,
+      "sprite": "ledger",
+      "solid": true,
+      "look": "dlg_p3c1_b_ledger",
+      "if": {
+        "not_flag": "p3c1_b_took_ledger"
+      }
+    },
+    {
+      "id": "obj_p3c1_b_shaking",
+      "x": 14,
+      "y": 6,
+      "sprite": "patient",
+      "solid": true,
+      "look": "dlg_p3c1_b_shaking"
+    },
+    {
+      "id": "obj_p3c1_b_window_seat",
+      "x": 17,
+      "y": 2,
+      "sprite": "patient",
+      "solid": true,
+      "look": "dlg_p3c1_b_window_seat"
+    },
+    {
+      "id": "obj_p3c1_b_patient_1",
+      "x": 5,
+      "y": 2,
+      "sprite": "patient",
+      "solid": true,
+      "look": "dlg_p3c1_b_patients"
+    },
+    {
+      "id": "obj_p3c1_b_patient_2",
+      "x": 8,
+      "y": 6,
+      "sprite": "patient",
+      "solid": true,
+      "look": "dlg_p3c1_b_patients"
+    },
+    {
+      "id": "obj_p3c1_b_patient_3",
+      "x": 11,
+      "y": 2,
+      "sprite": "patient",
+      "solid": true,
+      "look": "dlg_p3c1_b_patients"
+    },
+    {
+      "id": "obj_p3c1_b_patient_4",
+      "x": 5,
+      "y": 6,
+      "sprite": "patient",
+      "solid": true,
+      "look": "dlg_p3c1_b_patients"
+    },
+    {
+      "id": "obj_p3c1_b_patient_5",
+      "x": 17,
+      "y": 6,
+      "sprite": "patient",
+      "solid": true,
+      "look": "dlg_p3c1_b_patients"
+    }
+  ]
+}

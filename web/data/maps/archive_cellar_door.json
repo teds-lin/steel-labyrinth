@@ -1,0 +1,67 @@
+{
+  "id": "archive_cellar_door",
+  "name": "燈律院總署・地下入口",
+  "on_enter": "dlg_p3c6_cellar_arrive",
+  "amb": "amb_sewer",
+  "tiles": [
+    "##############",
+    "##############",
+    "#c...###....c#",
+    "#....###.....#",
+    "..............",
+    "#....###.....#",
+    "#c...###....c#",
+    "##############",
+    "##############",
+    "##############"
+  ],
+  "legend": {
+    "#": "wall",
+    ".": "stone_floor",
+    "c": "crate"
+  },
+  "spawns": [
+    {
+      "id": "entry",
+      "x": 1,
+      "y": 4,
+      "dir": "right"
+    },
+    {
+      "id": "back",
+      "x": 12,
+      "y": 4,
+      "dir": "left"
+    }
+  ],
+  "exits": [
+    {
+      "x": 0,
+      "y": 4,
+      "to": "old_waterway_p3c6",
+      "spawn": "cellar"
+    }
+  ],
+  "triggers": [],
+  "objects": [
+    {
+      "id": "obj_p3c6_cellar_grille",
+      "x": 13,
+      "y": 4,
+      "sprite": "iron_grille",
+      "solid": true,
+      "look": "dlg_p3c6_cellar_grille"
+    },
+    {
+      "id": "obj_p3c6_patrol",
+      "x": 6,
+      "y": 4,
+      "sprite": "lamp_warden",
+      "solid": true,
+      "look": "dlg_p3c6_patrol",
+      "if": {
+        "not_flag": "p3c6_tw_patrol_done"
+      }
+    }
+  ]
+}

@@ -62,6 +62,19 @@
       "field_labels": {
         "block": "封路"
       }
+    },
+    {
+      "rank": 5,
+      "name": "城牆",
+      "field": [],
+      "skills": [
+        "guard_ward"
+      ],
+      "stats": {
+        "hp": 14,
+        "def": 3,
+        "will": 2
+      }
     }
   ]
 }

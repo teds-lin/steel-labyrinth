@@ -1,0 +1,214 @@
+{
+  "id": "lodge_p3c1",
+  "name": "晨燈會館",
+  "on_enter": "dlg_p3c1_lodge_arrive",
+  "amb": null,
+  "tiles": [
+    "##ww###L###ww#",
+    "#B..B..B...K.#",
+    "#............#",
+    "#............#",
+    "#...DDDD.....#",
+    "#...DDDD.....#",
+    "#............#",
+    "#ss..........#",
+    "#............#",
+    "######+#######"
+  ],
+  "legend": {
+    "#": "wall",
+    "w": "window",
+    "L": "wall_lamp",
+    "B": "bed",
+    "K": "bookshelf",
+    ".": "floor",
+    "D": "desk",
+    "s": "sofa",
+    "+": "front_door"
+  },
+  "spawns": [
+    {
+      "id": "door",
+      "x": 6,
+      "y": 8,
+      "dir": "up"
+    },
+    {
+      "id": "center",
+      "x": 6,
+      "y": 6,
+      "dir": "up"
+    }
+  ],
+  "exits": [],
+  "triggers": [
+    {
+      "id": "trg_p3c1_night_5_8",
+      "x": 5,
+      "y": 8,
+      "dialogue": "dlg_p3c1_night",
+      "if": {
+        "all": [
+          {
+            "flag": "p3c1_street_done"
+          },
+          {
+            "not_flag": "p3c1_night"
+          }
+        ]
+      }
+    },
+    {
+      "id": "trg_p3c1_night_7_8",
+      "x": 7,
+      "y": 8,
+      "dialogue": "dlg_p3c1_night",
+      "if": {
+        "all": [
+          {
+            "flag": "p3c1_street_done"
+          },
+          {
+            "not_flag": "p3c1_night"
+          }
+        ]
+      }
+    },
+    {
+      "id": "trg_p3c1_night_6_7",
+      "x": 6,
+      "y": 7,
+      "dialogue": "dlg_p3c1_night",
+      "if": {
+        "all": [
+          {
+            "flag": "p3c1_street_done"
+          },
+          {
+            "not_flag": "p3c1_night"
+          }
+        ]
+      }
+    }
+  ],
+  "objects": [
+    {
+      "id": "obj_p3c1_lodge_roster",
+      "x": 12,
+      "y": 2,
+      "sprite": "roster_board",
+      "solid": true,
+      "look": "dlg_p3c1_lodge_roster"
+    },
+    {
+      "id": "obj_p3c1_bed",
+      "x": 1,
+      "y": 2,
+      "sprite": "bed_foot",
+      "solid": true,
+      "look": "dlg_p3c1_lodge_bed",
+      "dream": {
+        "if": {
+          "all": [
+            {
+              "flag": "dream_unlocked"
+            },
+            {
+              "flag": "p3_dream_open"
+            },
+            {
+              "flag": "p3c1_night"
+            }
+          ]
+        },
+        "map": "clocktower_p3c1",
+        "spawn": "center",
+        "prompt": "窗外的燈太亮了。閉上眼睛，很遠的地方，好像有鐘在響。",
+        "yes": "躺下，聽鐘聲",
+        "no": "不睡了"
+      }
+    },
+    {
+      "id": "obj_p3c1_odile",
+      "x": 9,
+      "y": 3,
+      "sprite": "inspector",
+      "solid": true,
+      "look": "dlg_p3c1_odile",
+      "if": {
+        "not_flag": "p3c1_night"
+      }
+    },
+    {
+      "id": "obj_p3c1_pass",
+      "x": 8,
+      "y": 4,
+      "sprite": "ticket",
+      "solid": true,
+      "look": "dlg_p3c1_pass",
+      "if": {
+        "flag": "p3c1_night"
+      }
+    },
+    {
+      "id": "obj_p3c1_lodge_ada",
+      "x": 3,
+      "y": 6,
+      "sprite": "ada",
+      "solid": true,
+      "look": "dlg_p3c1_lodge_ada",
+      "if": {
+        "not": {
+          "in_party": "ada"
+        }
+      }
+    },
+    {
+      "id": "obj_p3c1_lodge_marlo",
+      "x": 10,
+      "y": 6,
+      "sprite": "marlo",
+      "solid": true,
+      "look": "dlg_p3c1_lodge_marlo",
+      "if": {
+        "not": {
+          "in_party": "marlo"
+        }
+      }
+    },
+    {
+      "id": "obj_p3c1_lodge_herb",
+      "x": 2,
+      "y": 8,
+      "sprite": "herb",
+      "solid": true,
+      "look": "dlg_p3c1_lodge_herb",
+      "if": {
+        "not": {
+          "in_party": "herb"
+        }
+      }
+    },
+    {
+      "id": "obj_p3c1_lodge_nara",
+      "x": 12,
+      "y": 3,
+      "sprite": "nara",
+      "solid": true,
+      "look": "dlg_p3c1_lodge_nara",
+      "if": {
+        "not": {
+          "in_party": "nara"
+        }
+      }
+    },
+    {
+      "id": "obj_p3c1_lodge_door",
+      "x": 6,
+      "y": 9,
+      "sprite": "office_door",
+      "solid": true,
+      "look": "dlg_p3c1_lodge_door"
+    }
+  ]
+}

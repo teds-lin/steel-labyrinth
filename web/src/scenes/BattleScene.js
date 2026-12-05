@@ -17,7 +17,7 @@ import {
 import { UNTIL_ACTION } from '../core/battle/statcalc.js';
 import { battleSpriteKey, battleSpriteSize, bgKey, spriteKey, BG_H } from '../textures.js';
 import {
-  unitLabels, shortLabel, formatIntent, revealedIntent, describe, costText, reasonText, rewardLines, STATUS_NAMES, STAT_NAMES, OUTCOME_TITLE, statusPages, STATUS_PAGE_MS,
+  unitLabels, shortLabel, formatIntent, revealedIntent, describe, costText, reasonText, rewardLines, STATUS_NAMES, STAT_NAMES, OUTCOME_TITLE, statusPages, STATUS_PAGE_MS, delayedPart,
   commandPrompt, skillSub, itemSub, helpText, HELP_BOX, listLayout, menuTitle, shouldFocusFirst, subWithHint,
 } from '../battle-view.js';
 
@@ -118,6 +118,8 @@ export class BattleScene extends Phaser.Scene {
     this.labels = unitLabels(this.b);
     this.disp = {};
     for (const u of this.b.units) this.disp[u.uid] = { hp: u.hp, sp: u.sp };
+    // 畫面上已經倒下的人：播到 defeated 事件才算（this.b 在播 log 之前就換成最終狀態，不能直接看 u.alive）
+    this.downed = new Set(this.b.units.filter((u) => !u.alive).map((u) => u.uid));
     this.dispAmmo = this.b.ammo;
     this.dispCollapse = this.b.collapse;
     this.buildUnits();
@@ -213,7 +215,7 @@ export class BattleScene extends Phaser.Scene {
 
   /** 敵人依目前存活者平均排開。 */
   layoutEnemies(animate = true) {
-    const alive = this.b.units.filter((u) => u.side === 'enemy' && (u.alive || this.unitViews.get(u.uid)?.fading));
+    const alive = this.b.units.filter((u) => u.side === 'enemy' && (!this.downed.has(u.uid) || this.unitViews.get(u.uid)?.fading));
     const n = alive.length;
     alive.forEach((u, i) => {
       const v = this.unitViews.get(u.uid);
@@ -242,6 +244,8 @@ export class BattleScene extends Phaser.Scene {
       const [kind, stat] = key.split(':');
       parts.push(`${STAT_NAMES[stat] ?? stat}${kind === 'buff' ? '↑' : '↓'}`);
     }
+    const owed = delayedPart(u); // M9 延遲結算的傷害
+    if (owed) parts.push(owed);
     return parts;
   }
 
@@ -263,24 +267,25 @@ export class BattleScene extends Phaser.Scene {
       v.bar.clear();
       v.bar.fillStyle(0x0d1015, 0.9).fillRect(-bw / 2 - 1, by - 1, bw + 2, 8);
       v.bar.fillStyle(ratio > 0.5 ? 0xc0563a : 0xe0703a, 1).fillRect(-bw / 2, by, Math.round(bw * ratio), 6);
-      v.status.setText(u.alive ? this.statusLine(u) : '');
-      const rv = u.alive ? this.revealed.get(u.uid) : null;
+      v.status.setText(!this.downed.has(u.uid) ? this.statusLine(u) : '');
+      const rv = !this.downed.has(u.uid) ? this.revealed.get(u.uid) : null;
       const it = rv ? formatIntent(rv, session.data, this.labels) : null;
       if (it && it !== v.intentStr) this.pushHistory(this.intentHistory, { uid: u.uid, text: it });
       v.intentStr = it;
       v.intent.setText(it ? `◆ ${it}` : '');
       v.img.setTint(actor ? 0xffe2b0 : 0xffffff);
       v.cursor.setVisible(this.mode === 'target' && this.cursor === u.uid);
-      if (!u.alive && !v.fading && v.c.visible) v.c.setVisible(false);
+      if (this.downed.has(u.uid) && !v.fading && v.c.visible) v.c.setVisible(false);
     } else {
       const g = v.frame;
       g.clear();
       g.fillStyle(actor ? 0x2a2418 : 0x161a21, 0.95).fillRoundedRect(PARTY.x, -PARTY.h / 2 + 1, PARTY.w, PARTY.h - 2, 5);
       g.lineStyle(actor ? 2 : 1, actor ? COLORS.gas : COLORS.line, 1).strokeRoundedRect(PARTY.x, -PARTY.h / 2 + 1, PARTY.w, PARTY.h - 2, 5);
       fitText(v.name, this.labels[u.uid], 92);
-      v.name.setColor(u.alive ? (actor ? '#ffe2b0' : COLORS.text) : COLORS.textDisabled);
+      const down = this.downed.has(u.uid);
+      v.name.setColor(!down ? (actor ? '#ffe2b0' : COLORS.text) : COLORS.textDisabled);
       // 名字左側到 HP 條（x=136）之間只有 92px，13px 字放不下三個狀態：放不下時分頁輪播（每頁結尾「›」），不再把後面的狀態截掉
-      if (!u.alive) {
+      if (down) {
         v.pages = null;
         fitText(v.status, '倒下', STATUS_W);
       } else {
@@ -297,7 +302,7 @@ export class BattleScene extends Phaser.Scene {
       v.bar.fillStyle(0x5a8ec0, 1).fillRect(bx + 1, 6, Math.round((bw - 2) * Math.max(0, Math.min(1, d.sp / spMax))), 4);
       v.hpText.setText(`${d.hp}/${u.stats.hp}`);
       v.spText.setText(`靈 ${d.sp}/${u.stats.sp}`);
-      v.icon.setAlpha(u.alive ? 1 : 0.35);
+      v.icon.setAlpha(!this.downed.has(u.uid) ? 1 : 0.35);
       v.cursor.setVisible(this.mode === 'target' && this.cursor === u.uid);
     }
   }
@@ -484,6 +489,7 @@ export class BattleScene extends Phaser.Scene {
   /** 播完一段 log 後，把顯示數值對齊實際戰鬥狀態（保險）。 */
   syncDisplay() {
     for (const u of this.b.units) this.disp[u.uid] = { hp: u.hp, sp: u.sp };
+    this.downed = new Set(this.b.units.filter((u) => !u.alive).map((u) => u.uid));
     this.dispAmmo = this.b.ammo;
     this.dispCollapse = this.b.collapse;
   }
@@ -549,7 +555,7 @@ export class BattleScene extends Phaser.Scene {
       }
       case 'buff':
       case 'debuff':
-        this.floatText(ev.target, `${STAT_NAMES[ev.stat] ?? ev.stat}${ev.type === 'buff' ? '↑' : '↓'}`, ev.type === 'buff' ? '#9ec3e6' : '#e0a0a0', 15);
+        this.floatText(ev.target, ev.kept ? '維持' : `${STAT_NAMES[ev.stat] ?? ev.stat}${ev.type === 'buff' ? '↑' : '↓'}`, ev.kept ? '#d0d4d8' : ev.type === 'buff' ? '#9ec3e6' : '#e0a0a0', 15); // kept（M9）：已經有更強的效果
         this.setMessage(msg);
         this.refreshAll();
         await this.wait(300);
@@ -558,6 +564,21 @@ export class BattleScene extends Phaser.Scene {
         this.floatText(ev.target, STATUS_NAMES[ev.status] ?? ev.status, '#b4c8e0', 15);
         this.setMessage(msg);
         this.refreshAll();
+        await this.wait(320);
+        return;
+      case 'delayed_set': // M9 延遲結算的傷害：記下的數值浮在目標上（爆擊另外提示）
+        if (ev.crit) {
+          this.floatText(ev.target, '爆擊！', '#ffd870', 16);
+          await this.wait(160); // 比照一般傷害：爆擊先浮、再浮數字，兩段字不疊在一起
+        }
+        this.floatText(ev.target, `待結算+${ev.amount}`, '#c090e0', 15);
+        this.setMessage(msg);
+        this.refreshAll();
+        await this.wait(320);
+        return;
+      case 'delayed_full':
+        this.floatText(ev.target, '已滿', '#d0d4d8', 15);
+        this.setMessage(msg);
         await this.wait(320);
         return;
       case 'status_resisted':
@@ -590,7 +611,8 @@ export class BattleScene extends Phaser.Scene {
         await this.wait(360);
         return;
       }
-      case 'nightmare': {
+      case 'nightmare':
+      case 'delayed_hit': { // M9 延遲結算的傷害到期：和噩夢一樣不經過 damage 事件，要自己更新生命
         const d = this.disp[ev.uid];
         if (d) d.hp = ev.hp;
         this.floatText(ev.uid, `-${ev.amount}`, '#c090e0', 20);
@@ -655,6 +677,7 @@ export class BattleScene extends Phaser.Scene {
         return;
       case 'defeated': {
         this.revealed.delete(ev.uid);
+        this.downed.add(ev.uid);
         const d = this.disp[ev.uid];
         if (d) d.hp = 0;
         this.setMessage(msg);
@@ -684,6 +707,7 @@ export class BattleScene extends Phaser.Scene {
       case 'fled':
       case 'flee_failed':
       case 'sleep_skip':
+      case 'bind_skip':
       case 'confused':
       case 'retarget':
         this.setMessage(msg);
@@ -903,7 +927,7 @@ export class BattleScene extends Phaser.Scene {
     const list = this.cmds.items;
     const entries = this.pageEntries(list, page, (it) => {
       const def = (session.data.items ?? []).find((x) => x.id === it.id);
-      const usable = it.targets.length > 0 || !['enemy', 'ally'].includes(it.target);
+      const usable = it.targets.length > 0 || !['enemy', 'ally', 'ally_other'].includes(it.target);
       return {
         key: it.id,
         label: `${it.name}　×${it.count}`,
@@ -921,7 +945,7 @@ export class BattleScene extends Phaser.Scene {
 
   chooseSkill(s, from, page = 0) {
     const back = from === 'skills' ? () => this.showSkills(page, s.id) : () => this.showRoot();
-    if (s.target === 'enemy' || s.target === 'ally') {
+    if (s.target === 'enemy' || s.target === 'ally' || s.target === 'ally_other') {
       this.showTargets(s.targets, s.name, (uid) => this.submit({ type: 'skill', skill: s.id, target: uid }), back);
     } else {
       this.submit({ type: 'skill', skill: s.id });
@@ -929,7 +953,7 @@ export class BattleScene extends Phaser.Scene {
   }
 
   chooseItem(it, page) {
-    if (it.target === 'enemy' || it.target === 'ally') {
+    if (it.target === 'enemy' || it.target === 'ally' || it.target === 'ally_other') {
       this.showTargets(it.targets, it.name, (uid) => this.submit({ type: 'item', item: it.id, target: uid }), () => this.showItems(page, it.id));
     } else {
       this.submit({ type: 'item', item: it.id });

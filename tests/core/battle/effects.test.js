@@ -182,14 +182,48 @@ describe('applyBattleEffect（不可變）', () => {
     const r = applyBattleEffect(b, { type: 'sp', amount: -9 }, 'p0', 'p0', data);
     expect(r.log).toEqual([{ type: 'sp', source: 'p0', target: 'p0', amount: -4, sp: 0 }]);
   });
-  it('buff／debuff：同一能力值同類效果取最新的覆蓋；增益與減益並存', () => {
+  it('buff／debuff（M9）：同一能力值同類效果整筆擇一（留效果較大的那一筆連同它的回合）；增益與減益並存', () => {
     let r = applyBattleEffect(base(), { type: 'buff', stat: 'atk', pct: 50, turns: 3 }, 'p0', 'p0', data);
-    r = applyBattleEffect(r.battle, { type: 'buff', stat: 'atk', pct: 20, turns: 1 }, 'p0', 'p0', data);
+    r = applyBattleEffect(r.battle, { type: 'buff', stat: 'atk', pct: 20, turns: 5 }, 'p0', 'p0', data); // 比較弱：整筆不要，不會替強的續命
+    expect(byUid(r.battle, 'p0').mods['buff:atk']).toEqual({ pct: 50, turns: 3 });
+    expect(r.log.at(-1)).toEqual({ type: 'buff', source: 'p0', target: 'p0', stat: 'atk', pct: 50, turns: 3, kept: true }); // 事件帶實際結果
+    r = applyBattleEffect(r.battle, { type: 'buff', stat: 'atk', pct: 50, turns: 4 }, 'p0', 'p0', data); // 一樣大：回合取較長
+    expect(byUid(r.battle, 'p0').mods['buff:atk']).toEqual({ pct: 50, turns: 4 });
     r = applyBattleEffect(r.battle, { type: 'debuff', stat: 'atk', pct: 10, turns: 2 }, 'e0', 'p0', data);
     const p0 = byUid(r.battle, 'p0');
-    expect(p0.mods).toEqual({ 'buff:atk': { pct: 20, turns: 1 }, 'debuff:atk': { pct: 10, turns: 2 } });
-    expect(effectiveStat(p0, 'atk')).toBe(11);
-    expect(r.log.at(-1)).toEqual({ type: 'debuff', source: 'e0', target: 'p0', stat: 'atk', pct: 10, turns: 2 });
+    expect(p0.mods).toEqual({ 'buff:atk': { pct: 50, turns: 4 }, 'debuff:atk': { pct: 10, turns: 2 } });
+    expect(effectiveStat(p0, 'atk')).toBe(14);
+    r = applyBattleEffect(r.battle, { type: 'buff', stat: 'atk', pct: 80, turns: 1 }, 'p0', 'p0', data); // 比較強：整筆換新（回合也用它自己的）
+    expect(byUid(r.battle, 'p0').mods['buff:atk']).toEqual({ pct: 80, turns: 1 });
+  });
+  it('buff／debuff（M9）：pct 和 amount 換算成實際增減量再比（pct＝基礎值 × pct%）', () => {
+    const b = base();
+    byUid(b, 'p0').stats.def = 10;
+    let r = applyBattleEffect(b, { type: 'buff', stat: 'def', amount: 8, turns: 3 }, 'p0', 'p0', data); // +8
+    r = applyBattleEffect(r.battle, { type: 'buff', stat: 'def', pct: 20, turns: 3 }, 'p0', 'p0', data); // +2：比較弱，不覆蓋
+    expect(byUid(r.battle, 'p0').mods['buff:def']).toEqual({ amount: 8, turns: 3 });
+    r = applyBattleEffect(r.battle, { type: 'buff', stat: 'def', pct: 100, turns: 2 }, 'p0', 'p0', data); // +10：比較強，換新
+    expect(byUid(r.battle, 'p0').mods['buff:def']).toEqual({ pct: 100, turns: 2 });
+  });
+  it('buff／debuff（M9）：保留舊的那一筆時事件帶 kept；減益的減少量最多算到基礎值', () => {
+    let r = applyBattleEffect(base(), { type: 'buff', stat: 'atk', pct: 50, turns: 3 }, 'p0', 'p0', data);
+    r = applyBattleEffect(r.battle, { type: 'buff', stat: 'atk', pct: 20, turns: 5 }, 'p0', 'p0', data);
+    expect(r.log.at(-1)).toMatchObject({ type: 'buff', pct: 50, turns: 3, kept: true });
+    r = applyBattleEffect(r.battle, { type: 'buff', stat: 'atk', pct: 60, turns: 1 }, 'p0', 'p0', data);
+    expect(r.log.at(-1).kept).toBeUndefined();
+    const b = base();
+    byUid(b, 'e0').stats.def = 5;
+    let d = applyBattleEffect(b, { type: 'debuff', stat: 'def', amount: 8, turns: 3 }, 'p0', 'e0', data);
+    d = applyBattleEffect(d.battle, { type: 'debuff', stat: 'def', amount: 10, turns: 1 }, 'p0', 'e0', data); // 兩筆都減到 0：一樣大，回合留較長的
+    expect(byUid(d.battle, 'e0').mods['debuff:def']).toEqual({ amount: 8, turns: 3 });
+  });
+  it('status（M9）：重上同一種狀態時回合取較長（不會被較短的縮短）', () => {
+    let r = applyBattleEffect(base(), { type: 'status', status: 'guard', turns: 3 }, 'p0', 'p0', data);
+    r = applyBattleEffect(r.battle, { type: 'status', status: 'guard', turns: 1 }, 'p0', 'p0', data);
+    expect(byUid(r.battle, 'p0').status.guard).toBe(3);
+    expect(r.log.at(-1)).toMatchObject({ type: 'status', status: 'guard', turns: 3 });
+    r = applyBattleEffect(r.battle, { type: 'status', status: 'guard', turns: 5 }, 'p0', 'p0', data);
+    expect(byUid(r.battle, 'p0').status.guard).toBe(5);
   });
   it('buff／debuff 的 amount：能力值直接加減（eva 這類百分比能力值用 amount）；與 pct 並用時先乘後加', () => {
     let r = applyBattleEffect(base(), { type: 'buff', stat: 'eva', amount: 30, turns: 2 }, 'p0', 'p0', data);

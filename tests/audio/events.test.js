@@ -106,3 +106,12 @@ describe('exploreEventKeys：狀態變化（＋觸發原因）→ 探索事件�
     expect(exploreEventKeys({}, {}, null, null)).toEqual([]);
   });
 });
+
+describe('M9：延遲結算的傷害與整筆擇一的音效', () => {
+  it('delayed_set 爆擊時響爆擊；沒爆擊不響；kept 的增減益不響', () => {
+    expect(key({ type: 'delayed_set', source: 'p0', target: 'e0', amount: 9, turns: 2, crit: true })).toBe('battle.crit');
+    expect(key({ type: 'delayed_set', source: 'p0', target: 'e0', amount: 9, turns: 2 })).toBe(null);
+    expect(key({ type: 'buff', source: 'p0', target: 'p0', stat: 'eva', amount: 70, turns: 1, kept: true })).toBe(null);
+    expect(key({ type: 'buff', source: 'p0', target: 'p0', stat: 'eva', amount: 70, turns: 1 })).toBe('battle.buff');
+  });
+});

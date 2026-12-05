@@ -59,7 +59,7 @@ const lowestRatio = (list) => list.reduce((best, u) => (best === null || hpRatio
 
 /**
  * 自動選目標（敵人 AI、模擬策略用）。enemy＝對方陣營生命比例最低者（有 taunt 的優先）；
- * ally＝己方生命比例最低者；self＝自己；全體技能回 null。平手依 units 順序。
+ * ally＝己方生命比例最低者；ally_other＝同上但不含自己（M9）；self＝自己；全體技能回 null。平手依 units 順序。
  */
 export function chooseTarget(battle, unit, targetType) {
   switch (targetType) {
@@ -69,6 +69,7 @@ export function chooseTarget(battle, unit, targetType) {
       return lowestRatio(taunting.length ? taunting : opp)?.uid ?? null;
     }
     case 'ally': return lowestRatio(alliesOf(battle, unit))?.uid ?? null;
+    case 'ally_other': return lowestRatio(alliesOf(battle, unit).filter((u) => u.uid !== unit.uid))?.uid ?? null; // M9：不含自己
     case 'self': return unit.uid;
     default: return null;
   }
@@ -94,7 +95,7 @@ export function aiRules(unit, data) {
 }
 
 const costSp = (skill) => (isObj(skill.cost) && isNum(skill.cost.sp) ? skill.cost.sp : 0);
-const isSingle = (t) => t === 'enemy' || t === 'ally';
+const isSingle = (t) => t === 'enemy' || t === 'ally' || t === 'ally_other';
 
 /** 在 draft 上（可變）決定 unit 的下一次行動；回傳 intent。engine 內部用。 */
 export function decideIntentMut(draft, unit, data) {
@@ -103,14 +104,17 @@ export function decideIntentMut(draft, unit, data) {
   const cands = rules.map((rule) => {
     const skill = skillDef(data, rule.skill);
     const target = chooseTarget(draft, unit, skill.target);
-    const ok = rule.if === undefined || evalBattleCondition(rule.if, { battle: draft, unit, targets: targetsFor(draft, unit, skill.target, target) });
-    return { rule, skill, target, ok };
+    // M9：單體技能選不到目標（例如 ally_other 只剩自己）視同不成立
+    const viable = !(isSingle(skill.target) && target === null);
+    const ok = viable && (rule.if === undefined || evalBattleCondition(rule.if, { battle: draft, unit, targets: targetsFor(draft, unit, skill.target, target) }));
+    return { rule, skill, target, ok, viable };
   });
   const passing = cands.filter((c) => c.ok);
   // 禁聲中：消耗靈性的技能視同付不起（只能用不耗靈性的技能）
   const silenced = hasStatus(unit, 'silence');
   const affordable = passing.filter((c) => costSp(c.skill) <= unit.sp && !(silenced && costSp(c.skill) > 0));
-  const pool = affordable.length ? affordable : passing.length ? passing : cands;
+  const viable = cands.filter((c) => c.viable);
+  const pool = affordable.length ? affordable : passing.length ? passing : viable.length ? viable : cands;
   const total = pool.reduce((n, c) => n + (isNum(c.rule.weight) && c.rule.weight > 0 ? c.rule.weight : 0), 0);
   let r;
   [r, draft.rng] = nextFloat(draft.rng);

@@ -1,0 +1,111 @@
+{
+  "id": "office_p3",
+  "name": "白燈保全公司・辦公室（一個月後）",
+  "amb": "amb_machine",
+  "tiles": [
+    "##ww###L###ww#",
+    "#KKK.......CC#",
+    "#............#",
+    "#.DD....s....#",
+    "#.DD....t....#",
+    "#.......ss...#",
+    "#............#",
+    "#===.........#",
+    "#...........v#",
+    "######+#######"
+  ],
+  "legend": {
+    "#": "wall",
+    "w": "window",
+    "L": "wall_lamp",
+    "K": "bookshelf",
+    ".": "floor",
+    "C": "medicine_cabinet",
+    "D": "desk",
+    "s": "sofa",
+    "t": "tea_table",
+    "=": "counter",
+    "v": "stairs_down",
+    "+": "front_door"
+  },
+  "spawns": [
+    {
+      "id": "default",
+      "x": 6,
+      "y": 6,
+      "dir": "up"
+    },
+    {
+      "id": "door",
+      "x": 6,
+      "y": 8,
+      "dir": "up"
+    }
+  ],
+  "exits": [],
+  "triggers": [],
+  "objects": [
+    {
+      "id": "obj_p3p_herb",
+      "x": 2,
+      "y": 8,
+      "sprite": "herb",
+      "solid": true,
+      "look": "dlg_p3p_herb"
+    },
+    {
+      "id": "obj_p3p_marlo",
+      "x": 4,
+      "y": 4,
+      "sprite": "marlo",
+      "solid": true,
+      "look": "dlg_p3p_marlo"
+    },
+    {
+      "id": "obj_p3p_nara",
+      "x": 10,
+      "y": 7,
+      "sprite": "nara",
+      "solid": true,
+      "look": "dlg_p3p_nara"
+    },
+    {
+      "id": "obj_p3p_report",
+      "x": 1,
+      "y": 3,
+      "sprite": "ledger",
+      "solid": true,
+      "look": "dlg_p3p_report",
+      "if": {
+        "flag": "p2_end_beyond"
+      }
+    },
+    {
+      "id": "obj_p3p_certificate",
+      "x": 5,
+      "y": 1,
+      "sprite": "notice_board",
+      "solid": true,
+      "look": "dlg_p3p_certificate",
+      "if": {
+        "flag": "p2_end_rails"
+      }
+    },
+    {
+      "id": "obj_p3p_sofa",
+      "x": 9,
+      "y": 3,
+      "sprite": "sofa_bed",
+      "solid": true,
+      "look": "dlg_p3p_sofa"
+    },
+    {
+      "id": "obj_p3p_door",
+      "x": 6,
+      "y": 9,
+      "sprite": "office_door",
+      "solid": true,
+      "look": "dlg_p3p_door"
+    }
+  ]
+}

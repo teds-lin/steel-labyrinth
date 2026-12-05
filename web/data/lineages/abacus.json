@@ -128,6 +128,81 @@
         "resonance": 13,
         "forced_collapse": 45
       }
+    },
+    {
+      "rank": 4,
+      "name": "演算之眼",
+      "field": [],
+      "skills": [
+        "omniscience"
+      ],
+      "stats": {
+        "hp": 10,
+        "sp": 6,
+        "atk": 2,
+        "will": 2
+      },
+      "potion": {
+        "materials": [
+          {
+            "item": "blank_draft",
+            "count": 1
+          },
+          {
+            "item": "lamp_wick",
+            "count": 1
+          },
+          {
+            "item": "dawn_oath",
+            "count": 1
+          },
+          {
+            "item": "glass_lens",
+            "count": 1
+          }
+        ],
+        "resonance": 16,
+        "forced_collapse": 40
+      }
+    },
+    {
+      "rank": 3,
+      "name": "因果簿記官",
+      "field": [],
+      "skills": [
+        "ledger"
+      ],
+      "stats": {
+        "hp": 12,
+        "sp": 6,
+        "atk": 3,
+        "spd": 1
+      },
+      "potion": {
+        "materials": [
+          {
+            "item": "stone_dust",
+            "count": 1
+          },
+          {
+            "item": "bell_rope_fiber",
+            "count": 1
+          },
+          {
+            "item": "night_oath",
+            "count": 1
+          },
+          {
+            "item": "ledger_page",
+            "count": 1
+          }
+        ],
+        "resonance": 13,
+        "forced_collapse": 45
+      }
     }
+  ],
+  "weave_at": [
+    3
   ]
 }

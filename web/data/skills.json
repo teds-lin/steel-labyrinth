@@ -1171,5 +1171,714 @@
         "amount": 10
       }
     ]
+  },
+  {
+    "id": "marsh_chill",
+    "name": "濕冷",
+    "desc": "濕透的霧貼上來，冷得手腳都慢了。",
+    "target": "enemy",
+    "effects": [
+      {
+        "type": "damage",
+        "power": 90
+      },
+      {
+        "type": "debuff",
+        "stat": "spd",
+        "pct": 20,
+        "turns": 2
+      }
+    ]
+  },
+  {
+    "id": "paper_blade",
+    "name": "紙刃",
+    "desc": "紙邊薄得像刀。被劃開的地方，一時護不住。",
+    "target": "enemy",
+    "effects": [
+      {
+        "type": "damage",
+        "power": 100
+      },
+      {
+        "type": "debuff",
+        "stat": "def",
+        "pct": 20,
+        "turns": 2
+      }
+    ]
+  },
+  {
+    "id": "paper_scatter",
+    "name": "飛散",
+    "desc": "寫滿名字的紙片一下子散開，又聚回來。",
+    "target": "self",
+    "effects": [
+      {
+        "type": "buff",
+        "stat": "def",
+        "pct": 60,
+        "turns": 2
+      }
+    ]
+  },
+  {
+    "id": "sign_name",
+    "name": "簽字",
+    "desc": "一甩手，濃墨潑了過來。墨又冷又重，手腳跟著慢了下來。",
+    "target": "enemy",
+    "effects": [
+      {
+        "type": "damage",
+        "power": 115
+      },
+      {
+        "type": "debuff",
+        "stat": "spd",
+        "pct": 25,
+        "turns": 2
+      }
+    ]
+  },
+  {
+    "id": "press_hand",
+    "name": "按手",
+    "desc": "沾滿墨的手掌按上來，喉嚨像被墨堵住了，說不出話。",
+    "target": "enemy",
+    "effects": [
+      {
+        "type": "damage",
+        "power": 60
+      },
+      {
+        "type": "status",
+        "status": "silence",
+        "chance": 75,
+        "turns": 2
+      }
+    ]
+  },
+  {
+    "id": "press_hand_h",
+    "name": "按手",
+    "desc": "沾滿墨的手掌按上來，喉嚨像被墨堵住了，說不出話。",
+    "target": "enemy",
+    "effects": [
+      {
+        "type": "damage",
+        "power": 60
+      },
+      {
+        "type": "status",
+        "status": "silence",
+        "chance": 45,
+        "turns": 2
+      }
+    ]
+  },
+  {
+    "id": "scatter_slips",
+    "name": "撒紙",
+    "desc": "一把空白的賣據撒在地上，賣據自己站了起來。",
+    "target": "self",
+    "effects": [
+      {
+        "type": "summon",
+        "enemy": "paper_wisp",
+        "max": 2
+      }
+    ]
+  },
+  {
+    "id": "stop_hand",
+    "name": "停擺",
+    "desc": "試著讓一名敵人的時間停住一回合，之後也慢上一拍。",
+    "target": "enemy",
+    "cost": {
+      "sp": 4
+    },
+    "effects": [
+      {
+        "type": "status",
+        "status": "bind",
+        "chance": 50,
+        "turns": 1
+      },
+      {
+        "type": "debuff",
+        "stat": "spd",
+        "pct": 20,
+        "turns": 3
+      }
+    ]
+  },
+  {
+    "id": "retime",
+    "name": "校時",
+    "desc": "替一名隊友校準時間，讓他動得更快。",
+    "target": "ally",
+    "cost": {
+      "sp": 5
+    },
+    "effects": [
+      {
+        "type": "buff",
+        "stat": "spd",
+        "pct": 40,
+        "turns": 3
+      }
+    ]
+  },
+  {
+    "id": "splash_ink",
+    "name": "潑墨",
+    "desc": "提起一桶墨潑過來。墨又冷又重，手臂跟著使不上力。",
+    "target": "enemy_all",
+    "effects": [
+      {
+        "type": "damage",
+        "power": 40
+      },
+      {
+        "type": "debuff",
+        "stat": "atk",
+        "pct": 20,
+        "turns": 2
+      }
+    ]
+  },
+  {
+    "id": "splash_ink_h",
+    "name": "潑墨",
+    "desc": "提起一桶墨潑過來。墨又冷又重，手臂跟著使不上力。",
+    "target": "enemy_all",
+    "effects": [
+      {
+        "type": "damage",
+        "power": 30
+      },
+      {
+        "type": "debuff",
+        "stat": "atk",
+        "pct": 15,
+        "turns": 2
+      }
+    ]
+  },
+  {
+    "id": "high_tide",
+    "name": "漲潮",
+    "desc": "腳邊的墨像潮水一樣漲上來，他的力氣也跟著漲。",
+    "target": "self",
+    "effects": [
+      {
+        "type": "buff",
+        "stat": "atk",
+        "pct": 30,
+        "turns": 3
+      },
+      {
+        "type": "buff",
+        "stat": "def",
+        "pct": 20,
+        "turns": 3
+      }
+    ]
+  },
+  {
+    "id": "beckon",
+    "name": "招手",
+    "desc": "朝石室角落的暗道招了招手，又一個穿黑圍裙的人從暗道裡走了出來。",
+    "target": "self",
+    "effects": [
+      {
+        "type": "summon",
+        "enemy": "ink_acolyte",
+        "max": 2
+      }
+    ]
+  },
+  {
+    "id": "stand_in",
+    "name": "頂名",
+    "desc": "頂替一名隊友的位置：讓他擺好防禦，再把之後的攻擊引到自己身上，自己也站得更穩。",
+    "target": "ally_other",
+    "cost": {
+      "sp": 6
+    },
+    "effects": [
+      {
+        "type": "status",
+        "status": "guard",
+        "chance": 100,
+        "turns": 2
+      },
+      {
+        "type": "status",
+        "status": "taunt",
+        "chance": 100,
+        "turns": 2,
+        "on": "self"
+      },
+      {
+        "type": "buff",
+        "stat": "def",
+        "pct": 40,
+        "turns": 2,
+        "on": "self"
+      }
+    ]
+  },
+  {
+    "id": "shared_dream",
+    "name": "連夢",
+    "desc": "讓全隊做同一個夢，一起變得更強。",
+    "target": "ally_all",
+    "cost": {
+      "sp": 12
+    },
+    "effects": [
+      {
+        "type": "buff",
+        "stat": "atk",
+        "pct": 20,
+        "turns": 3
+      },
+      {
+        "type": "buff",
+        "stat": "def",
+        "pct": 20,
+        "turns": 3
+      }
+    ]
+  },
+  {
+    "id": "omniscience",
+    "name": "全知一瞬",
+    "desc": "一瞬間看穿敵人的下一步與破綻；自己出手更重，也更容易閃避。",
+    "target": "enemy",
+    "cost": {
+      "sp": 6
+    },
+    "effects": [
+      {
+        "type": "reveal_intent"
+      },
+      {
+        "type": "debuff",
+        "stat": "def",
+        "pct": 30,
+        "turns": 3
+      },
+      {
+        "type": "buff",
+        "stat": "atk",
+        "pct": 30,
+        "turns": 3,
+        "on": "self"
+      },
+      {
+        "type": "buff",
+        "stat": "eva",
+        "amount": 30,
+        "turns": 3,
+        "on": "self"
+      }
+    ]
+  },
+  {
+    "id": "strike_name",
+    "name": "劃名",
+    "desc": "沾了墨的銅印朝人身上蓋下來。被蓋到的地方像被劃掉了一樣，一時說不出話。",
+    "target": "enemy",
+    "effects": [
+      {
+        "type": "damage",
+        "power": 90
+      },
+      {
+        "type": "status",
+        "status": "silence",
+        "chance": 40,
+        "turns": 2
+      }
+    ]
+  },
+  {
+    "id": "ink_change",
+    "name": "異變",
+    "desc": "整個人化開成一團墨影，寫滿了字，又一行一行被劃掉。",
+    "target": "self",
+    "effects": [
+      {
+        "type": "buff",
+        "stat": "atk",
+        "pct": 30,
+        "turns": 3
+      },
+      {
+        "type": "buff",
+        "stat": "def",
+        "pct": 20,
+        "turns": 3
+      }
+    ]
+  },
+  {
+    "id": "swallow_words",
+    "name": "吞字",
+    "desc": "墨影一張口，把四周的字都吞了進去。手上的力氣，好像也跟著被吞掉了。",
+    "target": "enemy_all",
+    "effects": [
+      {
+        "type": "debuff",
+        "stat": "atk",
+        "pct": 20,
+        "turns": 2
+      }
+    ]
+  },
+  {
+    "id": "guard_ward",
+    "name": "守護結界",
+    "desc": "張開結界護住全隊，減少受到的傷害。",
+    "target": "ally_all",
+    "cost": {
+      "sp": 8
+    },
+    "effects": [
+      {
+        "type": "buff",
+        "stat": "def",
+        "amount": 8,
+        "turns": 3
+      }
+    ]
+  },
+  {
+    "id": "freeze_frame",
+    "name": "定格",
+    "desc": "讓一名敵人的攻擊和防禦變弱，並試著讓它像標本一樣停住兩回合。",
+    "target": "enemy",
+    "cost": {
+      "sp": 6
+    },
+    "effects": [
+      {
+        "type": "status",
+        "status": "bind",
+        "chance": 70,
+        "turns": 2
+      },
+      {
+        "type": "debuff",
+        "stat": "atk",
+        "pct": 20,
+        "turns": 4
+      },
+      {
+        "type": "debuff",
+        "stat": "def",
+        "pct": 20,
+        "turns": 4
+      }
+    ]
+  },
+  {
+    "id": "steam_burst",
+    "name": "蒸汽爆",
+    "desc": "引爆管線裡的蒸汽，燙傷敵人全體並削弱防禦。",
+    "target": "enemy_all",
+    "cost": {
+      "sp": 9
+    },
+    "effects": [
+      {
+        "type": "damage",
+        "power": 75
+      },
+      {
+        "type": "debuff",
+        "stat": "def",
+        "pct": 15,
+        "turns": 2
+      }
+    ]
+  },
+  {
+    "id": "astray",
+    "name": "迷途",
+    "desc": "讓敵人全體迷失方向，動作變慢，也可能打錯人。",
+    "target": "enemy_all",
+    "cost": {
+      "sp": 12
+    },
+    "effects": [
+      {
+        "type": "debuff",
+        "stat": "spd",
+        "pct": 30,
+        "turns": 3
+      },
+      {
+        "type": "status",
+        "status": "confuse",
+        "chance": 35,
+        "turns": 2
+      }
+    ]
+  },
+  {
+    "id": "dream_ward",
+    "name": "夢境結界",
+    "desc": "把戰場變成自己的夢，削弱敵人全體，也護住自己。",
+    "target": "enemy_all",
+    "cost": {
+      "sp": 14
+    },
+    "effects": [
+      {
+        "type": "debuff",
+        "stat": "atk",
+        "pct": 25,
+        "turns": 3
+      },
+      {
+        "type": "buff",
+        "stat": "def",
+        "pct": 30,
+        "turns": 3,
+        "on": "self"
+      }
+    ]
+  },
+  {
+    "id": "ledger",
+    "name": "記帳",
+    "desc": "把一筆重擊記在敵人的帳上，兩回合後一次結清。",
+    "target": "enemy",
+    "cost": {
+      "sp": 8
+    },
+    "effects": [
+      {
+        "type": "delayed_damage",
+        "power": 200,
+        "turns": 2
+      }
+    ]
+  },
+  {
+    "id": "devour",
+    "name": "吞噬",
+    "desc": "長袍的下襬一揚，四周的燈光像被吸了進去。手腳沉了下來，他卻站得更穩。",
+    "target": "enemy_all",
+    "effects": [
+      {
+        "type": "damage",
+        "power": 60
+      },
+      {
+        "type": "debuff",
+        "stat": "atk",
+        "pct": 15,
+        "turns": 2
+      },
+      {
+        "type": "buff",
+        "stat": "atk",
+        "pct": 20,
+        "turns": 3,
+        "on": "self"
+      }
+    ]
+  },
+  {
+    "id": "deep_sleep",
+    "name": "沉眠",
+    "desc": "溫和的聲音在耳邊說：「睡吧。」眼皮一下子就重了。",
+    "target": "enemy",
+    "effects": [
+      {
+        "type": "status",
+        "status": "sleep",
+        "chance": 55,
+        "turns": 2
+      }
+    ]
+  },
+  {
+    "id": "vortex",
+    "name": "漩渦",
+    "desc": "手杖往地上一頓，廳裡的燈光繞著他轉了起來。轉得越快，人越站不穩。",
+    "target": "enemy_all",
+    "effects": [
+      {
+        "type": "damage",
+        "power": 80
+      },
+      {
+        "type": "debuff",
+        "stat": "spd",
+        "pct": 20,
+        "turns": 2
+      }
+    ]
+  },
+  {
+    "id": "dawn_1",
+    "name": "夜深",
+    "desc": "外頭的夜正深。廳裡的燈光一層一層壓下來，叫人喘不過氣。",
+    "target": "enemy_all",
+    "effects": [
+      {
+        "type": "damage",
+        "fixed": 7
+      }
+    ]
+  },
+  {
+    "id": "dawn_2",
+    "name": "將曉",
+    "desc": "長夜過了大半。燈光越壓越低，連呼吸都沉了下去。",
+    "target": "enemy_all",
+    "effects": [
+      {
+        "type": "damage",
+        "fixed": 9
+      }
+    ]
+  },
+  {
+    "id": "dawn_3",
+    "name": "破曉前",
+    "desc": "天就要破曉了。燈光重得像一面牆，壓在每個人身上。",
+    "target": "enemy_all",
+    "effects": [
+      {
+        "type": "damage",
+        "fixed": 10
+      }
+    ]
+  },
+  {
+    "id": "devour_h",
+    "name": "吞噬",
+    "desc": "長袍的下襬一揚，四周的燈光像被吸了進去。手腳沉了下來，他卻站得更穩。",
+    "target": "enemy_all",
+    "effects": [
+      {
+        "type": "damage",
+        "power": 50
+      },
+      {
+        "type": "debuff",
+        "stat": "atk",
+        "pct": 10,
+        "turns": 2
+      },
+      {
+        "type": "buff",
+        "stat": "atk",
+        "pct": 15,
+        "turns": 3,
+        "on": "self"
+      }
+    ]
+  },
+  {
+    "id": "deep_sleep_h",
+    "name": "沉眠",
+    "desc": "溫和的聲音在耳邊說：「睡吧。」眼皮一下子就重了。",
+    "target": "enemy",
+    "effects": [
+      {
+        "type": "status",
+        "status": "sleep",
+        "chance": 40,
+        "turns": 2
+      }
+    ]
+  },
+  {
+    "id": "vortex_h",
+    "name": "漩渦",
+    "desc": "手杖往地上一頓，廳裡的燈光繞著他轉了起來。轉得越快，人越站不穩。",
+    "target": "enemy_all",
+    "effects": [
+      {
+        "type": "damage",
+        "power": 65
+      },
+      {
+        "type": "debuff",
+        "stat": "spd",
+        "pct": 15,
+        "turns": 2
+      }
+    ]
+  },
+  {
+    "id": "dawn_1_h",
+    "name": "夜深",
+    "desc": "外頭的夜正深。廳裡的燈光一層一層壓下來，叫人喘不過氣。",
+    "target": "enemy_all",
+    "effects": [
+      {
+        "type": "damage",
+        "fixed": 6
+      }
+    ]
+  },
+  {
+    "id": "dawn_2_h",
+    "name": "將曉",
+    "desc": "長夜過了大半。燈光越壓越低，連呼吸都沉了下去。",
+    "target": "enemy_all",
+    "effects": [
+      {
+        "type": "damage",
+        "fixed": 8
+      }
+    ]
+  },
+  {
+    "id": "dawn_3_h",
+    "name": "破曉前",
+    "desc": "天就要破曉了。燈光重得像一面牆，壓在每個人身上。",
+    "target": "enemy_all",
+    "effects": [
+      {
+        "type": "damage",
+        "fixed": 10
+      }
+    ]
+  },
+  {
+    "id": "call_sold",
+    "name": "喚來",
+    "desc": "他低聲說了一句話。又一個眼神空空的人，走過來擋在前面。",
+    "target": "self",
+    "effects": [
+      {
+        "type": "summon",
+        "enemy": "sold_one",
+        "max": 2
+      }
+    ]
+  },
+  {
+    "id": "hold_hands",
+    "name": "疊手",
+    "desc": "擋路的人把手搭在彼此的肩上，站得更緊了。",
+    "target": "ally_all",
+    "effects": [
+      {
+        "type": "buff",
+        "stat": "def",
+        "pct": 25,
+        "turns": 2
+      }
+    ]
   }
 ]

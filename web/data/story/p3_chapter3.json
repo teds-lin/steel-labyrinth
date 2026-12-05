@@ -1,0 +1,3732 @@
+{
+  "id": "p3_chapter3",
+  "title": "第三章　鏡子後面",
+  "end_screen": {
+    "title": "第三章　完",
+    "subtitle": "第四章　第一個儀式",
+    "continue": {
+      "map": "lodge_p3c4",
+      "spawn": "door",
+      "dialogue": "dlg_p3c4_opening"
+    }
+  },
+  "guests": [
+    {
+      "id": "three",
+      "name": "三點",
+      "sprite": "guest_three",
+      "scripted": {
+        "greeting": [
+          "……十二點。今晚的霧很薄。",
+          "你來了。鐘還在走。",
+          "坐吧。慢慢說。"
+        ],
+        "fallback": [
+          "我沒聽清楚。你再說一次？",
+          "齒輪卡了一下。再說一次吧。",
+          "嗯……換個方式說說看。"
+        ],
+        "quota": [
+          "夢境變得模糊了，今天先聊到這裡吧。",
+          "發條快鬆了。今天就聊到這裡。",
+          "鐘面的光撐不住了。下次再說，十二點。"
+        ],
+        "filtered": [
+          "……我好像說錯話了，當我沒說。",
+          "這句話的齒輪不太對，我收回。",
+          "嗯，換個說法……還是算了，當我沒說。"
+        ],
+        "not_open": [
+          "（啟用雲端存檔後，可以和夢客自由交談。）",
+          "三點看著你，像在等你先開口。（啟用雲端存檔後，可以自由交談。）",
+          "（夢境還沒有接上。啟用雲端存檔後，就能和三點自由交談。）"
+        ]
+      }
+    },
+    {
+      "id": "nine",
+      "name": "九點",
+      "sprite": "guest_nine",
+      "scripted": {
+        "greeting": [
+          "十二點！來來來，坐。",
+          "來啦？坐，先喘口氣。",
+          "喲，老主顧。今天想換點什麼？"
+        ],
+        "fallback": [
+          "咦？霧把你的話吹散了，再說一次嘛。",
+          "我剛剛在算帳，沒聽到。再說一次？",
+          "鐘聲太吵了！等它敲完再說。"
+        ],
+        "quota": [
+          "夢境變得模糊了，今天先聊到這裡吧。",
+          "今天的生意做完囉。下次再來！",
+          "我的嘴巴今天營業到這裡。回來再聊，十二點！"
+        ],
+        "filtered": [
+          "哎呀，剛剛那句不算，當我沒說。",
+          "我收回那句話。做生意的，總要留點退路。",
+          "這句話太貴了，我不賣。換個話題吧？"
+        ],
+        "not_open": [
+          "（啟用雲端存檔後，可以和夢客自由交談。）",
+          "九點朝你比了個手勢，可是你一個字也聽不見。（啟用雲端存檔後，可以自由交談。）",
+          "（夢境還沒有接上。啟用雲端存檔後，就能和九點自由交談。）"
+        ]
+      },
+      "trades": [
+        {
+          "id": "nine_p3_incense",
+          "label": "兩張空白的紙屑換一支鎮靜香。白紙最好包藥。",
+          "give": [
+            {
+              "item": "blank_scrap",
+              "count": 2
+            }
+          ],
+          "get": [
+            {
+              "item": "sedative_incense",
+              "count": 1
+            }
+          ],
+          "if": {
+            "flag": "p3c1_started"
+          },
+          "once": false
+        },
+        {
+          "id": "nine_p3_salt",
+          "label": "一包鹽沼的鹽換一瓶提神藥水。海邊的鹽，首都可買不到。",
+          "give": [
+            {
+              "item": "marsh_salt",
+              "count": 1
+            }
+          ],
+          "get": [
+            {
+              "item": "tonic",
+              "count": 1
+            }
+          ],
+          "if": {
+            "flag": "p3c1_started"
+          },
+          "once": false
+        },
+        {
+          "id": "nine_p3_tonic",
+          "label": "一滴墨換一瓶提神藥水。這種墨，我拿去研究看看。",
+          "give": [
+            {
+              "item": "ink_drop",
+              "count": 1
+            }
+          ],
+          "get": [
+            {
+              "item": "tonic",
+              "count": 1
+            }
+          ],
+          "if": {
+            "flag": "p3c2_started"
+          },
+          "once": false
+        },
+        {
+          "id": "nine_p3_salts",
+          "label": "兩滴墨換一包洗墨鹽。手上沾了墨，撒一些就掉。",
+          "give": [
+            {
+              "item": "ink_drop",
+              "count": 2
+            }
+          ],
+          "get": [
+            {
+              "item": "clear_ink_salts",
+              "count": 1
+            }
+          ],
+          "if": {
+            "flag": "p3c2_started"
+          },
+          "once": false
+        },
+        {
+          "id": "nine_p3_ammo",
+          "label": "三張空白的紙屑換一個子彈袋。別問我紙怎麼變成子彈。",
+          "give": [
+            {
+              "item": "blank_scrap",
+              "count": 3
+            }
+          ],
+          "get": [
+            {
+              "item": "ammo_pouch",
+              "count": 1
+            }
+          ],
+          "if": {
+            "flag": "p3c1_started"
+          },
+          "once": false
+        }
+      ]
+    },
+    {
+      "id": "six",
+      "name": "六點",
+      "sprite": "guest_six",
+      "scripted": {
+        "greeting": [
+          "……又見面了。最近睡得很好。",
+          "鐘聲準時。你也準時。",
+          "坐。別誤點。"
+        ],
+        "fallback": [
+          "風太大，沒聽清楚。你再說一次？",
+          "……剛剛那句，我漏聽了。",
+          "這條線雜音太多。再說一次。"
+        ],
+        "quota": [
+          "夢境變得模糊了，今天先聊到這裡吧。",
+          "收工的時間到了。下一班再說。",
+          "……我累了。下次再聊。"
+        ],
+        "filtered": [
+          "……這條線，換一班車聊。",
+          "想不太起來。說點別的。",
+          "算了，換個話題。"
+        ],
+        "not_open": [
+          "（啟用雲端存檔後，可以和夢客自由交談。）",
+          "六點看著你，像在等一班車進站。（啟用雲端存檔後，可以自由交談。）",
+          "（夢境還沒有接上。啟用雲端存檔後，就能和六點自由交談。）"
+        ]
+      }
+    }
+  ],
+  "dialogues": [
+    {
+      "id": "dlg_p3c3_opening",
+      "start": "o1",
+      "nodes": [
+        {
+          "id": "o1",
+          "speaker": null,
+          "text": "帳本送去總署之後的第三天早上，會館的大廳。歐德莉抱著那本帳本回來，放在長桌上。",
+          "effects": [
+            {
+              "set_flag": "p3c3_started"
+            },
+            {
+              "heal_party": true
+            }
+          ],
+          "next": "o1b"
+        },
+        {
+          "id": "o1b",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "all": [
+                  {
+                    "flag": "p3c2_found_map"
+                  },
+                  {
+                    "flag": "p3c2_knew_ink"
+                  }
+                ]
+              },
+              "next": "o2"
+            }
+          ],
+          "next": "o2x"
+        },
+        {
+          "id": "o2",
+          "speaker": "歐德莉",
+          "text": "帳本最後一頁畫的那張圖，我查過了。",
+          "next": "o3"
+        },
+        {
+          "id": "o2x",
+          "speaker": "歐德莉",
+          "text": "簽契人的帳本裡，夾著一張大教堂底下的圖。我查過了。",
+          "next": "o3"
+        },
+        {
+          "id": "o3",
+          "speaker": "歐德莉",
+          "text": "畫的是舊水道。大教堂兩百年前的排水道。……早就封起來了。",
+          "next": "o4"
+        },
+        {
+          "id": "o4",
+          "speaker": "歐德莉",
+          "text": "簽契所的送貨單上，寫的是送到「大教堂」。大概就是那裡——墨，是從那條水道送進去的。",
+          "next": "o5"
+        },
+        {
+          "id": "o5",
+          "speaker": "歐德莉",
+          "text": "巡街的說，簽契所封了以後，每天照樣有車往大教堂去。……墨不只從紙坊街來。",
+          "branches": [
+            {
+              "if": {
+                "flag": "p3_theo_held"
+              },
+              "next": "h1"
+            }
+          ],
+          "next": "f1"
+        },
+        {
+          "id": "h1",
+          "speaker": null,
+          "text": "她從公文包裡拿出一份公文，放在帳本旁邊：准許看管中的人犯協助調查，由監察官親自看管。",
+          "next": "h2"
+        },
+        {
+          "id": "h2",
+          "speaker": "歐德莉",
+          "text": "艾許說他知道路。……依規定，我不能放他出來。",
+          "next": "h3"
+        },
+        {
+          "id": "h3",
+          "speaker": "歐德莉",
+          "text": "所以我親自看著他。我們在水道口等你們。",
+          "next": "b0"
+        },
+        {
+          "id": "f1",
+          "speaker": "歐德莉",
+          "text": "我不跟你們去。",
+          "next": "f2"
+        },
+        {
+          "id": "f2",
+          "speaker": "歐德莉",
+          "text": "……通緝令上的人，我今天沒看見。",
+          "next": "b0"
+        },
+        {
+          "id": "b0",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "all": [
+                  {
+                    "flag": "p3_route_b"
+                  },
+                  {
+                    "flag": "p3_theo_held"
+                  }
+                ]
+              },
+              "next": "bh1"
+            },
+            {
+              "if": {
+                "all": [
+                  {
+                    "flag": "p3_route_b"
+                  },
+                  {
+                    "flag": "p3_theo_free"
+                  }
+                ]
+              },
+              "next": "bf1"
+            }
+          ],
+          "next": "e1"
+        },
+        {
+          "id": "bh1",
+          "speaker": "{name}",
+          "text": "謝謝妳那天來療養院。",
+          "next": "bh2"
+        },
+        {
+          "id": "bh2",
+          "speaker": "歐德莉",
+          "text": "……我只是去看一眼。",
+          "next": "e1"
+        },
+        {
+          "id": "bf1",
+          "speaker": "{name}",
+          "text": "護士說，常有一位戴銀框眼鏡的女士來。……是妳吧。",
+          "next": "bf2"
+        },
+        {
+          "id": "bf2",
+          "speaker": null,
+          "text": "歐德莉沒有回答，伸手扶正了銀框眼鏡。",
+          "next": "e1"
+        },
+        {
+          "id": "e1",
+          "speaker": null,
+          "text": "她把帳本收回公文包，走了。",
+          "next": "e2"
+        },
+        {
+          "id": "e2",
+          "speaker": "{name}",
+          "text": "（出門就是往大教堂的路。誰跟你去，牆上的值班表可以換。）",
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p3c3_roster",
+      "start": "r0",
+      "nodes": [
+        {
+          "id": "r0",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "flag": "p3_route_b"
+              },
+              "next": "ask"
+            }
+          ],
+          "next": "ask"
+        },
+        {
+          "id": "ask",
+          "speaker": null,
+          "text": "會館的值班表。要帶哪兩個人出門？",
+          "choices": [
+            {
+              "text": "艾妲和娜拉",
+              "next": "set",
+              "effects": [
+                {
+                  "set_party": [
+                    "ada",
+                    "nara"
+                  ]
+                },
+                {
+                  "set_flag": "p3_roster_set"
+                }
+              ]
+            },
+            {
+              "text": "艾妲和馬洛",
+              "next": "set",
+              "effects": [
+                {
+                  "set_party": [
+                    "ada",
+                    "marlo"
+                  ]
+                },
+                {
+                  "set_flag": "p3_roster_set"
+                }
+              ]
+            },
+            {
+              "text": "艾妲和老賀伯",
+              "next": "set",
+              "effects": [
+                {
+                  "set_party": [
+                    "ada",
+                    "herb"
+                  ]
+                },
+                {
+                  "set_flag": "p3_roster_set"
+                }
+              ]
+            },
+            {
+              "text": "馬洛和娜拉",
+              "next": "set",
+              "effects": [
+                {
+                  "set_party": [
+                    "marlo",
+                    "nara"
+                  ]
+                },
+                {
+                  "set_flag": "p3_roster_set"
+                }
+              ]
+            },
+            {
+              "text": "老賀伯和娜拉",
+              "next": "set",
+              "effects": [
+                {
+                  "set_party": [
+                    "herb",
+                    "nara"
+                  ]
+                },
+                {
+                  "set_flag": "p3_roster_set"
+                }
+              ]
+            },
+            {
+              "text": "馬洛和老賀伯",
+              "next": "set",
+              "effects": [
+                {
+                  "set_party": [
+                    "marlo",
+                    "herb"
+                  ]
+                },
+                {
+                  "set_flag": "p3_roster_set"
+                }
+              ]
+            },
+            {
+              "text": "再想想",
+              "next": "END"
+            }
+          ]
+        },
+        {
+          "id": "set",
+          "speaker": "{name}",
+          "text": "名字寫上去了。",
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p3c3_lodge_door",
+      "start": "d0",
+      "nodes": [
+        {
+          "id": "d0",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "flag": "p3c3_night"
+              },
+              "next": "n"
+            }
+          ],
+          "next": "d1"
+        },
+        {
+          "id": "d1",
+          "speaker": null,
+          "text": "要出門嗎？（大教堂底下的舊水道）",
+          "choices": [
+            {
+              "text": "出門",
+              "next": "go"
+            },
+            {
+              "text": "再等一下",
+              "next": "END"
+            }
+          ]
+        },
+        {
+          "id": "go",
+          "speaker": null,
+          "text": "你們繞到大教堂的背面。地上有一塊鐵蓋，沒上鎖，鉸鏈上了油。你們掀開它，沿著鐵梯走了下去。",
+          "effects": [
+            {
+              "goto": {
+                "map": "old_waterway",
+                "spawn": "entry"
+              }
+            }
+          ],
+          "next": "END"
+        },
+        {
+          "id": "n",
+          "speaker": null,
+          "text": "今天就到這裡嗎？",
+          "choices": [
+            {
+              "text": "結束今天",
+              "next": "end"
+            },
+            {
+              "text": "再等一下",
+              "next": "END"
+            }
+          ]
+        },
+        {
+          "id": "end",
+          "speaker": null,
+          "text": "你在門口關上燈。窗外的路燈還亮著，一盞也沒有熄。",
+          "effects": [
+            {
+              "chapter_end": "p3_chapter3"
+            }
+          ],
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p3c3_lodge_ada",
+      "start": "a0",
+      "nodes": [
+        {
+          "id": "a0",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "flag": "p3c3_night"
+              },
+              "next": "n"
+            }
+          ],
+          "next": "d"
+        },
+        {
+          "id": "d",
+          "speaker": "艾妲",
+          "text": "舊水道……聽說大教堂底下很冷。我在這裡燒好熱水，等你們回來。",
+          "next": "END"
+        },
+        {
+          "id": "n",
+          "speaker": "艾妲",
+          "text": "回來啦。那麼多鏡子的地方，我光是聽你們說就頭暈了。",
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p3c3_lodge_marlo",
+      "start": "m0",
+      "nodes": [
+        {
+          "id": "m0",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "flag": "p3c3_night"
+              },
+              "next": "n"
+            },
+            {
+              "if": {
+                "flag": "p3_theo_held"
+              },
+              "next": "dh"
+            }
+          ],
+          "next": "d"
+        },
+        {
+          "id": "d",
+          "speaker": "馬洛",
+          "text": "大教堂底下的路，教會的人比我們熟。……小心點。",
+          "next": "END"
+        },
+        {
+          "id": "dh",
+          "speaker": "馬洛",
+          "text": "大教堂底下的路，教會的人比我們熟。……小心點。西奧那邊，替我看看他。",
+          "next": "END"
+        },
+        {
+          "id": "n",
+          "speaker": "馬洛",
+          "text": "……他還是一樣。什麼事，都自己扛。",
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p3c3_lodge_herb",
+      "start": "h0",
+      "nodes": [
+        {
+          "id": "h0",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "flag": "p3c3_night"
+              },
+              "next": "n"
+            }
+          ],
+          "next": "d"
+        },
+        {
+          "id": "d",
+          "speaker": "老賀伯",
+          "text": "下水道那種地方，我年輕的時候也鑽過。……鞋子別穿好的。",
+          "next": "END"
+        },
+        {
+          "id": "n",
+          "speaker": "老賀伯",
+          "text": "聽你們說，那裡一整條都是鏡子。……我一面都不想照。早點睡。",
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p3c3_lodge_nara",
+      "start": "n0",
+      "nodes": [
+        {
+          "id": "n0",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "flag": "p3c3_night"
+              },
+              "next": "n"
+            }
+          ],
+          "next": "d"
+        },
+        {
+          "id": "d",
+          "speaker": "娜拉",
+          "text": "水道裡要是有水閘的機關，回來畫給我看。",
+          "next": "END"
+        },
+        {
+          "id": "n",
+          "speaker": "娜拉",
+          "text": "你們說那輛墨車的輪子是新換的？……有人在它身上花了不少錢吧。",
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p3c3_bed",
+      "start": "b0",
+      "nodes": [
+        {
+          "id": "b0",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "flag": "p3c3_night"
+              },
+              "next": "b2"
+            }
+          ],
+          "next": "b1"
+        },
+        {
+          "id": "b1",
+          "speaker": "{name}",
+          "text": "（還不是睡覺的時候。）",
+          "next": "END"
+        },
+        {
+          "id": "b2",
+          "speaker": null,
+          "text": "床鋪得很整齊。窗外的路燈，把被子照得一片白。",
+          "effects": [
+            {
+              "clear_flag": "p3_dream_rested"
+            }
+          ],
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p3c3_waterway_arrive",
+      "start": "a0",
+      "nodes": [
+        {
+          "id": "a0",
+          "speaker": null,
+          "text": "鐵梯底下是一條石砌的水道。拱頂很低，水聲在黑暗裡迴盪，空氣又濕又冷。",
+          "next": "a1"
+        },
+        {
+          "id": "a1",
+          "speaker": null,
+          "text": "鐵梯旁邊有一道舊的卸貨斜坡，用木板擋著。兩道車輪痕從那裡下來，往水道裡面去了。",
+          "branches": [
+            {
+              "if": {
+                "flag": "p3_theo_held"
+              },
+              "next": "h2"
+            }
+          ],
+          "next": "f2"
+        },
+        {
+          "id": "f2",
+          "speaker": null,
+          "text": "前面的陰影裡，有一個人慢慢走了出來。深藍色的長大衣，兜帽壓得很低。",
+          "next": "f3"
+        },
+        {
+          "id": "f3",
+          "speaker": "西奧",
+          "text": "我在這裡等了三天。",
+          "next": "f4"
+        },
+        {
+          "id": "f4",
+          "speaker": "{name}",
+          "text": "……西奧。",
+          "next": "f5"
+        },
+        {
+          "id": "f5",
+          "speaker": "西奧",
+          "text": "簽契所的地窖被抄了，街上都在傳。……我想，你們遲早會找來。",
+          "next": "m0"
+        },
+        {
+          "id": "h2",
+          "speaker": null,
+          "text": "水道口站著兩個人。歐德莉站在前面，她身後是西奧——深藍色的長大衣，臉頰比上次見到時更瘦了，手腕上扣著一副鐵鐐銬。",
+          "next": "h3"
+        },
+        {
+          "id": "h3",
+          "speaker": "歐德莉",
+          "text": "依規定，鐐銬不能拿下來。",
+          "next": "h4"
+        },
+        {
+          "id": "h4",
+          "speaker": "{name}",
+          "text": "……西奧。",
+          "next": "h5"
+        },
+        {
+          "id": "h5",
+          "speaker": "西奧",
+          "text": "不礙事。路，我記得。",
+          "next": "m0"
+        },
+        {
+          "id": "m0",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "in_party": "marlo"
+              },
+              "next": "m1"
+            }
+          ],
+          "next": "c1"
+        },
+        {
+          "id": "m1",
+          "speaker": null,
+          "text": "馬洛看著西奧，很久都沒有說話。西奧也看著他。",
+          "next": "c1"
+        },
+        {
+          "id": "c1",
+          "speaker": "{name}",
+          "text": "（往水道裡面走。）",
+          "effects": [
+            {
+              "set_flag": "p3c3_met_theo"
+            }
+          ],
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p3c3_theo",
+      "start": "t0",
+      "nodes": [
+        {
+          "id": "t0",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "flag": "p3c3_boss_done"
+              },
+              "next": "tb"
+            },
+            {
+              "if": {
+                "flag": "p3c3_gate_open"
+              },
+              "next": "tg"
+            },
+            {
+              "if": {
+                "flag": "p3_theo_held"
+              },
+              "next": "th"
+            }
+          ],
+          "next": "tw"
+        },
+        {
+          "id": "th",
+          "speaker": null,
+          "text": "西奧抬起戴著鐐銬的手，指了指東邊。",
+          "next": "tw"
+        },
+        {
+          "id": "tw",
+          "speaker": "西奧",
+          "text": "東邊的盡頭有一道鐵柵門。門後面，就是他們送墨去的地方。",
+          "next": "END"
+        },
+        {
+          "id": "tg",
+          "speaker": "西奧",
+          "text": "鏡子的走廊，九年前就在了。……往盡頭走。",
+          "next": "END"
+        },
+        {
+          "id": "tb",
+          "speaker": "西奧",
+          "text": "燈芯收好。……回去吧。",
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p3c3_odile",
+      "start": "o0",
+      "nodes": [
+        {
+          "id": "o0",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "flag": "p3c3_boss_done"
+              },
+              "next": "ob"
+            },
+            {
+              "if": {
+                "flag": "p3c3_gate_open"
+              },
+              "next": "og"
+            }
+          ],
+          "next": "ow"
+        },
+        {
+          "id": "ow",
+          "speaker": "歐德莉",
+          "text": "我只負責看著他。路，你們自己走。",
+          "next": "END"
+        },
+        {
+          "id": "og",
+          "speaker": "歐德莉",
+          "text": "大教堂底下有這種地方……總署的圖上，一筆都沒有畫。",
+          "next": "END"
+        },
+        {
+          "id": "ob",
+          "speaker": "歐德莉",
+          "text": "今天的事，回去再說。",
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p3c3_wall",
+      "start": "w1",
+      "nodes": [
+        {
+          "id": "w1",
+          "speaker": null,
+          "text": "水道越走越窄，只剩一輛推車過得去的寬度。牆上滿是水痕，地上兩道車輪壓出來的溝，一路往東邊延伸。",
+          "next": "w2"
+        },
+        {
+          "id": "w2",
+          "speaker": null,
+          "text": "前面的牆角鋪著一張破草蓆，上面縮著一個人，抱著頭，一動也不動。",
+          "next": "rp1"
+        },
+        {
+          "id": "rp1",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "flag": "p3c3_r1"
+              },
+              "next": "after"
+            },
+            {
+              "if": {
+                "lineage": "trace"
+              },
+              "next": "rp1_t0"
+            },
+            {
+              "if": {
+                "lineage": "dream"
+              },
+              "next": "rp1_d0"
+            },
+            {
+              "if": {
+                "lineage": "abacus"
+              },
+              "next": "rp1_a0"
+            }
+          ],
+          "next": "after"
+        },
+        {
+          "id": "rp1_t0",
+          "speaker": null,
+          "text": "你把手按在潮濕的牆上。石頭冰冷。【回溯】——",
+          "next": "rp1_t1"
+        },
+        {
+          "id": "rp1_t1",
+          "speaker": null,
+          "text": "白天。兩個戴黑袖套的人推著一輛車，車上綁著幾個木桶，桶縫裡滲出黑色的墨。輪子壓過積水，往東邊去了。",
+          "next": "rp1_t2"
+        },
+        {
+          "id": "rp1_t2",
+          "speaker": null,
+          "text": "前一天白天，也有一輛一樣的車，走同一條路。再前一天，也一樣。北邊的岔路，車一次也沒有拐進去。",
+          "effects": [
+            {
+              "resonance": "clue_found"
+            },
+            {
+              "set_flag": "p3c3_r1"
+            }
+          ],
+          "next": "after"
+        },
+        {
+          "id": "rp1_d0",
+          "speaker": null,
+          "text": "你在草蓆旁邊坐下來，沒有靠得太近。那個人抱著頭，一直在發抖。",
+          "next": "rp1_d1"
+        },
+        {
+          "id": "rp1_d1",
+          "speaker": null,
+          "text": "你等他抖完，才輕輕問他：在怕什麼？",
+          "next": "rp1_d2"
+        },
+        {
+          "id": "rp1_d2",
+          "speaker": "流浪漢",
+          "text": "……推車的。每天都來，白天推進來。車上的桶子一股墨味，看見我，就把我踢進水裡。",
+          "next": "rp1_d3"
+        },
+        {
+          "id": "rp1_d3",
+          "speaker": "流浪漢",
+          "text": "他們都往東邊那條走，北邊那條從來不去。……我每天都躲在這裡，等他們過去。",
+          "effects": [
+            {
+              "resonance": "fear_soothed"
+            },
+            {
+              "set_flag": "p3c3_r1"
+            }
+          ],
+          "next": "after"
+        },
+        {
+          "id": "rp1_a0",
+          "speaker": null,
+          "text": "地上兩道車輪壓出來的溝，溝裡積著淺淺的黑水。你彎下腰，順著溝看過去。",
+          "next": "rp1_a1"
+        },
+        {
+          "id": "rp1_a1",
+          "speaker": null,
+          "text": "溝邊每隔幾步就有一滴乾掉的墨。一排一排疊著，每一排乾的程度都不一樣：一天一排，最新的那一排還黏手，是今天留下的。",
+          "next": "rp1_a2"
+        },
+        {
+          "id": "rp1_a2",
+          "speaker": "{name}",
+          "text": "（每天都有一車墨從這裡推進去。車輪痕都往東邊去，北邊的岔路一道也沒有。）",
+          "effects": [
+            {
+              "resonance": "pattern_solved"
+            },
+            {
+              "set_flag": "p3c3_r1"
+            }
+          ],
+          "next": "after"
+        },
+        {
+          "id": "after",
+          "speaker": null,
+          "text": "草蓆上的人捲起草蓆，彎腰鑽進牆邊的一個排水孔，不見了。排水孔深處傳來水聲，好像通到很遠的地方。",
+          "branches": [
+            {
+              "if": {
+                "flag": "p3_theo_held"
+              },
+              "next": "ah"
+            }
+          ],
+          "next": "af"
+        },
+        {
+          "id": "ah",
+          "speaker": null,
+          "text": "西奧走在最後面，手腕上的鐐銬輕輕地響。他一路都沒有開口。",
+          "next": "a2"
+        },
+        {
+          "id": "af",
+          "speaker": null,
+          "text": "西奧走在最後面，一路都沒有開口。",
+          "next": "a2"
+        },
+        {
+          "id": "a2",
+          "speaker": "{name}",
+          "text": "（墨車往東邊去了。跟著車輪痕走。）",
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p3c3_vagrant_w",
+      "start": "v1",
+      "nodes": [
+        {
+          "id": "v1",
+          "speaker": null,
+          "text": "牆角的破草蓆上縮著一個人，抱著頭，一動也不動。",
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p3c3_warden",
+      "start": "w0",
+      "nodes": [
+        {
+          "id": "w0",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "flag": "p3c3_r2"
+              },
+              "next": "done"
+            }
+          ],
+          "next": "w1"
+        },
+        {
+          "id": "w1",
+          "speaker": null,
+          "text": "往北的窄道口，站著一個穿灰色立領制服的人，胸前別著倒過來的白燈徽章。他靠著牆，腳邊放著一盞提燈，眼皮一直往下掉。",
+          "next": "w2"
+        },
+        {
+          "id": "w2",
+          "speaker": "燈律院執行官",
+          "text": "燈律院，巡邏。……這裡沒什麼好看的，回去吧。",
+          "branches": [
+            {
+              "if": {
+                "lineage": "abacus"
+              },
+              "next": "wa"
+            }
+          ],
+          "next": "ask"
+        },
+        {
+          "id": "wa",
+          "speaker": "{name}",
+          "text": "（他身後是一個小房間。東邊那條小路往上，好像也繞得到那個房間。）",
+          "next": "ask"
+        },
+        {
+          "id": "ask",
+          "speaker": null,
+          "text": "要怎麼做？",
+          "choices": [
+            {
+              "text": "「站著不動的巡邏？」",
+              "next": "rp2w_t0",
+              "if": {
+                "all": [
+                  {
+                    "lineage": "trace"
+                  },
+                  {
+                    "not_flag": "p3c3_r2"
+                  }
+                ]
+              }
+            },
+            {
+              "text": "（陪他靠著牆站一會兒）",
+              "next": "rp2w_d0",
+              "if": {
+                "all": [
+                  {
+                    "lineage": "dream"
+                  },
+                  {
+                    "not_flag": "p3c3_r2"
+                  }
+                ]
+              }
+            },
+            {
+              "text": "（不打擾他）",
+              "next": "END"
+            }
+          ]
+        },
+        {
+          "id": "done",
+          "speaker": null,
+          "text": "執行官靠著牆，假裝沒看見你們。",
+          "next": "END"
+        },
+        {
+          "id": "gone",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "all": [
+                  {
+                    "flag": "p3_theo_held"
+                  },
+                  {
+                    "not_flag": "p3c3_gate_open"
+                  }
+                ]
+              },
+              "next": "gh"
+            },
+            {
+              "if": {
+                "flag": "p3_theo_held"
+              },
+              "next": "gg"
+            }
+          ],
+          "next": "END"
+        },
+        {
+          "id": "gh",
+          "speaker": null,
+          "text": "他走過水道口、經過歐德莉身邊的時候，低著頭，沒有敬禮。歐德莉看著他的背影，在本子上記了一筆。",
+          "next": "END"
+        },
+        {
+          "id": "gg",
+          "speaker": null,
+          "text": "柵門那邊，歐德莉遠遠看著他走掉，在本子上記了一筆。",
+          "next": "END"
+        },
+        {
+          "id": "rp2w_t0",
+          "speaker": null,
+          "text": "你看著他腳邊的提燈。燈油是滿的，玻璃罩卻是冷的——還沒點過。巡邏的人，不會提著一盞沒點的燈。",
+          "next": "rp2w_t1"
+        },
+        {
+          "id": "rp2w_t1",
+          "speaker": null,
+          "text": "燈罩底下壓著一張紙條：「傍晚，點燈。」",
+          "next": "rp2w_t2"
+        },
+        {
+          "id": "rp2w_t2",
+          "speaker": "燈律院執行官",
+          "text": "……好吧，我不是在巡邏。每天傍晚，我在這裡把燈點上。柵門那邊等著的推車看見燈，就知道後面沒人跟下來，推過去。",
+          "next": "rp2w_t3"
+        },
+        {
+          "id": "rp2w_t3",
+          "speaker": null,
+          "text": "他把紙條揉成一團，提起燈，往水道口的方向走了。",
+          "effects": [
+            {
+              "resonance": "lie_exposed"
+            },
+            {
+              "set_flag": "p3c3_r2"
+            },
+            {
+              "set_flag": "p3c3_warden_left"
+            }
+          ],
+          "next": "gone"
+        },
+        {
+          "id": "rp2w_d0",
+          "speaker": null,
+          "text": "他站著打盹，頭往下一垂，又猛然驚醒，眼睛裡全是血絲。",
+          "next": "rp2w_d1"
+        },
+        {
+          "id": "rp2w_d1",
+          "speaker": null,
+          "text": "你走過去，跟他一起靠著牆，問他剛才夢見了什麼。",
+          "next": "rp2w_d2"
+        },
+        {
+          "id": "rp2w_d2",
+          "speaker": "燈律院執行官",
+          "text": "……夢見燈點不亮。柵門那邊的車一直等，天一直黑下去……",
+          "next": "rp2w_d3"
+        },
+        {
+          "id": "rp2w_d3",
+          "speaker": "燈律院執行官",
+          "text": "他們叫我每天傍晚在這裡點燈。柵門前等著的推車看見燈，就知道後面沒人跟下來，推過去。……我已經好幾天沒睡好了。",
+          "next": "rp2w_d4"
+        },
+        {
+          "id": "rp2w_d4",
+          "speaker": null,
+          "text": "他打了一個很長的呵欠，揉揉眼睛，提起燈，往水道口的方向走了，說要回去睡一覺。",
+          "effects": [
+            {
+              "resonance": "dream_mended"
+            },
+            {
+              "set_flag": "p3c3_r2"
+            },
+            {
+              "set_flag": "p3c3_warden_left"
+            }
+          ],
+          "next": "gone"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p3c3_valve",
+      "start": "v0",
+      "nodes": [
+        {
+          "id": "v0",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "flag": "p3c3_sluice_open"
+              },
+              "next": "open"
+            }
+          ],
+          "next": "v1"
+        },
+        {
+          "id": "v1",
+          "speaker": null,
+          "text": "一組生鏽的閘門機關：兩組齒輪咬在一起，一條鐵鍊垂下來，連著西邊的柵欄。旁邊的牆上，用粉筆畫著一排一排的記號。柵欄後面，是一個小房間。",
+          "choices": [
+            {
+              "text": "（算算粉筆記號，撥開插銷）",
+              "next": "rp2v_a0",
+              "if": {
+                "all": [
+                  {
+                    "lineage": "abacus"
+                  },
+                  {
+                    "not_flag": "p3c3_r2"
+                  }
+                ]
+              }
+            },
+            {
+              "text": "（先不要）",
+              "next": "END"
+            }
+          ]
+        },
+        {
+          "id": "open",
+          "speaker": null,
+          "text": "柵欄升著。齒輪停在另一邊。",
+          "next": "END"
+        },
+        {
+          "id": "rp2v_a0",
+          "speaker": null,
+          "text": "機關旁邊的牆上，用粉筆畫著一張表：左邊一欄是日期，右邊一欄都寫著「傍晚，點燈，過柵」，一天也沒有漏。表的最上面寫著：「岔路口的燈亮著，柵門前的車才過。」",
+          "next": "rp2v_a1"
+        },
+        {
+          "id": "rp2v_a1",
+          "speaker": "{name}",
+          "text": "（點燈的，是岔路口那個穿灰制服的人。他每天傍晚點燈，柵門前等著的推車看見了，就知道後面沒人跟下來，才推過去。）",
+          "next": "rp2v_a2"
+        },
+        {
+          "id": "rp2v_a2",
+          "speaker": null,
+          "text": "鐵鍊上的插銷只是卡住了，不用鑰匙。你照著兩組齒輪咬合的順序撥開插銷，把齒輪轉了半圈。",
+          "next": "rp2v_a3"
+        },
+        {
+          "id": "rp2v_a3",
+          "speaker": null,
+          "text": "西邊的柵欄「喀」一聲升了起來。後面是一個小房間——就是執行官身後那一間。",
+          "effects": [
+            {
+              "resonance": "mechanism_cracked"
+            },
+            {
+              "set_flag": "p3c3_r2"
+            },
+            {
+              "set_flag": "p3c3_sluice_open"
+            }
+          ],
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p3c3_grille_side",
+      "start": "g1",
+      "nodes": [
+        {
+          "id": "g1",
+          "speaker": null,
+          "text": "鐵柵欄放下來，擋住了小房間的入口。東邊的牆上，連著一組閘門的機關。",
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p3c3_stash",
+      "start": "s0",
+      "nodes": [
+        {
+          "id": "s0",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "flag": "p3c3_stash_taken"
+              },
+              "next": "again"
+            }
+          ],
+          "next": "s1"
+        },
+        {
+          "id": "s1",
+          "speaker": null,
+          "text": "牆角疊著幾個木箱，是推車的人放備用品的地方。一瓶提神藥水，還有兩個小瓶子，各裝著一滴墨。",
+          "next": "s2"
+        },
+        {
+          "id": "s2",
+          "speaker": null,
+          "text": "（得到了提神藥水、兩滴墨。）",
+          "effects": [
+            {
+              "give_item": "tonic"
+            },
+            {
+              "give_item": "ink_drop"
+            },
+            {
+              "give_item": "ink_drop"
+            },
+            {
+              "set_flag": "p3c3_stash_taken"
+            }
+          ],
+          "next": "END"
+        },
+        {
+          "id": "again",
+          "speaker": null,
+          "text": "木箱空了。",
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p3c3_waterway_fight",
+      "start": "f0",
+      "nodes": [
+        {
+          "id": "f0",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "flag": "p3c3_waterway_seen"
+              },
+              "next": "again"
+            }
+          ],
+          "next": "f1"
+        },
+        {
+          "id": "f1",
+          "speaker": null,
+          "text": "東邊的盡頭，水道收成一條窄窄的通道，通道底是一道鐵柵門。柵門後面，有微微的光。",
+          "effects": [
+            {
+              "set_flag": "p3c3_waterway_seen"
+            }
+          ],
+          "next": "f2"
+        },
+        {
+          "id": "f2",
+          "speaker": null,
+          "text": "柵門前停著一輛推車，輪子是新換的，車上綁著幾個滲墨的木桶。兩個穿黑圍裙、戴黑袖套的人坐在車邊歇腳，不時回頭望一眼岔路口，像在等天黑。地上灑了一攤墨，墨裡泡著撕碎的賣據。",
+          "next": "f3"
+        },
+        {
+          "id": "f3",
+          "speaker": null,
+          "text": "紙屑沾了墨，沙沙地貼在一起，聚成了人形。",
+          "next": "f4"
+        },
+        {
+          "id": "f4",
+          "speaker": "墨衣信徒",
+          "text": "誰讓你們下來的？",
+          "next": "fx"
+        },
+        {
+          "id": "again",
+          "speaker": null,
+          "text": "紙屑又聚成了人形。穿黑圍裙的人擋在柵門前。",
+          "next": "fx"
+        },
+        {
+          "id": "fx",
+          "speaker": null,
+          "effects": [
+            {
+              "battle": "enc_p3c3_waterway"
+            }
+          ],
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p3c3_after_waterway",
+      "start": "a0",
+      "nodes": [
+        {
+          "id": "a0",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "item": "waterway_gate_key"
+              },
+              "next": "a2"
+            }
+          ],
+          "next": "a1"
+        },
+        {
+          "id": "a1",
+          "speaker": null,
+          "text": "穿黑圍裙的人倒在推車邊，腰間掉下一把生鏽的大鑰匙，掛牌上寫著「柵」。（得到了水道的鐵柵鑰匙。）",
+          "effects": [
+            {
+              "give_item": "waterway_gate_key"
+            }
+          ],
+          "next": "a2"
+        },
+        {
+          "id": "a2",
+          "speaker": null,
+          "text": "紙屑散了一地。通道底的鐵柵門上，掛著一把大鎖。",
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p3c3_gate_look",
+      "start": "d0",
+      "nodes": [
+        {
+          "id": "d0",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "flag": "p3c3_gate_seen_open"
+              },
+              "next": "open"
+            }
+          ],
+          "next": "d1"
+        },
+        {
+          "id": "d1",
+          "speaker": null,
+          "text": "一道生鏽的鐵柵門，柵欄很密，掛著一把大鎖。柵門前的積水很平，映著柵欄的倒影。",
+          "next": "END"
+        },
+        {
+          "id": "open",
+          "speaker": null,
+          "text": "柵門開著。",
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p3c3_gate_mirror",
+      "start": "m1",
+      "nodes": [
+        {
+          "id": "m1",
+          "speaker": null,
+          "text": "你看著柵門前那一攤平靜的積水，走進水面上的倒影，從柵門的另一邊走出來，把大鎖打開了。",
+          "effects": [
+            {
+              "set_flag": "p3c3_gate_seen_open"
+            }
+          ],
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p3c3_gate_dreamroad",
+      "start": "d1",
+      "nodes": [
+        {
+          "id": "d1",
+          "speaker": null,
+          "text": "倒在推車邊的墨衣信徒還昏睡著，夢很淺。他的夢裡，全是每天推著車穿過這道柵門的路。你順著那條路走過去，在柵門的另一邊睜開眼睛，把大鎖打開了。",
+          "effects": [
+            {
+              "set_flag": "p3c3_gate_seen_open"
+            }
+          ],
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p3c3_gate_engine",
+      "start": "e1",
+      "nodes": [
+        {
+          "id": "e1",
+          "speaker": null,
+          "text": "大鎖是老式的機關鎖，鎖芯裡的簧片鏽在一起。你算好每一片該推多深，一片一片撥開。鎖「喀」一聲彈開了。",
+          "effects": [
+            {
+              "set_flag": "p3c3_gate_seen_open"
+            }
+          ],
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p3c3_gate_shadow",
+      "start": "s1",
+      "nodes": [
+        {
+          "id": "s1",
+          "speaker": null,
+          "text": "你踩進柵欄投在地上的影子，身體變得又薄又長，從柵欄的縫裡鑽過去，把大鎖打開了。",
+          "effects": [
+            {
+              "set_flag": "p3c3_gate_seen_open"
+            }
+          ],
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p3c3_gate_key",
+      "start": "k1",
+      "nodes": [
+        {
+          "id": "k1",
+          "speaker": null,
+          "text": "你用水道的鐵柵鑰匙打開了大鎖。",
+          "effects": [
+            {
+              "set_flag": "p3c3_gate_seen_open"
+            }
+          ],
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p3c3_gate_locked",
+      "start": "l1",
+      "nodes": [
+        {
+          "id": "l1",
+          "speaker": "{name}",
+          "text": "柵門鎖著。……剛才那些人身上，也許有鑰匙。",
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p3c3_cart_w",
+      "start": "c0",
+      "nodes": [
+        {
+          "id": "c0",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "flag": "p3c3_waterway_done"
+              },
+              "next": "c2"
+            }
+          ],
+          "next": "c1"
+        },
+        {
+          "id": "c1",
+          "speaker": null,
+          "text": "一輛推車，輪子是新換的，綁著幾個木桶，桶縫裡滲出黑色的墨。……要等天黑，才推得過柵門吧。",
+          "next": "END"
+        },
+        {
+          "id": "c2",
+          "speaker": null,
+          "text": "一輛推車，綁著幾個滲墨的木桶。推車的人倒下了，今晚這一車墨，推不過柵門了。",
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p3c3_corridor_arrive",
+      "start": "c1",
+      "nodes": [
+        {
+          "id": "c1",
+          "speaker": null,
+          "text": "柵門後面是一條很長的走廊。兩邊的牆上，一面接一面，全是鏡子。",
+          "next": "c2"
+        },
+        {
+          "id": "c2",
+          "speaker": null,
+          "text": "每一面鏡子都照著對面的鏡子，鏡子裡還有鏡子，一層一層，看不到底。走廊的盡頭，透出昏黃的光。",
+          "next": "c3"
+        },
+        {
+          "id": "c3",
+          "speaker": null,
+          "text": "走了幾步，西奧停了下來。",
+          "next": "c4"
+        },
+        {
+          "id": "c4",
+          "speaker": "西奧",
+          "text": "九年前，我在查一個案子。……閉口記號。",
+          "next": "c5"
+        },
+        {
+          "id": "c5",
+          "speaker": "西奧",
+          "text": "有人在卡斯特維爾的禮拜堂教人閉嘴。我一路追，追到最後，發現教會裡有人在護著他們。",
+          "next": "c6"
+        },
+        {
+          "id": "c6",
+          "speaker": "西奧",
+          "text": "報告送上去，判定就下來了：失控。除名。",
+          "next": "c7"
+        },
+        {
+          "id": "c7",
+          "speaker": "西奧",
+          "text": "判定是錯的。",
+          "next": "c7b"
+        },
+        {
+          "id": "c7b",
+          "speaker": "西奧",
+          "text": "……像一支被人撥錯的錶。指針走得再準，時間也是錯的。",
+          "next": "c8"
+        },
+        {
+          "id": "c8",
+          "speaker": "西奧",
+          "text": "……有人要我閉嘴。",
+          "next": "c9"
+        },
+        {
+          "id": "c9",
+          "speaker": "{name}",
+          "text": "是誰？",
+          "next": "c10"
+        },
+        {
+          "id": "c10",
+          "speaker": "西奧",
+          "text": "……現在還不能說。",
+          "next": "c11"
+        },
+        {
+          "id": "c11",
+          "speaker": "西奧",
+          "text": "那個案子裡，有一個聽得見的人。我們趕到的時候，那個人已經被閉口了。",
+          "branches": [
+            {
+              "if": {
+                "in_party": "marlo"
+              },
+              "next": "lm"
+            },
+            {
+              "if": {
+                "flag": "p3_theo_held"
+              },
+              "next": "lo"
+            }
+          ],
+          "next": "lt"
+        },
+        {
+          "id": "lm",
+          "speaker": "馬洛",
+          "text": "……那次我們晚了一步。",
+          "next": "s0"
+        },
+        {
+          "id": "lo",
+          "speaker": "歐德莉",
+          "text": "那一年，我們晚了一步。",
+          "next": "s0"
+        },
+        {
+          "id": "lt",
+          "speaker": null,
+          "text": "西奧沒有說下去，只是看著鏡子裡自己的影子。",
+          "next": "s0"
+        },
+        {
+          "id": "s0",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "in_party": "marlo"
+              },
+              "next": "sm"
+            },
+            {
+              "if": {
+                "flag": "p3_theo_held"
+              },
+              "next": "so"
+            }
+          ],
+          "next": "sf2"
+        },
+        {
+          "id": "sm",
+          "speaker": "馬洛",
+          "text": "報告上有我的簽名。",
+          "branches": [
+            {
+              "if": {
+                "flag": "p3_theo_held"
+              },
+              "next": "smo"
+            }
+          ],
+          "next": "sf"
+        },
+        {
+          "id": "smo",
+          "speaker": "歐德莉",
+          "text": "……也有我的。",
+          "next": "r0"
+        },
+        {
+          "id": "sf",
+          "speaker": "西奧",
+          "text": "報告上還有一個人的名字。……你們也認得，戴銀框眼鏡的那位。",
+          "next": "r0"
+        },
+        {
+          "id": "so",
+          "speaker": "歐德莉",
+          "text": "那份報告上，有我的簽名。……還有你們隊長的。",
+          "next": "r0"
+        },
+        {
+          "id": "sf2",
+          "speaker": "西奧",
+          "text": "報告上簽了兩個名字。一個是馬洛。另一個……你們也認得，戴銀框眼鏡的那位。",
+          "next": "r0"
+        },
+        {
+          "id": "r0",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "all": [
+                  {
+                    "flag": "p2_end_rails"
+                  },
+                  {
+                    "flag": "p2c6_saved_matilda"
+                  },
+                  {
+                    "flag": "p3_theo_held"
+                  }
+                ]
+              },
+              "next": "r1"
+            }
+          ],
+          "next": "e1"
+        },
+        {
+          "id": "r1",
+          "speaker": "歐德莉",
+          "text": "重審的申請，總署上個月已經受理了。",
+          "next": "r2"
+        },
+        {
+          "id": "r2",
+          "speaker": null,
+          "text": "西奧看了她一眼，沒有說話。",
+          "next": "e1"
+        },
+        {
+          "id": "e1",
+          "speaker": null,
+          "text": "西奧轉過身，繼續往前走。鏡子裡的人影，跟著一起走。",
+          "effects": [
+            {
+              "set_flag": "p3c3_nine_years"
+            }
+          ],
+          "next": "e2"
+        },
+        {
+          "id": "e2",
+          "speaker": "{name}",
+          "text": "（走廊的盡頭有光。往裡面走。）",
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p3c3_mirror",
+      "start": "m1",
+      "nodes": [
+        {
+          "id": "m1",
+          "speaker": null,
+          "text": "走廊中段，有一面鏡子比別的模糊，像蒙著一層霧。",
+          "next": "m2"
+        },
+        {
+          "id": "m2",
+          "speaker": null,
+          "text": "你走近。鏡子裡的人影也走近——慢了半拍。",
+          "next": "m3"
+        },
+        {
+          "id": "m3",
+          "speaker": null,
+          "text": "然後，鏡子裡傳出一個聲音。是你自己的聲音。",
+          "next": "m4"
+        },
+        {
+          "id": "m4",
+          "speaker": "鏡子裡的聲音",
+          "text": "十二之後，還有一響。",
+          "next": "m5"
+        },
+        {
+          "id": "m5",
+          "speaker": "鏡子裡的聲音",
+          "text": "別讓它停。",
+          "effects": [
+            {
+              "set_flag": "p3c3_heard_mirror"
+            }
+          ],
+          "branches": [
+            {
+              "if": {
+                "flag": "ch6_mirror_heard"
+              },
+              "next": "m6"
+            }
+          ],
+          "next": "m7"
+        },
+        {
+          "id": "m6",
+          "speaker": "{name}",
+          "text": "……我在閣樓聽過這個聲音。",
+          "next": "m7"
+        },
+        {
+          "id": "m7",
+          "speaker": null,
+          "text": "西奧看著那面鏡子，看了很久。",
+          "next": "m8"
+        },
+        {
+          "id": "m8",
+          "speaker": "西奧",
+          "text": "那是你的聲音。很久以前的你。",
+          "next": "rp3"
+        },
+        {
+          "id": "rp3",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "flag": "p3c3_r3"
+              },
+              "next": "after"
+            },
+            {
+              "if": {
+                "lineage": "trace"
+              },
+              "next": "rp3_t0"
+            },
+            {
+              "if": {
+                "lineage": "dream"
+              },
+              "next": "rp3_d0"
+            },
+            {
+              "if": {
+                "lineage": "abacus"
+              },
+              "next": "rp3_a0"
+            }
+          ],
+          "next": "after"
+        },
+        {
+          "id": "rp3_t0",
+          "speaker": null,
+          "text": "鏡面霧濛濛的。你用袖子擦了一下，霧沒有散，影子反而從裡面浮了上來。【回溯】——",
+          "next": "rp3_t1"
+        },
+        {
+          "id": "rp3_t1",
+          "speaker": null,
+          "text": "鏡子裡的影子往裡退：這一面照著下一面，下一面又照著下一面，一路照向走廊的盡頭、大教堂更深的地方。",
+          "next": "rp3_t2"
+        },
+        {
+          "id": "rp3_t2",
+          "speaker": null,
+          "text": "影子退回來，停在鏡框底下：那裡卡著一個油紙包。",
+          "next": "rp3_t3"
+        },
+        {
+          "id": "rp3_t3",
+          "speaker": null,
+          "text": "你伸手摸出來。沉甸甸的，聞起來有薄荷味，油紙上印著燈律院的章。（得到了子彈袋。）",
+          "effects": [
+            {
+              "resonance": "clue_found"
+            },
+            {
+              "set_flag": "p3c3_r3"
+            },
+            {
+              "give_item": "ammo_pouch"
+            }
+          ],
+          "next": "after"
+        },
+        {
+          "id": "rp3_d0",
+          "speaker": null,
+          "text": "鏡子前留著很多人的害怕，不是你的。是每天推車經過的人，在這裡留下的。",
+          "next": "rp3_d1"
+        },
+        {
+          "id": "rp3_d1",
+          "speaker": null,
+          "text": "那些害怕都是同一件事：這面鏡子在看他們。你順著那些害怕望出去，鏡子一面接著一面，全都朝著同一個方向——走廊的盡頭、大教堂更深的地方。",
+          "next": "rp3_d2"
+        },
+        {
+          "id": "rp3_d2",
+          "speaker": null,
+          "text": "你把那些害怕一片一片撫平。最後一片散開的時候，你看見其中一個人每次經過，都在鏡框邊點一支鎮靜香壓驚，再灌一口提神藥水。",
+          "next": "rp3_d3"
+        },
+        {
+          "id": "rp3_d3",
+          "speaker": null,
+          "text": "鏡框底下，還剩一支沒點過的香，和一瓶沒開過的藥水。（得到了一支鎮靜香、一瓶提神藥水。）",
+          "effects": [
+            {
+              "resonance": "fear_soothed"
+            },
+            {
+              "set_flag": "p3c3_r3"
+            },
+            {
+              "give_item": "sedative_incense"
+            },
+            {
+              "give_item": "tonic"
+            }
+          ],
+          "next": "after"
+        },
+        {
+          "id": "rp3_a0",
+          "speaker": null,
+          "text": "你沿著走廊來回走了一趟，量每一面鏡子的角度。",
+          "next": "rp3_a1"
+        },
+        {
+          "id": "rp3_a1",
+          "speaker": null,
+          "text": "每一面鏡子都微微斜著，剛好照進下一面。一面接一面算下去，最後全都對著同一個方向：走廊的盡頭、大教堂更深的地方。",
+          "next": "rp3_a2"
+        },
+        {
+          "id": "rp3_a2",
+          "speaker": null,
+          "text": "只有一面鏡框的厚度不對，比別的厚了一指。你敲了敲，是空的。拆下背板，裡面藏著兩瓶提神藥水，瓶身上沾著墨手印。（得到了兩瓶提神藥水。）",
+          "effects": [
+            {
+              "resonance": "pattern_solved"
+            },
+            {
+              "set_flag": "p3c3_r3"
+            },
+            {
+              "give_item": "tonic"
+            },
+            {
+              "give_item": "tonic"
+            }
+          ],
+          "next": "after"
+        },
+        {
+          "id": "after",
+          "speaker": "西奧",
+          "text": "鏡子朝著的那個方向，是銘名廳。……銘名之夜刻名字的地方。",
+          "next": "a3"
+        },
+        {
+          "id": "a3",
+          "speaker": "{name}",
+          "text": "（再往裡面走，就是走廊的盡頭。牆邊有一張長椅，可以先歇一下。）",
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p3c3_mirror_look",
+      "start": "l1",
+      "nodes": [
+        {
+          "id": "l1",
+          "speaker": null,
+          "text": "那面模糊的鏡子。鏡子裡的人影，還是跟不上你。湊近了，又是那一句：十二之後，還有一響。",
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p3c3_rest",
+      "start": "r0",
+      "nodes": [
+        {
+          "id": "r0",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "flag": "p3c3_rest"
+              },
+              "next": "again"
+            }
+          ],
+          "next": "r1"
+        },
+        {
+          "id": "r1",
+          "speaker": null,
+          "text": "牆邊有一張石頭長椅，椅面被人坐得發亮。你們坐下來，喘了一口氣。",
+          "effects": [
+            {
+              "heal_party": true
+            },
+            {
+              "set_flag": "p3c3_rest"
+            }
+          ],
+          "next": "r2"
+        },
+        {
+          "id": "r2",
+          "speaker": null,
+          "text": "（全隊的生命與靈性回滿了。這裡只能休息一次。再往裡面，就是走廊的盡頭。）",
+          "branches": [
+            {
+              "if": {
+                "all": [
+                  {
+                    "in_party": "ada"
+                  },
+                  {
+                    "in_party": "nara"
+                  }
+                ]
+              },
+              "next": "h_nara"
+            },
+            {
+              "if": {
+                "all": [
+                  {
+                    "in_party": "ada"
+                  },
+                  {
+                    "in_party": "marlo"
+                  }
+                ]
+              },
+              "next": "h_ada"
+            },
+            {
+              "if": {
+                "all": [
+                  {
+                    "in_party": "ada"
+                  },
+                  {
+                    "in_party": "herb"
+                  }
+                ]
+              },
+              "next": "h_herb"
+            },
+            {
+              "if": {
+                "all": [
+                  {
+                    "in_party": "marlo"
+                  },
+                  {
+                    "in_party": "nara"
+                  }
+                ]
+              },
+              "next": "h_marlo"
+            },
+            {
+              "if": {
+                "all": [
+                  {
+                    "in_party": "herb"
+                  },
+                  {
+                    "in_party": "nara"
+                  }
+                ]
+              },
+              "next": "h_nara"
+            },
+            {
+              "if": {
+                "all": [
+                  {
+                    "in_party": "marlo"
+                  },
+                  {
+                    "in_party": "herb"
+                  }
+                ]
+              },
+              "next": "h_marlo"
+            }
+          ],
+          "next": "END"
+        },
+        {
+          "id": "h_ada",
+          "speaker": "艾妲",
+          "text": "那些穿黑圍裙的，會一起張嘴、唱一首沒有聲音的歌，替同伴加勁。被加過勁的，下手會變重。……誰受了傷，先跟我說。",
+          "next": "END"
+        },
+        {
+          "id": "h_marlo",
+          "speaker": "馬洛",
+          "text": "穿黑圍裙的會一起無聲地唱，替同伴加勁。被加過勁的出手重，傷重的先補，別逞強。",
+          "next": "END"
+        },
+        {
+          "id": "h_herb",
+          "speaker": "老賀伯",
+          "text": "那些穿黑圍裙的會替同伴加勁，加過勁的下手重。……道具別省，傷重的先顧。",
+          "next": "END"
+        },
+        {
+          "id": "h_nara",
+          "speaker": "娜拉",
+          "text": "剛才那幾個穿圍裙的，張嘴不出聲地唱完，同伴的力氣就變大了。……先把傷顧好再走。",
+          "next": "END"
+        },
+        {
+          "id": "again",
+          "speaker": null,
+          "text": "長椅還在，可是已經歇過了。",
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p3c3_boss_start",
+      "start": "s0",
+      "nodes": [
+        {
+          "id": "s0",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "flag": "p3c3_boss_done"
+              },
+              "next": "END"
+            }
+          ],
+          "next": "s1"
+        },
+        {
+          "id": "s1",
+          "speaker": null,
+          "text": "走廊的盡頭是一間小小的石室。牆角立著一座燈座，燈芯燒得很穩，昏黃的光照在四面的鏡子上。",
+          "next": "s2"
+        },
+        {
+          "id": "s2",
+          "speaker": null,
+          "text": "石室的另一頭有一扇小門，門緊閉著，門邊停著一輛空推車。一個穿黑色法衣的人蹲在門前，用袖子擦著地上的墨。他的袖口全是墨，一直黑到手肘。",
+          "next": "s3"
+        },
+        {
+          "id": "s3",
+          "speaker": null,
+          "text": "燈座旁邊縮著一個人——是水道裡那個流浪漢。他的袖子上沾著墨，在發抖。",
+          "next": "s4"
+        },
+        {
+          "id": "s4",
+          "speaker": null,
+          "text": "穿法衣的人站起來，轉過身。",
+          "next": "s5"
+        },
+        {
+          "id": "s5",
+          "speaker": "墨衣執事",
+          "text": "……這裡是教會的地方。你們不該來。",
+          "next": "s6"
+        },
+        {
+          "id": "s6",
+          "speaker": "墨衣執事",
+          "text": "在這裡取暖的，我已經教訓過了。你們也一樣。",
+          "next": "s7"
+        },
+        {
+          "id": "s7",
+          "speaker": null,
+          "text": "他提起手邊的墨桶。",
+          "branches": [
+            {
+              "if": {
+                "in_party": "herb"
+              },
+              "next": "bh"
+            }
+          ],
+          "next": "bn0"
+        },
+        {
+          "id": "bn0",
+          "speaker": null,
+          "text": "石室角落的暗道裡，走出一個穿黑圍裙的人，站到他旁邊。",
+          "next": "bn"
+        },
+        {
+          "id": "bn",
+          "speaker": null,
+          "effects": [
+            {
+              "battle": "enc_p3c3_boss"
+            }
+          ],
+          "next": "END"
+        },
+        {
+          "id": "bh",
+          "speaker": null,
+          "effects": [
+            {
+              "battle": "enc_p3c3_boss_h"
+            }
+          ],
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p3c3_boss_phase2",
+      "start": "p1",
+      "nodes": [
+        {
+          "id": "p1",
+          "speaker": "墨衣執事",
+          "text": "……人呢？都給我出來。",
+          "branches": [
+            {
+              "if": {
+                "all": [
+                  {
+                    "in_party": "ada"
+                  },
+                  {
+                    "in_party": "nara"
+                  }
+                ]
+              },
+              "next": "h_ada"
+            },
+            {
+              "if": {
+                "all": [
+                  {
+                    "in_party": "ada"
+                  },
+                  {
+                    "in_party": "marlo"
+                  }
+                ]
+              },
+              "next": "h_marlo"
+            },
+            {
+              "if": {
+                "all": [
+                  {
+                    "in_party": "ada"
+                  },
+                  {
+                    "in_party": "herb"
+                  }
+                ]
+              },
+              "next": "h_ada"
+            },
+            {
+              "if": {
+                "all": [
+                  {
+                    "in_party": "marlo"
+                  },
+                  {
+                    "in_party": "nara"
+                  }
+                ]
+              },
+              "next": "h_nara"
+            },
+            {
+              "if": {
+                "all": [
+                  {
+                    "in_party": "herb"
+                  },
+                  {
+                    "in_party": "nara"
+                  }
+                ]
+              },
+              "next": "h_herb"
+            },
+            {
+              "if": {
+                "all": [
+                  {
+                    "in_party": "marlo"
+                  },
+                  {
+                    "in_party": "herb"
+                  }
+                ]
+              },
+              "next": "h_herb"
+            }
+          ],
+          "next": "END"
+        },
+        {
+          "id": "h_ada",
+          "speaker": "艾妲",
+          "text": "他在叫人！叫來的打不完——先打穿法衣的那個！",
+          "next": "END"
+        },
+        {
+          "id": "h_marlo",
+          "speaker": "馬洛",
+          "text": "別追穿圍裙的。先打穿法衣的那個，他一倒，就沒有人叫了。",
+          "next": "END"
+        },
+        {
+          "id": "h_herb",
+          "speaker": "老賀伯",
+          "text": "他要叫人來了。……先打穿黑法衣的，叫來的先別理。",
+          "next": "END"
+        },
+        {
+          "id": "h_nara",
+          "speaker": "娜拉",
+          "text": "又要來人了！先打穿法衣、袖子全是墨的那個！",
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p3c3_boss_after",
+      "start": "a1",
+      "nodes": [
+        {
+          "id": "a1",
+          "speaker": null,
+          "text": "墨衣執事退到石室的角落，彎腰鑽進暗道。轟的一聲，暗道裡的石頭塌了下來，把路堵死了。",
+          "next": "a2"
+        },
+        {
+          "id": "a2",
+          "speaker": null,
+          "text": "石室裡只剩那扇小門。門上有一個很深的鎖孔，你們沒有鑰匙；推了推，門從裡面閂著，紋風不動。",
+          "branches": [
+            {
+              "if": {
+                "lineage": "trace"
+              },
+              "next": "at"
+            },
+            {
+              "if": {
+                "lineage": "dream"
+              },
+              "next": "ad"
+            },
+            {
+              "if": {
+                "lineage": "abacus"
+              },
+              "next": "aa"
+            }
+          ],
+          "next": "a3"
+        },
+        {
+          "id": "at",
+          "speaker": "{name}",
+          "text": "（門上沒有一塊會反光的地方，四面的鏡子也照不到門的另一邊。……【鏡門】走不過去。）",
+          "next": "a3"
+        },
+        {
+          "id": "ad",
+          "speaker": "{name}",
+          "text": "（門後沒有睡著的人。夢，走不過去。）",
+          "next": "a3"
+        },
+        {
+          "id": "aa",
+          "speaker": "{name}",
+          "text": "（門閂上連著機關，好像會在某個時刻自己鬆開。可是不用鑰匙、從外面打開的辦法，算不出來。）",
+          "next": "a3"
+        },
+        {
+          "id": "a3",
+          "speaker": null,
+          "text": "門外燈座的光照著門縫，影子落不過去。",
+          "next": "a4"
+        },
+        {
+          "id": "a4",
+          "speaker": null,
+          "text": "西奧走到燈座前，看著那根燈芯。它燒了很多年，燒得很穩。",
+          "next": "a5"
+        },
+        {
+          "id": "a5",
+          "speaker": null,
+          "text": "他伸手把燈芯取下來。火光在他手裡縮成小小的紅點，沒有熄。",
+          "next": "a6"
+        },
+        {
+          "id": "a6",
+          "speaker": "西奧",
+          "text": "這盞燈，每天黎明熄一次。……收著，會用得到。",
+          "next": "a7"
+        },
+        {
+          "id": "a7",
+          "speaker": null,
+          "text": "他把燈芯放進你手裡。是溫的。（得到了長明燈芯。）",
+          "effects": [
+            {
+              "give_item": "lamp_wick"
+            }
+          ],
+          "branches": [
+            {
+              "if": {
+                "flag": "p3_theo_held"
+              },
+              "next": "a8h"
+            }
+          ],
+          "next": "a9"
+        },
+        {
+          "id": "a8h",
+          "speaker": "歐德莉",
+          "text": "……那扇門，我會寫進報告。",
+          "next": "a9"
+        },
+        {
+          "id": "a9",
+          "speaker": null,
+          "text": "燈座旁的流浪漢還在。",
+          "next": "a10"
+        },
+        {
+          "id": "a10",
+          "speaker": "{name}",
+          "text": "（小門打不開。……門前這塊地方，好像每天都有人來。）",
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p3c3_small_door",
+      "start": "d0",
+      "nodes": [
+        {
+          "id": "d0",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "all": [
+                  {
+                    "any": [
+                      {
+                        "lineage": "trace"
+                      },
+                      {
+                        "lineage": "abacus"
+                      }
+                    ]
+                  },
+                  {
+                    "not_flag": "p3c3_r4"
+                  }
+                ]
+              },
+              "next": "d1"
+            }
+          ],
+          "next": "dl"
+        },
+        {
+          "id": "dl",
+          "speaker": null,
+          "text": "一扇矮矮的木門，包著鐵條，門上有一個很深的鎖孔。門從裡面閂著，你們沒有鑰匙。",
+          "next": "END"
+        },
+        {
+          "id": "d1",
+          "speaker": null,
+          "text": "一扇矮矮的木門，包著鐵條，門上有一個很深的鎖孔。門從裡面閂著，你們沒有鑰匙。",
+          "choices": [
+            {
+              "text": "（摸摸門檻）",
+              "next": "rp4_t0",
+              "if": {
+                "all": [
+                  {
+                    "lineage": "trace"
+                  },
+                  {
+                    "not_flag": "p3c3_r4"
+                  }
+                ]
+              }
+            },
+            {
+              "text": "（看看門口的地上和門框）",
+              "next": "rp4_a0",
+              "if": {
+                "all": [
+                  {
+                    "lineage": "abacus"
+                  },
+                  {
+                    "not_flag": "p3c3_r4"
+                  }
+                ]
+              }
+            },
+            {
+              "text": "（先不要）",
+              "next": "END"
+            }
+          ]
+        },
+        {
+          "id": "rp4_t0",
+          "speaker": null,
+          "text": "門檻被木桶磨得發亮。你把手按在上面。【回溯】——",
+          "next": "rp4_t1"
+        },
+        {
+          "id": "rp4_t1",
+          "speaker": null,
+          "text": "天剛亮。走廊盡頭的燈座熄了一下，小門自己鬆開，開了窄窄的半扇，剛好容得下一個木桶。一隻戴著銀戒的手伸出來，把門口等了一夜的木桶，一桶一桶接了進去。",
+          "next": "rp4_t2"
+        },
+        {
+          "id": "rp4_t2",
+          "speaker": null,
+          "text": "半扇門闔上，燈座重新亮起來。一整天，門都沒有再開過。",
+          "effects": [
+            {
+              "resonance": "clue_found"
+            },
+            {
+              "set_flag": "p3c3_r4"
+            }
+          ],
+          "next": "END"
+        },
+        {
+          "id": "rp4_a0",
+          "speaker": null,
+          "text": "門口的地上，一圈一圈都是木桶的底印，疊了好幾圈。底印被拖走的那一側，壓著燈熄的時候落下的燈灰。",
+          "next": "rp4_a1"
+        },
+        {
+          "id": "rp4_a1",
+          "speaker": null,
+          "text": "門框內側有一圈細痕，泛著銀白的光，像是銀戒指每天磕出來的：每天都有一隻戴銀戒的手，伸出來接桶子。",
+          "next": "rp4_a2"
+        },
+        {
+          "id": "rp4_a2",
+          "speaker": "{name}",
+          "text": "（燈每天只在黎明熄一次。桶子是在燈熄的時候被拖進去的——小門每天只在黎明鬆開一次。）",
+          "effects": [
+            {
+              "resonance": "pattern_solved"
+            },
+            {
+              "set_flag": "p3c3_r4"
+            }
+          ],
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p3c3_vagrant",
+      "start": "v0",
+      "nodes": [
+        {
+          "id": "v0",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "all": [
+                  {
+                    "flag": "p3c3_boss_done"
+                  },
+                  {
+                    "all": [
+                      {
+                        "lineage": "dream"
+                      },
+                      {
+                        "not_flag": "p3c3_r4"
+                      }
+                    ]
+                  }
+                ]
+              },
+              "next": "q"
+            },
+            {
+              "if": {
+                "flag": "p3c3_boss_done"
+              },
+              "next": "v2"
+            }
+          ],
+          "next": "v1"
+        },
+        {
+          "id": "v1",
+          "speaker": null,
+          "text": "流浪漢靠在燈座旁邊發抖。",
+          "next": "END"
+        },
+        {
+          "id": "v2",
+          "speaker": null,
+          "text": "流浪漢坐在熄了的燈座旁邊，一動也不動。",
+          "next": "END"
+        },
+        {
+          "id": "q",
+          "speaker": null,
+          "text": "流浪漢坐在熄了的燈座旁邊，一動也不動。",
+          "choices": [
+            {
+              "text": "（在他身邊坐下）",
+              "next": "rp4_d0",
+              "if": {
+                "all": [
+                  {
+                    "lineage": "dream"
+                  },
+                  {
+                    "not_flag": "p3c3_r4"
+                  }
+                ]
+              }
+            },
+            {
+              "text": "（先不要）",
+              "next": "END"
+            }
+          ]
+        },
+        {
+          "id": "rp4_d0",
+          "speaker": null,
+          "text": "你把他沾了墨的袖子捲起來。手臂上一大片烏青。",
+          "next": "rp4_d1"
+        },
+        {
+          "id": "rp4_d1",
+          "speaker": null,
+          "text": "你沒有問他痛不痛。你脫下外套披在他肩上，在他旁邊坐下，什麼都沒說。過了一會兒，他的肩膀不抖了。",
+          "next": "rp4_d2"
+        },
+        {
+          "id": "rp4_d2",
+          "speaker": "流浪漢",
+          "text": "……那扇門，只有天剛亮、燈熄掉的時候，自己鬆開半扇。推車的晚上把桶子推來，桶子在門口等到天亮。",
+          "next": "rp4_d3"
+        },
+        {
+          "id": "rp4_d3",
+          "speaker": "流浪漢",
+          "text": "我躲在燈後面看過一次。一隻戴銀戒指的手從門裡伸出來，把桶子一個一個拉進去……我不敢再看。",
+          "next": "rp4_d4"
+        },
+        {
+          "id": "rp4_d4",
+          "speaker": null,
+          "text": "他扶著牆站起來。",
+          "next": "rp4_d5"
+        },
+        {
+          "id": "rp4_d5",
+          "speaker": "流浪漢",
+          "text": "……我回水道去。推車的人被你們打倒了，執事也不在了，水道裡就沒有人踢我了。",
+          "effects": [
+            {
+              "resonance": "fear_soothed"
+            },
+            {
+              "set_flag": "p3c3_r4"
+            },
+            {
+              "set_flag": "p3c3_vagrant_home"
+            }
+          ],
+          "next": "home"
+        },
+        {
+          "id": "home",
+          "speaker": null,
+          "text": "他扶著鏡子，一步一步走回走廊的另一頭。",
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p3c3_lamp",
+      "start": "l0",
+      "nodes": [
+        {
+          "id": "l0",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "flag": "p3c3_boss_done"
+              },
+              "next": "out"
+            }
+          ],
+          "next": "lit"
+        },
+        {
+          "id": "lit",
+          "speaker": null,
+          "text": "燈座裡的燈芯燒得很穩。走近了，臉上暖暖的。",
+          "next": "END"
+        },
+        {
+          "id": "out",
+          "speaker": null,
+          "text": "燈座空了。四面鏡子裡的光，暗了下來。",
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p3c3_passage",
+      "start": "p0",
+      "nodes": [
+        {
+          "id": "p0",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "flag": "p3c3_boss_done"
+              },
+              "next": "fallen"
+            }
+          ],
+          "next": "open"
+        },
+        {
+          "id": "open",
+          "speaker": null,
+          "text": "石室的角落有一個暗道口，黑漆漆的，斜斜地往下通。要彎著腰才過得去，整車推不過去。",
+          "next": "END"
+        },
+        {
+          "id": "fallen",
+          "speaker": null,
+          "text": "暗道塌了。碎石把洞口堵得死死的。",
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p3c3_cart",
+      "start": "c1",
+      "nodes": [
+        {
+          "id": "c1",
+          "speaker": null,
+          "text": "一輛空推車停在小門邊，車板上全是墨漬。空車大概要到白天，才有人推回去。",
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p3c3_night",
+      "start": "q",
+      "nodes": [
+        {
+          "id": "q",
+          "speaker": null,
+          "text": "（今天的事辦完了。今晚就待在會館，不再出門？）",
+          "choices": [
+            {
+              "text": "今天就在會館休息",
+              "next": "n0"
+            },
+            {
+              "text": "再回水道看看",
+              "next": "back"
+            }
+          ]
+        },
+        {
+          "id": "back",
+          "speaker": null,
+          "text": "你們轉身，又沿著鐵梯走回舊水道。",
+          "effects": [
+            {
+              "goto": {
+                "map": "old_waterway",
+                "spawn": "entry"
+              }
+            }
+          ],
+          "next": "END"
+        },
+        {
+          "id": "n0",
+          "speaker": null,
+          "text": "窗外，天已經黑了。",
+          "effects": [
+            {
+              "set_flag": "p3c3_night"
+            }
+          ],
+          "branches": [
+            {
+              "if": {
+                "flag": "p3_theo_held"
+              },
+              "next": "h0"
+            }
+          ],
+          "next": "f0"
+        },
+        {
+          "id": "h0",
+          "speaker": null,
+          "text": "歐德莉跟著你們回到會館，西奧走在她旁邊。",
+          "next": "r1"
+        },
+        {
+          "id": "f0",
+          "speaker": null,
+          "text": "西奧跟著你們進了會館，站在門邊，沒有坐下。",
+          "next": "r1"
+        },
+        {
+          "id": "r1",
+          "speaker": null,
+          "text": "你們把水道和鏡廊裡看到的事說了一遍：墨車、模糊的鏡子、穿黑法衣的人，還有那扇從裡面閂上的小門。",
+          "branches": [
+            {
+              "if": {
+                "all": [
+                  {
+                    "flag": "p3c3_r2"
+                  },
+                  {
+                    "flag": "p3_theo_held"
+                  }
+                ]
+              },
+              "next": "rh"
+            },
+            {
+              "if": {
+                "flag": "p3c3_r2"
+              },
+              "next": "rf"
+            }
+          ],
+          "next": "l1"
+        },
+        {
+          "id": "rh",
+          "speaker": null,
+          "text": "說到岔路口那盞燈，歐德莉的筆停了一下。",
+          "next": "rh2"
+        },
+        {
+          "id": "rh2",
+          "speaker": "歐德莉",
+          "text": "岔路口那個人……我會查是誰派他去的。",
+          "next": "l1"
+        },
+        {
+          "id": "rf",
+          "speaker": null,
+          "text": "說到岔路口那盞燈，老賀伯皺起眉頭。",
+          "next": "rf2"
+        },
+        {
+          "id": "rf2",
+          "speaker": "老賀伯",
+          "text": "燈律院的人替墨車點燈……這件事，先別往上報。報上去，說不定剛好報到派他的那個人手裡。",
+          "next": "l1"
+        },
+        {
+          "id": "l1",
+          "speaker": null,
+          "text": "說完，西奧摸了摸大衣的內袋。馬洛寫了九年的那封信，就收在那裡。",
+          "next": "l2"
+        },
+        {
+          "id": "l2",
+          "speaker": "西奧",
+          "text": "……信我還收著。",
+          "branches": [
+            {
+              "if": {
+                "flag": "p2c5_urged_marlo"
+              },
+              "next": "lu"
+            }
+          ],
+          "next": "ln"
+        },
+        {
+          "id": "lu",
+          "speaker": "馬洛",
+          "text": "那天是你叫我把信給他的。",
+          "next": "lu2"
+        },
+        {
+          "id": "lu2",
+          "speaker": null,
+          "text": "他說完，把臉轉開了。",
+          "next": "m0"
+        },
+        {
+          "id": "ln",
+          "speaker": null,
+          "text": "馬洛看了那個口袋一眼，什麼都沒說。",
+          "next": "m0"
+        },
+        {
+          "id": "m0",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "flag": "p3_theo_held"
+              },
+              "next": "mh"
+            }
+          ],
+          "next": "mf"
+        },
+        {
+          "id": "mh",
+          "speaker": null,
+          "text": "歐德莉從公文包裡拿出一份公文，放在長桌上。",
+          "next": "mh2"
+        },
+        {
+          "id": "mh2",
+          "speaker": "歐德莉",
+          "text": "夜班案的證人。……你們應該想知道。",
+          "next": "mn"
+        },
+        {
+          "id": "mf",
+          "speaker": null,
+          "text": "長桌上壓著一份公文，是歐德莉白天託人送來的。封面寫著：夜班案證人近況。",
+          "next": "mn"
+        },
+        {
+          "id": "mn",
+          "speaker": null,
+          "text": "公文最上面一行，寫著夜班案證人的名字：瑪蒂達・霍爾。",
+          "next": "mn2"
+        },
+        {
+          "id": "mn2",
+          "speaker": null,
+          "text": "你把這幾個字看了兩遍。每個字都認得，可是這個名字，對不上任何一張臉。",
+          "next": "mn3"
+        },
+        {
+          "id": "mn3",
+          "speaker": "艾妲",
+          "text": "……夜班會堂。台上戴著白手套、一直在打拍子的那個人。",
+          "next": "mn4"
+        },
+        {
+          "id": "mn4",
+          "speaker": null,
+          "text": "白手套。打拍子。……還是隔著一層霧。",
+          "next": "mn5"
+        },
+        {
+          "id": "mn5",
+          "speaker": "艾妲",
+          "text": "灰鴿街的禮拜堂。嘴上封著白蠟的詩班長。你在鐘樓上，跟她打過。",
+          "next": "mn6"
+        },
+        {
+          "id": "mn6",
+          "speaker": null,
+          "text": "鐘樓。白蠟。……瑪蒂達。",
+          "next": "mn7"
+        },
+        {
+          "id": "mn7",
+          "speaker": null,
+          "text": "過了很久，名字才落回那張封著白蠟的臉上。",
+          "next": "mn8"
+        },
+        {
+          "id": "mn8",
+          "speaker": null,
+          "text": "馬洛一直看著你。等你點了頭，他才把公文拿過去，替你往下念。",
+          "branches": [
+            {
+              "if": {
+                "all": [
+                  {
+                    "flag": "p2c6_saved_matilda"
+                  },
+                  {
+                    "flag": "p2_end_rails"
+                  }
+                ]
+              },
+              "next": "mr"
+            },
+            {
+              "if": {
+                "all": [
+                  {
+                    "flag": "p2c6_saved_matilda"
+                  },
+                  {
+                    "flag": "p2_end_beyond"
+                  }
+                ]
+              },
+              "next": "mb"
+            },
+            {
+              "if": {
+                "all": [
+                  {
+                    "flag": "p2c6_saved_matilda"
+                  },
+                  {
+                    "flag": "p2_end_silenced"
+                  }
+                ]
+              },
+              "next": "ms"
+            },
+            {
+              "if": {
+                "flag": "p2c6_left_matilda"
+              },
+              "next": "ml"
+            }
+          ],
+          "next": "mx"
+        },
+        {
+          "id": "mr",
+          "speaker": "馬洛",
+          "text": "「證人已就夜班案作證完畢。她的證詞也提到九年前一案，該案的重審申請已經受理，排入審理。」",
+          "next": "mr2"
+        },
+        {
+          "id": "mr2",
+          "speaker": "歐德莉",
+          "text": "排在下個月。……只是排上了，還沒有結果。",
+          "next": "d0"
+        },
+        {
+          "id": "mb",
+          "speaker": "馬洛",
+          "text": "「依證人的證詞，燈律院內部已經開始調查。」",
+          "next": "mb2"
+        },
+        {
+          "id": "mb2",
+          "speaker": "馬洛",
+          "text": "……底下還有一行手寫的小字。",
+          "next": "mb3"
+        },
+        {
+          "id": "mb3",
+          "speaker": "馬洛",
+          "text": "「可是查不下去。」",
+          "next": "d0"
+        },
+        {
+          "id": "ms",
+          "speaker": "馬洛",
+          "text": "「證人暫住卡斯特維爾的溫特藥材行，協助店務。」",
+          "next": "ms2"
+        },
+        {
+          "id": "ms2",
+          "speaker": "老賀伯",
+          "text": "上首都之前，我去過伊芙琳的店。瑪蒂達在櫃檯後面幫忙秤藥。……伊芙琳說，起霧的晚上，她就坐在窗邊，對著外面數，數到十三。",
+          "next": "ms3"
+        },
+        {
+          "id": "ms3",
+          "speaker": "{name}",
+          "text": "（汽笛那一晚，你聽不見的那一響。她數到了。）",
+          "next": "d0"
+        },
+        {
+          "id": "ml",
+          "speaker": "馬洛",
+          "text": "「證人仍在燈律院看管。一句話都不說。」",
+          "next": "ml2"
+        },
+        {
+          "id": "ml2",
+          "speaker": "馬洛",
+          "text": "……手指還在打拍子。",
+          "next": "d0"
+        },
+        {
+          "id": "mx",
+          "speaker": "馬洛",
+          "text": "「夜班案的證人，還在燈律院。」",
+          "next": "d0"
+        },
+        {
+          "id": "d0",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "flag": "p3_theo_held"
+              },
+              "next": "dh"
+            }
+          ],
+          "next": "df"
+        },
+        {
+          "id": "dh",
+          "speaker": null,
+          "text": "歐德莉收起公文，站了起來。",
+          "next": "dh2"
+        },
+        {
+          "id": "dh2",
+          "speaker": "歐德莉",
+          "text": "時間到了。……艾許，走吧。",
+          "next": "dh3"
+        },
+        {
+          "id": "dh3",
+          "speaker": null,
+          "text": "西奧站起來。歐德莉走到門口，又回過頭。",
+          "next": "dh4"
+        },
+        {
+          "id": "dh4",
+          "speaker": "歐德莉",
+          "text": "他今晚還要吃藥。……我會想辦法。",
+          "next": "dh5"
+        },
+        {
+          "id": "dh5",
+          "speaker": null,
+          "text": "門關上了。鐐銬的聲音，在走廊上慢慢遠了。",
+          "next": "z"
+        },
+        {
+          "id": "df",
+          "speaker": null,
+          "text": "西奧從門邊直起身。",
+          "next": "df2"
+        },
+        {
+          "id": "df2",
+          "speaker": "艾妲",
+          "text": "……今晚住這裡吧。房間還有。",
+          "next": "df3"
+        },
+        {
+          "id": "df3",
+          "speaker": "西奧",
+          "text": "不了。",
+          "next": "df4"
+        },
+        {
+          "id": "df4",
+          "speaker": "西奧",
+          "text": "我在你們看得到的地方。",
+          "next": "df5"
+        },
+        {
+          "id": "df5",
+          "speaker": null,
+          "text": "他拉低兜帽，走進夜裡。",
+          "next": "z"
+        },
+        {
+          "id": "z",
+          "speaker": "{name}",
+          "text": "（今天就到這裡。累了可以去床上躺下；要結束今天，到門口關燈。）",
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p3c3_dream_arrive",
+      "start": "a0",
+      "nodes": [
+        {
+          "id": "a0",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "flag": "p3_theo_held"
+              },
+              "next": "h1"
+            }
+          ],
+          "next": "a1"
+        },
+        {
+          "id": "a1",
+          "speaker": null,
+          "text": "鐘塔。霧很薄，鐘面的指針慢慢地走。",
+          "next": "END"
+        },
+        {
+          "id": "h1",
+          "speaker": null,
+          "text": "鐘塔。刻著「三」的椅子還空著。九點又換了一杯新的茶，放在那張椅子前。",
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p3c3_three_look",
+      "start": "t1",
+      "nodes": [
+        {
+          "id": "t1",
+          "speaker": "三點",
+          "text": "我說了一半。另一半……指針還沒走到那裡。",
+          "next": "ask"
+        },
+        {
+          "id": "ask",
+          "speaker": null,
+          "text": "要和三點說什麼？",
+          "choices": [
+            {
+              "text": "自由交談",
+              "next": "chat",
+              "effects": [
+                {
+                  "open_chat": "three"
+                }
+              ]
+            },
+            {
+              "text": "沒事",
+              "next": "bye"
+            }
+          ]
+        },
+        {
+          "id": "chat",
+          "speaker": "三點",
+          "text": "說吧。我聽著。",
+          "next": "END"
+        },
+        {
+          "id": "bye",
+          "speaker": "三點",
+          "text": "嗯。",
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p3c3_nine_look",
+      "start": "n1",
+      "nodes": [
+        {
+          "id": "n1",
+          "speaker": "九點",
+          "text": "九年前？那年有一群人來收安眠的藥材，我沒賣。……其他的，我就不知道了。",
+          "branches": [
+            {
+              "if": {
+                "flag": "p2c3_kept_nine"
+              },
+              "next": "n2"
+            }
+          ],
+          "next": "ask"
+        },
+        {
+          "id": "n2",
+          "speaker": "九點",
+          "text": "你那時候在店裡，沒有把我在這裡的名字說出口。……我記得。",
+          "next": "ask"
+        },
+        {
+          "id": "ask",
+          "speaker": null,
+          "text": "要和九點說什麼？",
+          "choices": [
+            {
+              "text": "自由交談",
+              "next": "chat",
+              "effects": [
+                {
+                  "open_chat": "nine"
+                }
+              ]
+            },
+            {
+              "text": "交換",
+              "next": "trade",
+              "effects": [
+                {
+                  "open_trade": "nine"
+                }
+              ]
+            },
+            {
+              "text": "沒事",
+              "next": "bye"
+            }
+          ]
+        },
+        {
+          "id": "chat",
+          "speaker": "九點",
+          "text": "聊什麼都行。",
+          "next": "END"
+        },
+        {
+          "id": "trade",
+          "speaker": "九點",
+          "text": "老規矩。看看吧。",
+          "next": "END"
+        },
+        {
+          "id": "bye",
+          "speaker": "九點",
+          "text": "慢走！",
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p3c3_six_look",
+      "start": "s1",
+      "nodes": [
+        {
+          "id": "s1",
+          "speaker": "六點",
+          "text": "鏡子對著鏡子，跟兩條鐵軌一樣，平平地伸出去，一直碰不到頭。",
+          "next": "ask"
+        },
+        {
+          "id": "ask",
+          "speaker": null,
+          "text": "要和六點說什麼？",
+          "choices": [
+            {
+              "text": "自由交談",
+              "next": "chat",
+              "effects": [
+                {
+                  "open_chat": "six"
+                }
+              ]
+            },
+            {
+              "text": "沒事",
+              "next": "bye"
+            }
+          ]
+        },
+        {
+          "id": "chat",
+          "speaker": "六點",
+          "text": "你說，我聽。",
+          "next": "END"
+        },
+        {
+          "id": "bye",
+          "speaker": "六點",
+          "text": "別誤點。",
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p3c3_chair_three",
+      "start": "c1",
+      "nodes": [
+        {
+          "id": "c1",
+          "speaker": null,
+          "text": "刻著「三」的椅子空著。椅子前的茶，還微微冒著熱氣。",
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p3c3_chair_twelve",
+      "start": "c0",
+      "nodes": [
+        {
+          "id": "c0",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "flag": "p3_dream_rested"
+              },
+              "next": "again"
+            }
+          ],
+          "next": "c1"
+        },
+        {
+          "id": "c1",
+          "speaker": null,
+          "text": "你在刻著「十二」的椅子上坐下。霧輕輕裹住肩膀，腦中的雜音慢慢退去。",
+          "effects": [
+            {
+              "heal_party": true
+            },
+            {
+              "collapse": -10
+            },
+            {
+              "set_flag": "p3_dream_rested"
+            }
+          ],
+          "next": "c2"
+        },
+        {
+          "id": "c2",
+          "speaker": null,
+          "text": "（全隊的生命與靈性回滿了，崩解下降了。每次入夢可以在這裡休息一次。）",
+          "next": "END"
+        },
+        {
+          "id": "again",
+          "speaker": null,
+          "text": "椅子還留著你的溫度。這一趟夢，已經歇夠了。",
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p3c3_tower_door",
+      "start": "g1",
+      "nodes": [
+        {
+          "id": "g1",
+          "speaker": null,
+          "text": "南邊的門虛掩著。",
+          "next": "gask"
+        },
+        {
+          "id": "gask",
+          "speaker": null,
+          "text": "要醒來嗎？",
+          "choices": [
+            {
+              "text": "醒來",
+              "next": "g2"
+            },
+            {
+              "text": "再待一會兒",
+              "next": "stay"
+            }
+          ]
+        },
+        {
+          "id": "g2",
+          "speaker": null,
+          "text": "你推開門。鐘聲在背後響了一下，光把你整個吞了進去。",
+          "effects": [
+            {
+              "wake": true
+            }
+          ],
+          "next": "END"
+        },
+        {
+          "id": "stay",
+          "speaker": null,
+          "text": "你把手從門把上移開。",
+          "next": "END"
+        }
+      ]
+    }
+  ]
+}

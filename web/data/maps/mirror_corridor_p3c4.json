@@ -1,0 +1,121 @@
+{
+  "id": "mirror_corridor_p3c4",
+  "name": "大教堂・鏡廊",
+  "on_enter": "dlg_p3c4_corridor_arrive",
+  "amb": "amb_sewer",
+  "tiles": [
+    "##############################",
+    "#######################......#",
+    "#MMMMM.MMMMMM.MMMMMMMM#......#",
+    "#.....................#......#",
+    ".............................#",
+    ".............................#",
+    "#.....................#......#",
+    "#MMMMMMMMMMMMMMMMMM.MM#......#",
+    "#######################......#",
+    "##############################"
+  ],
+  "legend": {
+    "#": "wall",
+    "M": "mirror",
+    ".": "stone_floor"
+  },
+  "spawns": [
+    {
+      "id": "entry",
+      "x": 1,
+      "y": 4,
+      "dir": "right"
+    }
+  ],
+  "exits": [
+    {
+      "x": 0,
+      "y": 4,
+      "to": "registry_stacks",
+      "spawn": "back"
+    },
+    {
+      "x": 0,
+      "y": 5,
+      "to": "registry_stacks",
+      "spawn": "back"
+    }
+  ],
+  "triggers": [],
+  "objects": [
+    {
+      "id": "obj_p3c4_theo_bound",
+      "x": 3,
+      "y": 3,
+      "sprite": "theo_bound",
+      "solid": true,
+      "look": "dlg_p3c4_corridor_theo",
+      "if": {
+        "flag": "p3_theo_held"
+      }
+    },
+    {
+      "id": "obj_p3c4_odile",
+      "x": 3,
+      "y": 6,
+      "sprite": "inspector",
+      "solid": true,
+      "look": "dlg_p3c4_corridor_odile",
+      "if": {
+        "flag": "p3_theo_held"
+      }
+    },
+    {
+      "id": "obj_p3c4_vow_mirror",
+      "x": 6,
+      "y": 2,
+      "sprite": "floor_mirror",
+      "solid": true,
+      "look": "dlg_p3c4_vow",
+      "if": {
+        "flag": "p3c4_dawn"
+      }
+    },
+    {
+      "id": "obj_p3c4_blurry",
+      "x": 13,
+      "y": 2,
+      "sprite": "blurry_mirror",
+      "solid": true,
+      "look": "dlg_p3c4_blurry"
+    },
+    {
+      "id": "obj_p3c4_bench_c",
+      "x": 19,
+      "y": 7,
+      "sprite": "stone_bench",
+      "solid": true,
+      "look": "dlg_p3c4_bench_c"
+    },
+    {
+      "id": "obj_p3c4_lamp_out",
+      "x": 25,
+      "y": 1,
+      "sprite": "wick_lamp_out",
+      "solid": true,
+      "look": "dlg_p3c4_lamp_out"
+    },
+    {
+      "id": "obj_p3c4_small_door",
+      "x": 28,
+      "y": 4,
+      "sprite": "side_door",
+      "solid": true,
+      "look": "dlg_p3c4_small_door"
+    },
+    {
+      "id": "obj_p3c4_passage",
+      "x": 23,
+      "y": 8,
+      "sprite": "side_passage_fallen",
+      "solid": true,
+      "look": "dlg_p3c4_passage"
+    }
+  ]
+}

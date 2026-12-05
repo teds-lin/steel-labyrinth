@@ -1,0 +1,83 @@
+{
+  "id": "mirror_corridor_p3c5",
+  "name": "大教堂・鏡廊",
+  "on_enter": "dlg_p3c5_corridor_arrive",
+  "amb": "amb_sewer",
+  "tiles": [
+    "##############################",
+    "#######################......#",
+    "#MMMMMMMMMMMM.MMMMMMMM#......#",
+    "#.....................#......#",
+    ".............................#",
+    ".............................#",
+    "#.....................#......#",
+    "#MMMMMMMMMMMMMMMMMM.MM#......#",
+    "#######################......#",
+    "##############################"
+  ],
+  "legend": {
+    "#": "wall",
+    "M": "mirror",
+    ".": "stone_floor"
+  },
+  "spawns": [
+    {
+      "id": "entry",
+      "x": 1,
+      "y": 4,
+      "dir": "right"
+    }
+  ],
+  "exits": [],
+  "triggers": [],
+  "objects": [
+    {
+      "id": "obj_p3c5_corr_louis",
+      "x": 3,
+      "y": 6,
+      "sprite": "carver",
+      "solid": true,
+      "look": "dlg_p3c5_corr_louis"
+    },
+    {
+      "id": "obj_p3c5_blurry",
+      "x": 13,
+      "y": 2,
+      "sprite": "blurry_mirror",
+      "solid": true,
+      "look": "dlg_p3c5_blurry"
+    },
+    {
+      "id": "obj_p3c5_rest",
+      "x": 19,
+      "y": 7,
+      "sprite": "stone_bench",
+      "solid": true,
+      "look": "dlg_p3c5_rest"
+    },
+    {
+      "id": "obj_p3c5_lamp_out",
+      "x": 25,
+      "y": 1,
+      "sprite": "wick_lamp_out",
+      "solid": true,
+      "look": "dlg_p3c5_lamp_out"
+    },
+    {
+      "id": "obj_p3c5_passage",
+      "x": 23,
+      "y": 8,
+      "sprite": "side_passage_fallen",
+      "solid": true,
+      "look": "dlg_p3c5_passage"
+    },
+    {
+      "id": "obj_p3c5_small_door",
+      "x": 28,
+      "y": 4,
+      "sprite": "side_door",
+      "solid": true,
+      "look": "dlg_p3c5_small_door"
+    }
+  ]
+}

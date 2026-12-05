@@ -2,8 +2,14 @@
 import { intentOf } from './core/battle/engine.js';
 import { graphemes } from './core/name.js';
 
-export const STATUS_NAMES = Object.freeze({ sleep: '睡眠', confuse: '混亂', taunt: '嘲諷', guard: '防禦', bind: '影縛', silence: '禁聲', deceived: '誤認', misdirect: '轉向', decoy: '分身', nightmare: '噩夢', stance: '定式' });
+export const STATUS_NAMES = Object.freeze({ sleep: '睡眠', confuse: '混亂', taunt: '嘲諷', guard: '防禦', bind: '定身', silence: '禁聲', deceived: '誤認', misdirect: '轉向', decoy: '分身', nightmare: '噩夢', stance: '定式' });
 export const STAT_NAMES = Object.freeze({ atk: '攻擊', def: '防禦', spd: '速度', will: '意志', eva: '閃避', hp: '生命', sp: '靈性' });
+/** M9 延遲結算的傷害：狀態列的「待結算 N」（N 是還沒結算的合計）；沒有時回 null。 */
+export function delayedPart(u) {
+  const list = Array.isArray(u?.delayed) ? u.delayed : [];
+  const sum = list.reduce((a, d) => a + (Number.isFinite(d?.amount) ? d.amount : 0), 0);
+  return list.length ? `待結算${sum}` : null;
+}
 /** 隊伍列的狀態放不下時分頁輪播：每頁盡量多放，結尾加「›」表示還有下一頁。fits(text) 回傳放不放得下。 */
 export const STATUS_MORE = ' ›';
 export const STATUS_PAGE_MS = 1600;
@@ -167,13 +173,19 @@ export function summonText(name, def) {
   return t.includes('{name}') ? t.split('{name}').join(name) : `${name}${t}`;
 }
 
+/** 倒下訊息（M9）：敵人的 defeat_text（可含 {name}；不含時接在名字後面），沒有時「{name}倒下了」。 */
+export function defeatText(name, text) {
+  const t = typeof text === 'string' && text.trim() ? text : '{name}倒下了';
+  return t.includes('{name}') ? t.split('{name}').join(name) : `${name}${t}`;
+}
+
 /** log 事件 → 訊息列的文字；不需要文字的事件回 null。 */
 export function describe(ev, labels, data) {
   const n = (uid) => labels[uid] ?? uid ?? '';
   switch (ev.type) {
     case 'turn_start': return null;
     case 'sleep_skip': return `${n(ev.uid)}睡著了，無法行動`;
-    case 'bind_skip': return `${n(ev.uid)}被影子縛住，動彈不得`;
+    case 'bind_skip': return `${n(ev.uid)}動彈不得`; // M9：中性的說法
     case 'wake': return `${n(ev.uid)}醒過來了！`;
     case 'expire': return null;
     case 'action':
@@ -186,6 +198,9 @@ export function describe(ev, labels, data) {
     case 'deceived': return `${n(ev.uid)}把${n(ev.target)}誤認成敵人！`;
     case 'misdirect': return ev.intent ? `${n(ev.uid)}的目標轉向了${n(ev.target)}！` : `${n(ev.uid)}的攻擊轉向了${n(ev.target)}！`;
     case 'nightmare': return `${n(ev.uid)}在噩夢中受到 ${ev.amount} 點傷害`;
+    case 'delayed_set': return `${n(ev.target)}身上記下了 ${ev.amount} 點待結算的傷害（${ev.turns} 回合後）`;
+    case 'delayed_full': return `${n(ev.target)}身上的待結算已經滿了`;
+    case 'delayed_hit': return `${n(ev.uid)}的待結算到期，受到 ${ev.amount} 點傷害`;
     case 'cure': return `${n(ev.target)}的${STATUS_NAMES[ev.status] ?? ev.status}解除了`;
     case 'cure_none': return `${n(ev.target)}沒有${STATUS_NAMES[ev.status] ?? ev.status}`;
     case 'status_no_effect': return `對${n(ev.target)}沒有效果`;
@@ -194,8 +209,10 @@ export function describe(ev, labels, data) {
     case 'damage': return `${n(ev.target)}受到 ${ev.amount} 點傷害`;
     case 'heal': return `${n(ev.target)}回復了 ${ev.amount} 點生命`;
     case 'sp': return ev.amount >= 0 ? `${n(ev.target)}回復了 ${ev.amount} 點靈性` : `${n(ev.target)}失去了 ${-ev.amount} 點靈性`;
-    case 'buff': return `${n(ev.target)}的${STAT_NAMES[ev.stat] ?? ev.stat}提升了`;
-    case 'debuff': return `${n(ev.target)}的${STAT_NAMES[ev.stat] ?? ev.stat}下降了`;
+    case 'buff':
+    case 'debuff':
+      if (ev.kept) return `${n(ev.target)}的${STAT_NAMES[ev.stat] ?? ev.stat}已經有同等以上的效果`; // M9：整筆擇一，這次沒有改變
+      return `${n(ev.target)}的${STAT_NAMES[ev.stat] ?? ev.stat}${ev.type === 'buff' ? '提升了' : '下降了'}`;
     case 'status':
       if (ev.status === 'guard') return `${n(ev.target)}擺好了防禦架勢`;
       if (ev.status === 'decoy') return `${n(ev.target)}身邊出現了分身`; // M8：增益狀態不用「陷入」
@@ -207,7 +224,7 @@ export function describe(ev, labels, data) {
     case 'summon': return summonText(n(ev.uid), findIn(data?.enemies, ev.enemy));
     case 'summon_failed': return '但是什麼也沒有出現';
     case 'phase': return null;
-    case 'defeated': return `${n(ev.uid)}倒下了`;
+    case 'defeated': return defeatText(n(ev.uid), ev.defeat_text);
     case 'drop': return `${n(ev.uid)}掉落了${itemName(data, ev.item)}`;
     case 'victory': return '戰鬥勝利！';
     case 'defeat': return '隊伍全滅了……';

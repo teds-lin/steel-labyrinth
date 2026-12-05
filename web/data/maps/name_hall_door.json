@@ -1,0 +1,80 @@
+{
+  "id": "name_hall_door",
+  "name": "鏡廊・小門後",
+  "on_enter": "dlg_p3c5_boss_start",
+  "amb": "amb_sewer",
+  "tiles": [
+    "############",
+    "#cc......cc#",
+    "#..........#",
+    "#..........#",
+    "...........+",
+    "#..........#",
+    "#..........#",
+    "#..........#",
+    "#..........#",
+    "############"
+  ],
+  "legend": {
+    "#": "wall",
+    ".": "stone_floor",
+    "c": "crate",
+    "+": "stone_floor"
+  },
+  "spawns": [
+    {
+      "id": "entry",
+      "x": 1,
+      "y": 4,
+      "dir": "right"
+    },
+    {
+      "id": "hall",
+      "x": 10,
+      "y": 4,
+      "dir": "left"
+    }
+  ],
+  "exits": [
+    {
+      "x": 11,
+      "y": 4,
+      "to": "name_hall",
+      "spawn": "entry",
+      "requires": {
+        "flag": "p3c5_boss_done"
+      },
+      "blocked": "dlg_p3c5_inner_blocked"
+    }
+  ],
+  "triggers": [],
+  "objects": [
+    {
+      "id": "obj_p3c5_deacon",
+      "x": 6,
+      "y": 4,
+      "sprite": "ink_deacon",
+      "solid": true,
+      "look": "dlg_p3c5_boss_start",
+      "if": {
+        "not_flag": "p3c5_boss_done"
+      }
+    },
+    {
+      "id": "obj_p3c5_door_inside",
+      "x": 0,
+      "y": 4,
+      "sprite": "side_door",
+      "solid": true,
+      "look": "dlg_p3c5_door_inside"
+    },
+    {
+      "id": "obj_p3c5_cellar",
+      "x": 10,
+      "y": 8,
+      "sprite": "side_passage",
+      "solid": true,
+      "look": "dlg_p3c5_cellar"
+    }
+  ]
+}

@@ -1,0 +1,92 @@
+{
+  "id": "name_hall_p3c7",
+  "name": "銘名廳",
+  "on_enter": "dlg_p3c7_hall_arrive",
+  "amb": null,
+  "tiles": [
+    "##LL##LL##LL##LL##",
+    "#................#",
+    "#................#",
+    "#................#",
+    "#................#",
+    "M................#",
+    "M................#",
+    "M................#",
+    ".................#",
+    "M................#",
+    "M................#",
+    "M................#",
+    "#................#",
+    "#................#",
+    "#................#",
+    "#................#",
+    "#................#",
+    "#########.########"
+  ],
+  "legend": {
+    "#": "wall",
+    "M": "mirror",
+    ".": "stone_floor",
+    "L": "wall_lamp"
+  },
+  "spawns": [
+    {
+      "id": "entry",
+      "x": 1,
+      "y": 8,
+      "dir": "right"
+    }
+  ],
+  "exits": [],
+  "triggers": [],
+  "objects": [
+    {
+      "id": "obj_p3c7_stone",
+      "x": 9,
+      "y": 8,
+      "sprite": "name_stone",
+      "solid": true,
+      "look": "dlg_p3c7_stone"
+    },
+    {
+      "id": "obj_p3c7_rite",
+      "x": 11,
+      "y": 8,
+      "sprite": "robed_elder",
+      "solid": true,
+      "look": "dlg_p3c7_stone"
+    },
+    {
+      "id": "obj_p3c7_queue_a",
+      "x": 9,
+      "y": 9,
+      "sprite": "sold_one",
+      "solid": true,
+      "look": "dlg_p3c7_queue"
+    },
+    {
+      "id": "obj_p3c7_queue_b",
+      "x": 9,
+      "y": 10,
+      "sprite": "sold_one",
+      "solid": true,
+      "look": "dlg_p3c7_queue"
+    },
+    {
+      "id": "obj_p3c7_queue_c",
+      "x": 9,
+      "y": 11,
+      "sprite": "sold_one",
+      "solid": true,
+      "look": "dlg_p3c7_queue"
+    },
+    {
+      "id": "obj_p3c7_front_door",
+      "x": 9,
+      "y": 17,
+      "sprite": "night_gate",
+      "solid": true,
+      "look": "dlg_p3c7_front_door"
+    }
+  ]
+}

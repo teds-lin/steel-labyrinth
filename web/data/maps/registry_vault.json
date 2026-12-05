@@ -1,0 +1,193 @@
+{
+  "id": "registry_vault",
+  "name": "名冊庫・金庫",
+  "on_enter": "dlg_p3c4_vault_arrive",
+  "amb": "amb_sewer",
+  "tiles": [
+    "################",
+    "#CC.........CC.#",
+    "#C............C#",
+    "#C............C#",
+    "#..............#",
+    "#C............C#",
+    "#C............C#",
+    "#..............#",
+    "#..............#",
+    "#..............#",
+    "#..............#",
+    "#..............#",
+    "#..............#",
+    "################"
+  ],
+  "legend": {
+    "#": "wall",
+    ".": "stone_floor",
+    "C": "medicine_cabinet"
+  },
+  "spawns": [
+    {
+      "id": "door",
+      "x": 7,
+      "y": 12,
+      "dir": "up"
+    }
+  ],
+  "exits": [],
+  "triggers": [
+    {
+      "id": "trg_p3c4_boss_1",
+      "x": 1,
+      "y": 8,
+      "dialogue": "dlg_p3c4_boss_start",
+      "if": {
+        "not_flag": "p3c4_boss_done"
+      }
+    },
+    {
+      "id": "trg_p3c4_boss_2",
+      "x": 2,
+      "y": 8,
+      "dialogue": "dlg_p3c4_boss_start",
+      "if": {
+        "not_flag": "p3c4_boss_done"
+      }
+    },
+    {
+      "id": "trg_p3c4_boss_3",
+      "x": 3,
+      "y": 8,
+      "dialogue": "dlg_p3c4_boss_start",
+      "if": {
+        "not_flag": "p3c4_boss_done"
+      }
+    },
+    {
+      "id": "trg_p3c4_boss_4",
+      "x": 4,
+      "y": 8,
+      "dialogue": "dlg_p3c4_boss_start",
+      "if": {
+        "not_flag": "p3c4_boss_done"
+      }
+    },
+    {
+      "id": "trg_p3c4_boss_5",
+      "x": 5,
+      "y": 8,
+      "dialogue": "dlg_p3c4_boss_start",
+      "if": {
+        "not_flag": "p3c4_boss_done"
+      }
+    },
+    {
+      "id": "trg_p3c4_boss_6",
+      "x": 6,
+      "y": 8,
+      "dialogue": "dlg_p3c4_boss_start",
+      "if": {
+        "not_flag": "p3c4_boss_done"
+      }
+    },
+    {
+      "id": "trg_p3c4_boss_7",
+      "x": 7,
+      "y": 8,
+      "dialogue": "dlg_p3c4_boss_start",
+      "if": {
+        "not_flag": "p3c4_boss_done"
+      }
+    },
+    {
+      "id": "trg_p3c4_boss_8",
+      "x": 8,
+      "y": 8,
+      "dialogue": "dlg_p3c4_boss_start",
+      "if": {
+        "not_flag": "p3c4_boss_done"
+      }
+    },
+    {
+      "id": "trg_p3c4_boss_9",
+      "x": 9,
+      "y": 8,
+      "dialogue": "dlg_p3c4_boss_start",
+      "if": {
+        "not_flag": "p3c4_boss_done"
+      }
+    },
+    {
+      "id": "trg_p3c4_boss_10",
+      "x": 10,
+      "y": 8,
+      "dialogue": "dlg_p3c4_boss_start",
+      "if": {
+        "not_flag": "p3c4_boss_done"
+      }
+    },
+    {
+      "id": "trg_p3c4_boss_11",
+      "x": 11,
+      "y": 8,
+      "dialogue": "dlg_p3c4_boss_start",
+      "if": {
+        "not_flag": "p3c4_boss_done"
+      }
+    },
+    {
+      "id": "trg_p3c4_boss_12",
+      "x": 12,
+      "y": 8,
+      "dialogue": "dlg_p3c4_boss_start",
+      "if": {
+        "not_flag": "p3c4_boss_done"
+      }
+    },
+    {
+      "id": "trg_p3c4_boss_13",
+      "x": 13,
+      "y": 8,
+      "dialogue": "dlg_p3c4_boss_start",
+      "if": {
+        "not_flag": "p3c4_boss_done"
+      }
+    },
+    {
+      "id": "trg_p3c4_boss_14",
+      "x": 14,
+      "y": 8,
+      "dialogue": "dlg_p3c4_boss_start",
+      "if": {
+        "not_flag": "p3c4_boss_done"
+      }
+    }
+  ],
+  "objects": [
+    {
+      "id": "obj_p3c4_vat",
+      "x": 7,
+      "y": 1,
+      "sprite": "ink_vat",
+      "solid": true,
+      "look": "dlg_p3c4_vat"
+    },
+    {
+      "id": "obj_p3c4_eraser",
+      "x": 7,
+      "y": 2,
+      "sprite": "name_eraser",
+      "solid": true,
+      "look": "dlg_p3c4_boss_start",
+      "if": {
+        "not_flag": "p3c4_boss_done"
+      }
+    },
+    {
+      "id": "obj_p3c4_rest",
+      "x": 2,
+      "y": 11,
+      "sprite": "stone_bench",
+      "solid": true,
+      "look": "dlg_p3c4_rest"
+    }
+  ]
+}

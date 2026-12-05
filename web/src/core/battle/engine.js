@@ -25,7 +25,7 @@ const MAX_SKIPS = 10000;
 const MAX_SIM_STEPS = 5000;
 
 const isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
-const SINGLE = ['enemy', 'ally'];
+const SINGLE = ['enemy', 'ally', 'ally_other'];
 const costOf = (skill) => ({
   sp: isObj(skill.cost) && Number.isInteger(skill.cost.sp) ? skill.cost.sp : 0,
   ammo: isObj(skill.cost) && Number.isInteger(skill.cost.ammo) ? skill.cost.ammo : 0,
@@ -68,6 +68,27 @@ function checkEnd(draft, log) {
   return true;
 }
 
+/**
+ * M9 延遲結算的傷害：u 輪到時每筆回合數 −1，歸 0 的依序扣血（不看防禦、防禦中、閃避；不會叫醒睡眠）。
+ * 敵人比照噩夢：沒倒時照常進入階段；打倒時先觸發 on_kill 階段再倒下（倒下會清掉還沒結算的部分）。
+ */
+function settleDelayed(draft, u, data, log) {
+  if (!Array.isArray(u.delayed) || u.delayed.length === 0) return;
+  const entries = u.delayed.map((d) => ({ ...d, turns: d.turns - 1 }));
+  u.delayed = entries.filter((d) => d.turns > 0);
+  for (const d of entries.filter((x) => x.turns <= 0)) {
+    u.hp = Math.max(0, u.hp - d.amount);
+    log.push({ type: 'delayed_hit', uid: u.uid, source: d.source, amount: d.amount, hp: u.hp });
+    if (u.hp === 0) {
+      if (u.side === 'enemy') checkPhases(draft, u, data, log, { onKill: true });
+      defeat(draft, u, data, log);
+      return;
+    }
+    if (u.side === 'enemy') checkPhases(draft, u, data, log);
+  }
+  if (u.delayed.length === 0) delete u.delayed;
+}
+
 /** 推進到下一位「醒著」的行動者；睡眠中的人輪到時跳過（sleep_skip）並減少回合。 */
 function proceed(draft, log, data) {
   draft.actor = null;
@@ -77,9 +98,11 @@ function proceed(draft, log, data) {
     draft.units = r.units;
     const u = unitOf(draft, r.uid);
     const asleep = hasStatus(u, 'sleep');
-    const bound = hasStatus(u, 'bind'); // 影縛：跳過行動（受傷不解除，回合數照樣減少）
+    const bound = hasStatus(u, 'bind'); // 定身：跳過行動（受傷不解除，回合數照樣減少）
     const nightmare = hasStatus(u, 'nightmare'); // 和睡眠一樣，在回合數遞減之前判斷
     tickDurations(u, log);
+    settleDelayed(draft, u, data, log); // M9：延遲結算的傷害（睡眠、定身被跳過的回合也算）
+    if (!u.alive) continue;
     if (asleep || bound) {
       log.push({ type: asleep ? 'sleep_skip' : 'bind_skip', uid: u.uid });
       // M8 噩夢：睡眠中被跳過的回合扣血（不會讓人醒來；每跳最多 NIGHTMARE_CAP）。
@@ -210,6 +233,7 @@ export const isPlayerTurn = (battle) => currentActor(battle)?.side === 'party';
 
 function validTargets(battle, actor, targetType) {
   if (targetType === 'self') return [actor.uid];
+  if (targetType === 'ally_other') return targetsFor(battle, actor, 'ally_all', null).filter((u) => u.uid !== actor.uid).map((u) => u.uid); // M9：不含自己
   return targetsFor(battle, actor, targetType === 'enemy' ? 'enemy_all' : targetType === 'ally' ? 'ally_all' : targetType, null).map((u) => u.uid);
 }
 
@@ -336,7 +360,7 @@ function retarget(draft, actor, skill, target, log) {
   const start = orig ? list.findIndex((u) => u.uid === orig.uid) : -1;
   for (let k = 1; k <= list.length; k++) {
     const u = list[(start + k + list.length) % list.length];
-    if (u.alive && !(skill.target === 'enemy' && u.uid === actor.uid)) {
+    if (u.alive && !((skill.target === 'enemy' || skill.target === 'ally_other') && u.uid === actor.uid)) { // ally_other（M9）也不改到自己
       log.push({ type: 'retarget', uid: actor.uid, from: target ?? null, to: u.uid });
       return u.uid;
     }
@@ -471,7 +495,7 @@ export function basicPolicy(battle, cmds) {
   }
   const attack = cmds.skills.find((s) => s.id === 'attack' && s.usable) ?? cmds.skills.find((s) => s.usable);
   if (!attack) return cmds.canFlee ? { type: 'flee' } : { type: 'skill', skill: cmds.skills[0].id };
-  const target = attack.target === 'enemy' || attack.target === 'ally' ? chooseTarget(battle, actor, attack.target) : undefined;
+  const target = SINGLE.includes(attack.target) ? chooseTarget(battle, actor, attack.target) : undefined;
   return { type: 'skill', skill: attack.id, target };
 }
 

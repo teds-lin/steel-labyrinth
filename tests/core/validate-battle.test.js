@@ -274,6 +274,10 @@ describe('規格補充 2：新欄位（menu／summon_text／show_resonance）', 
   it('敵人 summon_text 必須是非空字串', () => {
     expectError(mut((x) => { find(x, 'enemies', 'fogwalker').summon_text = ''; }), /敵人「fogwalker」.*summon_text/);
   });
+  it('敵人 defeat_text（M9）必須是非空字串', () => {
+    expectError(mut((x) => { find(x, 'enemies', 'fogwalker').defeat_text = ''; }), /敵人「fogwalker」.*defeat_text/);
+    expectError(mut((x) => { find(x, 'enemies', 'fogwalker').defeat_text = '   '; }), /敵人「fogwalker」.*defeat_text/);
+  });
   it('譜系 show_resonance 必須是 true/false', () => {
     expectError(mut((x) => { find(x, 'lineages', 'trace').show_resonance = 'yes'; }), /譜系「trace」.*show_resonance/);
   });

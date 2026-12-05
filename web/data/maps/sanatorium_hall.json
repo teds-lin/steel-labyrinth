@@ -1,0 +1,139 @@
+{
+  "id": "sanatorium_hall",
+  "name": "鹽沼療養院・大廳",
+  "amb": "amb_wind",
+  "tiles": [
+    "######ww##ww######",
+    "#CC....====....KK#",
+    "#................#",
+    "#................#",
+    "#BB............BB#",
+    "#................+",
+    "#BB............BB#",
+    "#................#",
+    "#BB............BB#",
+    "#................#",
+    "#................#",
+    "########++########"
+  ],
+  "legend": {
+    "#": "wall",
+    "w": "window",
+    ".": "floor",
+    "C": "medicine_cabinet",
+    "K": "bookshelf",
+    "=": "counter",
+    "B": "bed",
+    "+": "front_door"
+  },
+  "spawns": [
+    {
+      "id": "entry",
+      "x": 8,
+      "y": 10,
+      "dir": "up"
+    },
+    {
+      "id": "ward",
+      "x": 16,
+      "y": 5,
+      "dir": "left"
+    }
+  ],
+  "exits": [
+    {
+      "x": 17,
+      "y": 5,
+      "to": "sanatorium_ward",
+      "spawn": "hall",
+      "requires": {
+        "any": [
+          {
+            "flag": "p3_route_b"
+          },
+          {
+            "flag": "p3p_met_moki"
+          }
+        ]
+      },
+      "blocked": "dlg_p3p_ward_blocked"
+    },
+    {
+      "x": 8,
+      "y": 11,
+      "to": "marsh_ferry",
+      "spawn": "gate",
+      "requires": {
+        "not_flag": "p3_route_b"
+      },
+      "blocked": "dlg_p3p_b_gate_blocked"
+    },
+    {
+      "x": 9,
+      "y": 11,
+      "to": "marsh_ferry",
+      "spawn": "gate",
+      "requires": {
+        "not_flag": "p3_route_b"
+      },
+      "blocked": "dlg_p3p_b_gate_blocked"
+    }
+  ],
+  "triggers": [],
+  "objects": [
+    {
+      "id": "obj_p3p_moki",
+      "x": 8,
+      "y": 2,
+      "sprite": "sanatorium_head",
+      "solid": true,
+      "look": "dlg_p3p_moki",
+      "if": {
+        "not_flag": "p3_route_b"
+      }
+    },
+    {
+      "id": "obj_p3p_b_moki",
+      "x": 8,
+      "y": 2,
+      "sprite": "sanatorium_head",
+      "solid": true,
+      "look": "dlg_p3p_b_moki",
+      "if": {
+        "flag": "p3_route_b"
+      }
+    },
+    {
+      "id": "obj_p3p_intake",
+      "x": 11,
+      "y": 2,
+      "sprite": "roster_book",
+      "solid": true,
+      "look": "dlg_p3p_intake"
+    },
+    {
+      "id": "obj_p3p_asker",
+      "x": 3,
+      "y": 4,
+      "sprite": "patient",
+      "solid": true,
+      "look": "dlg_p3p_asker"
+    },
+    {
+      "id": "obj_p3p_hall_sleeper_1",
+      "x": 14,
+      "y": 6,
+      "sprite": "sleeper",
+      "solid": true,
+      "look": "dlg_p3p_hall_sleeper"
+    },
+    {
+      "id": "obj_p3p_hall_sleeper_2",
+      "x": 3,
+      "y": 8,
+      "sprite": "sleeper",
+      "solid": true,
+      "look": "dlg_p3p_hall_sleeper"
+    }
+  ]
+}

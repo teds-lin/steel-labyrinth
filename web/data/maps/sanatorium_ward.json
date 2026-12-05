@@ -1,0 +1,208 @@
+{
+  "id": "sanatorium_ward",
+  "name": "鹽沼療養院・病房走廊",
+  "amb": "amb_wind",
+  "tiles": [
+    "##w###w###w###w###w###",
+    "#B..#B..#B..#B..#B...#",
+    "#...#...#...#...#....#",
+    "#...#...#...#...#....#",
+    "##.###.###.###.###.###",
+    "+....................#",
+    "#....................#",
+    "###w####w####w####w###"
+  ],
+  "legend": {
+    "#": "wall",
+    "w": "window",
+    ".": "floor",
+    "B": "bed",
+    "+": "front_door"
+  },
+  "spawns": [
+    {
+      "id": "bed",
+      "x": 2,
+      "y": 2,
+      "dir": "down"
+    },
+    {
+      "id": "hall",
+      "x": 1,
+      "y": 5,
+      "dir": "right"
+    },
+    {
+      "id": "center",
+      "x": 10,
+      "y": 5,
+      "dir": "down"
+    }
+  ],
+  "exits": [
+    {
+      "x": 0,
+      "y": 5,
+      "to": "sanatorium_hall",
+      "spawn": "ward"
+    }
+  ],
+  "triggers": [
+    {
+      "id": "trg_p3p_ward_5",
+      "x": 3,
+      "y": 5,
+      "dialogue": "dlg_p3p_ward_arrive",
+      "if": {
+        "all": [
+          {
+            "not_flag": "p3_route_b"
+          },
+          {
+            "not_flag": "p3p_ward_seen"
+          }
+        ]
+      }
+    },
+    {
+      "id": "trg_p3p_ward_6",
+      "x": 3,
+      "y": 6,
+      "dialogue": "dlg_p3p_ward_arrive",
+      "if": {
+        "all": [
+          {
+            "not_flag": "p3_route_b"
+          },
+          {
+            "not_flag": "p3p_ward_seen"
+          }
+        ]
+      }
+    }
+  ],
+  "objects": [
+    {
+      "id": "obj_p3p_clock",
+      "x": 19,
+      "y": 1,
+      "sprite": "clock_drawing",
+      "solid": true,
+      "look": "dlg_p3p_clock"
+    },
+    {
+      "id": "obj_p3p_ward_sleeper_1",
+      "x": 10,
+      "y": 2,
+      "sprite": "sleeper",
+      "solid": true,
+      "look": "dlg_p3p_ward_sleeper"
+    },
+    {
+      "id": "obj_p3p_ward_sleeper_2",
+      "x": 14,
+      "y": 2,
+      "sprite": "sleeper",
+      "solid": true,
+      "look": "dlg_p3p_ward_sleeper"
+    },
+    {
+      "id": "obj_p3p_old_patient",
+      "x": 18,
+      "y": 2,
+      "sprite": "old_patient",
+      "solid": true,
+      "look": "dlg_p3p_old_patient",
+      "if": {
+        "not_flag": "p3_route_b"
+      }
+    },
+    {
+      "id": "obj_p3p_odile",
+      "x": 17,
+      "y": 5,
+      "sprite": "inspector",
+      "solid": true,
+      "look": "dlg_p3p_odile",
+      "if": {
+        "not_flag": "p3_route_b"
+      }
+    },
+    {
+      "id": "obj_p3p_b_bed",
+      "x": 1,
+      "y": 2,
+      "sprite": "bed_foot",
+      "solid": true,
+      "look": "dlg_p3p_b_bed",
+      "if": {
+        "flag": "p3_route_b"
+      }
+    },
+    {
+      "id": "obj_p3p_b_old_patient",
+      "x": 3,
+      "y": 1,
+      "sprite": "old_patient",
+      "solid": true,
+      "look": "dlg_p3p_b_patient",
+      "if": {
+        "all": [
+          {
+            "flag": "p3_route_b"
+          },
+          {
+            "not_flag": "p3p_b_met_patient"
+          }
+        ]
+      }
+    },
+    {
+      "id": "obj_p3p_b_young",
+      "x": 6,
+      "y": 2,
+      "sprite": "patient",
+      "solid": true,
+      "look": "dlg_p3p_b_young",
+      "if": {
+        "all": [
+          {
+            "flag": "p3_route_b"
+          },
+          {
+            "flag": "p3p_b_met_patient"
+          }
+        ]
+      }
+    },
+    {
+      "id": "obj_p3p_b_window",
+      "x": 8,
+      "y": 6,
+      "sprite": "old_patient",
+      "solid": true,
+      "look": "dlg_p3p_b_window",
+      "if": {
+        "all": [
+          {
+            "flag": "p3_route_b"
+          },
+          {
+            "flag": "p3p_b_met_patient"
+          }
+        ]
+      }
+    },
+    {
+      "id": "obj_p3p_b_nurse",
+      "x": 12,
+      "y": 5,
+      "sprite": "nurse",
+      "solid": true,
+      "look": "dlg_p3p_b_nurse",
+      "if": {
+        "flag": "p3_route_b"
+      }
+    }
+  ]
+}

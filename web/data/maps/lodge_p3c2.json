@@ -1,0 +1,229 @@
+{
+  "id": "lodge_p3c2",
+  "name": "晨燈會館",
+  "amb": null,
+  "tiles": [
+    "##ww###L###ww#",
+    "#B..B..B...K.#",
+    "#............#",
+    "#............#",
+    "#...DDDD.....#",
+    "#...DDDD.....#",
+    "#............#",
+    "#ss..........#",
+    "#............#",
+    "######+#######"
+  ],
+  "legend": {
+    "#": "wall",
+    "w": "window",
+    "L": "wall_lamp",
+    "B": "bed",
+    "K": "bookshelf",
+    ".": "floor",
+    "D": "desk",
+    "s": "sofa",
+    "+": "front_door"
+  },
+  "spawns": [
+    {
+      "id": "door",
+      "x": 6,
+      "y": 8,
+      "dir": "up"
+    },
+    {
+      "id": "center",
+      "x": 6,
+      "y": 6,
+      "dir": "up"
+    }
+  ],
+  "exits": [],
+  "triggers": [
+    {
+      "id": "trg_p3c2_night_5_8",
+      "x": 5,
+      "y": 8,
+      "dialogue": "dlg_p3c2_night",
+      "if": {
+        "all": [
+          {
+            "flag": "p3c2_boss_done"
+          },
+          {
+            "not_flag": "p3c2_night"
+          }
+        ]
+      }
+    },
+    {
+      "id": "trg_p3c2_night_7_8",
+      "x": 7,
+      "y": 8,
+      "dialogue": "dlg_p3c2_night",
+      "if": {
+        "all": [
+          {
+            "flag": "p3c2_boss_done"
+          },
+          {
+            "not_flag": "p3c2_night"
+          }
+        ]
+      }
+    },
+    {
+      "id": "trg_p3c2_night_6_7",
+      "x": 6,
+      "y": 7,
+      "dialogue": "dlg_p3c2_night",
+      "if": {
+        "all": [
+          {
+            "flag": "p3c2_boss_done"
+          },
+          {
+            "not_flag": "p3c2_night"
+          }
+        ]
+      }
+    }
+  ],
+  "objects": [
+    {
+      "id": "obj_p3c2_roster",
+      "x": 12,
+      "y": 2,
+      "sprite": "roster_board",
+      "solid": true,
+      "look": "dlg_p3c2_roster"
+    },
+    {
+      "id": "obj_p3c2_bed",
+      "x": 1,
+      "y": 2,
+      "sprite": "bed_foot",
+      "solid": true,
+      "look": "dlg_p3c2_bed",
+      "dream": {
+        "if": {
+          "all": [
+            {
+              "flag": "dream_unlocked"
+            },
+            {
+              "flag": "p3_dream_open"
+            },
+            {
+              "flag": "p3c2_night"
+            }
+          ]
+        },
+        "map": "clocktower_p3c2",
+        "spawn": "center",
+        "prompt": "紙坊街的印刷機停了。閉上眼睛，很遠的地方，好像有鐘在響。",
+        "yes": "躺下，聽鐘聲",
+        "no": "不睡了"
+      }
+    },
+    {
+      "id": "obj_p3c2_odile",
+      "x": 9,
+      "y": 3,
+      "sprite": "inspector",
+      "solid": true,
+      "look": "dlg_p3c2_odile",
+      "if": {
+        "not_flag": "p3c2_night"
+      }
+    },
+    {
+      "id": "obj_p3c2_registers",
+      "x": 8,
+      "y": 4,
+      "sprite": "roster_book",
+      "solid": true,
+      "look": "dlg_p3c2_registers",
+      "if": {
+        "not_flag": "p3c2_night"
+      }
+    },
+    {
+      "id": "obj_p3c2_lodge_ada",
+      "x": 3,
+      "y": 6,
+      "sprite": "ada",
+      "solid": true,
+      "look": "dlg_p3c2_lodge_ada",
+      "if": {
+        "all": [
+          {
+            "not": {
+              "in_party": "ada"
+            }
+          },
+          {
+            "not": {
+              "all": [
+                {
+                  "flag": "p3_route_b"
+                },
+                {
+                  "flag": "p3c2_night"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "obj_p3c2_lodge_marlo",
+      "x": 10,
+      "y": 6,
+      "sprite": "marlo",
+      "solid": true,
+      "look": "dlg_p3c2_lodge_marlo",
+      "if": {
+        "not": {
+          "in_party": "marlo"
+        }
+      }
+    },
+    {
+      "id": "obj_p3c2_lodge_herb",
+      "x": 2,
+      "y": 8,
+      "sprite": "herb",
+      "solid": true,
+      "look": "dlg_p3c2_lodge_herb",
+      "if": {
+        "not": {
+          "in_party": "herb"
+        }
+      }
+    },
+    {
+      "id": "obj_p3c2_lodge_nara",
+      "x": 12,
+      "y": 3,
+      "sprite": "nara",
+      "solid": true,
+      "look": "dlg_p3c2_lodge_nara",
+      "if": {
+        "not": {
+          "in_party": "nara"
+        }
+      }
+    },
+    {
+      "id": "obj_p3c2_lodge_door",
+      "x": 6,
+      "y": 9,
+      "sprite": "office_door",
+      "solid": true,
+      "look": "dlg_p3c2_lodge_door"
+    }
+  ]
+}

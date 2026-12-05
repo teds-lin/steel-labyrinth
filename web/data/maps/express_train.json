@@ -1,0 +1,101 @@
+{
+  "id": "express_train",
+  "name": "幹線列車・車廂",
+  "amb": "amb_machine",
+  "tiles": [
+    "#ww#ww#ww#ww#ww#ww#ww#ww##",
+    "#SS.SS.SS.SS.SS.SS.SS.SS.#",
+    "#........................#",
+    "#........................#",
+    "#........................#",
+    "#SS.SS.SS.SS.SS.SS.SS.SS.#",
+    "#........................#",
+    "#ww#ww#ww#ww#ww#ww#ww#ww##"
+  ],
+  "legend": {
+    "#": "wall",
+    "w": "window",
+    "S": "carriage_seat",
+    ".": "floor"
+  },
+  "spawns": [
+    {
+      "id": "entry",
+      "x": 2,
+      "y": 3,
+      "dir": "right"
+    }
+  ],
+  "exits": [],
+  "triggers": [],
+  "objects": [
+    {
+      "id": "obj_p3c1_passenger",
+      "x": 22,
+      "y": 2,
+      "sprite": "worker",
+      "solid": true,
+      "look": "dlg_p3c1_passenger"
+    },
+    {
+      "id": "obj_p3c1_train_ada",
+      "x": 3,
+      "y": 6,
+      "sprite": "ada",
+      "solid": true,
+      "look": "dlg_p3c1_train_ada",
+      "if": {
+        "not": {
+          "in_party": "ada"
+        }
+      }
+    },
+    {
+      "id": "obj_p3c1_train_marlo",
+      "x": 6,
+      "y": 2,
+      "sprite": "marlo",
+      "solid": true,
+      "look": "dlg_p3c1_train_marlo",
+      "if": {
+        "not": {
+          "in_party": "marlo"
+        }
+      }
+    },
+    {
+      "id": "obj_p3c1_train_herb",
+      "x": 15,
+      "y": 6,
+      "sprite": "herb",
+      "solid": true,
+      "look": "dlg_p3c1_train_herb",
+      "if": {
+        "not": {
+          "in_party": "herb"
+        }
+      }
+    },
+    {
+      "id": "obj_p3c1_train_nara",
+      "x": 18,
+      "y": 2,
+      "sprite": "nara",
+      "solid": true,
+      "look": "dlg_p3c1_train_nara",
+      "if": {
+        "not": {
+          "in_party": "nara"
+        }
+      }
+    },
+    {
+      "id": "obj_p3c1_train_seat",
+      "x": 24,
+      "y": 3,
+      "sprite": "sofa_bed",
+      "solid": true,
+      "look": "dlg_p3c1_train_seat"
+    }
+  ]
+}

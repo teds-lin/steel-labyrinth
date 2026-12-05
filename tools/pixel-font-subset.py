@@ -32,7 +32,7 @@ def main():
         sys.exit(f'來源字型的 sha256 不符：{digest}（預期 {SOURCE_SHA256}）')
     chars = (OUT_DIR / 'sl-pixel.chars.txt').read_text(encoding='utf-8').replace('\n', '')
 
-    font = TTFont(src)
+    font = TTFont(src, recalcTimestamp=False)  # 不改 head.modified：同一份收錄字每次抽出來的檔案逐位元相同
     opts = subset.Options()
     opts.flavor = 'woff2'
     # 排版功能用 fonttools 預設（kern、liga 等）；'*' 會把 aalt 之類的替代字形整批帶進來，檔案變成好幾倍大

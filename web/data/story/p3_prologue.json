@@ -1,0 +1,2767 @@
+{
+  "id": "p3_prologue",
+  "title": "序章　鹽沼的燈",
+  "end_screen": {
+    "title": "序章　完",
+    "subtitle": "第一章　首都",
+    "continue": {
+      "map": "office_p3c1",
+      "spawn": "door",
+      "dialogue": "dlg_p3c1_opening",
+      "alt": [
+        {
+          "if": {
+            "flag": "p3_route_b"
+          },
+          "map": "night_coach",
+          "spawn": "seat",
+          "dialogue": "dlg_p3c1_b_opening"
+        }
+      ]
+    }
+  },
+  "guests": [
+    {
+      "id": "three",
+      "name": "三點",
+      "sprite": "guest_three",
+      "scripted": {
+        "greeting": [
+          "……十二點。今晚的霧很薄。",
+          "你來了。鐘還在走。",
+          "坐吧。慢慢說。"
+        ],
+        "fallback": [
+          "我沒聽清楚。你再說一次？",
+          "齒輪卡了一下。再說一次吧。",
+          "嗯……換個方式說說看。"
+        ],
+        "quota": [
+          "夢境變得模糊了，今天先聊到這裡吧。",
+          "發條快鬆了。今天就聊到這裡。",
+          "鐘面的光撐不住了。下次再說，十二點。"
+        ],
+        "filtered": [
+          "……我好像說錯話了，當我沒說。",
+          "這句話的齒輪不太對，我收回。",
+          "嗯，換個說法……還是算了，當我沒說。"
+        ],
+        "not_open": [
+          "（啟用雲端存檔後，可以和夢客自由交談。）",
+          "三點看著你，像在等你先開口。（啟用雲端存檔後，可以自由交談。）",
+          "（夢境還沒有接上。啟用雲端存檔後，就能和三點自由交談。）"
+        ]
+      }
+    },
+    {
+      "id": "nine",
+      "name": "九點",
+      "sprite": "guest_nine",
+      "scripted": {
+        "greeting": [
+          "十二點！來來來，坐。",
+          "來啦？坐，先喘口氣。",
+          "喲，老主顧。"
+        ],
+        "fallback": [
+          "咦？霧把你的話吹散了，再說一次嘛。",
+          "我剛剛在算帳，沒聽到。再說一次？",
+          "鐘聲太吵了！等它敲完再說。"
+        ],
+        "quota": [
+          "夢境變得模糊了，今天先聊到這裡吧。",
+          "今天的生意做完囉。下次再來！",
+          "我的嘴巴今天營業到這裡。回來再聊，十二點！"
+        ],
+        "filtered": [
+          "哎呀，剛剛那句不算，當我沒說。",
+          "我收回那句話。做生意的，總要留點退路。",
+          "這句話太貴了，我不賣。換個話題吧？"
+        ],
+        "not_open": [
+          "（啟用雲端存檔後，可以和夢客自由交談。）",
+          "九點朝你比了個手勢，可是你一個字也聽不見。（啟用雲端存檔後，可以自由交談。）",
+          "（夢境還沒有接上。啟用雲端存檔後，就能和九點自由交談。）"
+        ]
+      },
+      "trades": []
+    },
+    {
+      "id": "six",
+      "name": "六點",
+      "sprite": "guest_six",
+      "scripted": {
+        "greeting": [
+          "……又見面了。最近睡得很好。",
+          "鐘聲準時。你也準時。",
+          "坐。別誤點。"
+        ],
+        "fallback": [
+          "風太大，沒聽清楚。你再說一次？",
+          "……剛剛那句，我漏聽了。",
+          "這條線雜音太多。再說一次。"
+        ],
+        "quota": [
+          "夢境變得模糊了，今天先聊到這裡吧。",
+          "收工的時間到了。下一班再說。",
+          "……我累了。下次再聊。"
+        ],
+        "filtered": [
+          "……這條線，換一班車聊。",
+          "想不太起來。說點別的。",
+          "算了，換個話題。"
+        ],
+        "not_open": [
+          "（啟用雲端存檔後，可以和夢客自由交談。）",
+          "六點看著你，像在等一班車進站。（啟用雲端存檔後，可以自由交談。）",
+          "（夢境還沒有接上。啟用雲端存檔後，就能和六點自由交談。）"
+        ]
+      }
+    }
+  ],
+  "dialogues": [
+    {
+      "id": "dlg_p3p_opening",
+      "start": "o1",
+      "nodes": [
+        {
+          "id": "o1",
+          "speaker": null,
+          "text": "黑暗裡，很遠的地方，有人在數鐘聲。……十、十一、十二。",
+          "branches": [
+            {
+              "if": {
+                "ending": "silenced"
+              },
+              "next": "e_s"
+            },
+            {
+              "if": {
+                "ending": "beyond_the_line"
+              },
+              "next": "e_b"
+            }
+          ],
+          "next": "e_r"
+        },
+        {
+          "id": "e_s",
+          "speaker": null,
+          "effects": [
+            {
+              "set_flag": "p2_end_silenced"
+            }
+          ],
+          "branches": [
+            {
+              "if": {
+                "any": [
+                  {
+                    "flag": "p3_silenced_tea"
+                  },
+                  {
+                    "flag": "p3_silenced_forced"
+                  }
+                ]
+              },
+              "next": "th"
+            },
+            {
+              "if": {
+                "any": [
+                  {
+                    "flag": "p2_let_silence"
+                  },
+                  {
+                    "all": [
+                      {
+                        "flag": "p2_route_b"
+                      },
+                      {
+                        "flag": "p2c1_b_drank_tea"
+                      }
+                    ]
+                  }
+                ]
+              },
+              "next": "c_t"
+            }
+          ],
+          "next": "c_f"
+        },
+        {
+          "id": "e_b",
+          "speaker": null,
+          "effects": [
+            {
+              "set_flag": "p2_end_beyond"
+            }
+          ],
+          "next": "th"
+        },
+        {
+          "id": "e_r",
+          "speaker": null,
+          "effects": [
+            {
+              "set_flag": "p2_end_rails"
+            }
+          ],
+          "next": "th"
+        },
+        {
+          "id": "c_t",
+          "speaker": null,
+          "effects": [
+            {
+              "set_flag": "p3_silenced_tea"
+            }
+          ],
+          "next": "th"
+        },
+        {
+          "id": "c_f",
+          "speaker": null,
+          "effects": [
+            {
+              "set_flag": "p3_silenced_forced"
+            }
+          ],
+          "next": "th"
+        },
+        {
+          "id": "th",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "flag": "p2c5_covered_three"
+              },
+              "next": "th_f"
+            }
+          ],
+          "next": "th_h"
+        },
+        {
+          "id": "th_f",
+          "speaker": null,
+          "effects": [
+            {
+              "set_flag": "p3_theo_free"
+            }
+          ],
+          "next": "bp"
+        },
+        {
+          "id": "th_h",
+          "speaker": null,
+          "effects": [
+            {
+              "set_flag": "p3_theo_held"
+            }
+          ],
+          "next": "bp"
+        },
+        {
+          "id": "bp",
+          "speaker": null,
+          "effects": [
+            {
+              "begin_part": {
+                "id": "p3",
+                "keep_flags": [
+                  "p3_new_game",
+                  "p2_end_beyond",
+                  "p2_end_rails",
+                  "p2_end_silenced",
+                  "p3_theo_free",
+                  "p3_theo_held",
+                  "p3_silenced_tea",
+                  "p3_silenced_forced",
+                  "dream_unlocked",
+                  "met_guests",
+                  "three_revealed",
+                  "nine_revealed",
+                  "six_seated",
+                  "three_named",
+                  "ch6_mirror_heard",
+                  "code_asked_why",
+                  "p1_end_fog_walker",
+                  "p2c3_kept_nine",
+                  "p2c5_urged_marlo",
+                  "p2c6_saved_matilda",
+                  "p2c6_left_matilda",
+                  "p2p_asked_thirteen",
+                  "p2p_b_admitted",
+                  "p2p_b_denied",
+                  "p2c1_b_poured_tea",
+                  "p2p_b_locked_out",
+                  "p1_end_lamp_kept",
+                  "p1_end_dawn",
+                  "marlo_trusted",
+                  "marlo_reported",
+                  "covered_marlo",
+                  "p2c5_covered_three",
+                  "p2c5_handed_three",
+                  "p2_let_silence",
+                  "p2_allies_promoted"
+                ],
+                "keep_items": [
+                  "revolver",
+                  "pocket_watch",
+                  "ash_letter",
+                  "lull_feather",
+                  "brass_tally"
+                ]
+              }
+            },
+            {
+              "mark_playtime_base": true
+            }
+          ],
+          "branches": [
+            {
+              "if": {
+                "flag": "p2_end_silenced"
+              },
+              "next": "rb"
+            }
+          ],
+          "next": "er"
+        },
+        {
+          "id": "rb",
+          "speaker": null,
+          "effects": [
+            {
+              "set_flag": "p3_route_b"
+            }
+          ],
+          "next": "er"
+        },
+        {
+          "id": "er",
+          "speaker": null,
+          "effects": [
+            {
+              "ensure_rank": 5
+            }
+          ],
+          "branches": [
+            {
+              "if": {
+                "flag": "p3_route_b"
+              },
+              "next": "b0"
+            }
+          ],
+          "next": "a0"
+        },
+        {
+          "id": "a0",
+          "speaker": null,
+          "effects": [
+            {
+              "set_flag": "p3p_started"
+            },
+            {
+              "collapse": -100
+            },
+            {
+              "set_party": [
+                "ada"
+              ]
+            },
+            {
+              "heal_party": true
+            },
+            {
+              "set_flag": "p3_dream_open"
+            }
+          ],
+          "branches": [
+            {
+              "if": {
+                "flag": "p3_new_game"
+              },
+              "next": "recap1"
+            }
+          ],
+          "next": "n1"
+        },
+        {
+          "id": "recap1",
+          "speaker": null,
+          "text": "你在卡斯特維爾醒來的時候，什麼都不記得，只剩一只停在三點的懷錶。白燈保全公司收留了你。你喝下靈劑，成了讀痕者，和第七小隊一起，讓霧夜裡的燈塔重新亮了起來。",
+          "next": "recap1b"
+        },
+        {
+          "id": "recap1b",
+          "speaker": null,
+          "text": "舊城的鐘樓，有時會在午夜敲完十二下之後，再多響一下——第十三響。聽得見它的人並不多，你是其中一個。睡著的時候，你常走進夢裡的一座鐘塔，坐在那裡的客人只用鐘點互相稱呼。",
+          "next": "recap2"
+        },
+        {
+          "id": "recap2",
+          "speaker": null,
+          "text": "後來，城裡的人一個一個睡得太安靜。你們追著夜班的汽笛，一路追到鐵軌的盡頭，在那裡又聽見了那一響。夢裡的鐘塔，也多了幾張坐著人的椅子。",
+          "next": "recap3"
+        },
+        {
+          "id": "recap3",
+          "speaker": null,
+          "text": "夢裡那位叫三點的客人，白天的名字是西奧，九年前被燈律院除名的前守燈人。燈律院在鐘樓頂上要帶走他的時候，你們掩護他離開了。",
+          "next": "n1"
+        },
+        {
+          "id": "n1",
+          "speaker": null,
+          "text": "汽笛停下之後，過了一個月。",
+          "branches": [
+            {
+              "if": {
+                "flag": "p2_end_beyond"
+              },
+              "next": "nb1"
+            }
+          ],
+          "next": "nr1"
+        },
+        {
+          "id": "nb1",
+          "speaker": null,
+          "text": "辦公室的桌上，還壓著燈律院的監察官歐德莉寫的那份報告：第七小隊「協助在逃人員」，列入觀察。",
+          "next": "nb2"
+        },
+        {
+          "id": "nb2",
+          "speaker": null,
+          "text": "這一個月，門外常有燈律院的人站一下就走。老賀伯說，就當作多了幾個不用付薪水的門房。",
+          "next": "l1"
+        },
+        {
+          "id": "nr1",
+          "speaker": null,
+          "text": "牆上掛著燈律院寄來的感謝狀。框是新的，玻璃擦得很亮。",
+          "next": "nr2"
+        },
+        {
+          "id": "nr2",
+          "speaker": null,
+          "text": "馬洛每天下班都去燈律院的看管室，隔著鐵窗坐一個小時。回來的時候，誰也不問。",
+          "next": "l1"
+        },
+        {
+          "id": "l1",
+          "speaker": "艾妲",
+          "text": "對了，{name}。歐文的太太又寄信來了，說他們一家都很好。我在回信，你要不要也寫一句？",
+          "next": "l2"
+        },
+        {
+          "id": "l2",
+          "speaker": null,
+          "text": "要怎麼回答？",
+          "choices": [
+            {
+              "text": "「好啊。替我問候……」",
+              "next": "l3"
+            },
+            {
+              "text": "「歐文的太太……？」",
+              "next": "l2b"
+            }
+          ]
+        },
+        {
+          "id": "l2b",
+          "speaker": "艾妲",
+          "text": "就是以前天天在碼頭口等他回家的那位啊。",
+          "next": "l3"
+        },
+        {
+          "id": "l3",
+          "speaker": null,
+          "text": "你記得霧裡的碼頭口，一個女人望著霧，等丈夫回家。可是她的名字，怎麼也叫不出來。",
+          "next": "l4"
+        },
+        {
+          "id": "l4",
+          "speaker": "艾妲",
+          "text": "……莉娜啊。你怎麼了？",
+          "next": "l5"
+        },
+        {
+          "id": "l5",
+          "speaker": null,
+          "text": "莉娜。這兩個字聽在耳朵裡，像是別人的東西，慢了一拍，才和那張臉對上。",
+          "next": "l6"
+        },
+        {
+          "id": "l6",
+          "speaker": "{name}",
+          "text": "……對。莉娜。",
+          "next": "l7"
+        },
+        {
+          "id": "l7",
+          "speaker": "艾妲",
+          "text": "你啊，每一條線索都記得住，偏偏記不住人家的名字。",
+          "effects": [
+            {
+              "set_flag": "p3p_forgot_lina"
+            }
+          ],
+          "next": "l8"
+        },
+        {
+          "id": "l8",
+          "speaker": null,
+          "text": "她笑著搖搖頭，在信的最後替你補了一句問候。",
+          "next": "g1"
+        },
+        {
+          "id": "g1",
+          "speaker": null,
+          "text": "門鈴響了。葛林太太提著一籃剛烤好的餅乾，身後跟著暫住在她家的蜜拉，辮子綁得整整齊齊。",
+          "next": "g2"
+        },
+        {
+          "id": "g2",
+          "speaker": "葛林太太",
+          "text": "趁熱吃。蜜拉，跟大家打招呼。",
+          "branches": [
+            {
+              "if": {
+                "flag": "p2p_asked_thirteen"
+              },
+              "next": "gm1"
+            }
+          ],
+          "next": "gc1"
+        },
+        {
+          "id": "gm1",
+          "speaker": null,
+          "text": "蜜拉走到你面前，踮起腳，用只有你聽得見的聲音說：",
+          "next": "gm2"
+        },
+        {
+          "id": "gm2",
+          "speaker": "蜜拉",
+          "text": "……十三。你問過我。",
+          "next": "g3"
+        },
+        {
+          "id": "gc1",
+          "speaker": null,
+          "text": "蜜拉沒有說話。她看著牆上的鐘，嘴唇小小地動著：一、二、三……",
+          "next": "gc2"
+        },
+        {
+          "id": "gc2",
+          "speaker": null,
+          "text": "……十二、十三。她停下來，對你笑了一下。",
+          "next": "g3"
+        },
+        {
+          "id": "g3",
+          "speaker": "葛林太太",
+          "text": "這孩子最近睡得很好。半夜醒來，也只是數一數，就又睡了。",
+          "next": "o2"
+        },
+        {
+          "id": "o2",
+          "speaker": null,
+          "text": "葛林太太她們走了沒多久，門又開了。",
+          "next": "o3"
+        },
+        {
+          "id": "o3",
+          "speaker": null,
+          "text": "歐德莉站在門口。灰色的立領外套、銀框眼鏡，手上沒有提那只黑皮公文包。",
+          "branches": [
+            {
+              "if": {
+                "flag": "p2_end_beyond"
+              },
+              "next": "ob1"
+            }
+          ],
+          "next": "or1"
+        },
+        {
+          "id": "ob1",
+          "speaker": "歐德莉",
+          "text": "我不是來辦公事的。",
+          "next": "ob2"
+        },
+        {
+          "id": "ob2",
+          "speaker": "歐德莉",
+          "text": "……也不代表我原諒了什麼。",
+          "next": "o4"
+        },
+        {
+          "id": "or1",
+          "speaker": "歐德莉",
+          "text": "我今天不是以監察官的身分來的。……可以坐嗎？",
+          "next": "or2"
+        },
+        {
+          "id": "or2",
+          "speaker": null,
+          "text": "她第一次沒有用念公文的口氣說話。",
+          "next": "o4"
+        },
+        {
+          "id": "o4",
+          "speaker": "歐德莉",
+          "text": "鹽沼那一頭的療養院，這個月收了六十個人上下，比過去一整年還多。",
+          "next": "o5"
+        },
+        {
+          "id": "o5",
+          "speaker": null,
+          "text": "說到「療養院」三個字的時候，她停了一下，伸手扶正了銀框眼鏡。",
+          "next": "o6"
+        },
+        {
+          "id": "o6",
+          "speaker": "歐德莉",
+          "text": "我不能用公文問。……你們去看看。",
+          "next": "o7"
+        },
+        {
+          "id": "o7",
+          "speaker": "老賀伯",
+          "text": "我跟碼頭的老朋友借了車，開車送你們。現在出發，到渡口剛好是黃昏。",
+          "next": "go"
+        },
+        {
+          "id": "b0",
+          "speaker": null,
+          "effects": [
+            {
+              "set_flag": "p3p_started"
+            },
+            {
+              "set_flag": "p3p_b_woke"
+            },
+            {
+              "collapse": -100
+            },
+            {
+              "set_party": []
+            },
+            {
+              "heal_party": true
+            }
+          ],
+          "next": "b1"
+        },
+        {
+          "id": "b1",
+          "speaker": null,
+          "text": "你在白床單上醒來。",
+          "next": "b2"
+        },
+        {
+          "id": "b2",
+          "speaker": null,
+          "text": "天花板很白，牆很白，燈整夜都亮著。手腕上綁著一條布條，用墨寫著：「失名的前兆，觀察」。",
+          "branches": [
+            {
+              "if": {
+                "flag": "p3_silenced_tea"
+              },
+              "next": "bt"
+            }
+          ],
+          "next": "bf"
+        },
+        {
+          "id": "bt",
+          "speaker": "{name}",
+          "text": "（那杯茶的味道，還在舌根。）",
+          "next": "b3"
+        },
+        {
+          "id": "bf",
+          "speaker": "{name}",
+          "text": "（腦子裡的線還在響。可是它們說的話，我一句也聽不懂了。）",
+          "next": "b3"
+        },
+        {
+          "id": "b3",
+          "speaker": null,
+          "text": "你記得自己的名字，記得白燈，記得小隊每一個人的臉。只是很安靜——安靜得，很舒服。",
+          "next": "b4"
+        },
+        {
+          "id": "b4",
+          "speaker": "護士",
+          "text": "醒了？來，回答我幾個問題。",
+          "next": "b5"
+        },
+        {
+          "id": "b5",
+          "speaker": "護士",
+          "text": "你的隊長叫什麼名字？",
+          "next": "b6"
+        },
+        {
+          "id": "b6",
+          "speaker": null,
+          "text": "那個名字明明就在那裡，卻慢了一拍才浮上來。",
+          "next": "b7"
+        },
+        {
+          "id": "b7",
+          "speaker": "{name}",
+          "text": "……馬洛。",
+          "next": "b8"
+        },
+        {
+          "id": "b8",
+          "speaker": "護士",
+          "text": "很好。還記得，就好。",
+          "branches": [
+            {
+              "if": {
+                "flag": "p3_theo_free"
+              },
+              "next": "b8f"
+            }
+          ],
+          "next": "b8h"
+        },
+        {
+          "id": "b8f",
+          "speaker": "護士",
+          "text": "你是教會送來的。你的隊長在大門口站了很久……可是公文上寫的是「治療」，誰也沒辦法說不。",
+          "next": "b9"
+        },
+        {
+          "id": "b8h",
+          "speaker": "護士",
+          "text": "是歐德莉監察官安排你來的。你的隊友都同意了，說這樣對你最好。",
+          "next": "b9"
+        },
+        {
+          "id": "b9",
+          "speaker": null,
+          "text": "她在本子上寫了幾個字，推著藥車走了。",
+          "next": "b10"
+        },
+        {
+          "id": "b10",
+          "speaker": null,
+          "text": "夜裡你睡得很沉。夢裡，好像坐在一張椅子上，背對著一面很大的鐘。鐘響了，你沒有回頭。",
+          "next": "b11"
+        },
+        {
+          "id": "b11",
+          "speaker": null,
+          "text": "醒來的時候，什麼也不記得。",
+          "next": "go"
+        },
+        {
+          "id": "go",
+          "speaker": null,
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p3p_herb",
+      "start": "h1",
+      "nodes": [
+        {
+          "id": "h1",
+          "speaker": "老賀伯",
+          "text": "鹽沼療養院是教會辦的，蓋在鹽沼的另一頭。只有退潮的時候走得過那條石堤，其他時候要搭擺渡的船。車子開不過去，都停在岸邊。",
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p3p_marlo",
+      "start": "m0",
+      "nodes": [
+        {
+          "id": "m0",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "flag": "p2_end_beyond"
+              },
+              "next": "mb"
+            }
+          ],
+          "next": "mr"
+        },
+        {
+          "id": "mb",
+          "speaker": "馬洛",
+          "text": "門口那幾個燈律院的，今天又來了。……隨他們。",
+          "next": "END"
+        },
+        {
+          "id": "mr",
+          "speaker": "馬洛",
+          "text": "我昨天又去看過他了。",
+          "next": "mr2"
+        },
+        {
+          "id": "mr2",
+          "speaker": "馬洛",
+          "text": "……他瘦了。",
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p3p_nara",
+      "start": "n1",
+      "nodes": [
+        {
+          "id": "n1",
+          "speaker": "娜拉",
+          "text": "鹽沼那邊濕氣重。槍記得上油，扳手也是。……好啦，扳手是我的事。",
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p3p_report",
+      "start": "r1",
+      "nodes": [
+        {
+          "id": "r1",
+          "speaker": null,
+          "text": "歐德莉的報告。最後一頁蓋著燈律院的章，簽名寫得很用力。",
+          "next": "r2"
+        },
+        {
+          "id": "r2",
+          "speaker": null,
+          "text": "紙角已經被翻得捲起來了。",
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p3p_certificate",
+      "start": "c1",
+      "nodes": [
+        {
+          "id": "c1",
+          "speaker": null,
+          "text": "燈律院的感謝狀。「第七小隊依規定協助，表現優良。」",
+          "next": "c2"
+        },
+        {
+          "id": "c2",
+          "speaker": null,
+          "text": "框是老賀伯掛的。馬洛從來沒有正眼看過它。",
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p3p_sofa",
+      "start": "s1",
+      "nodes": [
+        {
+          "id": "s1",
+          "speaker": null,
+          "text": "沙發還是那張沙發。坐下去，彈簧會發出熟悉的嘎吱聲。",
+          "next": "s2"
+        },
+        {
+          "id": "s2",
+          "speaker": "{name}",
+          "text": "（現在還不是睡覺的時候。）",
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p3p_door",
+      "start": "d1",
+      "nodes": [
+        {
+          "id": "d1",
+          "speaker": null,
+          "text": "要出發去鹽沼嗎？",
+          "choices": [
+            {
+              "text": "出發",
+              "next": "go"
+            },
+            {
+              "text": "再等一下",
+              "next": "END"
+            }
+          ]
+        },
+        {
+          "id": "go",
+          "speaker": null,
+          "text": "老賀伯開車載你們到海邊。車開不上鹽沼，停在岸邊的泥路上等著。",
+          "effects": [
+            {
+              "goto": {
+                "map": "marsh_ferry",
+                "spawn": "shore",
+                "dialogue": "dlg_p3p_ferry_arrive"
+              }
+            }
+          ],
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p3p_ferry_arrive",
+      "start": "a1",
+      "nodes": [
+        {
+          "id": "a1",
+          "speaker": null,
+          "text": "黃昏的鹽沼。灰白的鹽結在泥地上，一路鋪到看不見的地方。",
+          "next": "a2"
+        },
+        {
+          "id": "a2",
+          "speaker": null,
+          "text": "一條石堤從水裡伸出去，堤的盡頭，是一盞一盞的燈。",
+          "next": "a3"
+        },
+        {
+          "id": "a3",
+          "speaker": "艾妲",
+          "text": "那些燈……鐵軌盡頭那一夜，我們在鹽沼的這一邊，遠遠看見過。",
+          "next": "a4"
+        },
+        {
+          "id": "a4",
+          "speaker": null,
+          "text": "潮水還沒退，浪一陣一陣漫過石堤。堤口站著一個擺渡的老人。",
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p3p_ferryman",
+      "start": "f1",
+      "nodes": [
+        {
+          "id": "f1",
+          "speaker": "擺渡的老人",
+          "text": "要過去？……船……今天只擺了一趟。……不擺了。……潮，還沒退。……等著。",
+          "next": "f2"
+        },
+        {
+          "id": "f2",
+          "speaker": "擺渡的老人",
+          "text": "這個月……我擺了很多趟。……很多。",
+          "next": "rp1"
+        },
+        {
+          "id": "rp1",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "flag": "p3p_r1"
+              },
+              "next": "f4"
+            },
+            {
+              "if": {
+                "lineage": "trace"
+              },
+              "next": "rp1_t0"
+            },
+            {
+              "if": {
+                "lineage": "dream"
+              },
+              "next": "rp1_d0"
+            },
+            {
+              "if": {
+                "lineage": "abacus"
+              },
+              "next": "rp1_a0"
+            }
+          ],
+          "next": "f4"
+        },
+        {
+          "id": "rp1_t0",
+          "speaker": null,
+          "text": "你沒有回答，伸手按住渡口那根被磨得發亮的繩樁。【回溯】——",
+          "next": "rp1_t1"
+        },
+        {
+          "id": "rp1_t1",
+          "speaker": null,
+          "text": "銀光裡，一船一船的人被送過去。每個人都低著頭。有人想開口，嘴唇動了動，什麼也沒說出來。",
+          "next": "rp1_t2"
+        },
+        {
+          "id": "rp1_t2",
+          "speaker": "{name}",
+          "text": "（這個月送過去的人……沒有一個說得出自己的名字。）",
+          "effects": [
+            {
+              "resonance": "clue_found"
+            },
+            {
+              "set_flag": "p3p_r1"
+            }
+          ],
+          "next": "f4"
+        },
+        {
+          "id": "rp1_d0",
+          "speaker": null,
+          "text": "老人握著船篙的手一直在抖，像是怕極了那條船。",
+          "next": "rp1_d1"
+        },
+        {
+          "id": "rp1_d1",
+          "speaker": null,
+          "text": "你把手輕輕搭在船篙上，和他一起握著。夢裡那種很深的安靜，從你的掌心慢慢漫過去。他的手不抖了。",
+          "next": "rp1_d2"
+        },
+        {
+          "id": "rp1_d2",
+          "speaker": "擺渡的老人",
+          "text": "那些人上船的時候……我問他們叫什麼，要記在簿子上……他們一個，一個，都說不出來。",
+          "effects": [
+            {
+              "resonance": "fear_soothed"
+            },
+            {
+              "set_flag": "p3p_r1"
+            }
+          ],
+          "next": "f4"
+        },
+        {
+          "id": "rp1_a0",
+          "speaker": null,
+          "text": "渡口邊的木樁上刻著潮水的刻度，旁邊掛著一本登記簿。",
+          "next": "rp1_a1"
+        },
+        {
+          "id": "rp1_a1",
+          "speaker": null,
+          "text": "你看著刻度，又看看天色，在心裡算出潮水退下的時刻。……再過十二分鐘，浪就漫不上石堤了。",
+          "next": "rp1_a2"
+        },
+        {
+          "id": "rp1_a2",
+          "speaker": null,
+          "text": "浪退下石堤的那一刻，你翻開登記簿。這個月的每一行，名字那一欄都寫著同樣兩個字：「無名」。",
+          "effects": [
+            {
+              "resonance": "pattern_solved"
+            },
+            {
+              "set_flag": "p3p_r1"
+            }
+          ],
+          "next": "f4"
+        },
+        {
+          "id": "f4",
+          "speaker": null,
+          "text": "潮水慢慢退了。浪不再漫過石堤，濕亮的堤面一路通到燈的那一頭。老人往旁邊讓了一步。",
+          "effects": [
+            {
+              "set_flag": "p3p_tide_out"
+            }
+          ],
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p3p_ferryman_after",
+      "start": "f1",
+      "nodes": [
+        {
+          "id": "f1",
+          "speaker": "擺渡的老人",
+          "text": "那邊的燈……很亮。……晚上，別待太久。",
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p3p_causeway_blocked",
+      "start": "cn",
+      "nodes": [
+        {
+          "id": "cn",
+          "speaker": null,
+          "text": "療養院的大門已經關上了。潮水正在漲，得趕快回到岸邊。",
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p3p_moki",
+      "start": "m0",
+      "nodes": [
+        {
+          "id": "m0",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "flag": "p3p_met_moki"
+              },
+              "next": "again"
+            }
+          ],
+          "next": "m1"
+        },
+        {
+          "id": "m1",
+          "speaker": null,
+          "text": "大廳很白。白牆、白床單，燈整夜亮著，連影子都很淡。",
+          "next": "m2"
+        },
+        {
+          "id": "m2",
+          "speaker": null,
+          "text": "一個穿灰色修女服的女人迎上來，腰間一大串鑰匙叮噹響。她眼睛下面，是很深的黑眼圈。",
+          "next": "m3"
+        },
+        {
+          "id": "m3",
+          "speaker": "院長茉琪",
+          "text": "我是這裡的院長，茉琪。……白燈的人？有什麼事嗎？",
+          "next": "m4"
+        },
+        {
+          "id": "m4",
+          "speaker": "艾妲",
+          "text": "聽說這個月，療養院收了很多人。",
+          "next": "m5"
+        },
+        {
+          "id": "m5",
+          "speaker": "院長茉琪",
+          "text": "這個月沒有特別多人。都是一些……需要休息的人。",
+          "effects": [
+            {
+              "set_flag": "p3p_met_moki"
+            }
+          ],
+          "next": "ask"
+        },
+        {
+          "id": "again",
+          "speaker": "院長茉琪",
+          "text": "病房在右手邊的走廊。……請不要吵醒他們。",
+          "next": "ask"
+        },
+        {
+          "id": "ask",
+          "speaker": null,
+          "text": "要說什麼？",
+          "choices": [
+            {
+              "text": "「入院簿上的數字，好像不是這樣。」",
+              "next": "rp2_t0",
+              "if": {
+                "all": [
+                  {
+                    "lineage": "trace"
+                  },
+                  {
+                    "not_flag": "p3p_r2"
+                  }
+                ]
+              }
+            },
+            {
+              "text": "「那位一直在問名字的病人……」",
+              "next": "rp2_d0",
+              "if": {
+                "all": [
+                  {
+                    "lineage": "dream"
+                  },
+                  {
+                    "not_flag": "p3p_r2"
+                  }
+                ]
+              }
+            },
+            {
+              "text": "「可以讓我看看入院簿嗎？」",
+              "next": "rp2_a0",
+              "if": {
+                "all": [
+                  {
+                    "lineage": "abacus"
+                  },
+                  {
+                    "not_flag": "p3p_r2"
+                  }
+                ]
+              }
+            },
+            {
+              "text": "「我們想看看病房。」",
+              "next": "m6"
+            }
+          ]
+        },
+        {
+          "id": "m6",
+          "speaker": "院長茉琪",
+          "text": "……右手邊的走廊。盡頭那間住著一位老人，已經在這裡十年了。他不太說話，請別嚇著他。",
+          "next": "END"
+        },
+        {
+          "id": "rp2_t0",
+          "speaker": null,
+          "text": "你瞄了一眼櫃檯上攤開的入院簿。一行一行擠在一起，很多行連名字都沒有，只寫了日期。這個月的頁數，比去年整年還厚。",
+          "next": "rp2_t1"
+        },
+        {
+          "id": "rp2_t1",
+          "speaker": "{name}",
+          "text": "院長，入院簿上這個月的人數，是去年的三倍。這不叫「沒有特別多」。",
+          "next": "rp2_t2"
+        },
+        {
+          "id": "rp2_t2",
+          "speaker": "院長茉琪",
+          "text": "……上面交代過，有人問起，就這麼說。我只是照著說。",
+          "effects": [
+            {
+              "resonance": "lie_exposed"
+            },
+            {
+              "set_flag": "p3p_r2"
+            }
+          ],
+          "next": "ask"
+        },
+        {
+          "id": "rp2_d0",
+          "speaker": null,
+          "text": "大廳角落的病床上，一個男人一直小聲地問：「我叫什麼名字？我叫什麼名字？」",
+          "next": "rp2_d1"
+        },
+        {
+          "id": "rp2_d1",
+          "speaker": null,
+          "text": "你沒有回答他，只是跟著他的呼吸，一下、一下，小聲地數。數著數著，那種很軟、很深的安靜，慢慢漫了過去。",
+          "next": "rp2_d2"
+        },
+        {
+          "id": "rp2_d2",
+          "speaker": null,
+          "text": "他的聲音越來越小，最後閉上眼睛睡著了。院長在後面看著，像是鬆了一口氣。",
+          "effects": [
+            {
+              "resonance": "fear_soothed"
+            },
+            {
+              "set_flag": "p3p_r2"
+            },
+            {
+              "set_flag": "p3p_asker_calm"
+            }
+          ],
+          "next": "ask"
+        },
+        {
+          "id": "rp2_a0",
+          "speaker": null,
+          "text": "你翻開入院簿，從年初一頁一頁數下來。每個月一兩個人，很平均。",
+          "next": "rp2_a1"
+        },
+        {
+          "id": "rp2_a1",
+          "speaker": null,
+          "text": "然後是汽笛停下的那一夜。隔天一口氣登記了十幾個人，之後每天都有。這個月加起來，六十人上下。",
+          "next": "rp2_a2"
+        },
+        {
+          "id": "rp2_a2",
+          "speaker": "{name}",
+          "text": "（人數不是慢慢變多的。是汽笛之夜的第二天，突然暴增。）",
+          "effects": [
+            {
+              "resonance": "pattern_solved"
+            },
+            {
+              "set_flag": "p3p_r2"
+            }
+          ],
+          "next": "ask"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p3p_ward_blocked",
+      "start": "w1",
+      "nodes": [
+        {
+          "id": "w1",
+          "speaker": "院長茉琪",
+          "text": "請先讓我知道，你們要找的是誰。",
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p3p_b_gate_blocked",
+      "start": "g1",
+      "nodes": [
+        {
+          "id": "g1",
+          "speaker": null,
+          "text": "大門鎖著。鑰匙在院長的腰上。病人不可以自己出去。",
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p3p_intake",
+      "start": "i1",
+      "nodes": [
+        {
+          "id": "i1",
+          "speaker": null,
+          "text": "櫃檯上攤著一本厚厚的入院簿。",
+          "branches": [
+            {
+              "if": {
+                "flag": "p3_route_b"
+              },
+              "next": "ib"
+            }
+          ],
+          "next": "ia"
+        },
+        {
+          "id": "ia",
+          "speaker": null,
+          "text": "最新的那幾頁，名字那一欄有很多是空的，只寫了日期。",
+          "next": "END"
+        },
+        {
+          "id": "ib",
+          "speaker": null,
+          "text": "翻到最新的一頁，你在最下面一行看見了自己的名字。旁邊寫著：「安靜」。",
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p3p_asker",
+      "start": "a0",
+      "nodes": [
+        {
+          "id": "a0",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "flag": "p3p_asker_calm"
+              },
+              "next": "a2"
+            }
+          ],
+          "next": "a1"
+        },
+        {
+          "id": "a1",
+          "speaker": null,
+          "text": "床邊的男人一直小聲地問：「我叫什麼名字？……你知道我叫什麼名字嗎？」",
+          "next": "END"
+        },
+        {
+          "id": "a2",
+          "speaker": null,
+          "text": "床邊的男人抱著枕頭，安安靜靜地坐著。",
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p3p_hall_sleeper",
+      "start": "s1",
+      "nodes": [
+        {
+          "id": "s1",
+          "speaker": null,
+          "text": "病人坐得直直的，看著牆壁。你叫他，他慢慢轉過頭，好像在想你叫的是不是他。",
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p3p_ward_arrive",
+      "start": "w1",
+      "nodes": [
+        {
+          "id": "w1",
+          "speaker": null,
+          "text": "病房的走廊很長。一扇一扇的門都開著，裡面的人坐在床上，看著牆壁。",
+          "next": "w2"
+        },
+        {
+          "id": "w2",
+          "speaker": null,
+          "text": "走廊盡頭那間房的門口，站著一個穿灰色外套的人。",
+          "next": "w3"
+        },
+        {
+          "id": "w3",
+          "speaker": "歐德莉",
+          "text": "……我說過，我不能用公文問。沒說我不能來。",
+          "next": "w4"
+        },
+        {
+          "id": "w4",
+          "speaker": null,
+          "text": "她站在門外，沒有進去。",
+          "effects": [
+            {
+              "set_flag": "p3p_ward_seen"
+            }
+          ],
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p3p_odile",
+      "start": "o1",
+      "nodes": [
+        {
+          "id": "o1",
+          "speaker": "歐德莉",
+          "text": "你們進去吧。我在這裡就好。",
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p3p_old_patient",
+      "start": "p1",
+      "nodes": [
+        {
+          "id": "p1",
+          "speaker": null,
+          "text": "老人背對著門，炭筆在牆上沙沙地響。你叫他，他沒有回頭。",
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p3p_clock",
+      "start": "c0",
+      "nodes": [
+        {
+          "id": "c0",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "flag": "p3_route_b"
+              },
+              "next": "cb"
+            }
+          ],
+          "next": "c1"
+        },
+        {
+          "id": "cb",
+          "speaker": null,
+          "text": "牆上畫滿了鐘面。每一個都是十三格，第十三格塗得漆黑。",
+          "next": "END"
+        },
+        {
+          "id": "c1",
+          "speaker": null,
+          "text": "牆上畫滿了鐘面。白髮的老人坐在床邊，握著一截炭筆，正在畫新的一個。",
+          "next": "c2"
+        },
+        {
+          "id": "c2",
+          "speaker": null,
+          "text": "他在病人服外面披著一件洗得發白的舊外套，袖口都磨破了。",
+          "next": "c3"
+        },
+        {
+          "id": "c3",
+          "speaker": null,
+          "text": "每個鐘面都是十三格，每一格裡畫著一個小小的記號，看不出是什麼。第十三格塗得漆黑——他用袖子把它擦掉，又重新塗黑。",
+          "next": "rp3"
+        },
+        {
+          "id": "rp3",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "flag": "p3p_r3"
+              },
+              "next": "c4"
+            },
+            {
+              "if": {
+                "lineage": "trace"
+              },
+              "next": "rp3_t0"
+            },
+            {
+              "if": {
+                "lineage": "dream"
+              },
+              "next": "rp3_d0"
+            },
+            {
+              "if": {
+                "lineage": "abacus"
+              },
+              "next": "rp3_a0"
+            }
+          ],
+          "next": "c4"
+        },
+        {
+          "id": "rp3_t0",
+          "speaker": "艾妲",
+          "text": "{name}，他畫的到底是什麼？",
+          "choices": [
+            {
+              "text": "「時鐘。」",
+              "next": "rp3_tw0"
+            },
+            {
+              "text": "「第十三響的鐘面。」",
+              "next": "rp3_tok"
+            },
+            {
+              "text": "「窗外的風車。」",
+              "next": "rp3_tw2"
+            }
+          ]
+        },
+        {
+          "id": "rp3_tw0",
+          "speaker": "艾妲",
+          "text": "時鐘只有十二格。這裡多了一格。再想想。",
+          "effects": [
+            {
+              "set_flag": "p3p_deduce_wrong"
+            }
+          ],
+          "next": "rp3_t0"
+        },
+        {
+          "id": "rp3_tw2",
+          "speaker": "艾妲",
+          "text": "窗外沒有風車，只有鹽沼。再想想。",
+          "effects": [
+            {
+              "set_flag": "p3p_deduce_wrong"
+            }
+          ],
+          "next": "rp3_t0"
+        },
+        {
+          "id": "rp3_tok",
+          "speaker": "{name}",
+          "text": "十三格。最後一格，每天塗黑、又擦掉……他畫的，是會敲第十三響的那座鐘。",
+          "branches": [
+            {
+              "if": {
+                "not_flag": "p3p_deduce_wrong"
+              },
+              "next": "rp3_tr"
+            }
+          ],
+          "next": "rp3_tx"
+        },
+        {
+          "id": "rp3_tr",
+          "speaker": null,
+          "text": "（推理正確。腦中那條線，喀的一聲接上了。）",
+          "effects": [
+            {
+              "resonance": "deduction_correct"
+            },
+            {
+              "set_flag": "p3p_r3"
+            }
+          ],
+          "next": "c4"
+        },
+        {
+          "id": "rp3_tx",
+          "speaker": null,
+          "effects": [
+            {
+              "set_flag": "p3p_r3"
+            }
+          ],
+          "next": "c4"
+        },
+        {
+          "id": "rp3_d0",
+          "speaker": null,
+          "text": "你沒有看牆，只看著老人的手。炭筆刮在牆上的聲音，一下比一下急。",
+          "next": "rp3_d1"
+        },
+        {
+          "id": "rp3_d1",
+          "speaker": null,
+          "text": "你小聲哼起一段沒有詞的調子，很輕，像夜裡的潮水。他的手慢了下來，回頭看了你一眼，往旁邊挪了一點，讓你看清楚。",
+          "next": "rp3_d2"
+        },
+        {
+          "id": "rp3_d2",
+          "speaker": null,
+          "text": "十三格。每一格裡的記號都畫得很用力，用力到炭筆都斷了好幾截。只有第十三格是黑的。",
+          "effects": [
+            {
+              "resonance": "fear_soothed"
+            },
+            {
+              "set_flag": "p3p_r3"
+            }
+          ],
+          "next": "c4"
+        },
+        {
+          "id": "rp3_a0",
+          "speaker": null,
+          "text": "你從牆上最舊的那幾個鐘面看起，一格一格比過去。十三格，每一格裡都有一個小記號。",
+          "next": "rp3_a1"
+        },
+        {
+          "id": "rp3_a1",
+          "speaker": null,
+          "text": "每個鐘面上，總是同樣那幾格的記號畫得最淡、邊緣模糊；別的格子，新的舊的都一樣深。",
+          "next": "rp3_a2"
+        },
+        {
+          "id": "rp3_a2",
+          "speaker": null,
+          "text": "只有第十三格，連最舊的鐘面上，都留著剛擦過、又重新塗黑的炭痕。",
+          "effects": [
+            {
+              "resonance": "pattern_solved"
+            },
+            {
+              "set_flag": "p3p_r3"
+            }
+          ],
+          "next": "c4"
+        },
+        {
+          "id": "c4",
+          "speaker": null,
+          "text": "老人畫完了新的一個，換了一截炭筆，又從第一格畫起。",
+          "effects": [
+            {
+              "set_flag": "p3p_saw_clock"
+            }
+          ],
+          "next": "c5"
+        },
+        {
+          "id": "c5",
+          "speaker": "老病人",
+          "text": "……十三。",
+          "next": "c6"
+        },
+        {
+          "id": "c6",
+          "speaker": null,
+          "text": "你回頭的時候，歐德莉還站在門外，看著那面牆。",
+          "next": "c7"
+        },
+        {
+          "id": "c7",
+          "speaker": "歐德莉",
+          "text": "……天快黑了。潮水一漲，石堤就過不去。你們先走。我今晚留在院裡，明天退潮再走。",
+          "next": "c7n"
+        },
+        {
+          "id": "c7n",
+          "speaker": null,
+          "text": "（看完了。接下來要離開療養院，得趕快走石堤回岸邊。）",
+          "next": "c8"
+        },
+        {
+          "id": "c8",
+          "speaker": null,
+          "text": "你們離開的時候，老人沒有抬頭，炭筆在牆上沙沙地響。歐德莉還站在那扇門外。",
+          "effects": [
+            {
+              "clear_flag": "p3p_tide_out"
+            },
+            {
+              "goto": {
+                "map": "marsh_ferry",
+                "spawn": "gate",
+                "dialogue": "dlg_p3p_night_arrive"
+              }
+            }
+          ],
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p3p_ward_sleeper",
+      "start": "s1",
+      "nodes": [
+        {
+          "id": "s1",
+          "speaker": null,
+          "text": "床上的人抱著膝蓋，看著窗外。窗外只有鹽沼，和更遠的地方一片很淡的光。",
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p3p_night_arrive",
+      "start": "n1",
+      "nodes": [
+        {
+          "id": "n1",
+          "speaker": null,
+          "text": "回到石堤的時候，天已經黑了。潮水正在漲，浪已經開始拍上石堤的邊緣。",
+          "next": "n2"
+        },
+        {
+          "id": "n2",
+          "speaker": null,
+          "text": "霧從鹽沼裡浮起來，貼著水面，往這邊爬。",
+          "next": "n3"
+        },
+        {
+          "id": "n3",
+          "speaker": "艾妲",
+          "text": "{name}……霧裡有東西。",
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p3p_marsh_fight",
+      "start": "f1",
+      "nodes": [
+        {
+          "id": "f1",
+          "speaker": null,
+          "text": "霧聚成了人形，身上掛著濕淋淋的海草，一步一步爬上石堤。",
+          "next": "f2"
+        },
+        {
+          "id": "f2",
+          "speaker": "艾妲",
+          "text": "來了！",
+          "effects": [
+            {
+              "battle": "enc_p3p_marsh"
+            }
+          ],
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p3p_after_marsh",
+      "start": "a1",
+      "nodes": [
+        {
+          "id": "a1",
+          "speaker": null,
+          "text": "霧魂散成一片濕冷的水氣，落回鹽沼裡。",
+          "next": "a2"
+        },
+        {
+          "id": "a2",
+          "speaker": "艾妲",
+          "text": "……它們是從療養院那邊爬過來的嗎？",
+          "next": "a3"
+        },
+        {
+          "id": "a3",
+          "speaker": "{name}",
+          "text": "（不知道。可是石堤那一頭的燈，一盞都沒有熄。）",
+          "next": "a4"
+        },
+        {
+          "id": "a4",
+          "speaker": null,
+          "text": "回頭看，堤岸那頭，老賀伯的車燈還亮著。",
+          "effects": [
+            {
+              "goto": {
+                "map": "office_p3",
+                "spawn": "door",
+                "dialogue": "dlg_p3p_wrapup"
+              }
+            }
+          ],
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p3p_wrapup",
+      "start": "w1",
+      "nodes": [
+        {
+          "id": "w1",
+          "speaker": null,
+          "text": "老賀伯開車載你們回到辦公室，已經過了午夜。桌上攤著一封趁你們不在時送來的信，蓋著教會的金色封蠟。",
+          "branches": [
+            {
+              "if": {
+                "flag": "p2_end_beyond"
+              },
+              "next": "wb1"
+            }
+          ],
+          "next": "wr1"
+        },
+        {
+          "id": "wb1",
+          "speaker": "老賀伯",
+          "text": "教會的召令。「第七小隊即日赴首都，接受審查。」",
+          "next": "wb2"
+        },
+        {
+          "id": "wb2",
+          "speaker": "馬洛",
+          "text": "審查。……該來的總會來。",
+          "next": "w2"
+        },
+        {
+          "id": "wr1",
+          "speaker": "老賀伯",
+          "text": "教會的召令。「第七小隊赴首都，接受表揚。」",
+          "next": "wr2"
+        },
+        {
+          "id": "wr2",
+          "speaker": "老賀伯",
+          "text": "……後面還有一行附註：「西奧・艾許將移送首都燈律院總署候審。」",
+          "next": "wr3"
+        },
+        {
+          "id": "wr3",
+          "speaker": null,
+          "text": "馬洛把信拿過去，看了很久，什麼也沒說。",
+          "next": "w2"
+        },
+        {
+          "id": "w2",
+          "speaker": "娜拉",
+          "text": "首都啊。聽說那裡的燈整夜都不關。",
+          "next": "w3"
+        },
+        {
+          "id": "w3",
+          "speaker": "艾妲",
+          "text": "{name}，療養院那個老人……他畫的鐘，跟你聽見的，是同一座嗎？",
+          "next": "w4"
+        },
+        {
+          "id": "w4",
+          "speaker": "{name}",
+          "text": "（不知道。……可是他每天都數到十三。跟蜜拉一樣。）",
+          "branches": [
+            {
+              "if": {
+                "flag": "p3_theo_free"
+              },
+              "next": "wt1"
+            }
+          ],
+          "next": "w5"
+        },
+        {
+          "id": "wt1",
+          "speaker": null,
+          "text": "窗外，有人輕輕敲了三下。",
+          "next": "wt2"
+        },
+        {
+          "id": "wt2",
+          "speaker": null,
+          "text": "你推開窗。外面沒有人，窗台上放著一張車票，終點寫著：首都。",
+          "next": "wt3"
+        },
+        {
+          "id": "wt3",
+          "speaker": "{name}",
+          "text": "（……西奧也要去。）",
+          "next": "w5"
+        },
+        {
+          "id": "w5",
+          "speaker": "老賀伯",
+          "text": "收拾行李吧。明天一早出發。",
+          "next": "w6"
+        },
+        {
+          "id": "w6",
+          "speaker": null,
+          "text": "（鹽沼那一頭的燈，從這裡看不見。可是你知道，它們整夜都亮著。）",
+          "effects": [
+            {
+              "chapter_end": "p3_prologue"
+            }
+          ],
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p3p_b_patient",
+      "start": "p1",
+      "nodes": [
+        {
+          "id": "p1",
+          "speaker": null,
+          "text": "住在走廊盡頭那間房的老人走過來，在你的床邊坐下。白頭髮很長，病人服外面披著一件洗得發白的舊外套。",
+          "next": "p2"
+        },
+        {
+          "id": "p2",
+          "speaker": null,
+          "text": "他伸出手指，用指甲在白床單上畫：一個圓，分成十三格。",
+          "next": "p3"
+        },
+        {
+          "id": "p3",
+          "speaker": null,
+          "text": "畫到第十三格，他用力塗黑，又用手掌抹掉。然後看著你，好像在等你說什麼。",
+          "next": "p4"
+        },
+        {
+          "id": "p4",
+          "speaker": "{name}",
+          "text": "（……他在等什麼？）",
+          "next": "p5"
+        },
+        {
+          "id": "p5",
+          "speaker": null,
+          "text": "你什麼也沒說。老人等了很久，才站起來，慢慢走回走廊。",
+          "effects": [
+            {
+              "set_flag": "p3p_b_met_patient"
+            }
+          ],
+          "branches": [
+            {
+              "if": {
+                "flag": "p3_theo_free"
+              },
+              "next": "pf0"
+            }
+          ],
+          "next": "ph1"
+        },
+        {
+          "id": "pf0",
+          "speaker": null,
+          "text": "護士推著藥車回來，看了一眼老人的背影。",
+          "next": "pf1"
+        },
+        {
+          "id": "pf1",
+          "speaker": "護士",
+          "text": "他每天都這樣。不用理他。",
+          "next": "pf2"
+        },
+        {
+          "id": "pf2",
+          "speaker": "護士",
+          "text": "……對了，常有一位戴銀框眼鏡的女士來，站在走廊那頭的門外看一眼就走。也不知道是來看誰的。",
+          "next": "END"
+        },
+        {
+          "id": "ph1",
+          "speaker": null,
+          "text": "下午，歐德莉來了。她站在你的床邊，看了你很久。",
+          "next": "ph2"
+        },
+        {
+          "id": "ph2",
+          "speaker": "歐德莉",
+          "text": "西奧在燈律院的看管室。……那裡的人，至少會照顧他。",
+          "next": "ph3"
+        },
+        {
+          "id": "ph3",
+          "speaker": null,
+          "text": "她說話的時候，眼睛一直看著走廊另一頭的房門。",
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p3p_b_young",
+      "start": "y0",
+      "nodes": [
+        {
+          "id": "y0",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "flag": "p3p_b_young_calm"
+              },
+              "next": "yd"
+            },
+            {
+              "if": {
+                "flag": "p3p_b_knew_cart"
+              },
+              "next": "yc"
+            }
+          ],
+          "next": "y1"
+        },
+        {
+          "id": "yd",
+          "speaker": null,
+          "text": "她抱著膝蓋坐著，已經不哭了。",
+          "next": "END"
+        },
+        {
+          "id": "yc",
+          "speaker": null,
+          "text": "她還抱著膝蓋，哭得很小聲，像怕吵到誰。",
+          "next": "END"
+        },
+        {
+          "id": "y1",
+          "speaker": null,
+          "text": "隔壁房間裡，一個年輕的女病人抱著膝蓋，一直在哭。哭得很小聲，像怕吵到誰。",
+          "next": "rpb1"
+        },
+        {
+          "id": "rpb1",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "flag": "p3p_r1"
+              },
+              "next": "y2"
+            },
+            {
+              "if": {
+                "lineage": "trace"
+              },
+              "next": "rpb1_t0"
+            },
+            {
+              "if": {
+                "lineage": "dream"
+              },
+              "next": "rpb1_d0"
+            },
+            {
+              "if": {
+                "lineage": "abacus"
+              },
+              "next": "rpb1_a0"
+            }
+          ],
+          "next": "y2"
+        },
+        {
+          "id": "rpb1_t0",
+          "speaker": null,
+          "text": "你低頭，看見自己手腕上的布條。伸手按住它。【回溯】——",
+          "next": "rpb1_t1"
+        },
+        {
+          "id": "rpb1_t1",
+          "speaker": null,
+          "text": "銀光裡，一份文件攤在桌上：「失名的前兆，移送觀察」。角落蓋著燈律院的章，經手人的簽名被一團墨塗掉了。",
+          "next": "rpb1_t2"
+        },
+        {
+          "id": "rpb1_t2",
+          "speaker": null,
+          "text": "文件最後一行寫著：「每旬一車，接送安靜的病人。」再後面的字，被折了進去。",
+          "effects": [
+            {
+              "resonance": "clue_found"
+            },
+            {
+              "set_flag": "p3p_r1"
+            }
+          ],
+          "next": "y2"
+        },
+        {
+          "id": "rpb1_d0",
+          "speaker": null,
+          "text": "你把她床尾滑下去的毯子拉上來，蓋住她的腳，像在哄一個做噩夢的孩子。",
+          "next": "rpb1_d1"
+        },
+        {
+          "id": "rpb1_d1",
+          "speaker": null,
+          "text": "她的肩膀不再抖了，抬起頭，小聲地說：",
+          "next": "rpb1_d2"
+        },
+        {
+          "id": "rpb1_d2",
+          "speaker": "年輕的病人",
+          "text": "他們說我們是安靜的病人，要送去很亮的地方治療。……大概十天一次，都挑半夜退潮的那一天，有人來帶我們過石堤。岸邊有車等著。",
+          "effects": [
+            {
+              "resonance": "fear_soothed"
+            },
+            {
+              "set_flag": "p3p_r1"
+            },
+            {
+              "set_flag": "p3p_b_young_calm"
+            }
+          ],
+          "next": "y2"
+        },
+        {
+          "id": "rpb1_a0",
+          "speaker": null,
+          "text": "她床頭釘著一張送藥的時刻表，最上面寫著「安靜的病人」，有幾格被人用筆圈了起來。",
+          "next": "rpb1_a1"
+        },
+        {
+          "id": "rpb1_a1",
+          "speaker": null,
+          "text": "你把圈起來的日子排在一起：大約十天一次，每一次都挑在半夜退潮的那一天。圈起來的隔天，送藥的份數都少了一截。",
+          "next": "rpb1_a2"
+        },
+        {
+          "id": "rpb1_a2",
+          "speaker": "{name}",
+          "text": "（大約每十天，有一輛車來接人。被接走的人，就不用再送藥了。）",
+          "effects": [
+            {
+              "resonance": "pattern_solved"
+            },
+            {
+              "set_flag": "p3p_r1"
+            }
+          ],
+          "next": "y2"
+        },
+        {
+          "id": "y2",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "lineage": "trace"
+              },
+              "next": "y2t"
+            }
+          ],
+          "next": "y2o"
+        },
+        {
+          "id": "y2t",
+          "speaker": "{name}",
+          "text": "（送我來的那份文件，最後一行寫著「接送安靜的病人」。……我也是安靜的病人。）",
+          "next": "y3"
+        },
+        {
+          "id": "y2o",
+          "speaker": "{name}",
+          "text": "（有車會來接「安靜的病人」。……我也是安靜的病人。）",
+          "next": "y3"
+        },
+        {
+          "id": "y3",
+          "speaker": "{name}",
+          "text": "（可是，好像也沒什麼關係。）",
+          "effects": [
+            {
+              "set_flag": "p3p_b_knew_cart"
+            }
+          ],
+          "next": "y4"
+        },
+        {
+          "id": "y4",
+          "speaker": null,
+          "text": "走廊上，兩個護士推著藥車經過，一邊走一邊小聲地聊。",
+          "next": "y5"
+        },
+        {
+          "id": "y5",
+          "speaker": "護士",
+          "text": "我表姊上個月去首都做事了。搭車要開大半夜，聽說那裡夜裡比白天還亮呢。",
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p3p_b_moki",
+      "start": "m0",
+      "nodes": [
+        {
+          "id": "m0",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "flag": "p3p_b_met_moki"
+              },
+              "next": "again"
+            }
+          ],
+          "next": "m1"
+        },
+        {
+          "id": "m1",
+          "speaker": null,
+          "text": "大廳裡，院長茉琪正在點一大串鑰匙。看見你，她的手停了一下。",
+          "next": "m2"
+        },
+        {
+          "id": "m2",
+          "speaker": "院長茉琪",
+          "text": "你是那個……還記得自己名字的。別擔心，這裡的人都會好起來。",
+          "effects": [
+            {
+              "set_flag": "p3p_b_met_moki"
+            }
+          ],
+          "next": "ask"
+        },
+        {
+          "id": "again",
+          "speaker": "院長茉琪",
+          "text": "回病房去吧。這裡風大。",
+          "next": "ask"
+        },
+        {
+          "id": "ask",
+          "speaker": null,
+          "text": "要說什麼？",
+          "choices": [
+            {
+              "text": "「這裡的人，有出院過嗎？」",
+              "next": "rpb2_t0",
+              "if": {
+                "all": [
+                  {
+                    "lineage": "trace"
+                  },
+                  {
+                    "not_flag": "p3p_r2"
+                  }
+                ]
+              }
+            },
+            {
+              "text": "（在她身邊坐下）",
+              "next": "rpb2_d0",
+              "if": {
+                "all": [
+                  {
+                    "lineage": "dream"
+                  },
+                  {
+                    "not_flag": "p3p_r2"
+                  }
+                ]
+              }
+            },
+            {
+              "text": "（看看櫃檯上的帳）",
+              "next": "rpb2_a0",
+              "if": {
+                "all": [
+                  {
+                    "lineage": "abacus"
+                  },
+                  {
+                    "not_flag": "p3p_r2"
+                  }
+                ]
+              }
+            },
+            {
+              "text": "「……嗯。」",
+              "next": "END"
+            }
+          ]
+        },
+        {
+          "id": "rpb2_t0",
+          "speaker": null,
+          "text": "櫃檯上攤著一本帳，分成三欄：送來、接走、出院。送來的那一欄寫得滿滿的，接走的那一欄也有字；出院的那一欄，從第一頁到最後一頁，一個字也沒有。",
+          "next": "rpb2_t1"
+        },
+        {
+          "id": "rpb2_t1",
+          "speaker": "{name}",
+          "text": "這裡的人都會好起來？那為什麼，從來沒有人出院？",
+          "next": "rpb2_t2"
+        },
+        {
+          "id": "rpb2_t2",
+          "speaker": "院長茉琪",
+          "text": "……被接走的人，就不算出院了。有些人，連「接走」都沒記上，就不見了。他們去了哪裡，帳上……不用寫。",
+          "effects": [
+            {
+              "resonance": "lie_exposed"
+            },
+            {
+              "set_flag": "p3p_r2"
+            }
+          ],
+          "next": "ask"
+        },
+        {
+          "id": "rpb2_d0",
+          "speaker": null,
+          "text": "她點鑰匙的手在抖。你伸手按住那串鑰匙，讓它們不再叮噹響。",
+          "next": "rpb2_d1"
+        },
+        {
+          "id": "rpb2_d1",
+          "speaker": "院長茉琪",
+          "text": "……他們送來的人越來越多。有的被接走，有的連帳上都沒寫，就不見了。我不知道……他們去了哪裡。",
+          "next": "rpb2_d2"
+        },
+        {
+          "id": "rpb2_d2",
+          "speaker": null,
+          "text": "她說完，像是嚇了一跳，把鑰匙握得很緊。可是她的手，已經不抖了。",
+          "effects": [
+            {
+              "resonance": "fear_soothed"
+            },
+            {
+              "set_flag": "p3p_r2"
+            }
+          ],
+          "next": "ask"
+        },
+        {
+          "id": "rpb2_a0",
+          "speaker": null,
+          "text": "你看著櫃檯上的帳，分成三欄：送來、接走、出院。出院的那一欄是空的。",
+          "next": "rpb2_a1"
+        },
+        {
+          "id": "rpb2_a1",
+          "speaker": null,
+          "text": "你把前兩欄各自加起來。送來的減掉接走的，這裡應該還住著四十幾個人。可是整間療養院，只有十幾張床。",
+          "next": "rpb2_a2"
+        },
+        {
+          "id": "rpb2_a2",
+          "speaker": "{name}",
+          "text": "（數字對不上。……剩下的二三十個人，去哪了？）",
+          "effects": [
+            {
+              "resonance": "pattern_solved"
+            },
+            {
+              "set_flag": "p3p_r2"
+            }
+          ],
+          "next": "ask"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p3p_b_window",
+      "start": "w0",
+      "nodes": [
+        {
+          "id": "w0",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "flag": "p3p_b_knew_capital"
+              },
+              "next": "wd"
+            },
+            {
+              "if": {
+                "not_flag": "p3p_r1"
+              },
+              "next": "ww"
+            }
+          ],
+          "next": "w1"
+        },
+        {
+          "id": "wd",
+          "speaker": null,
+          "text": "老人站在窗邊，看著很遠的那片光。他偶爾回頭看你一眼，好像還在等什麼。",
+          "next": "END"
+        },
+        {
+          "id": "ww",
+          "speaker": null,
+          "text": "老人站在走廊的窗邊，看著外面。他沒有回頭。……隔壁房間，傳來很小聲的哭聲。",
+          "next": "END"
+        },
+        {
+          "id": "w1",
+          "speaker": null,
+          "text": "老人站在窗邊。你走過去，他抬起手，指著窗外。",
+          "next": "w2"
+        },
+        {
+          "id": "w2",
+          "speaker": null,
+          "text": "他指的不是卡斯特維爾那一邊，是反過來的方向。很遠很遠的天邊，有一片很淡的光。",
+          "next": "w3"
+        },
+        {
+          "id": "w3",
+          "speaker": "老病人",
+          "text": "……很亮的地方。",
+          "next": "rpb3"
+        },
+        {
+          "id": "rpb3",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "flag": "p3p_r3"
+              },
+              "next": "w4"
+            },
+            {
+              "if": {
+                "lineage": "trace"
+              },
+              "next": "rpb3_t0"
+            },
+            {
+              "if": {
+                "lineage": "dream"
+              },
+              "next": "rpb3_d0"
+            },
+            {
+              "if": {
+                "lineage": "abacus"
+              },
+              "next": "rpb3_a0"
+            }
+          ],
+          "next": "w4"
+        },
+        {
+          "id": "rpb3_t0",
+          "speaker": "{name}",
+          "text": "（「很亮的地方」……安靜的病人，會被送去哪裡？）",
+          "choices": [
+            {
+              "text": "「卡斯特維爾的醫院。」",
+              "next": "rpb3_tw0"
+            },
+            {
+              "text": "「首都。」",
+              "next": "rpb3_tok"
+            },
+            {
+              "text": "「海邊。」",
+              "next": "rpb3_tw2"
+            }
+          ]
+        },
+        {
+          "id": "rpb3_tw0",
+          "speaker": "{name}",
+          "text": "（他指的是反方向、很遠的地方。……再想想。）",
+          "effects": [
+            {
+              "set_flag": "p3p_b_deduce_wrong"
+            }
+          ],
+          "next": "rpb3_t0"
+        },
+        {
+          "id": "rpb3_tw2",
+          "speaker": "{name}",
+          "text": "（這裡就是海邊。他指的是很遠、很亮的地方。……再想想。）",
+          "effects": [
+            {
+              "set_flag": "p3p_b_deduce_wrong"
+            }
+          ],
+          "next": "rpb3_t0"
+        },
+        {
+          "id": "rpb3_tok",
+          "speaker": "{name}",
+          "text": "老人指的是卡斯特維爾的反方向，很遠、很亮的地方……護士說，首都要搭大半夜的車，夜裡比白天還亮。「很亮的地方」，是首都。",
+          "branches": [
+            {
+              "if": {
+                "not_flag": "p3p_b_deduce_wrong"
+              },
+              "next": "rpb3_tr"
+            }
+          ],
+          "next": "rpb3_tx"
+        },
+        {
+          "id": "rpb3_tr",
+          "speaker": null,
+          "text": "（推理正確。腦中那條線，喀的一聲接上了。）",
+          "effects": [
+            {
+              "resonance": "deduction_correct"
+            },
+            {
+              "set_flag": "p3p_r3"
+            }
+          ],
+          "next": "w4"
+        },
+        {
+          "id": "rpb3_tx",
+          "speaker": null,
+          "effects": [
+            {
+              "set_flag": "p3p_r3"
+            }
+          ],
+          "next": "w4"
+        },
+        {
+          "id": "rpb3_d0",
+          "speaker": null,
+          "text": "你沒有問他，只是和他一起看著窗外，看了很久。",
+          "next": "rpb3_d1"
+        },
+        {
+          "id": "rpb3_d1",
+          "speaker": null,
+          "text": "老人的肩膀鬆了下來。他朝窗玻璃呵了一口氣，用指甲在那層白霧上畫了一座城：很多很多的燈，一盞挨著一盞。",
+          "next": "rpb3_d2"
+        },
+        {
+          "id": "rpb3_d2",
+          "speaker": "{name}",
+          "text": "（一座夜裡比白天還亮的城。……護士說的，首都。）",
+          "effects": [
+            {
+              "resonance": "fear_soothed"
+            },
+            {
+              "set_flag": "p3p_r3"
+            }
+          ],
+          "next": "w4"
+        },
+        {
+          "id": "rpb3_a0",
+          "speaker": null,
+          "text": "窗外，石堤那一頭的岸上，泥地裡壓著兩道車輪痕。車輪痕沒有往卡斯特維爾去，往反方向去了。",
+          "next": "rpb3_a1"
+        },
+        {
+          "id": "rpb3_a1",
+          "speaker": null,
+          "text": "走廊牆上釘著接送單，每一張都附著一張回條：每次都挑半夜退潮的那一天把人接走，回條上蓋的送達時刻，都是隔天清早。",
+          "next": "rpb3_a2"
+        },
+        {
+          "id": "rpb3_a2",
+          "speaker": "{name}",
+          "text": "（往卡斯特維爾的反方向，開了大半夜……護士說，到首都就要那麼久。）",
+          "effects": [
+            {
+              "resonance": "pattern_solved"
+            },
+            {
+              "set_flag": "p3p_r3"
+            }
+          ],
+          "next": "w4"
+        },
+        {
+          "id": "w4",
+          "speaker": "{name}",
+          "text": "（……下一個被接走的，也會是我。）",
+          "effects": [
+            {
+              "set_flag": "p3p_b_knew_capital"
+            }
+          ],
+          "next": "w5"
+        },
+        {
+          "id": "w5",
+          "speaker": null,
+          "text": "老人放下手，又看著你，好像還在等你說什麼。",
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p3p_b_nurse",
+      "start": "n1",
+      "nodes": [
+        {
+          "id": "n1",
+          "speaker": "護士",
+          "text": "按時吃藥，按時睡覺。這裡的人都是這樣好起來的。",
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p3p_b_bed",
+      "start": "r0",
+      "nodes": [
+        {
+          "id": "r0",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "flag": "p3p_b_knew_capital"
+              },
+              "next": "q"
+            }
+          ],
+          "next": "r1"
+        },
+        {
+          "id": "r1",
+          "speaker": null,
+          "text": "你躺回床上。床單很白，燈很亮，你很快就睡著了。",
+          "next": "r2"
+        },
+        {
+          "id": "r2",
+          "speaker": null,
+          "text": "醒來的時候，身體輕鬆了不少。",
+          "effects": [
+            {
+              "heal_party": true
+            }
+          ],
+          "next": "END"
+        },
+        {
+          "id": "q",
+          "speaker": null,
+          "text": "要躺下嗎？（今晚就到這裡了）",
+          "choices": [
+            {
+              "text": "躺下",
+              "next": "n1"
+            },
+            {
+              "text": "再等一下",
+              "next": "END"
+            }
+          ]
+        },
+        {
+          "id": "n1",
+          "speaker": null,
+          "text": "半夜。走廊盡頭的大燈突然打開了，白得刺眼。",
+          "next": "n2"
+        },
+        {
+          "id": "n2",
+          "speaker": null,
+          "text": "兩個穿灰色工作服的人站在門口，手上拿著一張名單。",
+          "next": "n3"
+        },
+        {
+          "id": "n3",
+          "speaker": "接人的人",
+          "text": "名單上的，起來。",
+          "next": "n4"
+        },
+        {
+          "id": "n4",
+          "speaker": "接人的人",
+          "text": "……還有這個，手腕綁布條的。",
+          "next": "n5"
+        },
+        {
+          "id": "n5",
+          "speaker": null,
+          "text": "你站起來。不怕，也不想問。很安靜。",
+          "next": "n6"
+        },
+        {
+          "id": "n6",
+          "speaker": null,
+          "text": "走到走廊上的時候，有人抓住了你的袖子。是走廊盡頭那間房的老人。",
+          "next": "n7"
+        },
+        {
+          "id": "n7",
+          "speaker": null,
+          "text": "他抓得很緊，手指上都是炭筆的黑。……抓了很久，最後，鬆開了。",
+          "next": "n8"
+        },
+        {
+          "id": "n8",
+          "speaker": "{name}",
+          "text": "（……他想說什麼？）",
+          "next": "n9"
+        },
+        {
+          "id": "n9",
+          "speaker": null,
+          "text": "你們被帶出大門。潮水退了，石堤從水裡露出來，一路通到岸邊。岸邊停著一輛黑色的車。",
+          "next": "n10"
+        },
+        {
+          "id": "n10",
+          "speaker": null,
+          "text": "車門關上。窗外，療養院的燈一盞一盞往後退。",
+          "effects": [
+            {
+              "chapter_end": "p3_prologue"
+            }
+          ],
+          "next": "END"
+        }
+      ]
+    }
+  ]
+}

@@ -1138,5 +1138,530 @@
     },
     "on_lose": "retry",
     "bgm": "bgm_boss"
+  },
+  {
+    "id": "enc_p3p_marsh",
+    "enemies": [
+      "marsh_wisp",
+      "marsh_wisp"
+    ],
+    "bg": "salt_marsh",
+    "can_flee": true,
+    "on_win": {
+      "effects": [
+        {
+          "set_flag": "p3p_marsh_done"
+        }
+      ],
+      "dialogue": "dlg_p3p_after_marsh"
+    },
+    "on_lose": "retry"
+  },
+  {
+    "id": "enc_p3c1_street",
+    "enemies": [
+      "paper_wisp",
+      "paper_wisp",
+      "paper_wisp"
+    ],
+    "bg": "uptown_night",
+    "can_flee": true,
+    "on_win": {
+      "effects": [
+        {
+          "set_flag": "p3c1_street_done"
+        }
+      ],
+      "dialogue": "dlg_p3c1_after_street"
+    },
+    "on_lose": "retry"
+  },
+  {
+    "id": "enc_p3c2_cellar",
+    "enemies": [
+      "paper_wisp",
+      "paper_wisp",
+      "ink_acolyte"
+    ],
+    "bg": "cellar",
+    "can_flee": true,
+    "on_win": {
+      "effects": [
+        {
+          "set_flag": "p3c2_cellar_done"
+        }
+      ],
+      "dialogue": "dlg_p3c2_after_cellar"
+    },
+    "on_lose": "retry"
+  },
+  {
+    "id": "enc_p3c2_cellar_b",
+    "enemies": [
+      "paper_wisp",
+      "paper_wisp",
+      "ink_acolyte"
+    ],
+    "bg": "cellar",
+    "can_flee": false,
+    "on_win": {
+      "effects": [
+        {
+          "set_flag": "p3c2_cellar_done"
+        }
+      ],
+      "dialogue": "dlg_p3c2_after_cellar"
+    },
+    "on_lose": "retry",
+    "bgm": "bgm_boss"
+  },
+  {
+    "id": "enc_p3c2_boss",
+    "enemies": [
+      "ledger_clerk",
+      "ink_acolyte"
+    ],
+    "bg": "cellar",
+    "can_flee": false,
+    "on_win": {
+      "effects": [
+        {
+          "set_flag": "p3c2_boss_done"
+        }
+      ],
+      "dialogue": "dlg_p3c2_boss_after"
+    },
+    "on_lose": "retry",
+    "bgm": "bgm_boss"
+  },
+  {
+    "id": "enc_p3c2_boss_h",
+    "enemies": [
+      "ledger_clerk_h"
+    ],
+    "bg": "cellar",
+    "can_flee": false,
+    "on_win": {
+      "effects": [
+        {
+          "set_flag": "p3c2_boss_done"
+        }
+      ],
+      "dialogue": "dlg_p3c2_boss_after"
+    },
+    "on_lose": "retry",
+    "bgm": "bgm_boss"
+  },
+  {
+    "id": "enc_p3c3_waterway",
+    "enemies": [
+      "paper_wisp",
+      "ink_acolyte",
+      "ink_acolyte"
+    ],
+    "bg": "sewer",
+    "can_flee": true,
+    "on_win": {
+      "effects": [
+        {
+          "set_flag": "p3c3_waterway_done"
+        }
+      ],
+      "dialogue": "dlg_p3c3_after_waterway"
+    },
+    "on_lose": "retry"
+  },
+  {
+    "id": "enc_p3c3_boss",
+    "enemies": [
+      "ink_deacon",
+      "ink_acolyte"
+    ],
+    "bg": "cellar",
+    "can_flee": false,
+    "on_win": {
+      "effects": [
+        {
+          "set_flag": "p3c3_boss_done"
+        }
+      ],
+      "dialogue": "dlg_p3c3_boss_after"
+    },
+    "on_lose": "retry",
+    "bgm": "bgm_boss"
+  },
+  {
+    "id": "enc_p3c3_boss_h",
+    "enemies": [
+      "ink_deacon_h"
+    ],
+    "bg": "cellar",
+    "can_flee": false,
+    "on_win": {
+      "effects": [
+        {
+          "set_flag": "p3c3_boss_done"
+        }
+      ],
+      "dialogue": "dlg_p3c3_boss_after"
+    },
+    "on_lose": "retry",
+    "bgm": "bgm_boss"
+  },
+  {
+    "id": "enc_p3c4_stacks",
+    "enemies": [
+      "paper_wisp",
+      "paper_wisp",
+      "ink_acolyte"
+    ],
+    "bg": "cellar",
+    "can_flee": true,
+    "on_win": {
+      "effects": [
+        {
+          "set_flag": "p3c4_stacks_done"
+        }
+      ],
+      "dialogue": "dlg_p3c4_after_stacks"
+    },
+    "on_lose": "retry"
+  },
+  {
+    "id": "enc_p3c4_boss",
+    "enemies": [
+      "name_eraser",
+      "ink_acolyte"
+    ],
+    "bg": "cellar",
+    "can_flee": false,
+    "on_win": {
+      "effects": [
+        {
+          "set_flag": "p3c4_boss_done"
+        }
+      ],
+      "dialogue": "dlg_p3c4_boss_after"
+    },
+    "on_lose": "retry",
+    "bgm": "bgm_boss"
+  },
+  {
+    "id": "enc_p3c4_boss_h",
+    "enemies": [
+      "name_eraser_h"
+    ],
+    "bg": "cellar",
+    "can_flee": false,
+    "on_win": {
+      "effects": [
+        {
+          "set_flag": "p3c4_boss_done"
+        }
+      ],
+      "dialogue": "dlg_p3c4_boss_after"
+    },
+    "on_lose": "retry",
+    "bgm": "bgm_boss"
+  },
+  {
+    "id": "enc_p3c4_boss_t",
+    "enemies": [
+      "name_eraser_t"
+    ],
+    "bg": "cellar",
+    "can_flee": false,
+    "on_win": {
+      "effects": [
+        {
+          "set_flag": "p3c4_boss_done"
+        }
+      ],
+      "dialogue": "dlg_p3c4_boss_after"
+    },
+    "on_lose": "retry",
+    "bgm": "bgm_boss"
+  },
+  {
+    "id": "enc_p3c5_boss",
+    "enemies": [
+      "ink_deacon_p3c5",
+      "ink_acolyte"
+    ],
+    "bg": "cellar",
+    "can_flee": false,
+    "on_win": {
+      "effects": [
+        {
+          "set_flag": "p3c5_boss_done"
+        }
+      ],
+      "dialogue": "dlg_p3c5_boss_after"
+    },
+    "on_lose": "retry",
+    "bgm": "bgm_boss"
+  },
+  {
+    "id": "enc_p3c5_boss_h",
+    "enemies": [
+      "ink_deacon_p3c5_h"
+    ],
+    "bg": "cellar",
+    "can_flee": false,
+    "on_win": {
+      "effects": [
+        {
+          "set_flag": "p3c5_boss_done"
+        }
+      ],
+      "dialogue": "dlg_p3c5_boss_after"
+    },
+    "on_lose": "retry",
+    "bgm": "bgm_boss"
+  },
+  {
+    "id": "enc_p3c5_boss_t",
+    "enemies": [
+      "ink_deacon_p3c5_t"
+    ],
+    "bg": "cellar",
+    "can_flee": false,
+    "on_win": {
+      "effects": [
+        {
+          "set_flag": "p3c5_boss_done"
+        }
+      ],
+      "dialogue": "dlg_p3c5_boss_after"
+    },
+    "on_lose": "retry",
+    "bgm": "bgm_boss"
+  },
+  {
+    "id": "enc_p3c6_tw_patrol",
+    "enemies": [
+      "lamp_warden",
+      "lamp_warden"
+    ],
+    "bg": "cellar",
+    "can_flee": true,
+    "on_win": {
+      "effects": [
+        {
+          "set_flag": "p3c6_tw_patrol_done"
+        }
+      ],
+      "dialogue": "dlg_p3c6_patrol_after"
+    },
+    "on_lose": "retry"
+  },
+  {
+    "id": "enc_p3c6_boss",
+    "enemies": [
+      "grey_captain",
+      "lamp_warden",
+      "lamp_warden"
+    ],
+    "bg": "cellar",
+    "can_flee": false,
+    "on_win": {
+      "effects": [
+        {
+          "set_flag": "p3c6_boss_done"
+        }
+      ],
+      "dialogue": "dlg_p3c6_boss_after"
+    },
+    "on_lose": "retry",
+    "bgm": "bgm_boss"
+  },
+  {
+    "id": "enc_p3c6_boss_h",
+    "enemies": [
+      "grey_captain_h",
+      "lamp_warden"
+    ],
+    "bg": "cellar",
+    "can_flee": false,
+    "on_win": {
+      "effects": [
+        {
+          "set_flag": "p3c6_boss_done"
+        }
+      ],
+      "dialogue": "dlg_p3c6_boss_after"
+    },
+    "on_lose": "retry",
+    "bgm": "bgm_boss"
+  },
+  {
+    "id": "enc_p3c6_boss_t",
+    "enemies": [
+      "grey_captain_t",
+      "lamp_warden"
+    ],
+    "bg": "cellar",
+    "can_flee": false,
+    "on_win": {
+      "effects": [
+        {
+          "set_flag": "p3c6_boss_done"
+        }
+      ],
+      "dialogue": "dlg_p3c6_boss_after"
+    },
+    "on_lose": "retry",
+    "bgm": "bgm_boss"
+  },
+  {
+    "id": "enc_p3c7_corridor",
+    "enemies": [
+      "ink_acolyte",
+      "ink_acolyte",
+      "ink_acolyte"
+    ],
+    "bg": "cellar",
+    "can_flee": false,
+    "on_win": {
+      "effects": [
+        {
+          "set_flag": "p3c7_corridor_done"
+        }
+      ],
+      "dialogue": "dlg_p3c7_corridor_after"
+    },
+    "on_lose": "retry",
+    "bgm": "bgm_boss"
+  },
+  {
+    "id": "enc_p3c7_boss1",
+    "enemies": [
+      "grand_rite_1",
+      "sold_one",
+      "sold_one"
+    ],
+    "bg": "name_hall",
+    "can_flee": false,
+    "on_win": {
+      "effects": [
+        {
+          "set_flag": "p3c7_boss1_done"
+        }
+      ],
+      "dialogue": "dlg_p3c7_temptation"
+    },
+    "on_lose": "retry",
+    "bgm": "bgm_boss"
+  },
+  {
+    "id": "enc_p3c7_boss1_h",
+    "enemies": [
+      "grand_rite_1_h",
+      "sold_one"
+    ],
+    "bg": "name_hall",
+    "can_flee": false,
+    "on_win": {
+      "effects": [
+        {
+          "set_flag": "p3c7_boss1_done"
+        }
+      ],
+      "dialogue": "dlg_p3c7_temptation"
+    },
+    "on_lose": "retry",
+    "bgm": "bgm_boss"
+  },
+  {
+    "id": "enc_p3c7_boss1_t",
+    "enemies": [
+      "grand_rite_1_t",
+      "sold_one"
+    ],
+    "bg": "name_hall",
+    "can_flee": false,
+    "on_win": {
+      "effects": [
+        {
+          "set_flag": "p3c7_boss1_done"
+        }
+      ],
+      "dialogue": "dlg_p3c7_temptation"
+    },
+    "on_lose": "retry",
+    "bgm": "bgm_boss"
+  },
+  {
+    "id": "enc_p3c7_boss2",
+    "enemies": [
+      "grand_rite_2",
+      "sold_one"
+    ],
+    "bg": "name_hall",
+    "can_flee": false,
+    "on_win": {
+      "effects": [
+        {
+          "set_flag": "p3c7_boss2_done"
+        }
+      ],
+      "dialogue": "dlg_p3c7_carve"
+    },
+    "on_lose": "retry",
+    "bgm": "bgm_boss"
+  },
+  {
+    "id": "enc_p3c7_boss2_h",
+    "enemies": [
+      "grand_rite_2_h"
+    ],
+    "bg": "name_hall",
+    "can_flee": false,
+    "on_win": {
+      "effects": [
+        {
+          "set_flag": "p3c7_boss2_done"
+        }
+      ],
+      "dialogue": "dlg_p3c7_carve"
+    },
+    "on_lose": "retry",
+    "bgm": "bgm_boss"
+  },
+  {
+    "id": "enc_p3c7_boss2_t",
+    "enemies": [
+      "grand_rite_2_t"
+    ],
+    "bg": "name_hall",
+    "can_flee": false,
+    "on_win": {
+      "effects": [
+        {
+          "set_flag": "p3c7_boss2_done"
+        }
+      ],
+      "dialogue": "dlg_p3c7_carve"
+    },
+    "on_lose": "retry",
+    "bgm": "bgm_boss"
+  },
+  {
+    "id": "enc_p3c7_boss2_waned",
+    "enemies": [
+      "grand_rite_waned"
+    ],
+    "bg": "name_hall",
+    "can_flee": false,
+    "on_win": {
+      "effects": [
+        {
+          "set_flag": "p3c7_boss2_done"
+        }
+      ],
+      "dialogue": "dlg_p3c7_carve"
+    },
+    "on_lose": "retry",
+    "bgm": "bgm_boss"
   }
 ]

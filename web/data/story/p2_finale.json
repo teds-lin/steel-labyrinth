@@ -3,7 +3,22 @@
   "title": "終章　盡頭之後",
   "end_screen": {
     "title": "第二部　鐵軌盡頭　完",
-    "subtitle": "第三部　製作中",
+    "subtitle": "第三部　銘名之夜",
+    "continue": {
+      "map": "office_p3",
+      "spawn": "default",
+      "dialogue": "dlg_p3p_opening",
+      "alt": [
+        {
+          "if": {
+            "ending": "silenced"
+          },
+          "map": "sanatorium_ward",
+          "spawn": "bed",
+          "dialogue": "dlg_p3p_opening"
+        }
+      ]
+    },
     "credits": [
       "致謝",
       "劇本、程式、美術：Claude 與 teds-lin",

@@ -1,0 +1,1050 @@
+{
+  "id": "p3_finale",
+  "title": "終章　銘名之後",
+  "end_screen": {
+    "title": "第三部　銘名之夜　完",
+    "subtitle": "終部　製作中",
+    "credits": [
+      "致謝",
+      "劇本、程式、美術：Claude 與 teds-lin",
+      "謝謝你陪{name}走過銘名之夜。",
+      "也謝謝每一位回報問題、陪我們測試的玩家。"
+    ]
+  },
+  "endings": [
+    {
+      "id": "nameless",
+      "title": "無名",
+      "if": {
+        "any": [
+          {
+            "flag": "p3_let_ink"
+          },
+          {
+            "all": [
+              {
+                "promoted_forced": 4
+              },
+              {
+                "promoted_forced": 3
+              }
+            ]
+          }
+        ]
+      },
+      "dialogue": "dlg_p3end_nameless"
+    },
+    {
+      "id": "inscribed",
+      "title": "名列其上",
+      "if": {
+        "flag": "p3_side_church"
+      },
+      "dialogue": "dlg_p3end_inscribed"
+    },
+    {
+      "id": "own_hand",
+      "title": "親手刻下",
+      "dialogue": "dlg_p3end_own_hand"
+    }
+  ],
+  "dialogues": [
+    {
+      "id": "dlg_p3f_opening",
+      "start": "o1",
+      "nodes": [
+        {
+          "id": "o1",
+          "speaker": null,
+          "text": "清晨。天從灰轉成白。",
+          "next": "o2"
+        },
+        {
+          "id": "o2",
+          "speaker": null,
+          "text": "晨燈會館外面的街上，有個人一邊走，一邊小聲地數。他的手指上，還沾著墨。",
+          "next": "o3"
+        },
+        {
+          "id": "o3",
+          "speaker": null,
+          "text": "沒有鐘聲。他還是一下一下地數，一直數到十三，才停下來。",
+          "next": "o4"
+        },
+        {
+          "id": "o4",
+          "speaker": null,
+          "text": "這座城沒有天天響的鐘。你從來沒有聽過，有人在天亮的時候數鐘。",
+          "next": "o5"
+        },
+        {
+          "id": "o5",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "flag": "p3_side_tower"
+              },
+              "next": "o5t"
+            }
+          ],
+          "next": "o5c"
+        },
+        {
+          "id": "o5c",
+          "speaker": null,
+          "text": "隊友們橫七豎八地睡在長桌邊。你坐在窗前，聽著那個人的聲音慢慢走遠。",
+          "next": "o6"
+        },
+        {
+          "id": "o5t",
+          "speaker": null,
+          "text": "隊友們橫七豎八地睡在後面那個房間裡。你坐在窗前，聽著那個人的聲音慢慢走遠。",
+          "next": "o6"
+        },
+        {
+          "id": "o6",
+          "speaker": null,
+          "text": "……你也閉上了眼睛。",
+          "effects": [
+            {
+              "resolve_ending": true
+            }
+          ],
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p3end_inscribed",
+      "start": "a1",
+      "nodes": [
+        {
+          "id": "a1",
+          "speaker": null,
+          "text": "你們搭幹線列車，一起回到卡斯特維爾。西奧也在同一班車上。白燈保全公司的招牌，還掛在原來的地方。",
+          "next": "a2"
+        },
+        {
+          "id": "a2",
+          "speaker": null,
+          "text": "一個月過去了。教會公開承認了守鐘人，卡斯特維爾的禮拜堂門口，貼出了一張蓋著長老印的公文。",
+          "next": "k1"
+        },
+        {
+          "id": "k1",
+          "speaker": null,
+          "text": "刻刀收回了燈律院，登記在案。",
+          "next": "a3"
+        },
+        {
+          "id": "a3",
+          "speaker": null,
+          "text": "娜拉爬上梯子，把招牌擦得發亮。老賀伯在底下扶著梯子，一直唸她別晃。",
+          "next": "a4"
+        },
+        {
+          "id": "a4",
+          "speaker": null,
+          "text": "馬洛把門口那盞白燈換上新的燈芯，點亮了，才進門。",
+          "next": "a5"
+        },
+        {
+          "id": "a5",
+          "speaker": null,
+          "text": "燈律院的公文，一個禮拜來兩次：哪一天要去報到，哪些地方不要去。艾妲把它們一張一張釘在牆上，釘滿了半面牆。",
+          "next": "a6"
+        },
+        {
+          "id": "a6",
+          "speaker": null,
+          "text": "下了班，你回到鐵橋街的閣樓住。教會派來的一位老輔祭住在街口，每天早上都爬上閣樓敲門，問你睡得好不好。",
+          "next": "a7"
+        },
+        {
+          "id": "a7",
+          "speaker": null,
+          "text": "忘記，沒有因此停下來。只是每天早上，門口都有人在。",
+          "next": "af"
+        },
+        {
+          "id": "af",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "any": [
+                  {
+                    "promoted_forced": 4
+                  },
+                  {
+                    "promoted_forced": 3
+                  }
+                ]
+              },
+              "next": "afx"
+            }
+          ],
+          "next": "n"
+        },
+        {
+          "id": "afx",
+          "speaker": null,
+          "text": "有些早上，你要想一下，才記得自己的名字。",
+          "next": "n"
+        },
+        {
+          "id": "n",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "flag": "p3_route_b"
+              },
+              "next": "nrb"
+            },
+            {
+              "if": {
+                "flag": "p2_end_beyond"
+              },
+              "next": "nb"
+            },
+            {
+              "if": {
+                "flag": "p2_end_rails"
+              },
+              "next": "nr"
+            }
+          ],
+          "next": "t0"
+        },
+        {
+          "id": "nb",
+          "speaker": null,
+          "text": "那份「列入觀察」的報告，燈律院撤回了。馬洛把撤回的公文看了兩遍，收進抽屜。",
+          "next": "t0"
+        },
+        {
+          "id": "nr",
+          "speaker": null,
+          "text": "燈律院又寄來一張感謝狀。馬洛把它掛在第一張旁邊，看了很久。",
+          "next": "t0"
+        },
+        {
+          "id": "nrb",
+          "speaker": null,
+          "text": "鹽沼療養院寄來一張單子：「失名的前兆」那一欄裡，你的名字被劃掉了。好像這樣，就算好了。",
+          "next": "nrb2"
+        },
+        {
+          "id": "nrb2",
+          "speaker": null,
+          "text": "艾妲看了一眼，把單子塞進爐子裡。娜拉沒有說話，把椅子拉到你旁邊坐下。",
+          "next": "t0"
+        },
+        {
+          "id": "t0",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "flag": "p3_theo_held"
+              },
+              "next": "th"
+            },
+            {
+              "if": {
+                "flag": "p3_theo_free"
+              },
+              "next": "tf"
+            }
+          ],
+          "next": "t1"
+        },
+        {
+          "id": "th",
+          "speaker": null,
+          "text": "協議的期限過了，長老沒有再提西奧看管的事。",
+          "next": "th2"
+        },
+        {
+          "id": "th2",
+          "speaker": null,
+          "text": "他手腕上鐐銬的印子，已經淡得看不出來了。",
+          "next": "t1"
+        },
+        {
+          "id": "tf",
+          "speaker": null,
+          "text": "西奧暫緩的通緝，後來撤銷了。公文上寫著「協助有功」。",
+          "next": "tf2"
+        },
+        {
+          "id": "tf2",
+          "speaker": null,
+          "text": "他看了一眼，把那張紙摺好，放進大衣的內袋。",
+          "next": "t1"
+        },
+        {
+          "id": "t1",
+          "speaker": null,
+          "text": "回到卡斯特維爾以後，西奧每天晚上都爬上舊城鐘樓，替那口鐘上油。",
+          "next": "t2"
+        },
+        {
+          "id": "t2",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "all": [
+                  {
+                    "flag": "p2_end_rails"
+                  },
+                  {
+                    "flag": "p2c6_saved_matilda"
+                  }
+                ]
+              },
+              "next": "t2r"
+            }
+          ],
+          "next": "m"
+        },
+        {
+          "id": "t2r",
+          "speaker": null,
+          "text": "九年前那一案的重審，開過一次庭了。還要再開。",
+          "next": "m"
+        },
+        {
+          "id": "m",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "all": [
+                  {
+                    "flag": "p2c6_saved_matilda"
+                  },
+                  {
+                    "flag": "p3_route_b"
+                  }
+                ]
+              },
+              "next": "msrb"
+            },
+            {
+              "if": {
+                "all": [
+                  {
+                    "flag": "p2c6_saved_matilda"
+                  },
+                  {
+                    "flag": "p2_end_rails"
+                  }
+                ]
+              },
+              "next": "msr"
+            },
+            {
+              "if": {
+                "all": [
+                  {
+                    "flag": "p2c6_saved_matilda"
+                  },
+                  {
+                    "flag": "p2_end_beyond"
+                  }
+                ]
+              },
+              "next": "msb"
+            },
+            {
+              "if": {
+                "flag": "p2c6_saved_matilda"
+              },
+              "next": "msx"
+            },
+            {
+              "if": {
+                "flag": "p2c6_left_matilda"
+              },
+              "next": "ml"
+            }
+          ],
+          "next": "e1"
+        },
+        {
+          "id": "msrb",
+          "speaker": null,
+          "text": "瑪蒂達還住在伊芙琳的店裡，幫忙秤藥、記帳。",
+          "next": "e1"
+        },
+        {
+          "id": "msr",
+          "speaker": null,
+          "text": "開庭那天，瑪蒂達戴著那雙白手套上了證人席。",
+          "next": "e1"
+        },
+        {
+          "id": "msb",
+          "speaker": null,
+          "text": "燈律院內部那份查不下去的調查，這一次查下去了。瑪蒂達的證詞，放在第一頁。",
+          "next": "e1"
+        },
+        {
+          "id": "msx",
+          "speaker": null,
+          "text": "瑪蒂達在伊芙琳的店裡幫忙。",
+          "next": "e1"
+        },
+        {
+          "id": "ml",
+          "speaker": null,
+          "text": "瑪蒂達還在燈律院，不肯開口。歐德莉說，她那雙戴著白手套的手，還在打拍子。",
+          "next": "e1"
+        },
+        {
+          "id": "e1",
+          "speaker": null,
+          "text": "歐德莉也調回了卡斯特維爾的燈律院。她每週來一次，坐到閣樓的書桌前，翻開那本皮面日記，挑一段念給你聽。",
+          "next": "e2"
+        },
+        {
+          "id": "e2",
+          "speaker": "歐德莉",
+          "text": "……這不是為了讓你記得。",
+          "next": "e3"
+        },
+        {
+          "id": "e3",
+          "speaker": "歐德莉",
+          "text": "是我自己想念。",
+          "next": "e4"
+        },
+        {
+          "id": "e4",
+          "speaker": null,
+          "text": "念完了，她把日記闔上，放回書桌上原來的地方，扶了一下銀框眼鏡。",
+          "next": "v1"
+        },
+        {
+          "id": "v1",
+          "speaker": null,
+          "text": "有一天，她帶來一個消息：「瓦倫」從名碑上取下來的那個清晨，鹽沼療養院裡，他放下了炭筆。",
+          "next": "v2"
+        },
+        {
+          "id": "v2",
+          "speaker": null,
+          "text": "牆上最後一個鐘面，只畫到一半。",
+          "next": "v3"
+        },
+        {
+          "id": "v3",
+          "speaker": null,
+          "text": "他不再是守鐘人了。他不再畫鐘面，忘記也停了下來。之後，他每一晚都睡得很安穩。",
+          "next": "v4"
+        },
+        {
+          "id": "v4",
+          "speaker": null,
+          "text": "歐德莉去看他的那一天，他醒過來，看著坐在床邊的人，叫了一聲：「……歐德莉。」",
+          "next": "v5"
+        },
+        {
+          "id": "v5",
+          "speaker": null,
+          "text": "只有這一個名字。其他的人，他還是不認得。",
+          "next": "v6"
+        },
+        {
+          "id": "v6",
+          "speaker": null,
+          "text": "那個禮拜，歐德莉念日記的時候，念錯了兩次行。",
+          "next": "d1"
+        },
+        {
+          "id": "d1",
+          "speaker": null,
+          "text": "鐘塔有了教會的保護，也有了教會的規矩。",
+          "next": "d2"
+        },
+        {
+          "id": "d2",
+          "speaker": null,
+          "text": "長老要你轉告夢裡的客人：名字，要登記。",
+          "next": "d3"
+        },
+        {
+          "id": "d3",
+          "speaker": null,
+          "text": "你在鐘塔裡把話說了。九點把茶杯往桌上一放。",
+          "next": "d4"
+        },
+        {
+          "id": "d4",
+          "speaker": "九點",
+          "text": "我才不要。",
+          "next": "d5"
+        },
+        {
+          "id": "d5",
+          "speaker": null,
+          "text": "之後有好幾天，九點的椅子都空著。",
+          "next": "d6"
+        },
+        {
+          "id": "d6",
+          "speaker": null,
+          "text": "後來九點回來了。她只把藥材擺上桌，一句話也不多說。",
+          "next": "d7"
+        },
+        {
+          "id": "d7",
+          "speaker": null,
+          "text": "三點照樣來，坐在自己的椅子上，看著鐘面。",
+          "next": "z1"
+        },
+        {
+          "id": "z1",
+          "speaker": null,
+          "text": "你的名字，被刻在最明亮的地方。可是有些人，從此不在鐘塔裡說話了。",
+          "next": "lamp1"
+        },
+        {
+          "id": "lamp1",
+          "speaker": null,
+          "text": "港底。",
+          "next": "lamp2"
+        },
+        {
+          "id": "lamp2",
+          "speaker": null,
+          "text": "很深、很深的水裡，有一盞燈亮了起來。",
+          "effects": [
+            {
+              "chapter_end": "p3_finale"
+            }
+          ],
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p3end_own_hand",
+      "start": "a1",
+      "nodes": [
+        {
+          "id": "a1",
+          "speaker": null,
+          "text": "你們回到了卡斯特維爾。路易抱著他的木箱，也跟來了。",
+          "next": "a2"
+        },
+        {
+          "id": "a2",
+          "speaker": null,
+          "text": "一個月過去了。教會寄來了除名的公文：第七小隊，除名。公文很短，最後一行蓋著長老的印。",
+          "next": "a3"
+        },
+        {
+          "id": "a3",
+          "speaker": null,
+          "text": "辦公室門口的舊招牌拆了下來。老賀伯把它靠在牆邊，拍了拍上面的灰。",
+          "next": "a4"
+        },
+        {
+          "id": "a4",
+          "speaker": null,
+          "text": "娜拉扛著新的那一塊爬上梯子，馬洛在底下扶著。艾妲退後兩步，看了很久，笑了出來。",
+          "next": "a5"
+        },
+        {
+          "id": "a5",
+          "speaker": "艾妲",
+          "text": "……這樣，比較像我們。",
+          "next": "k1"
+        },
+        {
+          "id": "k1",
+          "speaker": null,
+          "text": "刻刀在你們手上。教會的人來過一次，站在門口要那把刀。馬洛沒有讓開。",
+          "next": "k2"
+        },
+        {
+          "id": "k2",
+          "speaker": null,
+          "text": "可是卡斯特維爾燈律院門口的布告欄，一直沒有貼出那張通緝令。",
+          "next": "a6"
+        },
+        {
+          "id": "a6",
+          "speaker": null,
+          "text": "沒有教會派來的人。早餐自己煮，日子自己過。",
+          "next": "a7"
+        },
+        {
+          "id": "a7",
+          "speaker": null,
+          "text": "忘記也沒有停。每過幾天，就有一樣東西悄悄不見：常走的那條巷子在哪裡轉彎，常去的那家麵包店在哪條街。",
+          "next": "af"
+        },
+        {
+          "id": "af",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "any": [
+                  {
+                    "promoted_forced": 4
+                  },
+                  {
+                    "promoted_forced": 3
+                  }
+                ]
+              },
+              "next": "afx"
+            }
+          ],
+          "next": "n"
+        },
+        {
+          "id": "afx",
+          "speaker": null,
+          "text": "有些早上，你要想一下，才記得自己的名字。",
+          "next": "afx2"
+        },
+        {
+          "id": "afx2",
+          "speaker": null,
+          "text": "想起來以前，你一直看著鏡子裡那張臉，好像在看別人。",
+          "next": "n"
+        },
+        {
+          "id": "n",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "flag": "p3_route_b"
+              },
+              "next": "nrb"
+            },
+            {
+              "if": {
+                "flag": "p2_end_beyond"
+              },
+              "next": "nb"
+            },
+            {
+              "if": {
+                "flag": "p2_end_rails"
+              },
+              "next": "nr"
+            }
+          ],
+          "next": "t0"
+        },
+        {
+          "id": "nb",
+          "speaker": null,
+          "text": "那份「列入觀察」的報告，還壓在抽屜最底下。現在，旁邊多了一張除名的公文。",
+          "next": "t0"
+        },
+        {
+          "id": "nr",
+          "speaker": null,
+          "text": "牆上那張燈律院的感謝狀，馬洛取了下來。原來的地方，只剩一根釘子。",
+          "next": "t0"
+        },
+        {
+          "id": "nrb",
+          "speaker": null,
+          "text": "半夜醒過來，艾妲在辦公室的沙發上睡著了，身上蓋著馬洛的大衣。",
+          "next": "t0"
+        },
+        {
+          "id": "t0",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "flag": "p3_theo_held"
+              },
+              "next": "th"
+            },
+            {
+              "if": {
+                "flag": "p3_theo_free"
+              },
+              "next": "tf"
+            }
+          ],
+          "next": "t1"
+        },
+        {
+          "id": "th",
+          "speaker": null,
+          "text": "西奧的看管文件，一直沒有找到。",
+          "next": "th2"
+        },
+        {
+          "id": "th2",
+          "speaker": null,
+          "text": "他手腕上鐐銬的印子，已經淡得看不出來了。",
+          "next": "t1"
+        },
+        {
+          "id": "tf",
+          "speaker": null,
+          "text": "首都的通緝令上，你們的畫像，還和西奧的貼在一起。",
+          "next": "t1"
+        },
+        {
+          "id": "t1",
+          "speaker": null,
+          "text": "西奧每天晚上都爬上卡斯特維爾的舊城鐘樓，替那口鐘上油。",
+          "next": "t2"
+        },
+        {
+          "id": "t2",
+          "speaker": "西奧",
+          "text": "……鐘還在走。",
+          "next": "m"
+        },
+        {
+          "id": "m",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "all": [
+                  {
+                    "flag": "p2c6_saved_matilda"
+                  },
+                  {
+                    "flag": "p3_route_b"
+                  }
+                ]
+              },
+              "next": "msrb"
+            },
+            {
+              "if": {
+                "all": [
+                  {
+                    "flag": "p2c6_saved_matilda"
+                  },
+                  {
+                    "flag": "p2_end_rails"
+                  }
+                ]
+              },
+              "next": "msr"
+            },
+            {
+              "if": {
+                "all": [
+                  {
+                    "flag": "p2c6_saved_matilda"
+                  },
+                  {
+                    "flag": "p2_end_beyond"
+                  }
+                ]
+              },
+              "next": "msb"
+            },
+            {
+              "if": {
+                "flag": "p2c6_saved_matilda"
+              },
+              "next": "msx"
+            },
+            {
+              "if": {
+                "flag": "p2c6_left_matilda"
+              },
+              "next": "ml"
+            }
+          ],
+          "next": "v1"
+        },
+        {
+          "id": "msrb",
+          "speaker": null,
+          "text": "伊芙琳說，瑪蒂達還在她店裡幫忙，秤藥的手很穩。",
+          "next": "v1"
+        },
+        {
+          "id": "msr",
+          "speaker": null,
+          "text": "伊芙琳說，瑪蒂達作證回來以後，就在她店裡幫忙記帳。",
+          "next": "v1"
+        },
+        {
+          "id": "msb",
+          "speaker": null,
+          "text": "伊芙琳說，瑪蒂達常常到她店裡坐，幫忙把藥材分進小抽屜。",
+          "next": "v1"
+        },
+        {
+          "id": "msx",
+          "speaker": null,
+          "text": "伊芙琳說，瑪蒂達在她店裡幫忙。",
+          "next": "v1"
+        },
+        {
+          "id": "ml",
+          "speaker": null,
+          "text": "聽說瑪蒂達還在燈律院，不肯開口，手指還在打拍子。",
+          "next": "v1"
+        },
+        {
+          "id": "v1",
+          "speaker": null,
+          "text": "過了幾天，消息傳到卡斯特維爾：「瓦倫」從名碑上取下來的那個清晨，鹽沼療養院裡，他放下了炭筆。",
+          "next": "v2"
+        },
+        {
+          "id": "v2",
+          "speaker": null,
+          "text": "牆上最後一個鐘面，只畫到一半。",
+          "next": "v3"
+        },
+        {
+          "id": "v3",
+          "speaker": null,
+          "text": "他不再是守鐘人了。他不再畫鐘面，忘記也停了下來。之後，他每一晚都睡得很安穩。",
+          "next": "v4"
+        },
+        {
+          "id": "v4",
+          "speaker": null,
+          "text": "聽說他醒來，叫了一個人的名字。只有這一個。",
+          "next": "l1"
+        },
+        {
+          "id": "l1",
+          "speaker": null,
+          "text": "後來，辦公室收到一封信。郵戳是首都的。沒有署名。",
+          "next": "l2"
+        },
+        {
+          "id": "l2",
+          "speaker": null,
+          "text": "信紙上只有一行字，寫得很工整，像燈律院的公文。",
+          "next": "l3"
+        },
+        {
+          "id": "l3",
+          "speaker": null,
+          "text": "「老師今天叫了我的名字。」",
+          "next": "d1"
+        },
+        {
+          "id": "d1",
+          "speaker": null,
+          "text": "鐘塔裡，沒有人要客人交出名字。",
+          "next": "d2"
+        },
+        {
+          "id": "d2",
+          "speaker": null,
+          "text": "九點照樣每個霧夜都來，在桌上擺開她的藥材。",
+          "next": "d3"
+        },
+        {
+          "id": "d3",
+          "speaker": "九點",
+          "text": "老規矩。今天想換點什麼？",
+          "next": "s0"
+        },
+        {
+          "id": "s0",
+          "speaker": null,
+          "text": "那天早上，辦公室的門還鎖著。隊友都出任務去了。",
+          "next": "s1"
+        },
+        {
+          "id": "s1",
+          "speaker": null,
+          "text": "你站在門口，抬頭看著新招牌。上面的字你每個都認得，卻想不起來，那是你們一起取的名字。",
+          "next": "z1"
+        },
+        {
+          "id": "z1",
+          "speaker": null,
+          "text": "名字是你自己刻的。代價，也是你自己扛。",
+          "next": "lamp1"
+        },
+        {
+          "id": "lamp1",
+          "speaker": null,
+          "text": "港底。",
+          "next": "lamp2"
+        },
+        {
+          "id": "lamp2",
+          "speaker": null,
+          "text": "很深、很深的水裡，有一盞燈亮了起來。",
+          "effects": [
+            {
+              "chapter_end": "p3_finale"
+            }
+          ],
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p3end_nameless",
+      "start": "n0",
+      "nodes": [
+        {
+          "id": "n0",
+          "speaker": null,
+          "text": "日子一天一天過去。",
+          "branches": [
+            {
+              "if": {
+                "flag": "p3_let_ink"
+              },
+              "next": "i2"
+            }
+          ],
+          "next": "f1"
+        },
+        {
+          "id": "i2",
+          "speaker": null,
+          "text": "那滴墨，正在慢慢抹掉你記得的自己。",
+          "next": "i4"
+        },
+        {
+          "id": "i4",
+          "speaker": null,
+          "text": "名碑上那個名字是誰的，你想不起來。為什麼要坐在十二點的椅子上，你也想不起來。",
+          "next": "i5"
+        },
+        {
+          "id": "i5",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "flag": "p3_side_church"
+              },
+              "next": "ic"
+            }
+          ],
+          "next": "it"
+        },
+        {
+          "id": "ic",
+          "speaker": null,
+          "text": "教會的人每天都來，問你好不好。你每天都說：「很好。」霧夜裡聽見鐘聲，你跟著數，數到一半，就忘了數到哪裡。",
+          "next": "v1"
+        },
+        {
+          "id": "it",
+          "speaker": null,
+          "text": "鐘塔裡，客人們照樣回來，坐在各自的椅子上。十二點看著他們，像第一次見面。塔裡的鐘響起來，十二點跟著數，數到一半停住了。",
+          "next": "v1"
+        },
+        {
+          "id": "f1",
+          "speaker": null,
+          "text": "兩劑都喝得太急。名字還刻在名碑上，人卻先淡了。",
+          "next": "f3"
+        },
+        {
+          "id": "f3",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "flag": "p3_side_church"
+              },
+              "next": "fc"
+            }
+          ],
+          "next": "ft"
+        },
+        {
+          "id": "fc",
+          "speaker": null,
+          "text": "教會的人每天都來。你記得他們的臉，卻怎麼也想不起他們是誰。他們也不怪你。半夜聽見鐘聲，你跟著數，數到一半停住了。",
+          "next": "v1"
+        },
+        {
+          "id": "ft",
+          "speaker": null,
+          "text": "回到卡斯特維爾以後，你常常一個人走到舊城鐘樓底下，站很久。鐘響的時候，你跟著數，數到一半就停住了。你說不出來，自己在等什麼。",
+          "next": "v1"
+        },
+        {
+          "id": "v1",
+          "speaker": null,
+          "text": "「瓦倫」從名碑上取下來的那個清晨，鹽沼療養院裡，他放下了炭筆。",
+          "next": "v2"
+        },
+        {
+          "id": "v2",
+          "speaker": null,
+          "text": "牆上最後一個鐘面，只畫到一半。",
+          "next": "v3"
+        },
+        {
+          "id": "v3",
+          "speaker": null,
+          "text": "他不再是守鐘人了。他不再畫鐘面，忘記也停了下來。之後，他每一晚都睡得很安穩。",
+          "next": "v4"
+        },
+        {
+          "id": "v4",
+          "speaker": null,
+          "text": "有一天早上，他醒過來，叫出了歐德莉的名字。只有這一個。",
+          "next": "v5"
+        },
+        {
+          "id": "v5",
+          "speaker": null,
+          "text": "這個消息傳到你耳裡的時候，你點了點頭。……你想不起來，瓦倫是誰。",
+          "next": "z0"
+        },
+        {
+          "id": "z0",
+          "speaker": null,
+          "text": "十二點的椅子上，開始積起薄薄的一層霧。",
+          "next": "z1"
+        },
+        {
+          "id": "z1",
+          "speaker": null,
+          "text": "鐘還會響。可是數鐘的那個人，不記得自己為什麼在數。",
+          "next": "lamp1"
+        },
+        {
+          "id": "lamp1",
+          "speaker": null,
+          "text": "港底。",
+          "next": "lamp2"
+        },
+        {
+          "id": "lamp2",
+          "speaker": null,
+          "text": "很深、很深的水裡，有一盞燈亮了起來。",
+          "effects": [
+            {
+              "chapter_end": "p3_finale"
+            }
+          ],
+          "next": "END"
+        }
+      ]
+    }
+  ]
+}

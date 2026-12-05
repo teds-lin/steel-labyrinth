@@ -105,5 +105,29 @@
       "attack",
       "guard"
     ]
+  },
+  {
+    "id": "theo",
+    "name": "西奧・艾許",
+    "sprite": "theo",
+    "lineage": {
+      "id": "trace",
+      "rank": 5
+    },
+    "base": {
+      "hp": 58,
+      "sp": 30,
+      "atk": 10,
+      "def": 6,
+      "spd": 12,
+      "will": 14,
+      "eva": 6
+    },
+    "skills": [
+      "attack",
+      "guard",
+      "stop_hand",
+      "retime"
+    ]
   }
 ]

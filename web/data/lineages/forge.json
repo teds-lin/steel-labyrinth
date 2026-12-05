@@ -56,6 +56,25 @@
       "field_labels": {
         "machine": "機關"
       }
+    },
+    {
+      "rank": 6,
+      "name": "蒸汽術士",
+      "field": [
+        "steam"
+      ],
+      "skills": [
+        "steam_burst"
+      ],
+      "stats": {
+        "hp": 8,
+        "atk": 3,
+        "def": 1,
+        "sp": 4
+      },
+      "field_labels": {
+        "steam": "調壓"
+      }
     }
   ]
 }

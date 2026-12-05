@@ -3,7 +3,7 @@
 // bundle = { manifest, tiles, items, lineages:[], maps:[], story:[], characters?:[], skills?:[], enemies?:[], encounters?:[] }
 // （四個戰鬥檔案可以省略，視為空陣列：序章資料沒有它們。）
 import { checkCondition, DATA_CONDITIONS } from './conditions.js';
-import { checkEffect } from './effects.js';
+import { checkEffect, partBegunFlag } from './effects.js';
 import { DIRS } from './grid.js';
 import { ECHO_TAG } from './echo.js';
 import { STAT_KEYS, HERO_ID, MAX_PARTY } from './stats.js';
@@ -21,7 +21,7 @@ const q = (v) => (typeof v === 'string' ? v : JSON.stringify(v));
 const has = (obj, k) => isObj(obj) && Object.hasOwn(obj, k); // 不用 in：避免原型鍵（toString…）混過
 const isBool = (v) => typeof v === 'boolean';
 const isNum = (v) => typeof v === 'number' && Number.isFinite(v);
-const SKILL_TARGETS = ['enemy', 'enemy_all', 'ally', 'ally_all', 'self'];
+const SKILL_TARGETS = ['enemy', 'enemy_all', 'ally', 'ally_other', 'ally_all', 'self']; // M9：ally_other＝我方單體、不含自己
 const ON_LOSE = ['retry', 'continue'];
 /** 規格補充 2 第 10 條：遭遇的初始敵人上限、含召喚時同時在場的上限。 */
 const MAX_ENCOUNTER_ENEMIES = 3;
@@ -40,6 +40,17 @@ export function validateBundle(bundle) {
     errors.push(`檢查器內部錯誤（資料形狀可能嚴重錯誤）：${e?.message ?? e}`);
   }
   return errors;
+}
+
+/**
+ * 免費可達性的分析結果（給工具用，例如私有 repo 的章節檢查）：
+ * { items1, maps1, items2, maps2, tags2, flagsBefore, segments:[跨部交接之後的段落], alts:[其他起點（含各自的 segments）] }。
+ * 會跑完整的檢查；資料嚴重錯誤時回 null。
+ */
+export function reachability(bundle) {
+  const box = {};
+  try { run(bundle, [], box); } catch { return null; }
+  return box.ctx?.free ?? null;
 }
 
 /** 檢查清單 id 唯一；回傳 id → 項目 的 Map（重複者保留第一個）。 */
@@ -85,7 +96,7 @@ function checkPortraits(list, errors) {
   }
 }
 
-function run(bundle, errors) {
+function run(bundle, errors, box = null) {
   if (!isObj(bundle)) {
     errors.push('bundle：必須是物件');
     return;
@@ -132,6 +143,7 @@ function run(bundle, errors) {
     ? new Set([...lineages.values()].flatMap((l) => arr(l.resonance_events))) : null;
   checkWeaveCounts(lineages, errors);
   ctx.free = analyzeFree(bundle, ctx);
+  if (box) box.ctx = ctx;
 
   checkManifest(bundle.manifest, ctx, storyIds, lineages);
   checkPortraits(bundle.portraits, errors);
@@ -143,6 +155,7 @@ function run(bundle, errors) {
   for (const lin of lineages.values()) checkLineage(lin, errors, ctx);
   checkPotionMaterialsFree(ctx);
   checkTrades(ctx);
+  checkPartHandover(bundle, ctx);
   checkCharacters(characters, ctx);
   for (const sk of skills.values()) checkSkill(sk, ctx);
   for (const en of enemies.values()) checkEnemy(en, ctx);
@@ -361,14 +374,54 @@ function checkPotion(potion, where, ctx) {
 /** 每個 potion 的材料都必須能從免費入口取得（喝下靈劑之前或之後的免費可達性分析；交換也算，見 explore）。 */
 function checkPotionMaterialsFree(ctx) {
   const { free } = ctx;
+  // M9 跨部交接：交接之後的初始世界裡每條譜系目前階位以下各階（之後還要晉升的）的材料，必須在這一段（含保留的道具）拿得到
+  // later：同一條線之後各段拿得到的也算（後面幾部才開放的階位，材料在後面幾部拿得到即可）
+  const chain = (segs, label) => segs.map((sg, i) => ({ sg, label, later: new Set(segs.slice(i + 1).flatMap((x) => [...x.items])) }));
+  const segLabeled = [...chain(arr(free.segments), 'manifest.json：主線'), ...arr(free.alts).flatMap((a) => chain(arr(a.segments), a.label))];
+  // 最保守的情況：玩家在交接時還停在取得譜系時的階位（之前的晉升可能沒喝、喝失敗）；交接之後才取得（交織）的譜系也算
+  for (const { sg, label, later } of segLabeled) {
+    // 交接之後實際出現的晉升、交織（交織的材料在這一段拿不到時，目標譜系根本不會出現在 sg.lineages，要另外看效果）
+    const b = ctx.bpChapter?.get(sg.id) ?? Infinity;
+    const nb = Math.min(Infinity, ...[...(ctx.bpChapter?.values() ?? [])].filter((x) => x > b));
+    const promos = [];
+    for (const [dId, { dlg, story }] of ctx.dialogues) {
+      const ci = ctx.chIdx(story);
+      if (!sg.dialogues.has(dId) && !(ci >= b && ci < nb)) continue;
+      for (const n of arr(dlg.nodes)) for (const e of [...arr(n?.effects), ...arr(n?.choices).flatMap((c) => arr(c?.effects))]) if (isObj(e) && isObj(e.promote)) promos.push(e.promote);
+    }
+    const reportedP = new Set();
+    for (const p of promos) {
+      const r = arr(ctx.lineages.get(p.lineage)?.ranks).find((x) => isObj(x) && x.rank === p.rank);
+      for (const m of arr(r?.potion?.materials)) {
+        const k = `${p.lineage}|${p.rank}|${m?.item}`;
+        if (isObj(m) && isStr(m.item) && ctx.items.has(m.item) && !sg.items.has(m.item) && !later.has(m.item) && !reportedP.has(k)) {
+          reportedP.add(k);
+          ctx.errors.push(`${label}：跨部交接（begin_part「${sg.id}」）之後的${p.weave ? '交織' : '晉升'}（譜系「${p.lineage}」rank ${p.rank}）的 potion 材料「${m.item}」在這一段拿不到（交接會清掉前一部的劇情道具；要在這一部拿得到，或列進 keep_items）`);
+        }
+      }
+    }
+    for (const id of sg.lineages.keys()) {
+      const cur = sg.endEntry.get(id) ?? sg.startEntry.get(id); // 開場的補階（ensure_rank）保證的階位已經寫進去
+      if (!Number.isInteger(cur)) continue;
+      for (const r of arr(ctx.lineages.get(id)?.ranks)) {
+        if (!isObj(r) || !Number.isInteger(r.rank) || r.rank >= cur || !isObj(r.potion)) continue;
+        for (const m of arr(r.potion.materials)) {
+          if (isObj(m) && isStr(m.item) && ctx.items.has(m.item) && !sg.items.has(m.item) && !later.has(m.item)) {
+            ctx.errors.push(`${label}：跨部交接（begin_part「${sg.id}」）之後，譜系「${id}」rank ${r.rank} 的 potion 材料「${m.item}」在這一段拿不到（交接會清掉前一部的劇情道具；要在這一部拿得到，或列進 keep_items）`);
+          }
+        }
+      }
+    }
+  }
   // M8：其他起點：起點之後還要晉升的階位（起點帶的譜系、或之後交織進來的譜系，階位比目前低的），材料要從起點拿得到
   for (const a of arr(free.alts)) {
+    const later = new Set(arr(a.segments).flatMap((sg) => [...sg.items])); // 起點之後跨部交接的段落拿得到的也算
     for (const [id, cur] of a.lineages) {
       const lin = ctx.lineages.get(id);
       for (const r of arr(lin?.ranks)) {
         if (!isObj(r) || !Number.isInteger(r.rank) || r.rank >= cur || !isObj(r.potion)) continue;
         for (const m of arr(r.potion.materials)) {
-          if (isObj(m) && isStr(m.item) && ctx.items.has(m.item) && !a.items.has(m.item)) {
+          if (isObj(m) && isStr(m.item) && ctx.items.has(m.item) && !a.items.has(m.item) && !later.has(m.item)) {
             ctx.errors.push(`${a.label}：從這裡開始的話，譜系「${id}」rank ${r.rank} 的 potion 材料「${m.item}」無法從免費入口取得`);
           }
         }
@@ -380,7 +433,7 @@ function checkPotionMaterialsFree(ctx) {
       if (!isObj(r) || !Number.isInteger(r.rank) || !isObj(r.potion)) continue;
       for (const m of arr(r.potion.materials)) {
         if (!isObj(m) || !isStr(m.item) || !ctx.items.has(m.item)) continue;
-        if (!free.items1.has(m.item) && !free.items2.has(m.item)) {
+        if (!free.items1.has(m.item) && !free.items2.has(m.item) && !arr(free.segments).some((sg) => sg.items.has(m.item))) {
           ctx.errors.push(`lineages/${lin.id}.json：譜系「${lin.id}」rank ${r.rank} 的 potion 材料「${m.item}」無法從免費入口取得（不花殘響時，必須能從可達的對話、已能開的鎖、打得贏的遭遇或開放中的交換拿到；條件不可能成立的選項／branch、要花殘響的選項、孤兒對話都不算）`);
         }
       }
@@ -624,6 +677,7 @@ function checkEnemy(en, ctx) {
   if (!isStr(en.name)) errors.push(`${where}：name 必須是非空字串`);
   if (en.sprite !== undefined && !isStr(en.sprite)) errors.push(`${where}：sprite 必須是字串`);
   if (en.summon_text !== undefined && !isStr(en.summon_text)) errors.push(`${where}：summon_text 必須是非空字串`);
+  if (en.defeat_text !== undefined && !(isStr(en.defeat_text) && en.defeat_text.trim())) errors.push(`${where}：defeat_text 必須是非空字串`); // M9：取代「X倒下了」（只有空白也不行）
   if (!Number.isInteger(en.rank)) errors.push(`${where}：rank 必須是整數`);
   checkStatBlock(en.stats, `${where} 的 stats`, errors);
   checkSkillList(en.skills, where, ctx);
@@ -632,6 +686,8 @@ function checkEnemy(en, ctx) {
   } else {
     en.ai.forEach((rule, i) => checkAiRule(rule, `${where} ai[${i}]`, ctx, en.skills));
     if (!en.ai.some((rule) => isObj(rule) && rule.if === undefined)) errors.push(`${where}：ai 至少要有一條沒有 if 的規則（確保永遠有行動可選）`);
+    // M9：ally_other 在只剩自己時選不到目標，所以「沒有 if 的規則」裡至少要有一條不是 ally_other
+    else if (!en.ai.some((rule) => isObj(rule) && rule.if === undefined && ctx.skills.get(rule.skill)?.target !== 'ally_other')) errors.push(`${where}：ai 沒有 if 的規則至少要有一條不是 ally_other 的技能（只剩自己時要有行動可選）`);
   }
   if (en.phases !== undefined) {
     if (!Array.isArray(en.phases)) errors.push(`${where}：phases 必須是陣列`);
@@ -848,8 +904,8 @@ function maybeTrue(cond, world) {
   switch (k) {
     case 'flag': return world.flags.has(v);
     case 'item': return world.items.has(v);
-    case 'not_flag': return true;
-    case 'not': return true;
+    case 'not_flag': return !(world.sure && world.sure.has(v)); // 跨部交接之後 part_begun:* 一定成立
+    case 'not': return !(world.sure && isObj(v) && Object.keys(v).length === 1 && isStr(v.flag) && world.sure.has(v.flag)); // 交接之後 part_begun:* 一定成立
     case 'echo_gte': return typeof v === 'number' && v <= 0;
     case 'lineage': return world.lineages.has(v);
     case 'rank_lte': return typeof v === 'number' && [...world.lineages.values()].some((r) => r <= v);
@@ -870,11 +926,28 @@ function maybeTrue(cond, world) {
   }
 }
 const maybe = (cond, world) => cond === undefined || maybeTrue(cond, world);
+/**
+ * 跨部交接之後「一定不成立」的條件：只認因為一定成立的旗標（part_begun:*）而必定不成立的寫法
+ * （not_flag、not { flag }；all 有一個一定不成立、any 全部一定不成立）。其他條件一律當作可能成立（交接之後讀舊旗標的物件照樣要檢查）。
+ */
+function impossibleAfter(cond, sure) {
+  if (!isObj(cond) || !sure || !sure.size) return false;
+  const keys = Object.keys(cond);
+  if (keys.length !== 1) return false;
+  const [k] = keys;
+  const v = cond[k];
+  if (k === 'not_flag') return sure.has(v);
+  if (k === 'not') return isObj(v) && Object.keys(v).length === 1 && isStr(v.flag) && sure.has(v.flag);
+  if (k === 'all') return arr(v).some((x) => impossibleAfter(x, sure));
+  if (k === 'any') return arr(v).length > 0 && arr(v).every((x) => impossibleAfter(x, sure));
+  return false;
+}
 
 // defs：譜系定義（ctx.lineages），can_promote／promote 查 potion 用；resonance／collapse：是否已收集到會增加共鳴／崩解的效果。
 // lineageFrom：每條譜系是從哪一階起算的（set_lineage＝9 以上全部；交織＝交織的階位），之後的同譜系晉升沿用，不會連帶拿到更低階的標籤。
-const newWorld = (ctx) => ({ flags: new Set(), items: new Set(), party: new Set(), ammo: false, lineages: new Map(), lineageFrom: new Map(), tags: new Set(), defs: ctx.lineages, resonance: false, collapse: false });
-const cloneWorld = (w) => ({ flags: new Set(w.flags), items: new Set(w.items), party: new Set(w.party), ammo: w.ammo, lineages: new Map(w.lineages), lineageFrom: new Map(w.lineageFrom), tags: new Set(w.tags), defs: w.defs, resonance: w.resonance, collapse: w.collapse });
+// lineageEntry：取得這條譜系時的階位（最保守的情況：之後的晉升都沒喝）；跨部交接之後檢查晉升材料用
+const newWorld = (ctx) => ({ flags: new Set(), items: new Set(), party: new Set(), ammo: false, lineages: new Map(), lineageFrom: new Map(), lineageEntry: new Map(), tags: new Set(), defs: ctx.lineages, resonance: false, collapse: false });
+const cloneWorld = (w) => ({ sure: new Set(w.sure ?? []), flags: new Set(w.flags), items: new Set(w.items), party: new Set(w.party), ammo: w.ammo, lineages: new Map(w.lineages), lineageFrom: new Map(w.lineageFrom), lineageEntry: new Map(w.lineageEntry ?? []), tags: new Set(w.tags), defs: w.defs, resonance: w.resonance, collapse: w.collapse });
 
 /** 免費世界裡，譜系 id 有沒有可能晉升到 rank：已達到 rank＋1（或更高階）、目標階位存在、potion 材料都已能免費取得。 */
 function promotable(world, id, rank) {
@@ -909,6 +982,8 @@ function grantLineage(world, g, ctx) {
   if (!def || !Number.isInteger(g.rank)) return false;
   let changed = false;
   const cur = world.lineages.get(g.id);
+  const entry = world.lineageEntry?.get(g.id);
+  if (world.lineageEntry && (cur === undefined || (!g.promote && (entry === undefined || g.rank > entry)))) world.lineageEntry.set(g.id, cur === undefined ? g.rank : Math.max(entry ?? g.rank, g.rank));
   if (cur === undefined || g.rank < cur) { world.lineages.set(g.id, g.rank); changed = true; }
   // g.from：交織時是交織的階位；同譜系晉升沿用這條譜系起算的階位；set_lineage（沒有 from、也不是晉升）是 9 以上全部
   const from = Number.isInteger(g.from) ? g.from : (g.promote ? (world.lineageFrom.get(g.id) ?? Infinity) : Infinity);
@@ -935,27 +1010,33 @@ function grantLineage(world, g, ctx) {
  * - 收集 set_flag／give_item／join_party／set_party／give_ammo；set_lineage 記成 grant（第一階段不生效，第二階段立即生效）。
  * 物件 echo（第一階段）與 lock.on_tag（沒有對應的免費標籤時）不算入口；沒人引用的孤兒對話不算。
  */
-function explore(ctx, { world, startMaps, entries, lineageActive }) {
+function explore(ctx, { world, startMaps, entries, lineageActive, tradeDefs = null, ensureIds = null }) {
   const maps = new Set(startMaps.filter((m) => ctx.maps.has(m)));
   const ents = [];
   const entKeys = new Set();
   const grants = [];
   const grantKeys = new Set();
+  const crossings = []; // 跨部交接：走到還沒執行過的 begin_part 就停下，記下邊界（下一段從這裡接著走）
+  const crossKeys = new Set();
   const costly = (effects) => arr(effects).some((e) => has(e, 'use_echo'));
   let changed = true;
-  const addEntry = (dlg, map) => {
-    const key = `${dlg}@${map}`;
+  const addEntry = (dlg, map, resume = null) => {
+    const key = `${dlg}@${map}${resume ? `#${resume.node}` : ''}`;
     if (!isStr(dlg) || entKeys.has(key)) return;
     entKeys.add(key);
-    ents.push({ dlg, map });
+    ents.push({ dlg, map, resume });
     changed = true;
   };
-  for (const e of entries) addEntry(e.dlg, e.map);
+  for (const e of entries) addEntry(e.dlg, e.map, e.resume ?? null);
+  /** 節點效果裡第一個還沒執行過（這個世界沒有 part_begun 記號）的 begin_part 的位置；沒有回 -1 */
+  const bpIndex = (effects) => arr(effects).findIndex((e) => isObj(e) && has(e, 'begin_part') && isObj(e.begin_part) && isStr(e.begin_part.id) && !world.flags.has(partBegunFlag(e.begin_part.id)));
+  /** 對話含還沒執行過的 begin_part（接續到這段對話時，目的地圖屬於下一段，這一段不加入） */
+  const pendingBp = (dlgId) => arr(ctx.bpByDialogue?.get(dlgId)).some((id) => !world.flags.has(partBegunFlag(id)));
   const addMap = (id) => { if (ctx.maps.has(id) && !maps.has(id)) { maps.add(id); changed = true; } };
   const addFlag = (f) => { if (isStr(f) && !world.flags.has(f)) { world.flags.add(f); changed = true; } };
   const addDest = (d) => {
     if (!isObj(d) || !isStr(d.map) || !ctx.maps.has(d.map)) return;
-    addMap(d.map);
+    if (!(d.dialogue !== undefined && pendingBp(d.dialogue))) addMap(d.map);
     if (d.dialogue !== undefined) addEntry(d.dialogue, d.map);
   };
 
@@ -983,7 +1064,7 @@ function explore(ctx, { world, startMaps, entries, lineageActive }) {
       }
       // M5 交換：開啟交換介面後，if 可能成立、give 都能免費取得的交換，get 也算免費取得
       if (has(e, 'open_trade')) {
-        for (const t of arr(ctx.guests.get(e.open_trade)?.defs).flatMap((d) => arr(d.guest.trades))) { // 各章的交換表都算
+        for (const t of arr(tradeDefs ? tradeDefs(e.open_trade) : ctx.guests.get(e.open_trade)?.defs).flatMap((d) => arr(d.guest.trades))) { // 各章的交換表都算（跨部交接時只算這一段用得到的定義）
           if (!isObj(t) || !maybe(t.if, world) || !arr(t.give).every((g) => isObj(g) && world.items.has(g.item))) continue;
           for (const g of arr(t.get)) if (isObj(g) && isStr(g.item) && !world.items.has(g.item)) { world.items.add(g.item); changed = true; }
         }
@@ -993,6 +1074,14 @@ function explore(ctx, { world, startMaps, entries, lineageActive }) {
         const key = `${g.id}:${g.rank}@${g.map}:${g.dlg}`;
         if (!grantKeys.has(key)) { grantKeys.add(key); grants.push(g); }
         if (lineageActive && grantLineage(world, g, ctx)) changed = true;
+      }
+      // 防禦性補階：目前的每條譜系補到 v（保證的階位：之後的晉升材料從這一階起算）
+      if (has(e, 'ensure_rank') && Number.isInteger(e.ensure_rank) && lineageActive) {
+        for (const id of [...world.lineages.keys()].filter((x) => !ensureIds || ensureIds.has(x))) { // 只補交接時已有的譜系（之後才取得的不算）
+          if (grantLineage(world, { id, rank: e.ensure_rank, promote: true }, ctx)) changed = true;
+          const en = world.lineageEntry.get(id);
+          if (en === undefined || en > e.ensure_rank) world.lineageEntry.set(id, e.ensure_rank);
+        }
       }
       if (has(e, 'goto')) addDest(e.goto);
       // 鐘塔之夢：入夢的目的地可達；醒來後播的對話也是入口（M5 的交換在夢境裡，必須算進來）
@@ -1026,21 +1115,16 @@ function explore(ctx, { world, startMaps, entries, lineageActive }) {
     collect(onWin.effects, mapCtx, isStr(onWin.dialogue) ? onWin.dialogue : null);
     walk(onWin.dialogue, mapCtx);
   };
-  const walk = (id, mapCtx) => {
+  // resume＝{ node, idx }：從某個節點的第 idx 個效果之後接著走（跨部交接的下一段，從 begin_part 之後開始）
+  const walk = (id, mapCtx, resume = null) => {
     const dlg = isStr(id) ? ctx.dialogues.get(id)?.dlg : undefined;
-    const key = `${id}@${mapCtx}`;
+    const key = `${id}@${mapCtx}${resume ? `#${resume.node}` : ''}`;
     if (!dlg || !Array.isArray(dlg.nodes) || walked.has(key)) return;
     walked.add(key);
     const nodes = new Map(dlg.nodes.filter((n) => isObj(n) && isStr(n.id)).map((n) => [n.id, n]));
     const seen = new Set();
-    const stack = [dlg.start];
-    while (stack.length) {
-      const nid = stack.pop();
-      if (seen.has(nid) || !nodes.has(nid)) continue;
-      seen.add(nid);
-      const n = nodes.get(nid);
-      if (costly(n.effects)) continue;
-      collect(n.effects, mapCtx, id);
+    const stack = [];
+    const succ = (n) => {
       if (isStr(n.next)) stack.push(n.next);
       for (const b of arr(n.branches)) if (isObj(b) && isStr(b.next) && maybe(b.if, world)) stack.push(b.next);
       for (const c of arr(n.choices)) {
@@ -1048,6 +1132,30 @@ function explore(ctx, { world, startMaps, entries, lineageActive }) {
         collect(c.effects, mapCtx, id);
         if (isStr(c.next)) stack.push(c.next);
       }
+    };
+    if (resume) {
+      const n = nodes.get(resume.node);
+      if (!n) return;
+      seen.add(resume.node);
+      collect(arr(n.effects).slice(resume.idx + 1), mapCtx, id);
+      succ(n);
+    } else stack.push(dlg.start);
+    while (stack.length) {
+      const nid = stack.pop();
+      if (seen.has(nid) || !nodes.has(nid)) continue;
+      seen.add(nid);
+      const n = nodes.get(nid);
+      if (costly(n.effects)) continue;
+      const bi = bpIndex(n.effects);
+      if (bi >= 0) { // 跨部交接：只收 begin_part 之前的效果，這條路在這裡停下
+        collect(n.effects.slice(0, bi), mapCtx, id);
+        const bp = n.effects[bi].begin_part;
+        const ck = `${bp.id}|${id}|${nid}|${mapCtx}`;
+        if (!crossKeys.has(ck)) { crossKeys.add(ck); crossings.push({ bp, dlg: id, node: nid, idx: bi, map: mapCtx }); }
+        continue;
+      }
+      collect(n.effects, mapCtx, id);
+      succ(n);
     }
   };
 
@@ -1055,7 +1163,7 @@ function explore(ctx, { world, startMaps, entries, lineageActive }) {
     changed = false;
     walked = new Set();
     encWalked = new Set();
-    for (let i = 0; i < ents.length; i++) walk(ents[i].dlg, ents[i].map);
+    for (let i = 0; i < ents.length; i++) walk(ents[i].dlg, ents[i].map, ents[i].resume);
     for (const mapId of [...maps]) {
       const map = ctx.maps.get(mapId);
       walk(map.on_enter, mapId);
@@ -1092,7 +1200,61 @@ function explore(ctx, { world, startMaps, entries, lineageActive }) {
       }
     }
   }
-  return { world, maps, grants };
+  const dialogues = new Set([...walked].map((k) => k.split('@')[0])); // 這一段走得到的對話
+  return { world, maps, grants, crossings, dialogues };
+}
+
+/** 道具有沒有效果（begin_part 照留有效果的消耗品） */
+const itemHasEffects = (def) => isObj(def) && (Array.isArray(def.battle_effects) || Array.isArray(def.field_effects));
+
+/** 跨部交接之後的初始世界：旗標只留 keep_flags（加上 part_begun 記號）、道具只留 keep_items 與有效果的；其餘照搬 */
+function handoverWorld(w, bp, ctx) {
+  const n = cloneWorld(w);
+  const keepF = new Set(arr(bp.keep_flags));
+  n.flags = new Set([...w.flags].filter((f) => keepF.has(f) || f.startsWith('part_begun:'))); // 前幾部的記號一律保留（同執行時）
+  n.flags.add(partBegunFlag(bp.id));
+  n.sure = new Set([...n.flags].filter((f) => f.startsWith('part_begun:'))); // 交接之後一定成立的旗標
+  const keepI = new Set(arr(bp.keep_items));
+  n.items = new Set([...w.items].filter((i) => keepI.has(i) || itemHasEffects(ctx.items.get(i))));
+  return n;
+}
+
+/** 交接之後的段落用的夢客定義：交接那一章起的定義（執行時往前找最近一份；交接之前的定義不算） */
+const defsFrom = (ctx, b) => {
+  const next = Math.min(Infinity, ...[...ctx.bpChapter.values()].filter((x) => x > b)); // 下一個交接那一章之前
+  return (gid) => arr(ctx.guests.get(gid)?.defs).filter((d) => { const ci = ctx.defChapter(d); return ci >= b && ci < next; });
+};
+
+/**
+ * 從前一段停下的邊界（crossings）接著跑後面的段落。每個 begin_part id 一段；同一個 id 的邊界（依條件分流的開場）合成一段。
+ * 每段從「找到邊界的那一段」的世界交接（不同 id 不會互相疊加）。邊界之後一律算已有譜系（lineageActive）。
+ * 回傳 [{ id, items, maps, tags, flags, lineages, dialogues, startFlags, startItems, startEntry, endEntry, setFlags, gainedItems,
+ *         beforeFlags, beforeItems, beforeMaps（交接當下的前一個世界） }]。
+ */
+function segmentsAfter(results, carry, ctx) {
+  const segs = [];
+  let queue = results.flatMap((r) => r.crossings.map((c) => ({ c, world: carry, maps: new Set(results.flatMap((x) => [...x.maps])) })));
+  const done = new Set();
+  for (let depth = 0; queue.length && depth < 8; depth++) {
+    const { id } = queue[0].c.bp;
+    const group = queue.filter((q2) => q2.c.bp.id === id);
+    const before = group[0].world;
+    const w0 = handoverWorld(before, group[0].c.bp, ctx);
+    const start = cloneWorld(w0);
+    const b = ctx.bpChapter.get(id) ?? -1;
+    const r = explore(ctx, { world: w0, startMaps: [...new Set(group.map((q2) => q2.c.map))], entries: group.map((q2) => ({ dlg: q2.c.dlg, map: q2.c.map, resume: { node: q2.c.node, idx: q2.c.idx } })), lineageActive: true, tradeDefs: defsFrom(ctx, b), ensureIds: new Set(w0.lineages.keys()) });
+    segs.push({
+      id, items: r.world.items, maps: r.maps, tags: r.world.tags, flags: r.world.flags, lineages: r.world.lineages, dialogues: r.dialogues,
+      startFlags: start.flags, startItems: start.items, startEntry: start.lineageEntry, endEntry: r.world.lineageEntry,
+      setFlags: new Set([...r.world.flags].filter((f) => !start.flags.has(f))), gainedItems: new Set([...r.world.items].filter((i) => !start.items.has(i))),
+      beforeFlags: new Set(before.flags), beforeItems: new Set(before.items), beforeMaps: new Set(group.flatMap((q2) => [...q2.maps])), world: r.world,
+      beforeWorld: cloneWorld(before), localMaps: new Set(group.flatMap((q2) => [...(q2.local ?? q2.maps)])), // 交接時的世界；上一部（不累積）到過的地圖
+    });
+    done.add(id);
+    const cumMaps = new Set([...group.flatMap((q2) => [...q2.maps]), ...r.maps]); // 這條線上交接之前到過的所有地圖（跳過一部再回來也算）
+    queue = [...queue.filter((q2) => !done.has(q2.c.bp.id)), ...r.crossings.filter((c) => !done.has(c.bp.id)).map((c) => ({ c, world: r.world, maps: cumMaps, local: r.maps }))];
+  }
+  return segs;
 }
 
 /**
@@ -1106,22 +1268,54 @@ function analyzeFree(bundle, ctx) {
   ctx.storyById = new Map(arr(bundle.story).filter((s) => isObj(s) && isStr(s.id)).map((s) => [s.id, s]));
   // 對話 id → 所在章節（resolve_ending 只判定這一章的結局）
   ctx.dialogueStory = new Map([...ctx.storyById.values()].flatMap((s) => arr(s.dialogues).filter((d) => isObj(d) && isStr(d.id)).map((d) => [d.id, s.id])));
+  // 跨部交接：對話 id → 對話裡 begin_part 的 id
+  ctx.bpByDialogue = new Map();
+  for (const { dlg } of ctx.dialogues.values()) for (const n of arr(dlg.nodes)) for (const e of arr(isObj(n) ? n.effects : undefined)) {
+    if (isObj(e) && isObj(e.begin_part) && isStr(e.begin_part.id)) ctx.bpByDialogue.set(dlg.id, [...arr(ctx.bpByDialogue.get(dlg.id)), e.begin_part.id]);
+  }
+  const cutAt = (dlg) => isStr(dlg) && ctx.bpByDialogue.has(dlg); // 起點的開場對話含 begin_part：起點地圖屬於下一段
+  // 章節的順序（manifest.chapters）；begin_part id → 交接那一章；夢客定義所在的章節
+  const chapters = arr(bundle.manifest?.chapters);
+  ctx.chIdx = (sid) => chapters.indexOf(sid);
+  ctx.defChapter = (d) => ctx.chIdx(String(d.file).replace(/^story\//, '').replace(/\.json$/, ''));
+  // 交接那一章＝開場進入的章節：章末 continue 的下一章、起點的章節（開場對話放在哪個檔案不算）
+  const enteredOf = new Map();
+  const noteEnter = (dlgId, ci) => { if (isStr(dlgId) && ci >= 0) enteredOf.set(dlgId, Math.min(enteredOf.get(dlgId) ?? Infinity, ci)); };
+  for (const st of arr(bundle.story)) {
+    const c = isObj(st) && isObj(st.end_screen) ? st.end_screen.continue : undefined;
+    if (!isObj(c)) continue;
+    const ci = ctx.chIdx(st.id);
+    for (const d of [c, ...arr(c.alt)]) if (isObj(d) && ci >= 0) noteEnter(d.dialogue, ci + 1);
+  }
+  for (const a of arr(bundle.manifest?.alt_starts)) if (isObj(a)) noteEnter(a.dialogue, ctx.chIdx(a.chapter));
+  ctx.bpChapter = new Map();
+  for (const [dlgId, ids] of ctx.bpByDialogue) {
+    const ci = enteredOf.get(dlgId) ?? ctx.chIdx(ctx.dialogues.get(dlgId)?.story);
+    for (const id of ids) if (ci >= 0 && (!ctx.bpChapter.has(id) || ci < ctx.bpChapter.get(id))) ctx.bpChapter.set(id, ci);
+  }
+  const firstB = ctx.bpChapter.size ? Math.min(...ctx.bpChapter.values()) : Infinity;
+  // 第一段（主線）只算交接那一章之前的夢客定義
+  const beforeDefs = Number.isFinite(firstB) ? (gid) => arr(ctx.guests.get(gid)?.defs).filter((d) => ctx.defChapter(d) < firstB) : null;
   const start = isObj(bundle.manifest) && isObj(bundle.manifest.start) ? bundle.manifest.start : {};
-  const s1 = explore(ctx, { world: newWorld(ctx), startMaps: [start.map], entries: [{ dlg: start.dialogue, map: start.map }], lineageActive: false });
+  const s1 = explore(ctx, { world: newWorld(ctx), startMaps: cutAt(start.dialogue) ? [] : [start.map], entries: [{ dlg: start.dialogue, map: start.map }], lineageActive: false, tradeDefs: beforeDefs });
   let s2 = null;
   if (s1.grants.length) {
     const world = cloneWorld(s1.world);
     for (const g of s1.grants) grantLineage(world, g, ctx);
     s2 = explore(ctx, {
       world,
-      startMaps: s1.grants.map((g) => g.map),
+      startMaps: s1.grants.filter((g) => !(isStr(g.dlg) && cutAt(g.dlg))).map((g) => g.map), // 開場對話（含 begin_part）裡的 grant：地圖屬於下一段
       entries: s1.grants.filter((g) => isStr(g.dlg)).map((g) => ({ dlg: g.dlg, map: g.map })),
       lineageActive: true,
+      tradeDefs: beforeDefs,
     });
   }
   const out = {
     items1: s1.world.items, maps1: s1.maps,
     items2: s2 ? s2.world.items : new Set(), maps2: s2 ? s2.maps : new Set(), tags2: s2 ? s2.world.tags : new Set(),
+    flagsBefore: new Set([...s1.world.flags, ...(s2 ? s2.world.flags : [])]), // 第一段（跨部交接之前）設得到的旗標
+    // 跨部交接之後的段落（邊界之後一律算已有譜系：喝藥前後兩階段都在邊界停下，取喝藥後的世界）
+    segments: segmentsAfter([s1, s2].filter(Boolean), s2 ? s2.world : s1.world, ctx),
   };
   // M8：其他起點（manifest.alt_starts）各自再跑一次，結果另外記（不併進主線：主線要自己拿得到，起點也要自己拿得到）
   out.alts = [];
@@ -1137,8 +1331,14 @@ function analyzeFree(bundle, ctx) {
     if (isObj(st.resonance) && Object.values(st.resonance).some((n) => Number.isInteger(n) && n > 0)) world.resonance = true;
     const lineageActive = isObj(st.lineage) && isStr(st.lineage.id);
     if (lineageActive) grantLineage(world, { id: st.lineage.id, rank: st.lineage.rank }, ctx);
-    const r = explore(ctx, { world, startMaps: [a.map], entries: isStr(a.dialogue) ? [{ dlg: a.dialogue, map: a.map }] : [], lineageActive });
-    out.alts.push({ label: `manifest.json：alt_starts[${i}]（${a.id}）`, items: r.world.items, maps: r.maps, tags: r.world.tags, lineages: r.world.lineages, flags: r.world.flags });
+    world.sure = new Set(Object.keys(isObj(st.flags) ? st.flags : {}).filter((f) => f.startsWith('part_begun:') && st.flags[f] === true)); // 起點帶的記號一定成立
+    // 起點的第一段：起點那一章之後的第一個交接之前的夢客定義
+    const ac = ctx.chIdx(a.chapter);
+    const nextB = Math.min(Infinity, ...[...ctx.bpChapter.values()].filter((x) => x > ac));
+    const altDefs = Number.isFinite(nextB) ? (gid) => arr(ctx.guests.get(gid)?.defs).filter((d) => ctx.defChapter(d) < nextB) : null;
+    const r = explore(ctx, { world, startMaps: cutAt(a.dialogue) ? [] : [a.map], entries: isStr(a.dialogue) ? [{ dlg: a.dialogue, map: a.map }] : [], lineageActive, tradeDefs: altDefs });
+    out.alts.push({ sure: world.sure, label: `manifest.json：alt_starts[${i}]（${a.id}）`, items: r.world.items, maps: r.maps, tags: r.world.tags, lineages: r.world.lineages, flags: r.world.flags, segments: segmentsAfter([r], r.world, ctx) });
+    for (const f of r.world.flags) out.flagsBefore.add(f);
   }
   return out;
 }
@@ -1153,6 +1353,427 @@ function freelySolvable(lock, item, mapId, free) {
   if (free.items1.has(item)) return true;
   if (free.maps2.has(mapId)) return arr(lock.solvable_by).some((t) => free.tags2.has(t)) || free.items2.has(item);
   return !free.maps1.has(mapId) && free.items2.has(item);
+}
+
+// ---------- 跨部交接（M9） ----------
+
+const PENDING_EFFECTS = ['goto', 'battle', 'enter_dream', 'wake', 'open_chat', 'open_trade', 'resolve_ending']; // 對話結束後才處理的效果
+
+/**
+ * begin_part 的位置與交接前後的一致性（DATA-FORMAT「跨部交接」）：
+ * 1. 同一個 id 只能用在同一章章末的開場分流（與起點）；同一段對話只能一次；保留清單要一致；同一個章末的開場分流要用同一個 id。
+ * 2. 含 begin_part 的對話只能被開場（章末 continue／continue.alt、起點）引用；在每條路徑上、之後不可以繞回前面；
+ *    begin_part 之前不可以放對話結束後才處理的效果（goto、battle 等：實際上在交接之後才執行）；開場地圖不可以有 on_enter（在交接之前就播了）。
+ * 3. 起點的開場對話含 begin_part 時，起點預設的旗標要都在 keep_flags 裡。
+ * 4. keep_flags 在交接當下的世界裡完全沒被設過 → 打錯字。
+ * 5. 交接之後（這一段走得到的對話與地圖、交接那一章起的劇情）讀到前一部的旗標或道具，但交接時已經清掉。
+ * 6. 交接前後兩段都到得了的地圖不可以有 on_enter 或 once 觸發點（交接會清掉 enter:、trigger: 旗標，會再播一次）。
+ * 7. 夢客照執行時的規則（從目前章節往前找最近一份定義）：交接之後用到時找到的是交接之前的定義 → 要重新定義。
+ * 8. 交接之後的 once 交換 id 不可以和交接之前的重複（trade: 旗標會被清掉）。
+ */
+function checkPartHandover(bundle, ctx) {
+  const { errors, free } = ctx;
+  const occ = [];
+  for (const [dlgId, { dlg, file, story }] of ctx.dialogues) for (const n of arr(dlg.nodes)) {
+    if (!isObj(n)) continue;
+    arr(n.effects).forEach((e, idx) => { if (isObj(e) && isObj(e.begin_part) && isStr(e.begin_part.id)) occ.push({ id: e.begin_part.id, bp: e.begin_part, dlg: dlgId, dlgObj: dlg, node: n.id, idx, file, story }); });
+  }
+  if (!occ.length) { // 沒有任何交接：補階效果放在哪裡都不對
+    for (const [dlgId, { dlg, file }] of ctx.dialogues) for (const n of arr(dlg.nodes)) if (isObj(n) && arr(n.effects).some((e) => isObj(e) && has(e, 'ensure_rank'))) errors.push(`${file} 對話「${dlgId}」節點「${n.id}」：ensure_rank 只能放在開場對話 begin_part 之後`);
+    return;
+  }
+  const bpDlgs = new Set(occ.map((o) => o.dlg));
+  const setKey = (l) => [...new Set(arr(l))].sort().join('\n');
+  const byId = new Map();
+  for (const o of occ) byId.set(o.id, [...arr(byId.get(o.id)), o]);
+  // 開場：章末 continue／continue.alt（記下屬於哪一章）、起點
+  const openingOf = new Map(); // 對話 id → Set（章末所在的章節 id；起點記成 null）
+  const noteOpening = (dlgId, sid) => openingOf.set(dlgId, new Set([...(openingOf.get(dlgId) ?? []), sid]));
+  const contGroups = []; // [{ story, dests:[{ map, dialogue? }] }]（沒寫 dialogue 的分流也算）
+  for (const st of arr(bundle.story)) {
+    const c = isObj(st) && isObj(st.end_screen) ? st.end_screen.continue : undefined;
+    if (!isObj(c)) continue;
+    const dests = [c, ...arr(c.alt)].filter(isObj);
+    contGroups.push({ story: st.id, dests });
+    for (const d of dests) if (isStr(d.dialogue)) noteOpening(d.dialogue, st.id);
+  }
+  const startDests = [bundle.manifest?.start, ...arr(bundle.manifest?.alt_starts)].filter((d) => isObj(d) && isStr(d.dialogue));
+  for (const d of startDests) noteOpening(d.dialogue, null);
+  // 1. 同一個 id：同一章的開場分流、同一段對話一次、保留清單一致
+  for (const [id, list] of byId) {
+    const dl = list.map((o) => o.dlg);
+    if (new Set(dl).size !== dl.length) errors.push(`${list[0].file} 對話「${list[0].dlg}」：begin_part「${id}」在同一段對話裡出現不只一次`);
+    const ensureOf = (o) => [...new Set(arr(o.dlgObj.nodes).flatMap((n) => arr(n?.effects)).filter((e) => isObj(e) && Number.isInteger(e.ensure_rank)).map((e) => e.ensure_rank))].sort().join(',');
+    if (new Set(list.map(ensureOf)).size > 1) errors.push(`begin_part「${id}」出現在 ${[...new Set(dl)].join('、')}，但 ensure_rank 不一致（${list.map((o) => `${o.dlg}：${ensureOf(o) || '沒有'}`).join('、')}）；同一部的開場分流要用同一個補階（保證的階位才可靠）`);
+    if (new Set(list.map((o) => `${setKey(o.bp.keep_flags)}|${setKey(o.bp.keep_items)}`)).size > 1) errors.push(`begin_part「${id}」出現在 ${[...new Set(dl)].join('、')}，但 keep_flags／keep_items 不一致（同一部的開場分流要用同一份保留清單）`);
+    const ends = new Set(list.flatMap((o) => [...(openingOf.get(o.dlg) ?? [])]).filter(isStr));
+    if (ends.size > 1) errors.push(`begin_part「${id}」用在多章的章末開場（${[...ends].join('、')}）；每一部的交接要用不同的 id（同一個 id 執行過一次之後就不會再清理）`);
+  }
+  for (const o of occ) {
+    const ends = [...(openingOf.get(o.dlg) ?? [])].filter(isStr);
+    if (ends.length > 1) errors.push(`${o.file} 對話「${o.dlg}」：含 begin_part 的開場被好多章的章末引用（${ends.join('、')}）；交接會在前一部中途發生`);
+  }
+  for (const g of contGroups) {
+    const ids = g.dests.map((d) => (isStr(d.dialogue) ? arr(ctx.bpByDialogue.get(d.dialogue)).join(',') : ''));
+    if (ids.some((x) => x !== '') && new Set(ids).size > 1) errors.push(`story/${g.story}.json：end_screen.continue 的開場分流有的有 begin_part、有的沒有或 id 不同（${g.dests.map((d, i) => `${d.dialogue ?? `（${d.map}，沒有開場對話）`}：${ids[i] || '沒有'}`).join('、')}）；每一條開場都要有開場對話、用同一個 begin_part`);
+    for (const d of g.dests) if (ctx.bpByDialogue.has(d.dialogue) && isStr(ctx.maps.get(d.map)?.on_enter)) errors.push(`story/${g.story}.json：開場地圖「${d.map}」有 on_enter；on_enter 在開場對話之前播放，也就是在交接之前（拿到的劇情道具會被清掉），開場地圖不要設 on_enter`);
+  }
+  for (const d of startDests) if (ctx.bpByDialogue.has(d.dialogue) && isStr(ctx.maps.get(d.map)?.on_enter)) errors.push(`manifest.json：起點的開場地圖「${d.map}」有 on_enter（在交接之前播放），開場地圖不要設 on_enter`);
+  // 2. 只被開場引用；每條路徑；不繞回；begin_part 之前不放延後效果
+  const otherRefs = new Map();
+  const noteRef = (dlgId, where) => { if (bpDlgs.has(dlgId)) otherRefs.set(dlgId, [...arr(otherRefs.get(dlgId)), where]); };
+  for (const map of ctx.maps.values()) for (const d of mapDialogueRefs(map)) noteRef(d, `maps/${map.id}.json`);
+  for (const enc of ctx.encounters.values()) {
+    if (isStr(enc?.on_win?.dialogue)) noteRef(enc.on_win.dialogue, `遭遇「${enc.id}」的 on_win`);
+    for (const e of arr(enc?.on_win?.effects)) {
+      if (isObj(e) && isObj(e.goto) && isStr(e.goto.dialogue)) noteRef(e.goto.dialogue, `遭遇「${enc.id}」的 on_win goto`);
+      if (isObj(e) && isObj(e.wake) && isStr(e.wake.dialogue)) noteRef(e.wake.dialogue, `遭遇「${enc.id}」的 on_win wake`);
+    }
+  }
+  for (const st of arr(bundle.story)) for (const en of arr(st?.endings)) if (isStr(en?.dialogue)) noteRef(en.dialogue, `story/${st.id}.json 的 endings`);
+  for (const [, { dlg }] of ctx.dialogues) for (const n of arr(dlg.nodes)) for (const e of [...arr(n?.effects), ...arr(n?.choices).flatMap((c) => arr(c?.effects))]) {
+    if (isObj(e) && isObj(e.goto) && isStr(e.goto.dialogue)) noteRef(e.goto.dialogue, `對話「${dlg.id}」的 goto`);
+    if (isObj(e) && isObj(e.wake) && isStr(e.wake.dialogue)) noteRef(e.wake.dialogue, `對話「${dlg.id}」的 wake`);
+  }
+  for (const it of ctx.items.values()) for (const e of arr(it?.field_effects)) if (isObj(e) && isObj(e.goto) && isStr(e.goto.dialogue)) noteRef(e.goto.dialogue, `道具「${it.id}」`);
+  for (const o of occ) {
+    const where = `${o.file} 對話「${o.dlg}」節點「${o.node}」`;
+    if (!openingOf.has(o.dlg)) errors.push(`${where}：begin_part 只能放在每一部的開場對話（章末 continue／continue.alt 或起點指定的對話）`);
+    for (const r of arr(otherRefs.get(o.dlg))) errors.push(`${where}：含 begin_part 的開場對話只能從開場進入，不可以被其他地方引用（${r}），否則玩家在前一部中途就會觸發交接`);
+    const nodes = new Map(arr(o.dlgObj.nodes).filter((n) => isObj(n) && isStr(n.id)).map((n) => [n.id, n]));
+    const succ = (n) => [n?.next, ...arr(n?.branches).map((b) => b?.next), ...arr(n?.choices).map((c) => c?.next)].filter(isStr);
+    const before = new Set();
+    const st1 = [o.dlgObj.start];
+    let leaks = false;
+    while (st1.length) {
+      const id = st1.pop();
+      if (id === o.node || before.has(id)) continue;
+      if (id === END) { leaks = true; continue; }
+      if (!nodes.has(id)) continue;
+      before.add(id);
+      st1.push(...succ(nodes.get(id)));
+    }
+    if (leaks) errors.push(`${where}：開場對話有不經過 begin_part 就結束的路徑（begin_part 要在每條路徑上）`);
+    const after = new Set();
+    const st2 = succ(nodes.get(o.node));
+    while (st2.length) {
+      const id = st2.pop();
+      if (id === END || after.has(id) || !nodes.has(id)) continue;
+      after.add(id);
+      st2.push(...succ(nodes.get(id)));
+    }
+    const back = [...after].filter((id) => before.has(id) || id === o.node);
+    if (back.length) errors.push(`${where}：begin_part 之後的節點會繞回前面（${back.join('、')}）`);
+    const preEffects = [...[...before].flatMap((nid) => { const n = nodes.get(nid); return [...arr(n?.effects), ...arr(n?.choices).flatMap((c) => arr(c?.effects))]; }), ...arr(nodes.get(o.node)?.effects).slice(0, o.idx)];
+    const pend = [...new Set(preEffects.filter(isObj).flatMap((e) => Object.keys(e)).filter((k) => PENDING_EFFECTS.includes(k)))];
+    if (pend.length) errors.push(`${where}：begin_part 之前有對話結束後才處理的效果（${pend.join('、')}），實際上會在交接之後才執行；請移到 begin_part 之後`);
+    o.before = before;
+    o.after = after; // begin_part 之後走得到的節點
+  }
+  // 防禦性補階：只能放在開場對話 begin_part 之後；每條路徑都要經過某一個補階（可以分路線各放一個），同一段對話的補階值要相同
+  for (const [dlgId, { dlg, file }] of ctx.dialogues) {
+    const nodes = new Map(arr(dlg.nodes).filter((x) => isObj(x) && isStr(x.id)).map((x) => [x.id, x]));
+    const ens = [];
+    for (const n of nodes.values()) arr(n.effects).forEach((e, ei) => { if (isObj(e) && has(e, 'ensure_rank')) ens.push({ n, ei, v: e.ensure_rank }); });
+    if (!ens.length) continue;
+    const o = occ.find((x) => x.dlg === dlgId);
+    let ok = true;
+    for (const { n, ei } of ens) {
+      const afterBp = o && ((n.id === o.node && ei > o.idx) || (o.after ?? new Set()).has(n.id));
+      if (!afterBp) { errors.push(`${file} 對話「${dlgId}」節點「${n.id}」：ensure_rank 只能放在開場對話 begin_part 之後`); ok = false; }
+    }
+    if (!ok) continue;
+    if (new Set(ens.map((x) => x.v)).size > 1) { errors.push(`${file} 對話「${dlgId}」：ensure_rank 的值不一致（${[...new Set(ens.map((x) => x.v))].join('、')}）；分路線放多個補階時要補到同一階（保證的階位才可靠）`); continue; }
+    if (ens.some((x) => x.n.id === o.node)) continue; // 和 begin_part 同一個節點：一定會執行
+    const has_ = new Set(ens.map((x) => x.n.id));
+    const succ = (x) => [x?.next, ...arr(x?.branches).map((b) => b?.next), ...arr(x?.choices).map((c) => c?.next)].filter(isStr);
+    const st = succ(nodes.get(o.node)); const seen = new Set(); let leak = false;
+    while (st.length) { const id = st.pop(); if (has_.has(id) || seen.has(id)) continue; if (id === END) { leak = true; continue; } if (!nodes.has(id)) continue; seen.add(id); st.push(...succ(nodes.get(id))); }
+    if (leak) errors.push(`${file} 對話「${dlgId}」：ensure_rank 要在 begin_part 之後的每條路徑上（有路徑不經過任何補階就結束）`);
+  }
+  // 3. 起點預設的旗標都在 keep_flags 裡
+  for (const [i, a] of arr(bundle.manifest?.alt_starts).entries()) {
+    if (!isObj(a) || !isStr(a.dialogue)) continue;
+    for (const o of occ.filter((x) => x.dlg === a.dialogue)) {
+      const keep = new Set(arr(o.bp.keep_flags));
+      const extra = Object.keys(isObj(a.state?.flags) ? a.state.flags : {}).filter((f) => !keep.has(f) && !f.startsWith('part_begun:')); // 前幾部的記號一律保留
+      if (extra.length) errors.push(`manifest.json：alt_starts[${i}]（${a.id}）：開場對話「${a.dialogue}」有 begin_part，起點預設的旗標 ${extra.join('、')} 不在 keep_flags 裡（會被清掉）`);
+      const keepI = new Set(arr(o.bp.keep_items));
+      const lost = Object.keys(isObj(a.state?.items) ? a.state.items : {}).filter((it) => !keepI.has(it) && !itemHasEffects(ctx.items.get(it)));
+      if (lost.length) errors.push(`manifest.json：alt_starts[${i}]（${a.id}）：開場對話「${a.dialogue}」有 begin_part，起點預設的道具 ${lost.join('、')} 不在 keep_items 裡（沒有效果，會被清掉）`);
+    }
+  }
+  const allSegs = [...arr(free.segments), ...arr(free.alts).flatMap((a) => arr(a.segments))];
+  // 起點在交接那一章：開場要經過 begin_part；在那一部更後面的章節：預設存檔要帶 part_begun（否則「交接之後 part_begun 一定成立」不成立）
+  for (const [i, a] of arr(bundle.manifest?.alt_starts).entries()) {
+    if (!isObj(a)) continue;
+    const c = ctx.chIdx(a.chapter);
+    for (const [id] of byId) {
+      const b = ctx.bpChapter.get(id) ?? Infinity;
+      const nb = Math.min(Infinity, ...[...ctx.bpChapter.values()].filter((x) => x > b));
+      const has = isObj(a.state?.flags) && a.state.flags[partBegunFlag(id)] === true;
+      if (c === b && !has && !arr(ctx.bpByDialogue.get(a.dialogue)).includes(id)) errors.push(`manifest.json：alt_starts[${i}]（${a.id}）從跨部交接那一章開始，開場對話要含 begin_part「${id}」（同章末的開場）`);
+      else if (c > b && !has) errors.push(`manifest.json：alt_starts[${i}]（${a.id}）從跨部交接（begin_part「${id}」）之後的章節開始，state.flags 要有「${partBegunFlag(id)}」（交接之後一定成立的記號；之前的每一次交接都要帶）`);
+    }
+  }
+  const altFlagsFor = (dlgIds) => new Set(arr(bundle.manifest?.alt_starts).filter((a) => isObj(a) && dlgIds.has(a.dialogue)).flatMap((a) => Object.keys(isObj(a.state?.flags) ? a.state.flags : {})));
+  // 「交接之前可能設過」的旗標與道具（不只免費拿得到的：花殘響的選項、殘響對話、戰鬥階段的對話、條件不一定成立的分支也算）。
+  // 依交接的順序串起來：第 k 次交接＝上一次交接那一章到這一章之間設的，加上上一次交接保留下來的（keep 清單或有效果的道具）。
+  const AUTO = /^(enter|trigger|trade):/;
+  const dlgEffects = (d) => arr(d?.nodes).flatMap((n) => (isObj(n) ? [...arr(n.effects), ...arr(n.choices).flatMap((c) => arr(c?.effects))] : [])).filter(isObj);
+  const battlesOf = (effects) => effects.map((e) => e.battle).filter(isStr);
+  const mapBattles = (mid) => { const m = ctx.maps.get(mid); return [...arr(m?.objects).map((o2) => o2?.battle), ...arr(m?.triggers).map((t) => t?.battle)].filter(isStr); };
+  /** [lo, hi) 章節的對話效果、它們打的遭遇的 on_win、另外給定地圖上的遭遇、給定道具的 field_effects */
+  const staticEffects = (lo, hi, maps, items) => {
+    const out = [];
+    for (const [dId, { dlg, story }] of ctx.dialogues) {
+      const ops = occ.filter((o) => o.dlg === dId);
+      if (ops.length) { // 開場對話：begin_part 之後的部分算它進入的那一章；之前的部分另外算（屬於交接之前）
+        for (const o of ops) {
+          const bo = ctx.bpChapter.get(o.id) ?? -1;
+          if (bo < lo || bo >= hi) continue;
+          const nodes = new Map(arr(dlg.nodes).filter((n) => isObj(n) && isStr(n.id)).map((n) => [n.id, n]));
+          for (const nid of o.after ?? []) out.push(...dlgEffects({ nodes: [nodes.get(nid)] }));
+          out.push(...arr(nodes.get(o.node)?.effects).slice(o.idx + 1).filter(isObj));
+          out.push(...arr(nodes.get(o.node)?.choices).flatMap((c) => arr(c?.effects)).filter(isObj));
+        }
+        continue;
+      }
+      const ci = ctx.chIdx(story);
+      if (ci >= lo && ci < hi) out.push(...dlgEffects(dlg));
+    }
+    const encs = new Set([...battlesOf(out), ...[...maps].flatMap(mapBattles)]);
+    for (const id of encs) out.push(...arr(ctx.encounters.get(id)?.on_win?.effects).filter(isObj));
+    // 道具效果：給定的道具加上這些效果給得到的道具（反覆加到不再增加）
+    const its = new Set(items);
+    for (const e of out) if (isStr(e.give_item)) its.add(e.give_item);
+    const doneIt = new Set();
+    for (let more = true; more;) {
+      more = false;
+      for (const it of [...its]) {
+        if (doneIt.has(it)) continue;
+        doneIt.add(it);
+        for (const e of arr(ctx.items.get(it)?.field_effects).filter(isObj)) { out.push(e); if (isStr(e.give_item) && !its.has(e.give_item)) { its.add(e.give_item); more = true; } }
+      }
+    }
+    return out;
+  };
+  const nextBoundary = (b) => Math.min(Infinity, ...[...ctx.bpChapter.values()].filter((x) => x > b));
+  const prevBoundary = (b) => Math.max(0, ...[...ctx.bpChapter.values()].filter((x) => x < b));
+  const chainPossible = new Map(); // id → { flags, items }（交接之前可能有的）
+  for (const [id] of [...byId].sort((x, y) => (ctx.bpChapter.get(x[0]) ?? Infinity) - (ctx.bpChapter.get(y[0]) ?? Infinity))) {
+    const list = byId.get(id);
+    const b = ctx.bpChapter.get(id) ?? Infinity;
+    const lo = prevBoundary(b);
+    const mine = allSegs.filter((sg) => sg.id === id);
+    const beforeMapsAll = new Set(mine.flatMap((sg) => [...sg.beforeMaps]));
+    const localMaps = new Set(mine.flatMap((sg) => [...(sg.localMaps ?? sg.beforeMaps)])); // 上一部到過的地圖（鎖的旗標、地圖上的遭遇只算這一部的）
+    const freeItems = new Set(mine.flatMap((sg) => [...sg.beforeItems]));
+    const eff = Number.isFinite(b) ? staticEffects(lo, b, localMaps, freeItems) : [];
+    const roamEff = eff.slice(); // 在地圖上走動時可能發生的（開場前半不算）
+    // 開場對話在 begin_part 之前的部分（和交接同一章）
+    const preEff = [];
+    for (const o of list) {
+      const nodes = new Map(arr(o.dlgObj.nodes).filter((n) => isObj(n) && isStr(n.id)).map((n) => [n.id, n]));
+      for (const nid of o.before ?? []) { const n = nodes.get(nid); preEff.push(...[...arr(n?.effects), ...arr(n?.choices).flatMap((c) => arr(c?.effects))].filter(isObj)); }
+      preEff.push(...arr(nodes.get(o.node)?.effects).slice(0, o.idx).filter(isObj));
+    }
+    eff.push(...preEff);
+    const prevId = [...ctx.bpChapter].filter(([, x]) => x === lo && lo < b).map(([x]) => x)[0];
+    const prev = prevId ? chainPossible.get(prevId) : null;
+    const prevKeepF = prevId ? new Set(arr(byId.get(prevId)?.[0]?.bp.keep_flags)) : null;
+    const prevKeepI = prevId ? new Set(arr(byId.get(prevId)?.[0]?.bp.keep_items)) : null;
+    const lockFlags = [...localMaps].flatMap((mid) => arr(ctx.maps.get(mid)?.objects).map((o2) => (isObj(o2) && isObj(o2.lock) ? o2.lock.flag : null))).filter(isStr);
+    const inRangeDef = (d) => { const ci = ctx.defChapter(d); return ci >= lo && ci < b; };
+    const tradeGets = [...ctx.guests.values()].flatMap((gs) => arr(gs.defs)).filter(inRangeDef).flatMap((d) => arr(d.guest.trades)).flatMap((t) => arr(t?.get)).map((g) => g?.item).filter(isStr);
+    const altBefore = arr(bundle.manifest?.alt_starts).filter((a) => isObj(a) && ctx.chIdx(a.chapter) >= lo && ctx.chIdx(a.chapter) < b);
+    for (const e of staticEffects(Infinity, Infinity, new Set(), new Set(tradeGets))) eff.push(e); // 交換拿到的道具的效果
+    const flags = new Set([...mine.flatMap((sg) => [...sg.beforeFlags]), ...eff.map((e) => e.set_flag).filter(isStr), ...lockFlags,
+      ...altBefore.flatMap((a) => Object.keys(isObj(a.state?.flags) ? a.state.flags : {})),
+      ...(prev ? [...prev.flags].filter((f) => prevKeepF.has(f)) : [])]);
+    const items = new Set([...freeItems, ...eff.map((e) => e.give_item).filter(isStr), ...tradeGets,
+      ...altBefore.flatMap((a) => Object.keys(isObj(a.state?.items) ? a.state.items : {})),
+      ...(prev ? [...prev.items].filter((it) => prevKeepI.has(it) || itemHasEffects(ctx.items.get(it))) : [])]);
+    // 任何更早的章節可能設過的（讀到時判斷是不是舊的：前幾次交接清掉的也算）
+    const everEff = Number.isFinite(b) ? staticEffects(0, b, beforeMapsAll, freeItems) : [];
+    const ever = { flags: new Set([...flags, ...everEff.map((e) => e.set_flag).filter(isStr)]), items: new Set([...items, ...everEff.map((e) => e.give_item).filter(isStr)]) };
+    if (prev) { for (const f of prev.ever.flags) ever.flags.add(f); for (const it of prev.ever.items) ever.items.add(it); }
+    // 交接時還可能存在的自動旗標：上一部到過的地圖的 enter:、trigger:，加上上一次交接保留下來的
+    // 上一部可能到過的地圖：免費到得了的，加上那一部的效果（含花殘響的選項）goto／enter_dream 的目的地，再沿出口展開
+    const reachMaps = new Set(localMaps);
+    for (const e of roamEff) for (const d of [e.goto, e.enter_dream]) if (isObj(d) && isStr(d.map) && ctx.maps.has(d.map)) reachMaps.add(d.map);
+    for (let more = true; more;) { more = false; for (const mid of [...reachMaps]) for (const ex of arr(ctx.maps.get(mid)?.exits)) if (isObj(ex) && isStr(ex.to) && ctx.maps.has(ex.to) && !reachMaps.has(ex.to)) { reachMaps.add(ex.to); more = true; } }
+    const autoKept = new Set([...reachMaps].flatMap((mid) => [`enter:${mid}`, ...arr(ctx.maps.get(mid)?.triggers).filter((t) => isObj(t) && isStr(t.id)).map((t) => `trigger:${mid}:${t.id}`)]));
+    if (prev) for (const f of prev.autoKept) if (prevKeepF.has(f)) autoKept.add(f);
+    // 只在開場交接前一刻才有的（開場前半設的、從這段開場開始的起點帶的）：交接之前不可能在地圖上出現
+    const openDlgs = new Set(list.map((o) => o.dlg));
+    const openAlts = arr(bundle.manifest?.alt_starts).filter((a) => isObj(a) && openDlgs.has(a.dialogue));
+    const roamFlags = new Set([...roamEff.map((e) => e.set_flag).filter(isStr), ...lockFlags, ...altBefore.flatMap((a) => Object.keys(isObj(a.state?.flags) ? a.state.flags : {})), ...(prev ? [...prev.flags].filter((f) => prevKeepF.has(f)) : [])]); // 免費探索的世界含開場前半，不拿來判斷
+    const roamItems = new Set([...roamEff.map((e) => e.give_item).filter(isStr), ...tradeGets, ...altBefore.flatMap((a) => Object.keys(isObj(a.state?.items) ? a.state.items : {})), ...(prev ? [...prev.items] : []), ...freeItems]);
+    const openingOnly = {
+      flags: new Set([...preEff.map((e) => e.set_flag).filter(isStr), ...openAlts.flatMap((a) => Object.keys(isObj(a.state?.flags) ? a.state.flags : {}))].filter((f) => !roamFlags.has(f))),
+      items: new Set([...preEff.map((e) => e.give_item).filter(isStr), ...openAlts.flatMap((a) => Object.keys(isObj(a.state?.items) ? a.state.items : {}))].filter((it) => !roamItems.has(it))),
+    };
+    chainPossible.set(id, { flags, items, beforeMapsAll, ever, autoKept, openingOnly });
+  }
+  for (const [id, list] of byId) {
+    const mine = allSegs.filter((sg) => sg.id === id);
+    const keepF = new Set(arr(list[0].bp.keep_flags));
+    const keepI = new Set(arr(list[0].bp.keep_items));
+    const b = ctx.bpChapter.get(id) ?? Infinity;
+    const nb = nextBoundary(b); // 這個交接的範圍只到下一個交接之前（之後交給下一個交接檢查）
+    const { beforeMapsAll, ever, autoKept, openingOnly } = chainPossible.get(id);
+    const keptAuto = (f) => keepF.has(f) && autoKept.has(f); // 保留的 enter:、trigger: 只有在交接時還可能存在才算數
+    const keptFlag = (f) => keepF.has(f) && beforeFlags.has(f);
+    const beforeFlags = new Set([...chainPossible.get(id).flags, ...altFlagsFor(new Set(list.map((o) => o.dlg)))]);
+    const beforeItems = new Set(chainPossible.get(id).items);
+    for (const f of [...beforeFlags]) if (f.startsWith('part_begun:')) beforeFlags.delete(f); // 前幾部的記號一律保留
+    // 4. keep_flags 打錯字
+    for (const f of keepF) if (/^(enter|trigger):/.test(f) && !autoKept.has(f)) errors.push(`${list[0].file} 對話「${list[0].dlg}」：begin_part「${id}」的 keep_flags「${f}」在交接時不會存在（上一部沒去過那個地圖，或中間的交接沒有保留）`);
+    for (const f of keepF) if (!beforeFlags.has(f) && !f.startsWith('part_begun:') && !AUTO.test(f)) errors.push(`${list[0].file} 對話「${list[0].dlg}」：begin_part「${id}」的 keep_flags「${f}」在交接時從來沒有被設過（打錯字？交接之後才設的旗標不用列）`);
+    // 5. 交接之後讀到清掉的舊旗標、舊道具
+    // 交接之後設得到的：這一段免費設得到的，加上 [交接那一章, 下一個交接) 的所有效果（含花殘響的、遭遇、這一段拿得到的道具）
+    const segMapsAll = new Set(mine.flatMap((sg) => [...sg.maps]));
+    const laterTrades = [...ctx.guests.values()].flatMap((gs) => arr(gs.defs)).filter((d) => { const ci = ctx.defChapter(d); return ci >= b && ci < nb; }).flatMap((d) => arr(d.guest.trades)).flatMap((t) => arr(t?.get)).map((g) => g?.item).filter(isStr);
+    const laterEff = Number.isFinite(b) ? staticEffects(b, nb, segMapsAll, new Set([...mine.flatMap((sg) => [...sg.items]), ...laterTrades])) : [];
+    laterEff.push(...laterTrades.map((it) => ({ give_item: it })));
+    for (const o of list) { const n = arr(o.dlgObj.nodes).find((x) => isObj(x) && x.id === o.node); laterEff.push(...arr(n?.effects).slice(o.idx + 1).filter(isObj)); }
+    const laterFlags = new Set([...mine.flatMap((sg) => [...sg.setFlags]), ...laterEff.map((e) => e.set_flag).filter(isStr)]);
+    const laterItems = new Set([...mine.flatMap((sg) => [...sg.gainedItems]), ...laterEff.map((e) => e.give_item).filter(isStr)]);
+    const autoOld = (f) => { // 交接時清掉的自動旗標：前一部的地圖進入、觸發點、once 交換
+      if (keepF.has(f)) return false;
+      const m = /^(enter|trigger):([^:]+)(?::(.+))?$/.exec(f);
+      if (m) {
+        if (!beforeMapsAll.has(m[2])) return false;
+        if (!mine.some((sg) => sg.maps.has(m[2]))) return true;
+        if (m[1] === 'enter') return false; // 交接之後重新進入那張地圖就會再設
+        const t = arr(ctx.maps.get(m[2])?.triggers).find((x) => isObj(x) && x.id === m[3]);
+        return !(t && t.once === true && mine.some((sg) => !impossibleAfter(t.if, sg.world?.sure))); // 交接之後還可能觸發就會再設
+      }
+      const t = /^trade:([^:]+):(.+)$/.exec(f);
+      return !!t && arr(ctx.guests.get(t[1])?.defs).some((d) => { const ci = ctx.defChapter(d); return ci >= 0 && ci < b && arr(d.guest.trades).some((x) => isObj(x) && x.id === t[2] && x.once === true); });
+    };
+    // 舊的＝更早的章節可能設過，而且交接之後不會存在（沒有保留下來、交接之後也不會再設）
+    const oldFlag = (f) => !f.startsWith('part_begun:') && (AUTO.test(f) ? autoOld(f) : (ever.flags.has(f) || beforeFlags.has(f)) && !laterFlags.has(f) && !(keepF.has(f) && beforeFlags.has(f)));
+    const oldItem = (it) => (ever.items.has(it) || beforeItems.has(it)) && !laterItems.has(it) && !(keepI.has(it) && beforeItems.has(it)) && !(itemHasEffects(ctx.items.get(it)) && beforeItems.has(it));
+    const seen = new Set();
+    const readCond = (cond, where) => {
+      for (const f of [...conditionRefs(cond, 'flag'), ...conditionRefs(cond, 'not_flag')]) if (oldFlag(f) && !seen.has(`${where}|${f}`)) { seen.add(`${where}|${f}`); errors.push(`${where}：跨部交接（begin_part「${id}」）之後讀到前一部的旗標「${f}」，但它不在 keep_flags 裡，交接時已經清掉（not_flag 會永遠成立、flag 永遠不成立）`); }
+      for (const it of conditionRefs(cond, 'item')) if (oldItem(it) && !seen.has(`${where}|${it}`)) { seen.add(`${where}|${it}`); errors.push(`${where}：跨部交接（begin_part「${id}」）之後讀到前一部的道具「${it}」，但交接時已經清掉（列進 keep_items 或改寫條件）`); }
+    };
+    // 從這一部開始、帶 part_begun 而不經過開場的起點：預設存檔不可以帶交接時已清掉的旗標、道具
+    for (const [i, a] of arr(bundle.manifest?.alt_starts).entries()) {
+      if (!isObj(a) || arr(ctx.bpByDialogue.get(a.dialogue)).includes(id)) continue;
+      const c = ctx.chIdx(a.chapter);
+      if (!(c >= b && c < nb) || a.state?.flags?.[partBegunFlag(id)] !== true) continue;
+      const fs = Object.keys(a.state.flags).filter((f) => !f.startsWith('part_begun:') && oldFlag(f));
+      const its = Object.keys(isObj(a.state.items) ? a.state.items : {}).filter(oldItem);
+      if (fs.length || its.length) errors.push(`manifest.json：alt_starts[${i}]（${a.id}）：預設存檔帶著跨部交接（begin_part「${id}」）時已清掉的${fs.length ? `旗標 ${fs.join('、')}` : ''}${fs.length && its.length ? '、' : ''}${its.length ? `道具 ${its.join('、')}` : ''}（正式玩家不可能有；列進 keep_flags／keep_items 或從預設存檔拿掉）`);
+    }
+    const inRange = (ci) => ci >= b && ci < nb;
+    const dlgScope = new Set(mine.flatMap((sg) => [...sg.dialogues]).filter((dId) => { const ci = ctx.chIdx(ctx.dialogues.get(dId)?.story); return ci < nb; }));
+    for (const [dId, { story }] of ctx.dialogues) if (inRange(ctx.chIdx(story))) dlgScope.add(dId);
+    // 下一部的開場在 begin_part 之前的讀取：還在這個交接之後（下一個交接之前），由這個交接檢查
+    for (const o of occ) {
+      if ((ctx.bpChapter.get(o.id) ?? -1) !== nb) continue;
+      const nodes = new Map(arr(o.dlgObj.nodes).filter((n) => isObj(n) && isStr(n.id)).map((n) => [n.id, n]));
+      for (const nid of o.before ?? []) {
+        const n = nodes.get(nid);
+        const nw = `${o.file} 對話「${o.dlg}」節點「${nid}」`;
+        arr(n?.branches).forEach((x, i) => readCond(x?.if, `${nw} branches[${i}]`));
+        arr(n?.choices).forEach((x, i) => readCond(x?.if, `${nw} choices[${i}]`));
+      }
+    }
+    for (const dId of dlgScope) {
+      const ent = ctx.dialogues.get(dId);
+      if (!ent) continue;
+      const skip = list.find((o) => o.dlg === dId)?.before ?? new Set(); // 開場對話 begin_part 之前的讀取不算
+      for (const n of arr(ent.dlg.nodes)) {
+        if (!isObj(n) || skip.has(n.id)) continue;
+        const nw = `${ent.file} 對話「${dId}」節點「${n.id}」`;
+        arr(n.branches).forEach((x, i) => readCond(x?.if, `${nw} branches[${i}]`));
+        arr(n.choices).forEach((x, i) => readCond(x?.if, `${nw} choices[${i}]`));
+      }
+    }
+    for (const st of arr(bundle.story)) {
+      if (!isObj(st) || !inRange(ctx.chIdx(st.id))) continue;
+      const W = `story/${st.id}.json`;
+      arr(st.endings).forEach((x, i) => readCond(x?.if, `${W} endings[${i}]`));
+      arr(st.end_screen?.continue?.alt).forEach((x, i) => readCond(x?.if, `${W} end_screen.continue.alt[${i}]`));
+      for (const g of arr(st.guests)) arr(g?.trades).forEach((t, i) => readCond(t?.if, `${W} 夢客「${g?.id}」trades[${i}]`));
+    }
+    // 進入這個交接的章末 continue.alt：交接之後讀檔修復、醒來位置不合法時會用目前的旗標重新判斷
+    for (const g of contGroups) if (g.dests.some((d) => isStr(d.dialogue) && list.some((o) => o.dlg === d.dialogue))) {
+      arr(ctx.storyById.get(g.story)?.end_screen?.continue?.alt).forEach((x, i) => readCond(x?.if, `story/${g.story}.json end_screen.continue.alt[${i}]（交接之後讀檔修復時會重新判斷）`));
+    }
+    const segMaps = new Set(mine.flatMap((sg) => [...sg.maps]));
+    for (const mid of segMaps) {
+      const map = ctx.maps.get(mid);
+      const W = `maps/${mid}.json`;
+      const afterOk = (cond) => mine.some((sg) => !impossibleAfter(cond, sg.world?.sure)); // 交接之後一定不會出現的（例如 not_flag part_begun）不檢查
+      arr(map?.objects).forEach((o2, i) => { if (!afterOk(o2?.if)) return; readCond(o2?.if, `${W} objects[${i}]`); readCond(o2?.dream?.if, `${W} objects[${i}] dream`); });
+      arr(map?.triggers).forEach((t, i) => { if (afterOk(t?.if)) readCond(t?.if, `${W} triggers[${i}]`); });
+      arr(map?.exits).forEach((x, i) => { if (afterOk(x?.requires)) readCond(x?.requires, `${W} exits[${i}]`); });
+    }
+    // 6. 前後兩段都到得了的地圖：on_enter、once 觸發點會再播一次
+    for (const mid of segMaps) {
+      if (!beforeMapsAll.has(mid)) continue;
+      const map = ctx.maps.get(mid);
+      // 交接時的世界（譜系、隊伍、子彈也算），旗標與道具加寬成「可能有」
+      const roamed = mine.filter((sg) => sg.beforeWorld && sg.beforeMaps.size > 0); // 從這段開場開始的起點沒有在交接之前走動過
+      const bw = cloneWorld(roamed[0]?.beforeWorld ?? newWorld(ctx));
+      for (const sg of roamed) { for (const [k, v] of sg.beforeWorld.lineages) if (!bw.lineages.has(k) || v < bw.lineages.get(k)) bw.lineages.set(k, v); for (const p of sg.beforeWorld.party) bw.party.add(p); if (sg.beforeWorld.ammo) bw.ammo = true; if (sg.beforeWorld.resonance) bw.resonance = true; }
+      bw.sure = new Set();
+      for (const f of beforeFlags) if (!openingOnly.flags.has(f)) bw.flags.add(f);
+      for (const it of beforeItems) if (!openingOnly.items.has(it)) bw.items.add(it);
+      for (const f of openingOnly.flags) bw.flags.delete(f);
+      for (const it of openingOnly.items) bw.items.delete(it);
+      const afterW = mine.map((sg) => sg.world).filter(Boolean);
+      const both = (cond) => maybe(cond, bw) && afterW.some((w) => !impossibleAfter(cond, w.sure)); // 交接之前可能成立、交接之後不是一定不成立，才會重播
+      const once = arr(map?.triggers).filter((t) => isObj(t) && t.once === true && both(t.if) && !keptAuto(`trigger:${mid}:${t.id}`)).map((t) => t.id);
+      const oe = isStr(map?.on_enter) && !keptAuto(`enter:${mid}`);
+      if (oe || once.length) errors.push(`maps/${mid}.json：跨部交接（begin_part「${id}」）前後都到得了，但有${oe ? ' on_enter' : ''}${once.length ? ` once 觸發點（${once.join('、')}）` : ''}；交接會清掉 enter:、trigger: 旗標，交接之後會再播一次（可以列進 keep_flags；跳過一部再回來的地圖，中間每一次交接都要保留）`);
+      // 鎖：交接會清掉鎖的旗標，前後都看得到的鎖會重新上鎖、解鎖對話與獎勵再來一次
+      const openedBefore = (lk) => { const fb = fallbackItemOf(lk); return arr(lk.solvable_by).some((t) => bw.tags.has(t)) || (fb !== null && (bw.items.has(fb) || ever.items.has(fb))); }; // 交接之前（含更早幾部）就打得開
+      const relock = arr(map?.objects).filter((o2) => isObj(o2) && isObj(o2.lock) && isStr(o2.lock.flag) && both(o2.if) && !keptFlag(o2.lock.flag) && openedBefore(o2.lock)).map((o2) => o2.id);
+      if (relock.length) errors.push(`maps/${mid}.json：跨部交接（begin_part「${id}」）前後都到得了，但物件 ${relock.join('、')} 的鎖會在交接之後重新上鎖（鎖的旗標被清掉，解鎖對話與拿到的東西會再來一次）；把鎖的旗標列進 keep_flags（跳過一部再回來的地圖，中間每一次交接都要保留），或用 not_flag part_begun 在交接之後藏起來`);
+    }
+    if (!Number.isFinite(b)) continue;
+    // 7. 夢客：照執行時的規則找最近一份定義
+    const defsOf = (gid) => arr(ctx.guests.get(gid)?.defs).map((d) => ({ d, ci: ctx.defChapter(d) })).filter((x) => x.ci >= 0);
+    const reportedGuest = new Set();
+    const guestErr = (gid, where) => { if (reportedGuest.has(gid)) return; reportedGuest.add(gid); errors.push(`${where}：夢客「${gid}」在跨部交接（begin_part「${id}」）之後用到時，會找到交接之前的定義（執行時從目前章節往前找最近一份）；要在交接那一章或用到它的章節之前重新定義（交換可以是空陣列）`); };
+    for (const dId of dlgScope) {
+      const ent = ctx.dialogues.get(dId);
+      if (!ent) continue;
+      const { dlg: d, file } = ent;
+      const c = Math.max(b, ctx.chIdx(ent.story)); // 交接之前的章節的對話在交接之後播：執行時看的是目前章節（至少是交接那一章）
+      for (const n of arr(d.nodes)) for (const e of [...arr(n?.effects), ...arr(n?.choices).flatMap((ch) => arr(ch?.effects))]) {
+        const gid = isObj(e) ? (isStr(e.open_trade) ? e.open_trade : isStr(e.open_chat) ? e.open_chat : null) : null;
+        if (!gid) continue;
+        const near = defsOf(gid).filter((x) => x.ci <= c).sort((x, y) => y.ci - x.ci)[0];
+        if (near && near.ci < b) guestErr(gid, `${file} 對話「${d.id}」`);
+      }
+    }
+    for (const mid of segMaps) for (const o2 of arr(ctx.maps.get(mid)?.objects)) {
+      if (!isObj(o2) || !isStr(o2.guest)) continue;
+      const ds = defsOf(o2.guest);
+      const near = ds.filter((x) => x.ci <= b).sort((x, y) => y.ci - x.ci)[0]; // 地圖不知道是哪一章到的：保守用交接那一章
+      if (near && near.ci < b && !reportedGuest.has(o2.guest)) { reportedGuest.add(o2.guest); errors.push(`maps/${mid}.json：地圖上的夢客「${o2.guest}」在跨部交接（begin_part「${id}」）之後到得了，但交接那一章沒有它的定義；地圖上的夢客一律要在交接那一章重新定義（交換可以是空陣列）`); }
+    }
+    // 8. once 交換 id 不可以沿用交接之前的
+    const beforeIds = new Set();
+    const afterOnce = [];
+    for (const [gid, gs] of ctx.guests) for (const d of arr(gs.defs)) {
+      const ci = ctx.defChapter(d);
+      for (const t of arr(d.guest.trades)) {
+        if (!isObj(t) || !isStr(t.id)) continue;
+        if (ci >= 0 && ci < b && t.once === true) beforeIds.add(`${gid}:${t.id}`); // 不是 once 的交換不會設 trade: 旗標
+        else if (ci >= b && t.once === true) afterOnce.push({ gid, t, file: d.file });
+      }
+    }
+    for (const x of afterOnce) if (beforeIds.has(`${x.gid}:${x.t.id}`)) errors.push(`${x.file} 夢客「${x.gid}」交換「${x.t.id}」：once 交換的 id 和跨部交接之前的重複（交接會清掉 trade: 旗標，前一部換過的人可以再換一次）；換一個新的 id`);
+  }
 }
 
 // ---------- 共用：條件、效果、引用 ----------
@@ -1267,6 +1888,16 @@ function checkEffects(effects, where, ctx, opts = {}) {
       else if (!isObj(lin) || !ctx.lineages.has(lin.id)) ctx.errors.push(`${where}：effects[${i}] promote_ally：角色「${id}」沒有譜系（characters.json 的 lineage）`);
       else if (!arr(ctx.lineages.get(lin.id).ranks).some((r) => isObj(r) && r.rank === rank)) ctx.errors.push(`${where}：effects[${i}] promote_ally：角色「${id}」的譜系「${lin.id}」沒有開放階位 ${rank}`);
       else if (Number.isInteger(lin.rank) && rank >= lin.rank) ctx.errors.push(`${where}：effects[${i}] promote_ally：角色「${id}」的階位 ${rank} 沒有強過預設（階 ${lin.rank}），永遠沒有效果`);
+    }
+    if (has(e, 'ensure_rank')) {
+      if (opts.node !== true) ctx.errors.push(`${where}：effects[${i}] ensure_rank 只能放在對話節點的 effects（開場對話 begin_part 之後）`);
+      // 此時可能是目前譜系的每一條（set_lineage 取得的、交織進來的）都要有這一階，否則會建出讀不回來的存檔
+      const cands = [...ctx.lineageEntry.set, ...ctx.lineageEntry.weave.keys(), ...arr(ctx.bundle?.manifest?.alt_starts).map((a) => a?.state?.lineage?.id).filter(isStr)];
+      for (const id of new Set(cands)) if (!arr(ctx.lineages.get(id)?.ranks).some((r) => isObj(r) && r.rank === e.ensure_rank)) ctx.errors.push(`${where}：effects[${i}] ensure_rank ${e.ensure_rank}：譜系「${id}」沒有開放這一階（可能是目前譜系的每一條都要有）`);
+    }
+    if (has(e, 'begin_part')) {
+      if (opts.node !== true) ctx.errors.push(`${where}：effects[${i}] begin_part 只能放在對話節點的 effects（不可以放在選項、遭遇的 on_win、道具）`);
+      for (const id of arr(e.begin_part.keep_items)) if (!ctx.items.has(id)) ctx.errors.push(`${where}：effects[${i}] begin_part 的 keep_items 引用不存在的道具「${q(id)}」`);
     }
     if (has(e, 'goto')) checkDestination(e.goto, `${where}：effects[${i}] goto`, ctx);
     if (has(e, 'enter_dream')) checkDreamDest(e.enter_dream, `${where}：effects[${i}] enter_dream`, ctx);
@@ -1558,7 +2189,7 @@ function checkMap(map, ctx) {
     refDialogue(obj.look, where, 'look', ctx);
     refDialogue(obj.echo, where, 'echo', ctx);
     refEncounter(obj.battle, where, ctx);
-    if (obj.lock !== undefined) checkLock(obj.lock, where, ctx, map.id);
+    if (obj.lock !== undefined) checkLock(obj.lock, where, ctx, map.id, obj.if);
     checkDreamObject(obj, map, where, ctx);
   }
 
@@ -1625,7 +2256,32 @@ function dialogueBattles(id, ctx) {
   return out;
 }
 
-function checkLock(lock, where, ctx, mapId) {
+/** 前一部的地圖在交接之後的某一段也到得了，而且那一段解得開（設計成後一部回來才開得了的鎖） */
+const solvableLater = (lock, item, mapId, free) => [...arr(free.segments), ...arr(free.alts).flatMap((a) => arr(a.segments))]
+  .some((sg) => sg.maps.has(mapId) && (arr(lock.solvable_by).some((t) => sg.tags.has(t)) || sg.items.has(item)));
+/** 地圖只在跨部交接之後的段落到得了（第一段到不了） */
+const onlyLater = (mapId, free) => !free.maps1.has(mapId) && !free.maps2.has(mapId) && !arr(free.alts).some((a) => a.maps.has(mapId))
+  && [...arr(free.segments), ...arr(free.alts).flatMap((a) => arr(a.segments))].some((sg) => sg.maps.has(mapId));
+/**
+ * 跨部交接之後到得了這張地圖的每一段，鎖都要解得開（交接會清掉鎖的旗標，除非列在 keep_flags；前一部的道具也清掉了）。
+ * 回傳 true＝沒有問題（或不適用）。
+ */
+function lockSegmentsOk(lock, item, mapId, where, ctx, objIf) {
+  let ok = true;
+  const segs = [...arr(ctx.free.segments).map((sg) => ({ sg, label: '主線' })), ...arr(ctx.free.alts).flatMap((a) => arr(a.segments).map((sg) => ({ sg, label: a.label })))];
+  for (const { sg, label } of segs) {
+    if (!sg.maps.has(mapId)) continue;
+    if (impossibleAfter(objIf, sg.world?.sure)) continue; // 交接之後這個物件一定不會出現（例如 not_flag part_begun）
+    if (isStr(lock.flag) && sg.startFlags.has(lock.flag)) continue; // 鎖的旗標保留下來了：已經開著
+    if (!arr(lock.solvable_by).some((t) => sg.tags.has(t)) && !sg.items.has(item)) {
+      ctx.errors.push(`${where}：${label}跨部交接（begin_part「${sg.id}」）之後解不開：lock.fallback 道具「${item}」在這一段拿不到，也沒有能解開的探索標籤（交接會清掉鎖的旗標與前一部的劇情道具）`);
+      ok = false;
+    }
+  }
+  return ok;
+}
+
+function checkLock(lock, where, ctx, mapId, objIf) {
   const { errors } = ctx;
   if (!isObj(lock)) {
     errors.push(`${where}：lock 必須是物件`);
@@ -1640,12 +2296,14 @@ function checkLock(lock, where, ctx, mapId) {
     const m = typeof lock.fallback === 'string' ? /^item:(.+)$/.exec(lock.fallback) : null;
     if (!m) errors.push(`${where}：lock.fallback「${q(lock.fallback)}」寫法不支援（目前只支援 item:<id>）`);
     else if (!ctx.items.has(m[1])) errors.push(`${where}：lock.fallback 引用不存在的道具「${m[1]}」`);
-    else if (!freelySolvable(lock, m[1], mapId, ctx.free)) {
+    else if (!lockSegmentsOk(lock, m[1], mapId, where, ctx, objIf)) { /* 跨部交接之後的段落另外檢查（已報錯） */ }
+    else if (!(onlyLater(mapId, ctx.free)) && !freelySolvable(lock, m[1], mapId, ctx.free) && !solvableLater(lock, m[1], mapId, ctx.free)) {
       errors.push(`${where}：lock.fallback 道具「${m[1]}」無法從免費入口取得（不花殘響、沒有譜系時，必須能從 start／可達地圖的 on_enter／觸發點／look／locked、或已能用道具開的鎖的 on_item 對話裡拿到；條件不可能成立的選項／branch／物件／觸發點／出口、物件 echo、lock.on_tag、要花殘響的選項、孤兒對話、以及只靠這道鎖自己 on_item 的循環都不算）`);
     } else {
       // M8：從其他起點到得了這張地圖時，起點的玩家也要解得開（起點的預設存檔沒有主線前面拿到的東西）
       for (const a of arr(ctx.free.alts)) {
         if (!a.maps.has(mapId)) continue;
+        if (impossibleAfter(objIf, a.sure)) continue; // 起點帶的 part_begun 讓這個物件一定不會出現
         if (isStr(lock.flag) && a.flags.has(lock.flag)) continue; // 起點的預設存檔裡這道鎖已經開了
         if (!arr(lock.solvable_by).some((t) => a.tags.has(t)) && !a.items.has(m[1])) {
           errors.push(`${where}：從 ${a.label} 開始的話解不開：lock.fallback 道具「${m[1]}」拿不到，也沒有能解開的探索標籤`);
@@ -1755,7 +2413,7 @@ function checkDialogue(dlg, file, ctx, story = null) {
     }
     if (n.text !== undefined && n.text !== null && typeof n.text !== 'string') errors.push(`${where}：text 必須是字串`);
     if (n.speaker !== undefined && n.speaker !== null && typeof n.speaker !== 'string') errors.push(`${where}：speaker 必須是字串或 null`);
-    checkEffects(n.effects, where, ctx, { story });
+    checkEffects(n.effects, where, ctx, { story, node: true });
     if (usesEcho(n.effects)) {
       errors.push(`${where}：use_echo 只能放在選項上（並以 if 的 echo_gte ≥ 1 守門），不可放在節點的 effects`);
     }

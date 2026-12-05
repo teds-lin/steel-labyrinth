@@ -1,0 +1,88 @@
+{
+  "id": "receipt_office",
+  "name": "紙坊街・簽契所",
+  "amb": "amb_machine",
+  "tiles": [
+    "####ww####ww####",
+    "#KKK.......v...#",
+    "#..............#",
+    "#..=====.=====.#",
+    "#..............#",
+    "#..............#",
+    "#.PP.PP..PP.PP.#",
+    "#..............#",
+    "#.PP.PP..PP.PP.#",
+    "#..............#",
+    "#..............#",
+    "#######+########"
+  ],
+  "legend": {
+    "#": "wall",
+    "w": "window",
+    "K": "bookshelf",
+    ".": "floor",
+    "=": "counter",
+    "P": "pew",
+    "v": "stairs_down",
+    "+": "front_door"
+  },
+  "spawns": [
+    {
+      "id": "door",
+      "x": 7,
+      "y": 10,
+      "dir": "up"
+    },
+    {
+      "id": "stairs",
+      "x": 11,
+      "y": 2,
+      "dir": "down"
+    }
+  ],
+  "exits": [
+    {
+      "x": 7,
+      "y": 11,
+      "to": "paper_street",
+      "spawn": "shop"
+    },
+    {
+      "x": 11,
+      "y": 1,
+      "to": "receipt_cellar",
+      "spawn": "stairs",
+      "requires": {
+        "flag": "p3c2_knew_ink"
+      },
+      "blocked": "dlg_p3c2_stairs_blocked"
+    }
+  ],
+  "triggers": [],
+  "objects": [
+    {
+      "id": "obj_p3c2_scrivener",
+      "x": 8,
+      "y": 3,
+      "sprite": "scrivener",
+      "solid": true,
+      "look": "dlg_p3c2_scrivener"
+    },
+    {
+      "id": "obj_p3c2_waiting_1",
+      "x": 4,
+      "y": 7,
+      "sprite": "queue_person",
+      "solid": true,
+      "look": "dlg_p3c2_waiting"
+    },
+    {
+      "id": "obj_p3c2_waiting_2",
+      "x": 10,
+      "y": 9,
+      "sprite": "queue_person",
+      "solid": true,
+      "look": "dlg_p3c2_waiting"
+    }
+  ]
+}

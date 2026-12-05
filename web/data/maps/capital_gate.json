@@ -1,0 +1,110 @@
+{
+  "id": "capital_gate",
+  "name": "晨冠・城門",
+  "amb": "amb_wind",
+  "tiles": [
+    "#########++#########",
+    "....g..........g....",
+    "....................",
+    "cccccccccccccccccccc",
+    "cccccccccccccccccccc",
+    "cccccccccccccccccccc",
+    "....................",
+    "....g..........g....",
+    "....................",
+    "....................",
+    "....................",
+    "...................."
+  ],
+  "legend": {
+    "#": "wall",
+    "+": "front_door",
+    ".": "stone_floor",
+    "c": "cobblestone",
+    "g": "gas_lamp"
+  },
+  "spawns": [
+    {
+      "id": "coach",
+      "x": 7,
+      "y": 5,
+      "dir": "up"
+    }
+  ],
+  "exits": [],
+  "triggers": [],
+  "objects": [
+    {
+      "id": "obj_p3c1_b_guard",
+      "x": 9,
+      "y": 0,
+      "sprite": "patrolman",
+      "solid": true,
+      "look": "dlg_p3c1_b_guard"
+    },
+    {
+      "id": "obj_p3c1_b_guard_2",
+      "x": 10,
+      "y": 0,
+      "sprite": "patrolman",
+      "solid": true,
+      "look": "dlg_p3c1_b_guard"
+    },
+    {
+      "id": "obj_p3c1_b_elder",
+      "x": 12,
+      "y": 2,
+      "sprite": "robed_elder",
+      "solid": true,
+      "look": "dlg_p3c1_b_elder"
+    },
+    {
+      "id": "obj_p3c1_b_warden",
+      "x": 8,
+      "y": 2,
+      "sprite": "lamp_warden",
+      "solid": true,
+      "look": "dlg_p3c1_b_warden"
+    },
+    {
+      "id": "obj_p3c1_b_warden_2",
+      "x": 14,
+      "y": 4,
+      "sprite": "lamp_warden",
+      "solid": true,
+      "look": "dlg_p3c1_b_warden"
+    },
+    {
+      "id": "obj_p3c1_b_coach",
+      "x": 6,
+      "y": 4,
+      "sprite": "carriage_door",
+      "solid": true,
+      "look": "dlg_p3c1_b_coach"
+    },
+    {
+      "id": "obj_p3c1_b_gate_patient_1",
+      "x": 4,
+      "y": 6,
+      "sprite": "patient",
+      "solid": true,
+      "look": "dlg_p3c1_b_gate_patients"
+    },
+    {
+      "id": "obj_p3c1_b_gate_patient_2",
+      "x": 5,
+      "y": 7,
+      "sprite": "patient",
+      "solid": true,
+      "look": "dlg_p3c1_b_gate_patients"
+    },
+    {
+      "id": "obj_p3c1_b_gate_patient_3",
+      "x": 3,
+      "y": 7,
+      "sprite": "patient",
+      "solid": true,
+      "look": "dlg_p3c1_b_gate_patients"
+    }
+  ]
+}

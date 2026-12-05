@@ -40,6 +40,7 @@ export function collectStrings(bundle) {
   for (const e of arr(bundle.enemies)) {
     add('enemies.json', `${e.id}.name`, e.name);
     add('enemies.json', `${e.id}.summon_text`, e.summon_text); // 規格補充 2 第 7 條：召喚訊息
+    add('enemies.json', `${e.id}.defeat_text`, e.defeat_text); // M9：倒下訊息
   }
   for (const story of arr(bundle.story)) {
     const file = `story/${story.id}.json`;

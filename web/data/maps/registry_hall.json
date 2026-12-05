@@ -1,0 +1,87 @@
+{
+  "id": "registry_hall",
+  "name": "首都名冊庫・大廳",
+  "on_enter": "dlg_p3c4_hall_arrive",
+  "amb": "amb_machine",
+  "tiles": [
+    "######################",
+    "#...............#....#",
+    "#.KK.KK.KK.KK...#.D.v#",
+    "#....................#",
+    "#.KK.KK.KK.KK...#....#",
+    "#...............######",
+    "#.KK.KK.KK.KK........#",
+    "#.KK.KK.KK.KK........#",
+    "#....................#",
+    "#.KK.KK.KK.KK........#",
+    "#.KK.KK.KK.KK........#",
+    "#....................#",
+    "#....................#",
+    "##########+###########"
+  ],
+  "legend": {
+    "#": "wall",
+    ".": "stone_floor",
+    "K": "bookshelf",
+    "D": "desk",
+    "v": "stairs_down",
+    "+": "front_door"
+  },
+  "spawns": [
+    {
+      "id": "entry",
+      "x": 10,
+      "y": 12,
+      "dir": "up"
+    },
+    {
+      "id": "stairs",
+      "x": 20,
+      "y": 3,
+      "dir": "left"
+    }
+  ],
+  "exits": [
+    {
+      "x": 10,
+      "y": 13,
+      "to": "lodge_p3c4",
+      "spawn": "door"
+    },
+    {
+      "x": 20,
+      "y": 2,
+      "to": "registry_stacks",
+      "spawn": "entry"
+    }
+  ],
+  "triggers": [
+    {
+      "id": "trg_p3c4_clerk",
+      "x": 16,
+      "y": 3,
+      "dialogue": "dlg_p3c4_clerk_scene",
+      "if": {
+        "not_flag": "p3c4_r1"
+      }
+    }
+  ],
+  "objects": [
+    {
+      "id": "obj_p3c4_clerk",
+      "x": 19,
+      "y": 1,
+      "sprite": "registry_clerk",
+      "solid": true,
+      "look": "dlg_p3c4_clerk"
+    },
+    {
+      "id": "obj_p3c4_hall_shelf",
+      "x": 5,
+      "y": 8,
+      "sprite": "file_shelf",
+      "solid": true,
+      "look": "dlg_p3c4_hall_shelf"
+    }
+  ]
+}

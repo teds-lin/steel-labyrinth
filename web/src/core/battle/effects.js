@@ -26,6 +26,9 @@ export const STANCE_MULT = 1.3;
 export const NIGHTMARE_PCT = 8;
 /** 噩夢每跳的上限（Boss 生命多，比例扣血太重）。 */
 export const NIGHTMARE_CAP = 12;
+/** M9 延遲結算的傷害：每個目標最多幾筆、最多延後幾回合。 */
+export const DELAYED_MAX = 3;
+export const DELAYED_TURNS_MAX = 3;
 /** 這些積木一次行動只作用一次（不分目標）；其他積木逐一作用在每個目標上。 */
 export const ONCE_PER_ACTION = Object.freeze(['collapse', 'summon']);
 
@@ -48,6 +51,8 @@ const SPEC = Object.freeze(Object.assign(Object.create(null), {
   reveal_intent: {},
   collapse: { amount: [true, nonZeroInt] },
   summon: { enemy: [true, (v) => typeof v === 'string' && v !== ''], max: [true, posInt] },
+  // M9 延遲結算的傷害：施放時算好數值，目標之後輪到時結算（DATA-FORMAT「戰鬥機制（M9）」）
+  delayed_damage: { power: [true, (v) => isNum(v) && v >= 1 && v <= 300], turns: [true, (v) => Number.isInteger(v) && v >= 1 && v <= DELAYED_TURNS_MAX] },
 }));
 
 /** 靜態檢查一個效果積木，回傳錯誤字串陣列。 */
@@ -148,7 +153,10 @@ export function defeat(draft, unit, data, log) {
   unit.mods = {};
   unit.intent = null;
   unit.revealed = false;
-  log.push({ type: 'defeated', uid: unit.uid });
+  delete unit.delayed; // M9：還沒結算的延遲傷害一併清掉
+  // M9：敵人的 defeat_text（取代「X倒下了」）跟著事件帶出去，畫面不必再查回敵人 id
+  const dt = unit.side === 'enemy' && Array.isArray(data?.enemies) ? data.enemies.find((x) => isObj(x) && x.id === unit.id)?.defeat_text : undefined;
+  log.push({ type: 'defeated', uid: unit.uid, ...(typeof dt === 'string' && dt.trim() ? { defeat_text: dt } : {}) });
   if (unit.side === 'enemy') rollDrops(draft, unit, data, log);
 }
 
@@ -205,6 +213,24 @@ export function applyEffectMut(draft, effect, sourceUid, targetUid, data, log, o
       if (target.side === 'enemy') checkPhases(draft, target, data, log);
       return;
     }
+    case 'delayed_damage': {
+      // 數值在施放時算好（同 damage 的公式），不看目標當下的防禦中與睡眠、不吃定式加成；目標之後輪到時才扣（engine 的 proceed）
+      if ((target.delayed?.length ?? 0) >= DELAYED_MAX) {
+        log.push({ type: 'delayed_full', source: source.uid, target: target.uid });
+        return;
+      }
+      let r;
+      let crit;
+      [r, draft.rng] = nextFloat(draft.rng);
+      [crit, draft.rng] = chance(draft.rng, CRIT_CHANCE);
+      const amount = damageAmount({
+        atk: effectiveStat(source, 'atk'), power: effect.power, def: effectiveStat(target, 'def'),
+        ignoreDef: false, mult: RAND_MIN + r * (RAND_MAX - RAND_MIN), crit, guard: false, sleep: false,
+      });
+      target.delayed = [...(target.delayed ?? []), { amount, turns: effect.turns, source: source.uid }];
+      log.push({ type: 'delayed_set', source: source.uid, target: target.uid, amount, turns: effect.turns, ...(crit ? { crit: true } : {}) });
+      return;
+    }
     case 'heal': {
       const want = Object.hasOwn(effect, 'pct') ? Math.round((target.stats.hp * effect.pct) / 100) : effect.amount;
       const before = target.hp;
@@ -220,9 +246,23 @@ export function applyEffectMut(draft, effect, sourceUid, targetUid, data, log, o
     }
     case 'buff':
     case 'debuff': {
-      const mod = Object.hasOwn(effect, 'pct') ? { pct: effect.pct } : { amount: effect.amount };
-      target.mods[`${effect.type}:${effect.stat}`] = { ...mod, turns: effect.turns };
-      log.push({ type: effect.type, source: source.uid, target: target.uid, stat: effect.stat, ...mod, turns: effect.turns });
+      // M9：同一種能力值的同類效果整筆擇一：留對目標實際增減量較大的那一筆（連同它自己的回合；pct 換算成基礎值 × pct%），
+      // 一樣大時回合取較長。所以疊加不會比任何一招單獨施放更強（不會拿 A 的數值配 B 的回合）。
+      const key = `${effect.type}:${effect.stat}`;
+      const fresh = Object.hasOwn(effect, 'pct') ? { pct: effect.pct, turns: effect.turns } : { amount: effect.amount, turns: effect.turns };
+      const baseStat = target.stats?.[effect.stat] ?? 0;
+      // 減益最多把能力值減到 0：實際減少量不超過基礎值（兩筆都減到底時算一樣大，回合取較長）
+      const size = (m) => { const v = Object.hasOwn(m, 'pct') ? (baseStat * m.pct) / 100 : m.amount; return effect.type === 'debuff' ? Math.min(v, baseStat) : v; };
+      const old = target.mods[key];
+      let keep = fresh;
+      if (isObj(old)) {
+        const d = size(fresh) - size(old);
+        if (d < 0) keep = old;
+        else if (d === 0) keep = fresh.turns >= old.turns ? fresh : old;
+      }
+      target.mods[key] = { ...keep };
+      const { turns, ...mod } = keep;
+      log.push({ type: effect.type, source: source.uid, target: target.uid, stat: effect.stat, ...mod, turns, ...(keep === old ? { kept: true } : {}) }); // kept：已經有更強的效果，這次沒有改變
       return;
     }
     case 'status': {
@@ -239,9 +279,10 @@ export function applyEffectMut(draft, effect, sourceUid, targetUid, data, log, o
         return;
       }
       const refresh = effect.status === 'stance' && hasStatus(target, 'stance'); // 定式寫在攻擊技能上，每次都會重上：只更新回合數，不再送事件
-      target.status[effect.status] = effect.turns;
+      const turns = Math.max(Number.isInteger(target.status[effect.status]) ? target.status[effect.status] : 0, effect.turns); // M9：重上同一種狀態時回合取較長
+      target.status[effect.status] = turns;
       if (refresh) return;
-      log.push({ type: 'status', source: source.uid, target: target.uid, status: effect.status, turns: effect.turns });
+      log.push({ type: 'status', source: source.uid, target: target.uid, status: effect.status, turns });
       if (effect.status === 'deceived' || effect.status === 'misdirect') redirectIntentMut(draft, target, data, log);
       return;
     }

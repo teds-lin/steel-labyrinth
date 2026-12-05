@@ -83,7 +83,7 @@ const VISIBLE = [
   /^maps\[\]\.name$/, /^maps\[\]\.objects\[\]\.dream\.(prompt|yes|no)$/,
   /^items\[\]\.(name|desc)$/,
   /^lineages\[\]\.nature$/, /^lineages\[\]\.ranks\[\]\.name$/,
-  /^characters\[\]\.name$/, /^skills\[\]\.(name|desc)$/, /^enemies\[\]\.(name|summon_text)$/,
+  /^characters\[\]\.name$/, /^skills\[\]\.(name|desc)$/, /^enemies\[\]\.(name|summon_text|defeat_text)$/,
   /^story\[\]\.title$/, /^story\[\]\.end_screen\.(title|subtitle)$/, /^story\[\]\.end_screen\.credits\[\]$/,
   /^lineages\[\]\.ranks\[\]\.field_labels\.[a-z_]+$/,
   /^story\[\]\.guests\[\]\.name$/, /^story\[\]\.guests\[\]\.scripted\.[a-z_]+\[\]$/, /^story\[\]\.guests\[\]\.trades\[\]\.label$/,

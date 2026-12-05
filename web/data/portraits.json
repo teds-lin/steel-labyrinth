@@ -193,5 +193,91 @@
     "speakers": [
       "司笛人艾格蒙"
     ]
+  },
+  {
+    "id": "matron",
+    "speakers": [
+      "院長茉琪"
+    ]
+  },
+  {
+    "id": "old_patient",
+    "speakers": [
+      "老病人"
+    ]
+  },
+  {
+    "id": "marsh_ferryman",
+    "speakers": [
+      "擺渡的老人"
+    ]
+  },
+  {
+    "id": "carver",
+    "speakers": [
+      "刻名師路易",
+      "年輕的神職人員"
+    ]
+  },
+  {
+    "id": "robed_elder",
+    "speakers": [
+      "白袍的老人",
+      "教會的長官"
+    ]
+  },
+  {
+    "id": "nameless_man",
+    "speakers": [
+      "燈下的男人"
+    ]
+  },
+  {
+    "id": "scribe",
+    "speakers": [
+      "代書"
+    ]
+  },
+  {
+    "id": "ledger_clerk",
+    "speakers": [
+      "簽契人"
+    ]
+  },
+  {
+    "id": "ink_deacon",
+    "speakers": [
+      "墨衣執事"
+    ]
+  },
+  {
+    "id": "name_eraser",
+    "speakers": [
+      "褪名人"
+    ]
+  },
+  {
+    "id": "guest_one",
+    "speakers": [
+      "一點"
+    ]
+  },
+  {
+    "id": "grand_elder",
+    "speakers": [
+      "大典儀"
+    ]
+  },
+  {
+    "id": "grey_captain",
+    "speakers": [
+      "灰衣隊長"
+    ]
+  },
+  {
+    "id": "old_clerk",
+    "speakers": [
+      "老書記"
+    ]
   }
 ]

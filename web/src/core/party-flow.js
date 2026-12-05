@@ -10,8 +10,9 @@
 //      對話結束後依序處理接續：battle（on_win.effects＋on_win.dialogue；可逃跑的遭遇也可能沒有接續）、
 //      goto.dialogue、wake.dialogue、resolve_ending（每個結局對話）。接續的對話只從接續進入，所以順序是確定的。
 //   4. 本章的世界在 chapter_end 那一刻記為「章末世界」，交給下一章。
-// - 條件三值求值：追蹤中的旗標（只由對話／遭遇／道具效果 set_flag、clear_flag 設定的旗標，
+// - 條件三值求值：追蹤中的旗標（只由對話／遭遇／道具效果 set_flag、clear_flag 設定的旗標；begin_part 清掉保留清單以外的，
 //   而且被含 join／leave／set_party 的對話讀取）與 in_party 可以確定真假；其他條件一律「不確定」，兩條路都走。
+//   只為速度的精簡（結果相同）：真假都接到同一個節點的讀取不算（見下方「精簡」）；每章開始時，之後不會再改變去向的旗標從世界裡拿掉。
 // 假設（與規格補充 3 的既有假設相同性質）：
 //   A. 前一章的入隊／離隊對話不會在之後的章節重播（以旗標守門）。
 //   B. 本章含 join／leave 的自由入口對話（連同它的接續），在本章結束前至少播過一次（入隊、離隊都是主線節拍）。
@@ -127,7 +128,60 @@ export function partyOverflow(bundle) {
   // continue.alt 的 if 讀到的旗標也追蹤（依條件選開場，路線互斥）
   for (const s of stories) for (const a of arr(s.end_screen?.continue?.alt)) readFlags(a?.if, tracked);
   for (const f of [...tracked]) if (f.includes(':') || lockFlags.has(f)) tracked.delete(f);
-  const writesTracked = (u) => units.get(u)?.effects.some((e) => (isStr(e.set_flag) && tracked.has(e.set_flag)) || (isStr(e.clear_flag) && tracked.has(e.clear_flag)));
+  // 精簡前的追蹤集合：決定哪些單元要執行（relevant）。只寫被精簡掉的旗標的單元照樣執行——它的接續可能走進結局對話、改寫世界的結局
+  const tracked0 = new Set(tracked);
+  // 精簡（只影響速度，結果完全相同）：一個條件的每個結果，經過「沒有作用、也沒有條件」的節點之後都接到同一個節點時，
+  // 它讀的旗標不改變任何世界（有作用＝入隊、離隊、換隊、寫追蹤中的旗標、交接、章末、接續）。選項另外要有一個不帶條件的（不會全部被藏起來）。
+  // 任何一段對話裡都沒有「會改變去向」的讀取的旗標不追蹤；追蹤的旗標變少，有作用的效果也跟著變少，所以反覆精簡到不再變動為止。
+  const acts = (effects) => arr(effects).some((e) => isObj(e) && (isStr(e.join_party) || isStr(e.leave_party) || Array.isArray(e.set_party)
+    || (isStr(e.set_flag) && tracked.has(e.set_flag)) || (isStr(e.clear_flag) && tracked.has(e.clear_flag)) || isObj(e.begin_part)
+    || isStr(e.chapter_end) || chainOf([e]).length > 0));
+  /** 對話裡「會改變去向」的條件讀到的旗標（依目前追蹤的旗標判斷有沒有作用）。 */
+  const decisiveReads = (d) => {
+    const out = new Set();
+    const nodes = new Map();
+    for (const n of arr(d.nodes)) if (isObj(n) && isStr(n.id) && !nodes.has(n.id)) nodes.set(n.id, n); // 同 run：重複的 id 取第一個
+    const plain = (n) => !acts(n.effects) && !(Array.isArray(n.choices) && n.choices.length) && arr(n.branches).length === 0;
+    /** 從 next 往後跳過沒有作用、沒有條件的節點，回傳第一個「有事」的節點（或 END、或繞圈的記號） */
+    const land = (next) => {
+      const seen = new Set();
+      let cur = next;
+      for (;;) {
+        if (cur === 'END' || !isStr(cur) || !nodes.has(cur)) return 'END';
+        if (seen.has(cur)) return `loop:${[...seen].sort()[0]}`;
+        seen.add(cur);
+        const n = nodes.get(cur);
+        if (!plain(n)) return `n:${cur}`;
+        cur = n.next;
+      }
+    };
+    for (const n of nodes.values()) {
+      const choices = Array.isArray(n.choices) && n.choices.length ? n.choices : null;
+      const conds = choices ?? arr(n.branches);
+      if (!conds.some((c) => isObj(c) && c.if !== undefined)) continue;
+      let irrelevant;
+      if (choices) {
+        const to = choices.map((c, i) => (isObj(c) && !acts(c.effects) ? land(c.next) : `c:${i}`));
+        irrelevant = to.every((x) => x === to[0]) && choices.some((c) => isObj(c) && c.if === undefined);
+      } else {
+        const to = [...conds.map((b) => (isObj(b) ? land(b.next) : 'bad')), land(n.next)];
+        irrelevant = to.every((x) => x === to[0]);
+      }
+      if (!irrelevant) for (const c of conds) readFlags(c?.if, out);
+    }
+    return out;
+  };
+  const altReads = new Set();
+  for (const s of stories) for (const a of arr(s.end_screen?.continue?.alt)) readFlags(a?.if, altReads);
+  for (;;) {
+    const keep = new Set(altReads);
+    for (const d of dialogues.values()) decisiveReads(d).forEach((f) => keep.add(f));
+    const next = [...tracked].filter((f) => keep.has(f));
+    if (next.length === tracked.size) break;
+    tracked.clear();
+    next.forEach((f) => tracked.add(f));
+  }
+  const writesTracked = (u) => units.get(u)?.effects.some((e) => (isStr(e.set_flag) && tracked0.has(e.set_flag)) || (isStr(e.clear_flag) && tracked0.has(e.clear_flag)) || isObj(e.begin_part));
   const endsChapter = (u) => units.get(u)?.effects.some((e) => isStr(e.chapter_end));
   const relevant = (u) => [...closureOf(u)].some((x) => hasParty(x) || writesTracked(x) || endsChapter(x));
   // 假設 B 的「本章一定會播」只算 join／leave（主線節拍）；只有 set_party 的值班表玩家可以不碰，不列入
@@ -192,6 +246,11 @@ export function partyOverflow(bundle) {
       if (Array.isArray(e.set_party)) { party.clear(); for (const id of e.set_party) if (isStr(id) && id !== HERO_ID) party.add(id); notePeak([...party]); }
       if (isStr(e.set_flag) && tracked.has(e.set_flag)) flags.add(e.set_flag);
       if (isStr(e.clear_flag) && tracked.has(e.clear_flag)) flags.delete(e.clear_flag);
+      if (isObj(e.begin_part) && isStr(e.begin_part.id) && !flags.has(`part_begun:${e.begin_part.id}`)) { // 跨部交接：只留保留清單的旗標（每一部只執行一次）
+        const keep = new Set(arr(e.begin_part.keep_flags));
+        for (const f of [...flags]) if (!keep.has(f) && !f.startsWith('part_begun:')) flags.delete(f);
+        flags.add(`part_begun:${e.begin_part.id}`);
+      }
       if (isStr(e.chapter_end)) ended = true;
       pend.push(...chainOf([e]));
     }
@@ -200,31 +259,33 @@ export function partyOverflow(bundle) {
 
   /**
    * 從世界 w 執行單元 u（含所有接續）。回傳 { ends: 世界[], exits: 世界[] }。
-   * 狀態：{ at: 'u:<單元>' | 'v:<對話>:<頂點>', w, queue（之後要接續的單元）, ended }。
+   * 狀態：{ at: 'u'（單元，unit）或 'v'（對話頂點：dlg、node、ci＝選項序號或 null）, w, queue（之後要接續的單元）, ended }。
+   * 位置用欄位記，不拼成字串再解析（id 含冒號也不會解錯）。
    */
   const run = (u, w0) => {
     const ends = new Map();
     const exits = new Map();
     const seen = new Set();
-    const stack = [{ at: `u:${u}`, w: w0, queue: [], ended: false }];
+    const stack = [{ at: 'u', unit: u, w: w0, queue: [], ended: false }];
     const finish = (st) => {
       if (st.ended) { exits.set(keyOf(st.w), st.w); return; }
-      if (st.queue.length) { stack.push({ at: `u:${st.queue[0]}`, w: st.w, queue: st.queue.slice(1), ended: false }); return; }
+      if (st.queue.length) { stack.push({ at: 'u', unit: st.queue[0], w: st.w, queue: st.queue.slice(1), ended: false }); return; }
       ends.set(keyOf(st.w), st.w);
     };
     while (stack.length) {
       const st = stack.pop();
-      const sk = `${st.at}|${keyOf(st.w)}|${st.queue.join(',')}|${st.ended}`;
+      const pos = st.at === 'u' ? ['u', st.unit] : ['v', st.dlg, st.node, st.ci];
+      const sk = `${JSON.stringify(pos)}|${keyOf(st.w)}|${JSON.stringify(st.queue)}|${st.ended}`;
       if (seen.has(sk)) continue;
       seen.add(sk);
       if (seen.size > MAX_WORLDS * 10) throw new Error('隊伍上限檢查：狀態太多');
-      if (st.at.startsWith('u:')) {
-        const id = st.at.slice(2);
+      if (st.at === 'u') {
+        const id = st.unit;
         if (id.startsWith('d:')) {
           const d = dialogues.get(id.slice(2));
           if (!d || !isStr(d.start)) { finish(st); continue; }
           const w = endingOfDialogue.has(id) ? mk(st.w.party, st.w.flags, st.w.mask, endingOfDialogue.get(id)) : st.w;
-          stack.push({ ...st, w, at: `v:${d.id}:n:${d.start}` });
+          stack.push({ ...st, w, at: 'v', dlg: d.id, node: d.start, ci: null });
         } else if (id.startsWith('e:')) {
           const enc = encounters.get(id.slice(2));
           if (!enc) { finish(st); continue; }
@@ -240,17 +301,17 @@ export function partyOverflow(bundle) {
         }
         continue;
       }
-      // 對話頂點 v:<dlg>:n:<node> 或 v:<dlg>:c:<node>:<i>
-      const [, dlgId, kind, nodeId, ci] = /^v:(.+?):(n|c):([^:]+)(?::(\d+))?$/.exec(st.at) ?? [];
+      // 對話頂點：節點（ci＝null）或節點上的第 ci 個選項
+      const { dlg: dlgId, node: nodeId, ci } = st;
       const d = dialogues.get(dlgId);
       const node = arr(d?.nodes).find((n) => isObj(n) && n.id === nodeId);
       if (!node) { finish(st); continue; }
       const goNext = (next, s) => {
         if (next === 'END' || !isStr(next)) finish(s);
-        else stack.push({ ...s, at: `v:${dlgId}:n:${next}` });
+        else stack.push({ ...s, at: 'v', dlg: dlgId, node: next, ci: null });
       };
-      if (kind === 'c') {
-        const c = arr(node.choices)[Number(ci)];
+      if (ci !== null) {
+        const c = arr(node.choices)[ci];
         const r = apply(c?.effects, st.w);
         goNext(c?.next, { ...st, w: r.w, queue: [...r.pend, ...st.queue], ended: st.ended || r.ended });
         continue;
@@ -259,7 +320,7 @@ export function partyOverflow(bundle) {
       const s = { ...st, w: r.w, queue: [...r.pend, ...st.queue], ended: st.ended || r.ended };
       if (Array.isArray(node.choices) && node.choices.length) {
         node.choices.forEach((c, i) => {
-          if (isObj(c) && (c.if === undefined || ev(c.if, s.w) !== false)) stack.push({ ...s, at: `v:${dlgId}:c:${nodeId}:${i}` });
+          if (isObj(c) && (c.if === undefined || ev(c.if, s.w) !== false)) stack.push({ ...s, at: 'v', dlg: dlgId, node: nodeId, ci: i });
         });
         continue;
       }
@@ -299,9 +360,28 @@ export function partyOverflow(bundle) {
   const order = Array.isArray(bundle.manifest?.chapters) ? bundle.manifest.chapters.filter((c) => stories.some((s) => s.id === c)) : [];
   for (const s of stories) if (!order.includes(s.id)) order.push(s.id);
 
+  // 旗標的存活範圍：每一章開始時，只留下這一章或之後還可能「改變去向」的追蹤旗標（其餘的讀取不論真假都接到同一個節點，
+  // 結果相同；留著只會讓同樣的隊伍分裂成很多個世界）。「這一章會執行」＝這一章的自由入口、每章都可能發生的單元、開場對話，
+  // 連同它們的接續；加上這一章 continue.alt 讀的旗標（決定下一章的開場）。
+  const readsOfUnit = new Map([...dialogues].map(([id, d]) => [`d:${id}`, decisiveReads(d)]));
+  const freeOf = (ch) => [...units.keys()].filter((u) => u.startsWith('d:') && fileOf.get(u.slice(2)) === ch && isFree(u) && relevant(u));
+  const liveFrom = new Array(order.length + 1).fill(null);
+  liveFrom[order.length] = new Set();
+  for (let i = order.length - 1; i >= 0; i -= 1) {
+    const ch = order[i];
+    const prev = i > 0 ? stories.find((s) => s.id === order[i - 1]) : null;
+    const entry = [...freeOf(ch), ...globalFree, ...(i === 0 && isStr(startDlg) ? [`d:${startDlg}`] : []), ...(prev ? allOpenings(prev) : []),
+      ...altStarts.filter((a) => a.chapter === ch && isStr(a.dialogue)).map((a) => `d:${a.dialogue}`)];
+    const live = new Set(liveFrom[i + 1]);
+    for (const u of entry) for (const x of closureOf(u)) for (const f of readsOfUnit.get(x) ?? []) if (tracked.has(f)) live.add(f);
+    for (const a of arr(stories.find((s) => s.id === ch)?.end_screen?.continue?.alt)) { const r = new Set(); readFlags(a?.if, r); for (const f of r) if (tracked.has(f)) live.add(f); }
+    liveFrom[i] = live;
+  }
+  const liveFlags = (flags, i) => flags.filter((f) => f.startsWith('part_begun:') || liveFrom[i].has(f));
+
   // carry：上一章結束時的世界與這一章的開場對話們（continue 與 alt 都可能，取聯集）
   let carry = [{ w: mk([], [], 0), openings: isStr(startDlg) ? [`d:${startDlg}`] : [null] }];
-  for (const ch of order) {
+  for (const [ci, ch] of order.entries()) {
     // 其他起點：從這一章開始的預設存檔（隊友、追蹤中的旗標）
     for (const a of altStarts.filter((x) => x.chapter === ch)) {
       const st = isObj(a.state) ? a.state : {};
@@ -310,7 +390,7 @@ export function partyOverflow(bundle) {
       notePeak(party);
       carry.push({ w: mk(party, flags, 0, isStr(st.ending) ? st.ending : null), openings: [isStr(a.dialogue) ? `d:${a.dialogue}` : null] });
     }
-    const free = [...units.keys()].filter((u) => u.startsWith('d:') && fileOf.get(u.slice(2)) === ch && isFree(u) && relevant(u));
+    const free = freeOf(ch);
     const required = free.filter(partyRelevant);
     const bit = new Map(required.map((u, i) => [u, 2 ** i]));
     const full = 2 ** required.length - 1;
@@ -319,8 +399,13 @@ export function partyOverflow(bundle) {
     const queue = [];
     const add = (w) => { const k = keyOf(w); if (!all.has(k)) { all.set(k, w); queue.push(w); } };
     const addExit = (w) => { if ((w.mask & full) === full) { const x = mk(w.party, w.flags, 0, w.ending); exits.set(keyOf(x), x); } };
+    const starts = new Map();
     for (const { w, openings } of carry) {
-      const start = mk(w.party, w.flags, 0, w.ending);
+      const start = mk(w.party, liveFlags(w.flags, ci), 0, w.ending);
+      const k = `${keyOf(start)}|${JSON.stringify(openings)}`;
+      if (!starts.has(k)) starts.set(k, { start, openings });
+    }
+    for (const { start, openings } of starts.values()) {
       for (const o of openings) {
         if (o === null) { add(start); continue; }
         const r = run(o, start); r.ends.forEach(add); r.exits.forEach(addExit);

@@ -63,15 +63,19 @@ describe('2. 一擊打倒時，只有 on_kill 的階段補播', () => {
     expect(r.log.filter((x) => x.type === 'phase').map((x) => x.dialogue)).toEqual(['dlg_ch5_boss_phase2', 'dlg_ch5_boss_phase3']);
   });
 
-  it('只有第十三響的階段標 on_kill: true（潮兆含 _nocap；之後各部的第十三響階段也一樣）', () => {
-    const marked = data.enemies.flatMap((en) => (en.phases ?? []).filter((p) => p.on_kill !== undefined).map((p) => [en.id, p.dialogue, p.on_kill]));
-    expect(marked).toEqual(expect.arrayContaining([
-      ['tide_omen', 'dlg_ch7_thirteenth', true],
-      ['tide_omen_nocap', 'dlg_ch7_thirteenth', true],
-    ]));
-    for (const [id, dlg, on] of marked) {
-      expect(on, id).toBe(true);
-      expect(dlg, id).toMatch(/_thirteenth$/);
+  it('on_kill: true 只標在打倒時也非播不可的劇情階段：第一部潮兆的第十三響（含 _nocap）、第二部艾格蒙的第十三響（三個版本）；每個都是那個敵人 hp_lte_pct 門檻最低的階段、有對話', () => {
+    const marked = data.enemies.flatMap((en) => (en.phases ?? []).map((p) => ({ en, p })).filter(({ p }) => p.on_kill !== undefined));
+    const ids = marked.map(({ en }) => en.id);
+    for (const id of ['tide_omen', 'tide_omen_nocap', 'whistler_egmont', 'whistler_egmont_h', 'whistler_egmont_waned']) {
+      expect(ids, `${id} 的最後一響要標 on_kill`).toContain(id);
+    }
+    expect(new Set(ids).size, '同一個敵人只有一個 on_kill 階段').toBe(ids.length);
+    for (const { en, p } of marked) {
+      expect(p.on_kill, en.id).toBe(true);
+      const lowest = Math.min(...en.phases.map((x) => x.hp_lte_pct));
+      expect(p.hp_lte_pct, `${en.id}：on_kill 的階段要是 hp_lte_pct 門檻最低的那個`).toBe(lowest);
+      expect(en.phases.filter((x) => x.hp_lte_pct === lowest).length, `${en.id}：門檻最低的階段只能有一個`).toBe(1);
+      expect(typeof p.dialogue === 'string' && p.dialogue !== '', `${en.id}：on_kill 的階段要有對話`).toBe(true);
     }
   });
 

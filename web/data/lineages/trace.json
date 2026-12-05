@@ -167,9 +167,92 @@
       "field_labels": {
         "mirror": "鏡門"
       }
+    },
+    {
+      "rank": 4,
+      "name": "頂替者",
+      "field": [
+        "alias"
+      ],
+      "skills": [
+        "stand_in"
+      ],
+      "stats": {
+        "hp": 10,
+        "sp": 6,
+        "atk": 1,
+        "will": 3
+      },
+      "potion": {
+        "materials": [
+          {
+            "item": "blank_draft",
+            "count": 1
+          },
+          {
+            "item": "lamp_wick",
+            "count": 1
+          },
+          {
+            "item": "dawn_oath",
+            "count": 1
+          },
+          {
+            "item": "stand_in_badge",
+            "count": 1
+          }
+        ],
+        "resonance": 16,
+        "forced_collapse": 40
+      },
+      "field_labels": {
+        "alias": "冒名"
+      }
+    },
+    {
+      "rank": 3,
+      "name": "引路人",
+      "field": [
+        "maze"
+      ],
+      "skills": [
+        "astray"
+      ],
+      "stats": {
+        "hp": 12,
+        "sp": 8,
+        "spd": 1,
+        "will": 4
+      },
+      "potion": {
+        "materials": [
+          {
+            "item": "stone_dust",
+            "count": 1
+          },
+          {
+            "item": "bell_rope_fiber",
+            "count": 1
+          },
+          {
+            "item": "night_oath",
+            "count": 1
+          },
+          {
+            "item": "maze_thread",
+            "count": 1
+          }
+        ],
+        "resonance": 13,
+        "forced_collapse": 45
+      },
+      "field_labels": {
+        "maze": "改道"
+      }
     }
   ],
   "weave_at": [
-    6
+    6,
+    3
   ]
 }

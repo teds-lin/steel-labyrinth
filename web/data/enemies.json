@@ -1736,5 +1736,1747 @@
       }
     ],
     "drops": []
+  },
+  {
+    "id": "marsh_wisp",
+    "name": "鹽沼霧魂",
+    "sprite": "marsh_wisp",
+    "rank": 6,
+    "stats": {
+      "hp": 56,
+      "sp": 0,
+      "atk": 11,
+      "def": 5,
+      "spd": 10,
+      "will": 8,
+      "eva": 8
+    },
+    "skills": [
+      "attack",
+      "marsh_chill"
+    ],
+    "ai": [
+      {
+        "skill": "marsh_chill",
+        "weight": 1,
+        "if": {
+          "turn_gte": 2
+        }
+      },
+      {
+        "skill": "attack",
+        "weight": 2
+      }
+    ],
+    "drops": [
+      {
+        "item": "marsh_salt",
+        "chance": 50
+      }
+    ]
+  },
+  {
+    "id": "paper_wisp",
+    "name": "紙屑魂",
+    "sprite": "paper_wisp",
+    "rank": 6,
+    "stats": {
+      "hp": 42,
+      "sp": 0,
+      "atk": 10,
+      "def": 4,
+      "spd": 11,
+      "will": 6,
+      "eva": 10
+    },
+    "skills": [
+      "attack",
+      "paper_blade",
+      "paper_scatter"
+    ],
+    "ai": [
+      {
+        "skill": "paper_blade",
+        "weight": 1,
+        "if": {
+          "turn_gte": 2
+        }
+      },
+      {
+        "skill": "paper_scatter",
+        "weight": 1,
+        "if": {
+          "hp_lte_pct": 50
+        }
+      },
+      {
+        "skill": "attack",
+        "weight": 2
+      }
+    ],
+    "drops": [
+      {
+        "item": "blank_scrap",
+        "chance": 40
+      }
+    ],
+    "summon_text": "從地上的紙堆裡站了起來……"
+  },
+  {
+    "id": "ink_acolyte",
+    "name": "墨衣信徒",
+    "sprite": "ink_acolyte",
+    "rank": 8,
+    "stats": {
+      "hp": 50,
+      "sp": 0,
+      "atk": 11,
+      "def": 5,
+      "spd": 9,
+      "will": 8,
+      "eva": 3
+    },
+    "skills": [
+      "attack",
+      "chorus"
+    ],
+    "ai": [
+      {
+        "skill": "chorus",
+        "weight": 1,
+        "if": {
+          "turn_gte": 2
+        }
+      },
+      {
+        "skill": "attack",
+        "weight": 2
+      }
+    ],
+    "drops": [
+      {
+        "item": "ink_drop",
+        "chance": 30
+      }
+    ],
+    "summon_text": "從暗道裡走了出來！"
+  },
+  {
+    "id": "ledger_clerk",
+    "name": "簽契人",
+    "sprite": "ledger_clerk",
+    "rank": 7,
+    "stats": {
+      "hp": 280,
+      "sp": 0,
+      "atk": 16,
+      "def": 8,
+      "spd": 10,
+      "will": 14,
+      "eva": 0
+    },
+    "skills": [
+      "attack",
+      "sign_name",
+      "press_hand",
+      "scatter_slips"
+    ],
+    "ai": [
+      {
+        "skill": "sign_name",
+        "weight": 2
+      },
+      {
+        "skill": "press_hand",
+        "weight": 1,
+        "if": {
+          "turn_gte": 2
+        }
+      },
+      {
+        "skill": "attack",
+        "weight": 2
+      }
+    ],
+    "phases": [
+      {
+        "hp_lte_pct": 50,
+        "add_ai": [
+          {
+            "skill": "scatter_slips",
+            "weight": 1,
+            "if": {
+              "allies_lte": 1
+            }
+          }
+        ],
+        "dialogue": "dlg_p3c2_boss_phase2"
+      }
+    ],
+    "drops": []
+  },
+  {
+    "id": "ledger_clerk_h",
+    "name": "簽契人",
+    "sprite": "ledger_clerk",
+    "rank": 7,
+    "stats": {
+      "hp": 230,
+      "sp": 0,
+      "atk": 14,
+      "def": 7,
+      "spd": 10,
+      "will": 14,
+      "eva": 0
+    },
+    "skills": [
+      "attack",
+      "sign_name",
+      "press_hand_h",
+      "scatter_slips"
+    ],
+    "ai": [
+      {
+        "skill": "sign_name",
+        "weight": 2
+      },
+      {
+        "skill": "press_hand_h",
+        "weight": 1,
+        "if": {
+          "turn_gte": 2
+        }
+      },
+      {
+        "skill": "attack",
+        "weight": 2
+      }
+    ],
+    "phases": [
+      {
+        "hp_lte_pct": 50,
+        "add_ai": [
+          {
+            "skill": "scatter_slips",
+            "weight": 1,
+            "if": {
+              "allies_lte": 1
+            }
+          }
+        ],
+        "dialogue": "dlg_p3c2_boss_phase2"
+      }
+    ],
+    "drops": []
+  },
+  {
+    "id": "ink_deacon",
+    "name": "墨衣執事",
+    "sprite": "ink_deacon",
+    "rank": 6,
+    "stats": {
+      "hp": 280,
+      "sp": 0,
+      "atk": 15,
+      "def": 9,
+      "spd": 10,
+      "will": 16,
+      "eva": 0
+    },
+    "skills": [
+      "attack",
+      "splash_ink",
+      "high_tide",
+      "beckon"
+    ],
+    "ai": [
+      {
+        "skill": "splash_ink",
+        "weight": 2,
+        "if": {
+          "turn_gte": 2
+        }
+      },
+      {
+        "skill": "high_tide",
+        "weight": 2,
+        "if": {
+          "turn_gte": 4
+        }
+      },
+      {
+        "skill": "attack",
+        "weight": 3
+      }
+    ],
+    "phases": [
+      {
+        "hp_lte_pct": 50,
+        "add_ai": [
+          {
+            "skill": "beckon",
+            "weight": 2,
+            "if": {
+              "allies_lte": 2
+            }
+          }
+        ],
+        "dialogue": "dlg_p3c3_boss_phase2"
+      }
+    ],
+    "drops": []
+  },
+  {
+    "id": "ink_deacon_h",
+    "name": "墨衣執事",
+    "sprite": "ink_deacon",
+    "rank": 6,
+    "stats": {
+      "hp": 230,
+      "sp": 0,
+      "atk": 13,
+      "def": 8,
+      "spd": 10,
+      "will": 16,
+      "eva": 0
+    },
+    "skills": [
+      "attack",
+      "splash_ink_h",
+      "high_tide",
+      "beckon"
+    ],
+    "ai": [
+      {
+        "skill": "splash_ink_h",
+        "weight": 2,
+        "if": {
+          "turn_gte": 2
+        }
+      },
+      {
+        "skill": "high_tide",
+        "weight": 2,
+        "if": {
+          "turn_gte": 4
+        }
+      },
+      {
+        "skill": "attack",
+        "weight": 3
+      }
+    ],
+    "phases": [
+      {
+        "hp_lte_pct": 50,
+        "add_ai": [
+          {
+            "skill": "beckon",
+            "weight": 2,
+            "if": {
+              "allies_lte": 1
+            }
+          }
+        ],
+        "dialogue": "dlg_p3c3_boss_phase2"
+      }
+    ],
+    "drops": []
+  },
+  {
+    "id": "name_eraser",
+    "name": "褪名人",
+    "sprite": "name_eraser",
+    "rank": 5,
+    "stats": {
+      "hp": 280,
+      "sp": 0,
+      "atk": 12,
+      "def": 9,
+      "spd": 11,
+      "will": 22,
+      "eva": 0
+    },
+    "skills": [
+      "attack",
+      "strike_name",
+      "scatter_slips",
+      "ink_change",
+      "swallow_words"
+    ],
+    "ai": [
+      {
+        "skill": "strike_name",
+        "weight": 2,
+        "if": {
+          "turn_gte": 1
+        }
+      },
+      {
+        "skill": "scatter_slips",
+        "weight": 2,
+        "if": {
+          "all": [
+            {
+              "turn_gte": 3
+            },
+            {
+              "allies_lte": 1
+            }
+          ]
+        }
+      },
+      {
+        "skill": "attack",
+        "weight": 3
+      }
+    ],
+    "phases": [
+      {
+        "hp_lte_pct": 50,
+        "add_ai": [
+          {
+            "skill": "ink_change",
+            "weight": 3
+          },
+          {
+            "skill": "swallow_words",
+            "weight": 2
+          }
+        ],
+        "dialogue": "dlg_p3c4_boss_phase2"
+      }
+    ],
+    "drops": []
+  },
+  {
+    "id": "name_eraser_h",
+    "name": "褪名人",
+    "sprite": "name_eraser",
+    "rank": 5,
+    "stats": {
+      "hp": 210,
+      "sp": 0,
+      "atk": 10,
+      "def": 8,
+      "spd": 11,
+      "will": 22,
+      "eva": 0
+    },
+    "skills": [
+      "attack",
+      "strike_name",
+      "scatter_slips",
+      "ink_change",
+      "swallow_words"
+    ],
+    "ai": [
+      {
+        "skill": "strike_name",
+        "weight": 2,
+        "if": {
+          "turn_gte": 1
+        }
+      },
+      {
+        "skill": "scatter_slips",
+        "weight": 2,
+        "if": {
+          "all": [
+            {
+              "turn_gte": 4
+            },
+            {
+              "allies_lte": 1
+            }
+          ]
+        }
+      },
+      {
+        "skill": "attack",
+        "weight": 3
+      }
+    ],
+    "phases": [
+      {
+        "hp_lte_pct": 50,
+        "add_ai": [
+          {
+            "skill": "ink_change",
+            "weight": 3
+          },
+          {
+            "skill": "swallow_words",
+            "weight": 2
+          }
+        ],
+        "dialogue": "dlg_p3c4_boss_phase2"
+      }
+    ],
+    "drops": []
+  },
+  {
+    "id": "name_eraser_t",
+    "name": "褪名人",
+    "sprite": "name_eraser",
+    "rank": 5,
+    "stats": {
+      "hp": 290,
+      "sp": 0,
+      "atk": 12,
+      "def": 10,
+      "spd": 11,
+      "will": 46,
+      "eva": 0
+    },
+    "skills": [
+      "attack",
+      "strike_name",
+      "scatter_slips",
+      "ink_change",
+      "swallow_words"
+    ],
+    "ai": [
+      {
+        "skill": "strike_name",
+        "weight": 2,
+        "if": {
+          "turn_gte": 1
+        }
+      },
+      {
+        "skill": "scatter_slips",
+        "weight": 2,
+        "if": {
+          "all": [
+            {
+              "turn_gte": 4
+            },
+            {
+              "allies_lte": 1
+            }
+          ]
+        }
+      },
+      {
+        "skill": "attack",
+        "weight": 3
+      }
+    ],
+    "phases": [
+      {
+        "hp_lte_pct": 50,
+        "add_ai": [
+          {
+            "skill": "ink_change",
+            "weight": 3
+          },
+          {
+            "skill": "swallow_words",
+            "weight": 2
+          }
+        ],
+        "dialogue": "dlg_p3c4_boss_phase2"
+      }
+    ],
+    "drops": []
+  },
+  {
+    "id": "ink_deacon_p3c5",
+    "name": "墨衣執事",
+    "sprite": "ink_deacon",
+    "rank": 6,
+    "stats": {
+      "hp": 300,
+      "sp": 0,
+      "atk": 15,
+      "def": 10,
+      "spd": 9,
+      "will": 22,
+      "eva": 0
+    },
+    "skills": [
+      "attack",
+      "splash_ink",
+      "high_tide",
+      "beckon"
+    ],
+    "ai": [
+      {
+        "skill": "splash_ink",
+        "weight": 2,
+        "if": {
+          "turn_gte": 2
+        }
+      },
+      {
+        "skill": "high_tide",
+        "weight": 2,
+        "if": {
+          "turn_gte": 4
+        }
+      },
+      {
+        "skill": "attack",
+        "weight": 3
+      }
+    ],
+    "phases": [
+      {
+        "hp_lte_pct": 50,
+        "add_ai": [
+          {
+            "skill": "beckon",
+            "weight": 2,
+            "if": {
+              "allies_lte": 2
+            }
+          }
+        ],
+        "dialogue": "dlg_p3c5_boss_phase2"
+      }
+    ],
+    "drops": []
+  },
+  {
+    "id": "ink_deacon_p3c5_h",
+    "name": "墨衣執事",
+    "sprite": "ink_deacon",
+    "rank": 6,
+    "stats": {
+      "hp": 230,
+      "sp": 0,
+      "atk": 13,
+      "def": 9,
+      "spd": 10,
+      "will": 22,
+      "eva": 0
+    },
+    "skills": [
+      "attack",
+      "splash_ink_h",
+      "high_tide",
+      "beckon"
+    ],
+    "ai": [
+      {
+        "skill": "splash_ink_h",
+        "weight": 2,
+        "if": {
+          "turn_gte": 2
+        }
+      },
+      {
+        "skill": "high_tide",
+        "weight": 2,
+        "if": {
+          "turn_gte": 4
+        }
+      },
+      {
+        "skill": "attack",
+        "weight": 3
+      }
+    ],
+    "phases": [
+      {
+        "hp_lte_pct": 50,
+        "add_ai": [
+          {
+            "skill": "beckon",
+            "weight": 2,
+            "if": {
+              "allies_lte": 1
+            }
+          }
+        ],
+        "dialogue": "dlg_p3c5_boss_phase2"
+      }
+    ],
+    "drops": []
+  },
+  {
+    "id": "ink_deacon_p3c5_t",
+    "name": "墨衣執事",
+    "sprite": "ink_deacon",
+    "rank": 6,
+    "stats": {
+      "hp": 300,
+      "sp": 0,
+      "atk": 15,
+      "def": 11,
+      "spd": 9,
+      "will": 56,
+      "eva": 0
+    },
+    "skills": [
+      "attack",
+      "splash_ink",
+      "high_tide",
+      "beckon"
+    ],
+    "ai": [
+      {
+        "skill": "splash_ink",
+        "weight": 2,
+        "if": {
+          "turn_gte": 2
+        }
+      },
+      {
+        "skill": "high_tide",
+        "weight": 2,
+        "if": {
+          "turn_gte": 4
+        }
+      },
+      {
+        "skill": "attack",
+        "weight": 3
+      }
+    ],
+    "phases": [
+      {
+        "hp_lte_pct": 50,
+        "add_ai": [
+          {
+            "skill": "beckon",
+            "weight": 2,
+            "if": {
+              "allies_lte": 1
+            }
+          }
+        ],
+        "dialogue": "dlg_p3c5_boss_phase2"
+      }
+    ],
+    "drops": []
+  },
+  {
+    "id": "grey_captain",
+    "name": "灰衣隊長",
+    "sprite": "grey_captain",
+    "rank": 5,
+    "stats": {
+      "hp": 260,
+      "sp": 0,
+      "atk": 10,
+      "def": 12,
+      "spd": 8,
+      "will": 22,
+      "eva": 0
+    },
+    "skills": [
+      "attack",
+      "shield_bash",
+      "suppress",
+      "unmoving"
+    ],
+    "ai": [
+      {
+        "skill": "shield_bash",
+        "weight": 1
+      },
+      {
+        "skill": "suppress",
+        "weight": 2,
+        "if": {
+          "turn_gte": 2
+        }
+      },
+      {
+        "skill": "unmoving",
+        "weight": 1,
+        "if": {
+          "turn_gte": 3
+        }
+      },
+      {
+        "skill": "attack",
+        "weight": 2
+      }
+    ],
+    "phases": [
+      {
+        "hp_lte_pct": 50,
+        "add_ai": [
+          {
+            "skill": "unmoving",
+            "weight": 2
+          }
+        ],
+        "dialogue": "dlg_p3c6_boss_phase2"
+      }
+    ],
+    "drops": []
+  },
+  {
+    "id": "grey_captain_h",
+    "name": "灰衣隊長",
+    "sprite": "grey_captain",
+    "rank": 5,
+    "stats": {
+      "hp": 240,
+      "sp": 0,
+      "atk": 8,
+      "def": 11,
+      "spd": 8,
+      "will": 48,
+      "eva": 0
+    },
+    "skills": [
+      "attack",
+      "shield_bash",
+      "suppress",
+      "unmoving"
+    ],
+    "ai": [
+      {
+        "skill": "shield_bash",
+        "weight": 1
+      },
+      {
+        "skill": "suppress",
+        "weight": 2,
+        "if": {
+          "turn_gte": 2
+        }
+      },
+      {
+        "skill": "unmoving",
+        "weight": 1,
+        "if": {
+          "turn_gte": 3
+        }
+      },
+      {
+        "skill": "attack",
+        "weight": 2
+      }
+    ],
+    "phases": [
+      {
+        "hp_lte_pct": 50,
+        "add_ai": [
+          {
+            "skill": "unmoving",
+            "weight": 2
+          }
+        ],
+        "dialogue": "dlg_p3c6_boss_phase2"
+      }
+    ],
+    "drops": []
+  },
+  {
+    "id": "grey_captain_t",
+    "name": "灰衣隊長",
+    "sprite": "grey_captain",
+    "rank": 5,
+    "stats": {
+      "hp": 300,
+      "sp": 0,
+      "atk": 11,
+      "def": 13,
+      "spd": 9,
+      "will": 58,
+      "eva": 0
+    },
+    "skills": [
+      "attack",
+      "shield_bash",
+      "suppress",
+      "unmoving"
+    ],
+    "ai": [
+      {
+        "skill": "shield_bash",
+        "weight": 1
+      },
+      {
+        "skill": "suppress",
+        "weight": 2,
+        "if": {
+          "turn_gte": 2
+        }
+      },
+      {
+        "skill": "unmoving",
+        "weight": 1,
+        "if": {
+          "turn_gte": 3
+        }
+      },
+      {
+        "skill": "attack",
+        "weight": 2
+      }
+    ],
+    "phases": [
+      {
+        "hp_lte_pct": 50,
+        "add_ai": [
+          {
+            "skill": "unmoving",
+            "weight": 2
+          }
+        ],
+        "dialogue": "dlg_p3c6_boss_phase2"
+      }
+    ],
+    "drops": []
+  },
+  {
+    "id": "grand_rite_1",
+    "name": "大典儀 諾森",
+    "sprite": "robed_elder",
+    "rank": 4,
+    "stats": {
+      "hp": 250,
+      "sp": 0,
+      "atk": 15,
+      "def": 6,
+      "spd": 10,
+      "will": 30,
+      "eva": 0
+    },
+    "skills": [
+      "attack",
+      "devour",
+      "deep_sleep",
+      "call_sold"
+    ],
+    "ai": [
+      {
+        "skill": "devour",
+        "weight": 2,
+        "if": {
+          "turn_gte": 2
+        }
+      },
+      {
+        "skill": "deep_sleep",
+        "weight": 1,
+        "if": {
+          "turn_gte": 3
+        }
+      },
+      {
+        "skill": "call_sold",
+        "weight": 2,
+        "if": {
+          "all": [
+            {
+              "turn_gte": 2
+            },
+            {
+              "allies_lte": 2
+            }
+          ]
+        }
+      },
+      {
+        "skill": "attack",
+        "weight": 3
+      }
+    ],
+    "phases": [
+      {
+        "hp_lte_pct": 50,
+        "add_ai": [
+          {
+            "skill": "devour",
+            "weight": 2
+          }
+        ],
+        "dialogue": "dlg_p3c7_boss1_phase"
+      }
+    ],
+    "defeat_text": "退到了碑後",
+    "drops": []
+  },
+  {
+    "id": "grand_rite_1_h",
+    "name": "大典儀 諾森",
+    "sprite": "robed_elder",
+    "rank": 4,
+    "stats": {
+      "hp": 210,
+      "sp": 0,
+      "atk": 12,
+      "def": 5,
+      "spd": 10,
+      "will": 46,
+      "eva": 0
+    },
+    "skills": [
+      "attack",
+      "devour_h",
+      "deep_sleep_h",
+      "call_sold"
+    ],
+    "ai": [
+      {
+        "skill": "devour_h",
+        "weight": 2,
+        "if": {
+          "turn_gte": 2
+        }
+      },
+      {
+        "skill": "deep_sleep_h",
+        "weight": 1,
+        "if": {
+          "turn_gte": 3
+        }
+      },
+      {
+        "skill": "call_sold",
+        "weight": 2,
+        "if": {
+          "all": [
+            {
+              "turn_gte": 2
+            },
+            {
+              "allies_lte": 2
+            }
+          ]
+        }
+      },
+      {
+        "skill": "attack",
+        "weight": 3
+      }
+    ],
+    "phases": [
+      {
+        "hp_lte_pct": 50,
+        "add_ai": [
+          {
+            "skill": "devour_h",
+            "weight": 2
+          }
+        ],
+        "dialogue": "dlg_p3c7_boss1_phase"
+      }
+    ],
+    "defeat_text": "退到了碑後",
+    "drops": []
+  },
+  {
+    "id": "grand_rite_1_t",
+    "name": "大典儀 諾森",
+    "sprite": "robed_elder",
+    "rank": 4,
+    "stats": {
+      "hp": 255,
+      "sp": 0,
+      "atk": 15,
+      "def": 7,
+      "spd": 10,
+      "will": 82,
+      "eva": 0
+    },
+    "skills": [
+      "attack",
+      "devour",
+      "deep_sleep",
+      "call_sold"
+    ],
+    "ai": [
+      {
+        "skill": "devour",
+        "weight": 2,
+        "if": {
+          "turn_gte": 2
+        }
+      },
+      {
+        "skill": "deep_sleep",
+        "weight": 1,
+        "if": {
+          "turn_gte": 3
+        }
+      },
+      {
+        "skill": "call_sold",
+        "weight": 2,
+        "if": {
+          "all": [
+            {
+              "turn_gte": 2
+            },
+            {
+              "allies_lte": 2
+            }
+          ]
+        }
+      },
+      {
+        "skill": "attack",
+        "weight": 3
+      }
+    ],
+    "phases": [
+      {
+        "hp_lte_pct": 50,
+        "add_ai": [
+          {
+            "skill": "devour",
+            "weight": 2
+          }
+        ],
+        "dialogue": "dlg_p3c7_boss1_phase"
+      }
+    ],
+    "defeat_text": "退到了碑後",
+    "drops": []
+  },
+  {
+    "id": "grand_rite_2",
+    "name": "大典儀 諾森",
+    "sprite": "robed_elder",
+    "rank": 4,
+    "stats": {
+      "hp": 270,
+      "sp": 0,
+      "atk": 15,
+      "def": 6,
+      "spd": 10,
+      "will": 30,
+      "eva": 0
+    },
+    "skills": [
+      "attack",
+      "devour",
+      "deep_sleep",
+      "call_sold",
+      "vortex",
+      "dawn_1",
+      "dawn_2",
+      "dawn_3"
+    ],
+    "ai": [
+      {
+        "skill": "dawn_1",
+        "weight": 2,
+        "if": {
+          "all": [
+            {
+              "turn_gte": 1
+            },
+            {
+              "not": {
+                "turn_gte": 4
+              }
+            }
+          ]
+        }
+      },
+      {
+        "skill": "dawn_2",
+        "weight": 3,
+        "if": {
+          "all": [
+            {
+              "turn_gte": 4
+            },
+            {
+              "not": {
+                "turn_gte": 7
+              }
+            }
+          ]
+        }
+      },
+      {
+        "skill": "dawn_3",
+        "weight": 4,
+        "if": {
+          "turn_gte": 7
+        }
+      },
+      {
+        "skill": "dawn_1",
+        "weight": 100,
+        "if": {
+          "all": [
+            {
+              "turn_gte": 1
+            },
+            {
+              "not": {
+                "turn_gte": 2
+              }
+            }
+          ]
+        }
+      },
+      {
+        "skill": "dawn_2",
+        "weight": 100,
+        "if": {
+          "all": [
+            {
+              "turn_gte": 4
+            },
+            {
+              "not": {
+                "turn_gte": 5
+              }
+            }
+          ]
+        }
+      },
+      {
+        "skill": "dawn_3",
+        "weight": 100,
+        "if": {
+          "all": [
+            {
+              "turn_gte": 7
+            },
+            {
+              "not": {
+                "turn_gte": 8
+              }
+            }
+          ]
+        }
+      },
+      {
+        "skill": "call_sold",
+        "weight": 2,
+        "if": {
+          "allies_lte": 2
+        }
+      },
+      {
+        "skill": "devour",
+        "weight": 1,
+        "if": {
+          "turn_gte": 2
+        }
+      },
+      {
+        "skill": "deep_sleep",
+        "weight": 1,
+        "if": {
+          "turn_gte": 3
+        }
+      },
+      {
+        "skill": "attack",
+        "weight": 2
+      }
+    ],
+    "phases": [
+      {
+        "hp_lte_pct": 60,
+        "add_ai": [
+          {
+            "skill": "vortex",
+            "weight": 3
+          }
+        ],
+        "dialogue": "dlg_p3c7_boss2_phase2"
+      },
+      {
+        "hp_lte_pct": 25,
+        "add_ai": [
+          {
+            "skill": "vortex",
+            "weight": 1
+          }
+        ],
+        "dialogue": "dlg_p3c7_dawn",
+        "on_kill": true
+      }
+    ],
+    "drops": []
+  },
+  {
+    "id": "grand_rite_2_h",
+    "name": "大典儀 諾森",
+    "sprite": "robed_elder",
+    "rank": 4,
+    "stats": {
+      "hp": 225,
+      "sp": 0,
+      "atk": 12,
+      "def": 5,
+      "spd": 10,
+      "will": 46,
+      "eva": 0
+    },
+    "skills": [
+      "attack",
+      "devour_h",
+      "deep_sleep_h",
+      "call_sold",
+      "vortex_h",
+      "dawn_1_h",
+      "dawn_2_h",
+      "dawn_3_h"
+    ],
+    "ai": [
+      {
+        "skill": "dawn_1_h",
+        "weight": 2,
+        "if": {
+          "all": [
+            {
+              "turn_gte": 1
+            },
+            {
+              "not": {
+                "turn_gte": 4
+              }
+            }
+          ]
+        }
+      },
+      {
+        "skill": "dawn_2_h",
+        "weight": 3,
+        "if": {
+          "all": [
+            {
+              "turn_gte": 4
+            },
+            {
+              "not": {
+                "turn_gte": 7
+              }
+            }
+          ]
+        }
+      },
+      {
+        "skill": "dawn_3_h",
+        "weight": 4,
+        "if": {
+          "turn_gte": 7
+        }
+      },
+      {
+        "skill": "dawn_1_h",
+        "weight": 100,
+        "if": {
+          "all": [
+            {
+              "turn_gte": 1
+            },
+            {
+              "not": {
+                "turn_gte": 2
+              }
+            }
+          ]
+        }
+      },
+      {
+        "skill": "dawn_2_h",
+        "weight": 100,
+        "if": {
+          "all": [
+            {
+              "turn_gte": 4
+            },
+            {
+              "not": {
+                "turn_gte": 5
+              }
+            }
+          ]
+        }
+      },
+      {
+        "skill": "dawn_3_h",
+        "weight": 100,
+        "if": {
+          "all": [
+            {
+              "turn_gte": 7
+            },
+            {
+              "not": {
+                "turn_gte": 8
+              }
+            }
+          ]
+        }
+      },
+      {
+        "skill": "call_sold",
+        "weight": 2,
+        "if": {
+          "allies_lte": 2
+        }
+      },
+      {
+        "skill": "devour_h",
+        "weight": 1,
+        "if": {
+          "turn_gte": 2
+        }
+      },
+      {
+        "skill": "deep_sleep_h",
+        "weight": 1,
+        "if": {
+          "turn_gte": 3
+        }
+      },
+      {
+        "skill": "attack",
+        "weight": 2
+      }
+    ],
+    "phases": [
+      {
+        "hp_lte_pct": 60,
+        "add_ai": [
+          {
+            "skill": "vortex_h",
+            "weight": 3
+          }
+        ],
+        "dialogue": "dlg_p3c7_boss2_phase2"
+      },
+      {
+        "hp_lte_pct": 25,
+        "add_ai": [
+          {
+            "skill": "vortex_h",
+            "weight": 1
+          }
+        ],
+        "dialogue": "dlg_p3c7_dawn",
+        "on_kill": true
+      }
+    ],
+    "drops": []
+  },
+  {
+    "id": "grand_rite_2_t",
+    "name": "大典儀 諾森",
+    "sprite": "robed_elder",
+    "rank": 4,
+    "stats": {
+      "hp": 270,
+      "sp": 0,
+      "atk": 13,
+      "def": 7,
+      "spd": 10,
+      "will": 82,
+      "eva": 0
+    },
+    "skills": [
+      "attack",
+      "devour",
+      "deep_sleep",
+      "call_sold",
+      "vortex",
+      "dawn_1",
+      "dawn_2",
+      "dawn_3"
+    ],
+    "ai": [
+      {
+        "skill": "dawn_1",
+        "weight": 2,
+        "if": {
+          "all": [
+            {
+              "turn_gte": 1
+            },
+            {
+              "not": {
+                "turn_gte": 4
+              }
+            }
+          ]
+        }
+      },
+      {
+        "skill": "dawn_2",
+        "weight": 3,
+        "if": {
+          "all": [
+            {
+              "turn_gte": 4
+            },
+            {
+              "not": {
+                "turn_gte": 7
+              }
+            }
+          ]
+        }
+      },
+      {
+        "skill": "dawn_3",
+        "weight": 4,
+        "if": {
+          "turn_gte": 7
+        }
+      },
+      {
+        "skill": "dawn_1",
+        "weight": 100,
+        "if": {
+          "all": [
+            {
+              "turn_gte": 1
+            },
+            {
+              "not": {
+                "turn_gte": 2
+              }
+            }
+          ]
+        }
+      },
+      {
+        "skill": "dawn_2",
+        "weight": 100,
+        "if": {
+          "all": [
+            {
+              "turn_gte": 4
+            },
+            {
+              "not": {
+                "turn_gte": 5
+              }
+            }
+          ]
+        }
+      },
+      {
+        "skill": "dawn_3",
+        "weight": 100,
+        "if": {
+          "all": [
+            {
+              "turn_gte": 7
+            },
+            {
+              "not": {
+                "turn_gte": 8
+              }
+            }
+          ]
+        }
+      },
+      {
+        "skill": "call_sold",
+        "weight": 2,
+        "if": {
+          "allies_lte": 2
+        }
+      },
+      {
+        "skill": "devour",
+        "weight": 1,
+        "if": {
+          "turn_gte": 2
+        }
+      },
+      {
+        "skill": "deep_sleep",
+        "weight": 1,
+        "if": {
+          "turn_gte": 3
+        }
+      },
+      {
+        "skill": "attack",
+        "weight": 2
+      }
+    ],
+    "phases": [
+      {
+        "hp_lte_pct": 60,
+        "add_ai": [
+          {
+            "skill": "vortex",
+            "weight": 3
+          }
+        ],
+        "dialogue": "dlg_p3c7_boss2_phase2"
+      },
+      {
+        "hp_lte_pct": 25,
+        "add_ai": [
+          {
+            "skill": "vortex",
+            "weight": 1
+          }
+        ],
+        "dialogue": "dlg_p3c7_dawn",
+        "on_kill": true
+      }
+    ],
+    "drops": []
+  },
+  {
+    "id": "grand_rite_waned",
+    "name": "大典儀 諾森",
+    "sprite": "robed_elder",
+    "rank": 4,
+    "stats": {
+      "hp": 210,
+      "sp": 0,
+      "atk": 10,
+      "def": 5,
+      "spd": 11,
+      "will": 84,
+      "eva": 0
+    },
+    "skills": [
+      "attack",
+      "devour_h",
+      "deep_sleep_h",
+      "call_sold",
+      "vortex_h",
+      "dawn_1_h",
+      "dawn_2_h"
+    ],
+    "ai": [
+      {
+        "skill": "dawn_1_h",
+        "weight": 2,
+        "if": {
+          "all": [
+            {
+              "turn_gte": 1
+            },
+            {
+              "not": {
+                "turn_gte": 4
+              }
+            }
+          ]
+        }
+      },
+      {
+        "skill": "dawn_2_h",
+        "weight": 3,
+        "if": {
+          "turn_gte": 4
+        }
+      },
+      {
+        "skill": "dawn_1_h",
+        "weight": 100,
+        "if": {
+          "all": [
+            {
+              "turn_gte": 1
+            },
+            {
+              "not": {
+                "turn_gte": 2
+              }
+            }
+          ]
+        }
+      },
+      {
+        "skill": "dawn_2_h",
+        "weight": 100,
+        "if": {
+          "all": [
+            {
+              "turn_gte": 4
+            },
+            {
+              "not": {
+                "turn_gte": 5
+              }
+            }
+          ]
+        }
+      },
+      {
+        "skill": "call_sold",
+        "weight": 2,
+        "if": {
+          "allies_lte": 2
+        }
+      },
+      {
+        "skill": "devour_h",
+        "weight": 1,
+        "if": {
+          "turn_gte": 2
+        }
+      },
+      {
+        "skill": "deep_sleep_h",
+        "weight": 1,
+        "if": {
+          "turn_gte": 3
+        }
+      },
+      {
+        "skill": "attack",
+        "weight": 2
+      }
+    ],
+    "phases": [
+      {
+        "hp_lte_pct": 60,
+        "add_ai": [
+          {
+            "skill": "vortex_h",
+            "weight": 3
+          }
+        ],
+        "dialogue": "dlg_p3c7_boss2_phase2"
+      },
+      {
+        "hp_lte_pct": 25,
+        "add_ai": [
+          {
+            "skill": "vortex_h",
+            "weight": 1
+          }
+        ],
+        "dialogue": "dlg_p3c7_dawn",
+        "on_kill": true
+      }
+    ],
+    "drops": []
+  },
+  {
+    "id": "sold_one",
+    "name": "賣掉名字的人",
+    "sprite": "sold_one",
+    "rank": 9,
+    "stats": {
+      "hp": 30,
+      "atk": 1,
+      "def": 4,
+      "spd": 7,
+      "will": 10,
+      "sp": 0,
+      "eva": 0
+    },
+    "skills": [
+      "hold_hands"
+    ],
+    "ai": [
+      {
+        "skill": "hold_hands",
+        "weight": 1
+      }
+    ],
+    "summon_text": "走了過來，擋在你們面前……",
+    "defeat_text": "被拉開了，醒過來了",
+    "drops": []
   }
 ]

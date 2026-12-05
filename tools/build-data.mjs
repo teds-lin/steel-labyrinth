@@ -103,6 +103,21 @@ if (lastStory?.end_screen?.continue !== undefined) {
   const { continue: _drop, ...rest } = lastStory.end_screen;
   merged.story.set(lastCh, { ...lastStory, end_screen: rest });
 }
+// M9：其他開放章節的「繼續」接的地圖、對話一定要也在開放章節裡（release.json 的順序寫錯時，中間章節的繼續會帶出未開放章節的 id；
+// 直接中止並指名章節，不輸出）
+{
+  const dialogueIds = new Set([...merged.story.values()].flatMap((st) => (Array.isArray(st?.dialogues) ? st.dialogues : []).map((d) => d?.id)));
+  // 每一份 story 都看（同一個章節資料夾可能有不只一份），只有最後一章同名的那份上面已經拿掉
+  for (const [ch, st] of merged.story) {
+    if (ch === lastCh) continue;
+    const c = st?.end_screen?.continue;
+    if (c === undefined) continue;
+    for (const t of [c, ...(Array.isArray(c?.alt) ? c.alt : [])]) {
+      if (typeof t?.map === 'string' && !merged.maps.has(t.map)) fail(`「${ch}」的 end_screen.continue 接到沒開放（或不存在）的地圖「${t.map}」；release.json 的章節順序對嗎？`);
+      if (typeof t?.dialogue === 'string' && !dialogueIds.has(t.dialogue)) fail(`「${ch}」的 end_screen.continue 接到沒開放（或不存在）的對話「${t.dialogue}」；release.json 的章節順序對嗎？`);
+    }
+  }
+}
 
 // M8 譜系延伸檔：後面的章節替既有譜系加階位，章節沒開放就不會出現在公開 repo。
 // 只能加 ranks（不可和已有的階位重複）、weave_at／resonance_events（取聯集）、show_resonance（主角走到這條譜系時 HUD 顯示共鳴度）；

@@ -127,11 +127,89 @@
       "field_labels": {
         "dreamroad": "夢徑"
       }
+    },
+    {
+      "rank": 4,
+      "name": "共夢者",
+      "field": [
+        "mass_sleep"
+      ],
+      "skills": [
+        "shared_dream"
+      ],
+      "stats": {
+        "hp": 8,
+        "sp": 8,
+        "will": 4
+      },
+      "potion": {
+        "materials": [
+          {
+            "item": "blank_draft",
+            "count": 1
+          },
+          {
+            "item": "lamp_wick",
+            "count": 1
+          },
+          {
+            "item": "dawn_oath",
+            "count": 1
+          },
+          {
+            "item": "shared_pillow",
+            "count": 1
+          }
+        ],
+        "resonance": 16,
+        "forced_collapse": 40
+      },
+      "field_labels": {
+        "mass_sleep": "群夢"
+      }
+    },
+    {
+      "rank": 3,
+      "name": "護眠人",
+      "field": [],
+      "skills": [
+        "dream_ward"
+      ],
+      "stats": {
+        "hp": 10,
+        "sp": 10,
+        "will": 4
+      },
+      "potion": {
+        "materials": [
+          {
+            "item": "stone_dust",
+            "count": 1
+          },
+          {
+            "item": "bell_rope_fiber",
+            "count": 1
+          },
+          {
+            "item": "night_oath",
+            "count": 1
+          },
+          {
+            "item": "sleep_seal",
+            "count": 1
+          }
+        ],
+        "resonance": 13,
+        "forced_collapse": 45
+      }
     }
   ],
   "show_resonance": true,
   "resonance_events": [
     "fear_soothed",
     "dream_mended"
+  ],
+  "weave_at": [
+    3
   ]
 }

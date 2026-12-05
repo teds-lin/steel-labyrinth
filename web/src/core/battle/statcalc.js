@@ -1,6 +1,6 @@
 // 戰鬥中的能力值（含增益／減益）。turnorder／effects／ai／engine 共用。
 // 增益與減益以「種類:能力值」為鍵存在 unit.mods：{ 'buff:eva': { pct 或 amount, turns } }；
-// 同一能力值同類效果只留最新的（覆蓋），增益與減益可以並存。
+// 同一能力值同類效果整筆擇一（M9：留實際增減量較大的那一筆，一樣大時回合取較長），增益與減益可以並存。
 // 實際值＝基礎值 ×（100＋增益 pct − 減益 pct）÷ 100 ＋ 增益 amount − 減益 amount，最少 0。
 
 const modOf = (unit, kind, stat, field) => {

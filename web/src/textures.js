@@ -790,9 +790,9 @@ const ICONS = {
     '............', '........UUU.', '.......UlUkU', '..UU...UUUUU', '.UllU..UlU..', 'UlUUlUUlUU..',
     'U...UlUUU...', '.....UU.....', '..l....l..l.', '.l..l.....l.', '............', '............'],
   // ---- M5 第六章：辦公室、鐘匠巷 ----
-  inspector: [ // 監察官歐德莉：灰色立領長外套、銀框眼鏡、白手套、黑公文包、倒過來的白燈徽章
+  inspector: [ // 監察官歐德莉：灰色立領長外套、銀框眼鏡、黑公文包、倒過來的白燈徽章
     '...hhhhhh...', '..hhhhhhhh..', '..hpppppph..', '..hskssksh..', '..hpppppph..', '..gggggggg..',
-    '.ggggxggggg.', '.gggggggggg.', '.xggggggggxk', '..gggggggkkk', '..gggggggkkk', '...kk..kk...'],
+    '.ggggxggggg.', '.gggggggggg.', '.pggggggggpk', '..gggggggkkk', '..gggggggkkk', '...kk..kk...'],
   owen: [ // 搬運工歐文：平頂帽、工作背心
     '............', '...MMMMMM...', '..MMMMMMMM..', '...pkppkp...', '...pppppp...', '..bbbwwbbb..',
     '.bbbbwwbbbb.', '.pbbbbbbbbp.', '..bbbbbbbb..', '..CCCCCCCC..', '..CCC..CCC..', '..kkk..kkk..'],
@@ -987,9 +987,9 @@ const ICONS = {
   potion_cabinet__open: [ // 門板打開、裡面放著帳本的櫃子
     '.mmmmmmmmmm.', 'mMmmmmmmmmMm', 'mM.yyyyyy.Mm', 'mM.yMMMy..Mm', 'mM.yyyyyy.Mm', 'mM........Mm',
     'mM.qqqqqq.Mm', 'mM........Mm', 'mM........Mm', 'mmmmmmmmmmmm', '.m........m.', '.m........m.'],
-  guest_six: [ // 戴鴨舌帽、臉蒙著霧的夢客
-    '............', '...uuuuuu...', '..uuuuuuuu..', '..ffffffff..', '..ffllllff..', '..ffffffff..',
-    '..bbbwwbbb..', '.bbbbBbbbbb.', '.fbbbbbbbbf.', '..bbbbbbbb..', '...bb..bb...', '...kk..kk...'],
+  guest_six: [ // 戴鴨舌帽、臉蒙著霧的夢客：棕色外套、紅色領巾
+    '............', '...mmmmmm...', '..mmmmmmmm..', '..ffffffff..', '..ffllllff..', '..ffffffff..',
+    '..MMMrrMMM..', '.MMMMMMMMMM.', '.fMMMMMMMMf.', '..MMMMMMMM..', '...qq..qq...', '...kk..kk...'],
   iron_mule: [ // 黑色的小調車機車、煙囪噴黑霧、鍋爐纏著黑線
     '..KK........', '.KkkK.......', '..kk..KKKK..', '..kk.KkkkkK.', 'KKKKKKkKkKkK', 'KkkkkkkkkkkK',
     'KkKkKkKkKkkK', 'KkkkkkkkkkkK', 'KKKKKKKKKKKK', '.GG.GG.GG.G.', '.GG.GG.GG.G.', '............'],
@@ -1026,9 +1026,9 @@ const ICONS = {
   freight_guard: [ // 拿著撬棍的打手
     '....kkkk....', '...kkkkkk...', '...hpppph...', '...pkppkp...', '...pppppp...', '..qqqwwqqq.S',
     '.qqqqqqqqqS.', '.pqqqqqqqSp.', '..qqqqqqSq..', '..CCCCCCCC..', '...CC..CC...', '...kk..kk...'],
-  lamp_warden: [ // 灰色立領制服、白手套、倒過來的白燈徽章
+  lamp_warden: [ // 灰色立領制服、倒過來的白燈徽章
     '...gggggg...', '..gggggggg..', '...hpppph...', '...pkppkp...', '...pppppp...', '..gggxxggg..',
-    '.ggggxxgggg.', '.xggggggggx.', '..gggggggg..', '..GGGGGGGG..', '...GG..GG...', '...kk..kk...'],
+    '.ggggxxgggg.', '.pggggggggp.', '..gggggggg..', '..GGGGGGGG..', '...GG..GG...', '...kk..kk...'],
   kaspar: [ // 瘦削、深色頭髮的年輕人，靠著牆
     '............', '....kkkk....', '...kkkkkk...', '...kppppk...', '...pkppkp...', '...pppppp...',
     '..uuwwwwuu..', '.puuuuuuuup.', '..uuuuuuuu..', '.MMMMMMMMMM.', '.M........M.', '.M........M.'],
@@ -1053,6 +1053,180 @@ const ICONS = {
   unknown: [
     '............', '.kkkkkkkkkk.', '.kmmmmmmmmk.', '.kmmyyyymmk.', '.kmmmmmymmk.', '.kmmmmymmmk.',
     '.kmmmymmmmk.', '.kmmmmmmmmk.', '.kmmmymmmmk.', '.kmmmmmmmmk.', '.kkkkkkkkkk.', '............'],
+  // ---- 第三部 ----
+  // ---- 序章（p3_prologue） ----
+  old_patient: [ // 老病人：長白髮、洗得發白的舊外套、病人服
+    '...wwwwww...', '..wwwwwwww..', '..wwppppww..', '..wpkppkpw..', '..wppppppw..', '.wwvvvvvvww.',
+    '.wyyyvvyyyw.', '.pyyyyvyyyp.', '.pyyyvvyyyp.', '..yyvvvvyy..', '..vvvvvvvv..', '...kk..kk...'],
+  nurse: [ // 護士：白色頭巾、灰色長裙、白圍裙
+    '....wwww....', '...wwwwww...', '...hpppph...', '...pkppkp...', '...pppppp...', '..SSSwwSSS..',
+    '.SSSwwwwSSS.', '.pSSwwwwSSp.', '..SSwwwwSS..', '..SSSSSSSS..', '..SSSSSSSS..', '...kk..kk...'],
+  sanatorium_head: [ // 院長：白頭巾、灰色修女服、腰間一大串鑰匙、很深的黑眼圈
+    '...wwwwww...', '..wwwwwwww..', '..wwppppww..', '..wpkppkpw..', '..wpKppKpw..', '..wwppppww..',
+    '.GGGGwwGGGG.', '.pGGGGGGGGp.', '..GGGBBGGG..', '..GGGBBBGG..', '..GGGGGGGG..', '...kk..kk...'],
+  patient: [ // 病人：淺色病人服
+    '............', '....hhhh....', '...hhhhhh...', '...hpppph...', '...pkppkp...', '...pppppp...',
+    '..vvvvvvvv..', '.vvvvvvvvvv.', '.pvvvvvvvvp.', '..vvvvvvvv..', '..vvvvvvvv..', '...pp..pp...'],
+  ferryman: [ // 擺渡的老人：斗笠、蓑衣、駝背
+    '....yyyy....', '..yyyyyyyy..', '.yyqqqqqqyy.', '...pkppk....', '...pppppp...', '..qmqmqmqm..',
+    '.qmqmqmqmqm.', '.pqmqmqmqmp.', '..qmqmqmqm..', '..mqmqmqmq..', '...CC..CC...', '...kk..kk...'],
+  marsh_wisp: [ // 鹽沼霧魂：濕霧聚成的人形、掛著海草
+    '....iiii....', '...iUUUUi...', '...iUkUkU...', '...iUUUUi...', '....iUUi....', '..eiUUUUie..',
+    '.iUeUUUUeUi.', 'iU.UUeUUU.Ui', 'i..UUUeUU..i', '...eUUUUe...', '..iU.ee.Ui..', '.i..i..i..i.'],
+  clock_drawing: [ // 牆上用炭筆畫的十三格鐘面（第十三格塗黑）
+    '............', '....kkkk....', '..kk.k..kk..', '.k..k.k...k.', '.kk......kk.', 'k.....k....k',
+    'kk...kk...kk', 'k..........k', '.kk..k...kk.', '.k...k.kkkk.', '..kk.k.kkk..', '....kkkk....'],
+  // ---- 第一章（p3_chapter1） ----
+  carver: [ // 年輕的神職人員：灰白的短法衣、袖口沾著石粉、抱著一個裝底稿的木箱
+    '....hhhh....', '...hhhhhh...', '...hpppph...', '...pkppkp...', '...pppppp...', '..llllllll..',
+    '.llllllllll.', '.plmmmmmmlp.', '..lmMMMMml..', '..lmmmmmml..', '...SS..SS...', '...kk..kk...'],
+  robed_elder: [ // 白袍的老人：白髮梳得很整齊、白鬍子、白色長袍、金線的領口、黑木手杖
+    '....wwww....', '...wwwwww...', '...wppppw...', '...pkppkp...', '...pwwwwp...', '..wwBwwBww..',
+    '.wwwwBBwwwwk', '.wwwwwwwwwpk', '.pwwwwwwww.k', '..wwwwwwww.k', '..wwwwwwww.k', '...kk..kk..k'],
+  rumpled_man: [ // 燈下的男人：體面卻皺掉的西裝、手一直摸著胸口
+    '....hhhh....', '...hhhhhh...', '...hpppph...', '...pkppkp...', '...pppppp...', '..ccwwwwcc..',
+    '.cccwppwccc.', '.cCccppcCcc.', '.pcccccCccp.', '..cCcccccc..', '..CCCCCCCC..', '...kk..kk...'],
+  paper_wisp: [ // 紙屑魂：一團紙屑，一張一張寫著被劃掉的名字
+    '.....x......', '...xxwx.x...', '..xkkkxxw...', '.wxxxxkxx.x.', '.xkkxkkkxw..', '..xxwxxxkx..',
+    '.x.xkkkxx.w.', '..wxxxxkkx..', '...xkkxxw.x.', '..x.xxwx....', '....w..x.w..', '.x.....w....'],
+  switch_box: [ // 路燈的開關箱：鐵皮箱、一排一排的開關
+    '............', '..GGGGGGGG..', '..GggggggG..', '..GgkgkgkG..', '..GgKgKgKG..', '..GggggggG..',
+    '..GgkgkgkG..', '..GgKgKgKG..', '..GggggggG..', '..GGGGGGGG..', '.....kk.....', '.....kk.....'],
+  street_child: [ // 坐在台階上不肯睡的孩子
+    '............', '............', '....hhhh....', '...hhhhhh...', '...hpppph...', '...pkppkp...',
+    '....pppp....', '...mmmmmm...', '..mmmmmmmm..', '..pmmmmmmp..', '...CCCCCC...', '...kk..kk...'],
+  grey_worker: [ // 接人的人：灰色工作服、工作帽
+    '...GGGGGG...', '..GGGGGGGG..', '...hpppph...', '...pkppkp...', '...pppppp...', '..gggggggg..',
+    '.gggggggggg.', '.pgggKKgggp.', '..gggggggg..', '..GGGGGGGG..', '...GG..GG...', '...kk..kk...'],
+  loose_drafts: [ // 撒在地上的名冊底稿
+    '............', '............', '............', '.xxxx.......', '.xkkx..xxxx.', '.xxxx..xkkx.',
+    '.xkkx..xxxx.', '.xxxx..xkkx.', '....xxxx....', '....xkkx....', '....xxxx....', '............'],
+  // ---- 第二章（p3_chapter2） ----
+  scrivener: [ // 代書：戴圓眼鏡的中年男人、背心口袋插著好幾支筆
+    '....hhhh....', '...hhhhhh...', '...hpppph...', '..kwkppkwk..', '...pppppp...', '..MMwwwwMM..',
+    '.MMrouwwMMM.', '.pMMMwwMMMp.', '..MMMwwMMM..', '..CCCCCCCC..', '..CCC..CCC..', '...kk..kk...'],
+  ledger_clerk: [ // 黑袖套、手指沾滿墨、捧著一本帳本的人
+    '....KKKK....', '...KKKKKK...', '...KppppK...', '...pkppkp...', '...pppppp...', '..kwSSSSwk..',
+    '.kkSSSSSSkk.', '.kkSSSSmmmk.', '.jjSSSSmMmj.', '..SSSSSSSS..', '..KKK..KKK..', '...kk..kk...'],
+  ink_acolyte: [ // 黑袖套、黑圍裙、手上沾著墨
+    '....hhhh....', '...hhhhhh...', '...hpppph...', '...pkppkp...', '...pppppp...', '..ggkkkkgg..',
+    '.kkgkkkkgkk.', '.kkgkkkkgkk.', '.jj.kkkk.jj.', '..ggkkkkgg..', '..GGG..GGG..', '...kk..kk...'],
+  queue_person: [ // 排隊的人：樸素的衣服、手上捏著一張小紙片
+    '............', '....hhhh....', '...hhhhhh...', '...hpppph...', '...pkppkp...', '...pppppp...',
+    '..bbbbbbbb..', '.bbbbbbbbbb.', '.pbbbbbbbbx.', '..bbbbbbbb..', '..SSSSSSSS..', '...kk..kk...'],
+  young_mother: [ // 年輕媽媽：頭巾、背上揹著睡著的嬰兒
+    '....yyyy....', '...yyyyyy...', '...yppppy.hh', '...pkppkp.pp', '...pppppp.ww', '..RRRRRRRwww',
+    '.RRRRRRRRww.', '.pRRRRRRRR..', '..RRRRRRRR..', '..RRRRRRRR..', '..RRRRRRRR..', '...kk..kk...'],
+  ink_worker: [ // 工人：工作帽、吊帶褲、手掌黑得發亮
+    '...GGGGGG...', '..GGGGGGGG..', '...hpppph...', '...pkppkp...', '...pppppp...', '..qqqqqqqq..',
+    '.qquuuuuuqq.', '.jjuuuuuujj.', '..uuuuuuuu..', '..uuuuuuuu..', '..uuu..uuu..', '...kk..kk...'],
+  old_man: [ // 老人：稀疏的灰髮、舊外套、手上捏著一張紙
+    '............', '....llll....', '...lppppl...', '...pkppkp...', '...pppppp...', '..mmmmmmmm..',
+    '.mmmmmmmmmm.', '.pmmmmmmmxp.', '..mmmmmmmm..', '..mmmmmmmm..', '..MMMMMMMM..', '...kk..kk...'],
+  dorm_keeper: [ // 宿舍管事：盤起來的頭髮、深色長裙、白圍裙
+    '.....hh.....', '....hhhh....', '...hhhhhh...', '...hpppph...', '...pkppkp...', '...pppppp...',
+    '..MMwwwwMM..', '.MMMwwwwMMM.', '.pMMwwwwMMp.', '..MMwwwwMM..', '..MMMMMMMM..', '...kk..kk...'],
+  ink_vat: [ // 墨缸：木桶箍著鐵圈，裝滿黑色的墨，墨面上有字的影子
+    '............', '..mmmmmmmm..', '.mjjjjjjjjm.', '.mjjKjjjKjm.', '.MmmmmmmmmM.', '.GGGGGGGGGG.',
+    '.MmmmmmmmmM.', '.MmmmmmmmmM.', '.GGGGGGGGGG.', '.MmmmmmmmmM.', '..MMMMMMMM..', '............'],
+  // ---- 第三章（p3_chapter3） ----
+  ink_deacon: [ // 墨衣執事：黑色法衣、袖口全是墨（一直黑到手肘）、手邊提著一桶墨
+    '....kkkk....', '...kkkkkk...', '...kppppk...', '...pkppkp...', '...pppppp...', '..KKKwwKKK..',
+    '.KKKKwwKKKK.', '.jjKKKKKKjj.', '.jjKKKKKKjjG', '..KKKKKKKKGj', '..KKKKKKKKGG', '..KKKKKKKK..'],
+  vagrant: [ // 流浪漢：亂髮、鬍渣、打了補丁的舊外套
+    '....hhhh....', '..hhhhhhh...', '..hhppppp...', '...pkppkp...', '...phhhhp...', '..qmqmmqmq..',
+    '.qmmmqmmmqm.', '.pmqmmmqmmp.', '..mmqmmmqm..', '..CCCCCCCC..', '..CC....CC..', '...kk..kk...'],
+  post_warden: [ // 岔路口的燈律院執行官：灰色立領制服、倒過來的白燈徽章，腳邊放著一盞提燈
+    '...gggggg...', '..gggggggg..', '...hpppph...', '...pkppkp...', '...pppppp...', '..gggxxggg..',
+    '.ggggxxggggk', '.pggggggggpk', '..gggggggSSS', '..GGGGGGGSzS', '...GG..GGSSS', '...kk..kk...'],
+  theo_bound: [ // 深藍長大衣、疲憊的臉，雙手扣著一副鐵鐐銬（同 theo，手併在身前）
+    '...CCCCCC...', '..CCCCCCCC..', '..CCppppCC..', '..CpkppkpC..', '..CphhhhpC..', '..CCCwwCCC..',
+    '.CCCCwwCCCC.', '.CCCSppSCCC.', '..CCCsSCCC..', '..CCCSsCCC..', '..CCCCCCCC..', '...kk..kk...'],
+  blurry_mirror: [ // 牆上一面比別的模糊、像蒙著一層霧的鏡子
+    '.MMMMMMMMMM.', '.MllvlllvlM.', '.MlvllfllvM.', '.MlllvllllM.', '.MflllllfvM.', '.MlllfllllM.',
+    '.MlvllllvlM.', '.MllflvlllM.', '.MlllllflvM.', '.MvlllllllM.', '.MMMMMMMMMM.', '............'],
+  wick_lamp: [ // 鏡廊盡頭的燈座：燈芯燒得很穩
+    '.....zz.....', '....zooz....', '....ozzo....', '.....oo.....', '....SSSS....', '...SKKKKS...',
+    '.....KK.....', '.....KK.....', '.....KK.....', '.....KK.....', '....KKKK....', '...GGGGGG...'],
+  wick_lamp_out: [ // 燈芯取下之後的空燈座
+    '............', '............', '............', '.....kk.....', '....SSSS....', '...SKKKKS...',
+    '.....KK.....', '.....KK.....', '.....KK.....', '.....KK.....', '....KKKK....', '...GGGGGG...'],
+  ink_cart: [ // 墨車：木板推車，綁著兩個滲墨的木桶
+    '............', '............', '..mm....mm..', '.mMMm..mMMm.', '.mjjm..mjjm.', '.mMMm..mMMm.',
+    'qqqqqqqqqqqq', 'qMMMMMMMMMMq', '.jj......jj.', '.KK......KK.', 'KSSK....KSSK', '.KK......KK.'],
+  ink_cart_empty: [ // 卸空了的墨車：木板推車，車板上全是墨漬
+    '............', '............', '............', '............', '............', '..j....jj...',
+    'qqqqqqqqqqqq', 'qMjMMMMjMMMq', '.jj......jj.', '.KK......KK.', 'KSSK....KSSK', '.KK......KK.'],
+  side_passage: [ // 石室角落的暗道口：石框、往下的黑洞
+    '............', '..GGGGGGGG..', '.GgggggggggG', '.GgkkkkkkkgG', '.GkkjjjjjkkG', '.GkjjjjjjjkG',
+    '.GkjjjjjjjkG', '.GkkjjjjjkkG', '.GgkkkkkkkgG', '.GgggggggggG', '..GGGGGGGG..', '............'],
+  side_passage_fallen: [ // 塌掉的暗道口：碎石堵住
+    '............', '..GGGGGGGG..', '.GgggggggggG', '.GgSgGgSggGG', '.GSgGSgGSgSG', '.GgGSgSgGSgG',
+    '.GSgSGgSgGSG', '.GgSgGSgSggG', '.GggSgGgSggG', '.GgggggggggG', '..GGGGGGGG..', '............'],
+  // ---- 第四章（p3_chapter4） ----
+  registry_clerk: [ // 值夜的書記：瘦、袖子套著袖套、捧著一本翻開的冊子
+    '....hhhh....', '...hhhhhh...', '...hpppph...', '...pkppkp...', '....pppp....', '..CCwwwwCC..',
+    '.SSCCwwCCSS.', '.SSCCCCCCSS.', '.pxxxkxxxxp.', '..xxxkxxxx..', '..CCCCCCCC..', '...kk..kk...'],
+  intern_clerk: [ // 實習書記：抱著膝蓋縮在角落、外套太大、手上沾著墨
+    '............', '............', '....hhhh....', '...hhhhhh...', '...hpppph...', '...pkppkp...',
+    '..bbbppbbb..', '.bbbbbbbbbb.', '.jbbbbbbbbj.', '.bbbbbbbbbb.', '..bbbbbbbb..', '..kkk..kkk..'],
+  name_eraser: [ // 戴黑袖套的人：灰黑長袍、手上握著一枚很大的銅印，印面沾著墨
+    '....KKKK....', '...KKKKKK...', '...KppppK...', '...pkppkp...', '...pppppp...', '..kGGwwGGk..',
+    '.kkGGwwGGkk.', '.kkGGGGGGkk.', '.BBGGGGGGkk.', '.BjBGGGGGjj.', '.BBGGGGGGG..', '..KK....KK..'],
+  guest_one: [ // 夢客：鏽紅色的軟帽底下只有一團霧、黑髮在腦後綁起來、瘦瘦的身形、苔綠色的背心、米色的襯衫、卡其色的褲子
+    '......r.....', '....rrrrr...', '...rrrrrrr..', '...rrrrrr...', '..kffllffk..', '...fllllf...',
+    '...ffffff...', '..yeeyyeey..', '.yyeeyyeeyy.', '.pyeeeeeeyp.', '...qq..qq...', '...kk..kk...'],
+  floor_mirror: [ // 斜斜朝下的鏡子：頭頂有通風口，透下一點燈光，在地上照出一小塊白
+    '.GGGGGGGGGG.', '.GkGkGkGkGG.', '.GGGGGGGGGG.', '....zzzz....', '.MMMMMMMMMM.', '.MvvvlvvvvM.',
+    '..MvvvvlvM..', '..MvlvvvvM..', '...MvvvvM...', '...MMMMMM...', '....zzzz....', '...zzzzzz...'],
+  night_desk: [ // 值夜室的桌子：一個枕頭、一塊銅牌、一片鏡片
+    '............', '............', '.ww.........', 'wwww..BB....', 'wwwww.BB.ii.', 'mmmmmmmmmmmm',
+    'mMMMMMMMMMMm', '.m........m.', '.m........m.', '.m........m.', '.M........M.', '............'],
+  cabinet_gap: [ // 兩排名冊櫃之間的一道窄縫，裡面黑漆漆的
+    'MMMMM.jMMMMM', 'MmmmM.jMmmmM', 'MxxxM.jMxxxM', 'MmmmM.jMmmmM', 'MxxxM.jMxxxM', 'MmmmM.jMmmmM',
+    'MxxxM.jMxxxM', 'MmmmM.jMmmmM', 'MxxxM.jMxxxM', 'MmmmM.jMmmmM', 'MMMMM.jMMMMM', '.....jj.....'],
+  // ---- 第五章（p3_chapter5） ----
+  church_elder: [ // 長老：白髮、白色長袍、灰白的領口
+    '....wwww....', '...wwwwww...', '...wppppw...', '...pkppkp...', '....pppp....', '..llwwwwll..',
+    '.lwwwwwwwwl.', '.pwwwwwwwwp.', '..wwwlwwww..', '..wwwlwwww..', '..wwwwwwww..', '...ff..ff...'],
+  young_inscribee: [ // 年輕的銘名者：褐色短髮、一件新的淺藍長袍、白色領片
+    '....hhhh....', '...hhhhhh...', '...hpppph...', '...pkppkp...', '....pppp....', '..uuxxxxuu..',
+    '.uuuxxxxuuu.', '.puuuuuuuup.', '..uuuuuuuu..', '..uuuuuuuu..', '..uuuuuuuu..', '...kk..kk...'],
+  old_sexton: [ // 老司事：稀疏的灰髮、深色長袍、駝背
+    '............', '....ssss....', '...ssssss...', '..sppppps...', '..pkppkpp...', '...ppppp....',
+    '..CCCCCCCC..', '.CCCCCCCCCC.', '.pCCCCCCCC..', '..CCCCCCCC..', '..CCCCCCCC..', '...kk..kk...'],
+  vestry_acolyte: [ // 輔祭：年輕、深色長袍外面套著白色短衣
+    '....hhhh....', '...hhhhhh...', '...hpppph...', '...pkppkp...', '....pppp....', '..KxxxxxxK..',
+    '.KxxxxxxxxK.', '.pxxxxxxxxp.', '..KKKKKKKK..', '..KKKKKKKK..', '..KKKKKKKK..', '...kk..kk...'],
+  wall_panel: [ // 一面木板牆：木紋拼得很整齊
+    'mmmmmmmmmmmm', 'mMqqMqqMqqMm', 'mMqqMqqMqqMm', 'mMqqMqqMqqMm', 'mMMMMMMMMMMm', 'mMqqMqqMqqMm',
+    'mMqqMqqMqqMm', 'mMqqMqqMqqMm', 'mMMMMMMMMMMm', 'mMqqMqqMqqMm', 'mMqqMqqMqqMm', 'mmmmmmmmmmmm'],
+  name_wall: [ // 刻滿名字的石牆：一行一行細細的刻痕
+    'gggggggggggg', 'gGkGGkkGkGGg', 'gggggggggggg', 'gkGkkGGkGkkg', 'gggggggggggg', 'gGkkGkGGkkGg',
+    'gggggggggggg', 'gkGGkkGkGGkg', 'gggggggggggg', 'gGkGkkGGkGlg', 'gggggggggggg', 'GGGGGGGGGGGG'],
+  name_stone: [ // 名碑：灰白的石碑，碑面上一個淡得快看不見的名字
+    '...GGGGGG...', '..GllllllG..', '..GlfllflG..', '..GllllllG..', '..GlflfllG..', '..GllllllG..',
+    '..GllllllG..', '..GllllllG..', '..GllllllG..', '.GGGGGGGGGG.', 'GggggggggggG', 'GGGGGGGGGGGG'],
+  // ---- 第六章（p3_chapter6） ----
+  grey_captain: [ // 灰衣隊長：四十多歲、短而整齊的頭髮、灰色制服、胸前一枚很大的銀徽章
+    '....hhhh....', '...hhhhhh...', '...hpppph...', '...pkppkp...', '....pppp....', '..GGGggGGG..',
+    '.GGGGggGGGG.', '.GGlxlGGGGG.', '.pGlllGGGGp.', '..GGgGGGGG..', '..GGgGGGGG..', '...kk..kk...'],
+  old_clerk: [ // 老書記：很瘦的老人、稀疏的白髮、單片眼鏡、袖套
+    '....w..w....', '...wwwwww...', '...wppppw...', '...pkpzzp...', '....pppp....', '...CCwwCC...',
+    '..SCCwwCCS..', '..SCCCCCCS..', '..pCCCCCCp..', '...CCCCCC...', '...CCCCCC...', '...kk..kk...'],
+  sealed_cabinet: [ // 封存櫃：一座鐵櫃，櫃門上壓著一塊紅色的封條
+    '.GGGGGGGGGG.', '.GggggggggG.', '.GgSSSSSSgG.', '.GgSggggSgG.', '.GgSgrrgSgG.', '.GgrrrrrrgG.',
+    '.GgSgrrgSgG.', '.GgSggggSgG.', '.GgSSSSSSgG.', '.GggggzgggG.', '.GGGGGGGGGG.', '.kk......kk.'],
+  sealed_cabinet__open: [ // 打開的封存櫃：封條撕開、櫃門半開
+    '.GGGGGGGGGG.', '.GkkkkkGggG.', '.GkwkkkGSgG.', '.GkwwkkGSgG.', '.GkkkkkGr.G.', '.GkkkkkGrrG.',
+    '.GkxxkkGSgG.', '.GkxxkkGSgG.', '.GkkkkkGSgG.', '.GkkkkkGggG.', '.GGGGGGGGGG.', '.kk......kk.'],
+  bell_rope: [ // 舊鐘繩：從天花板垂下來的一條粗麻繩，尾端磨得起毛
+    '.....qq.....', '.....qm.....', '.....mq.....', '.....qm.....', '.....mq.....', '.....qm.....',
+    '.....mq.....', '.....qm.....', '....qmqq....', '...qmqqmq...', '...q.qm.q...', '..q..m..q...'],
+  // ---- 第七章（p3_chapter7） ----
+  sold_one: [ // 賣掉名字的人：一般市民（舊的褐外套、淺色襯衫），眼神空空的（眼睛是沒有焦點的灰色，不是別人的黑點），兩隻手垂著、一直黑到手腕，襯衫上蹭到一塊墨
+    '............', '....hhhh....', '...hhhhhh...', '...hpppph...', '...pSppSp...', '...pppppp...',
+    '..mmyyyymm..', '.mmmyyyjmmm.', '.mmmyyjymmm.', '.jmmyyyymmj.', '.jCCCCCCCCj.', '...kk..kk...'],
 };
 ICONS.hero_right = ICONS.hero_left.map((row) => [...row].reverse().join(''));
 /** 主角在戰鬥與選單中的立繪（characters.json 的 sprite「hero」）。 */
@@ -1562,6 +1736,59 @@ const BG_PAINTERS = {
     px(ctx, '#33363d', 0, 170, BG_W, 80);
     for (let x = 0; x < BG_W; x += 40) for (let y = 172; y < BG_H; y += 26) { px(ctx, '#2a2c32', x, y, 40, 1); px(ctx, '#6f7e8c', x + 3, y + 3, 1, 1); }
     bgFog(ctx, rand, 20, 240, 26, 0.22);
+  },
+  // ---- 第三部 ----
+  name_hall: (ctx, rand) => { // 銘名廳（銘名之夜）：灰白的石牆、點滿的壁燈、一排窄鏡子、正中央的名碑
+    bgGradient(ctx, '#1a1816', '#3a3430', 150);
+    // 石牆：大塊方石，越往上越暗
+    for (let y = 0; y < 150; y += 18) {
+      const off = (y / 18) % 2 ? 24 : 0;
+      for (let x = -off; x < BG_W; x += 48) px(ctx, shade('#55504a', (rand() - 0.5) * 0.16 - (150 - y) / 600), x + 1, y + 1, 46, 16);
+    }
+    // 一排窄鏡子：都朝著正中央（名碑的位置不放）
+    for (const x of [22, 70, 118, 234, 282, 330]) {
+      px(ctx, '#2a2e38', x - 5, 50, 10, 38);
+      px(ctx, '#4f6470', x - 3, 52, 6, 34);
+      px(ctx, 'rgba(191,224,232,0.45)', x - 2, 54, 1, 30);
+      px(ctx, '#ffd870', x + 1, 66, 1, 2); // 照出來的燈火
+    }
+    // 點滿的壁燈：上下兩排
+    const lamp = (x, y) => {
+      const g = ctx.createRadialGradient(x, y, 0, x, y, 18);
+      g.addColorStop(0, 'rgba(240,168,72,0.42)'); g.addColorStop(1, 'rgba(240,168,72,0)');
+      ctx.fillStyle = g; ctx.fillRect(x - 18, y - 18, 36, 36);
+      px(ctx, '#2a2e38', x - 3, y + 6, 6, 2); px(ctx, '#2a2e38', x - 1, y + 8, 2, 3); // 鐵托架
+      px(ctx, '#f4f1e8', x - 1, y + 1, 2, 5);
+      px(ctx, '#f0a848', x - 1, y - 3, 2, 4); px(ctx, '#fff0cc', x, y - 2, 1, 2);
+    };
+    for (let x = 10; x < BG_W; x += 24) { lamp(x, 30); lamp(x + 12, 112); }
+    // 整個廳被燈照得暖
+    const warm = ctx.createRadialGradient(180, 90, 10, 180, 90, 220);
+    warm.addColorStop(0, 'rgba(240,168,72,0.16)'); warm.addColorStop(1, 'rgba(240,168,72,0)');
+    ctx.fillStyle = warm; ctx.fillRect(0, 0, BG_W, 150);
+    // 地板：大塊石板
+    px(ctx, '#3e3a36', 0, 150, BG_W, 100);
+    for (let y = 150; y < BG_H; y += 14) {
+      const off = ((y - 150) / 14) % 2 ? 20 : 0;
+      for (let x = -off; x < BG_W; x += 40) px(ctx, shade('#4c4842', (rand() - 0.5) * 0.14), x + 1, y + 1, 38, 12);
+    }
+    const pool = ctx.createRadialGradient(180, 158, 4, 180, 158, 120);
+    pool.addColorStop(0, 'rgba(240,168,72,0.22)'); pool.addColorStop(1, 'rgba(240,168,72,0)');
+    ctx.fillStyle = pool; ctx.fillRect(60, 120, 240, 130);
+    // 名碑：灰白的石碑、圓頂，底下兩層石座
+    px(ctx, '#2c2a28', 136, 146, 88, 10); px(ctx, '#5a5650', 138, 144, 84, 4);
+    px(ctx, '#3a3734', 146, 138, 68, 8); px(ctx, '#6a665e', 146, 138, 68, 2);
+    ctx.fillStyle = '#a9a7a0'; ctx.beginPath(); ctx.moveTo(154, 138); ctx.lineTo(154, 36); ctx.arc(180, 36, 26, Math.PI, 0); ctx.lineTo(206, 138); ctx.fill();
+    px(ctx, '#c8c6be', 156, 36, 4, 102); // 受光的左緣
+    px(ctx, '#7d7b76', 201, 36, 5, 102); // 背光的右緣
+    // 刻痕：一個名字被刻刀劃開，墨一層一層抹進去（抹過的地方一片灰）
+    for (const [x, y, w, h] of [[164, 56, 30, 22], [160, 60, 8, 12], [192, 58, 8, 14], [170, 52, 14, 4], [168, 78, 20, 4]]) px(ctx, 'rgba(21,23,28,0.2)', x, y, w, h);
+    for (const [x, w] of [[166, 6], [174, 4], [180, 9], [191, 4]]) px(ctx, '#15171c', x, 64, w, 3);
+    px(ctx, '#15171c', 168, 58, 2, 9); px(ctx, '#15171c', 183, 59, 2, 8); px(ctx, '#15171c', 192, 60, 2, 7);
+    px(ctx, '#15171c', 175, 67, 1, 4); px(ctx, '#15171c', 186, 67, 1, 3); // 墨滲出刻痕一點點
+    // 碑腳下的墨漬
+    for (let i = 0; i < 5; i++) px(ctx, 'rgba(12,20,24,0.55)', 150 + Math.floor(rand() * 60), 158 + Math.floor(rand() * 16), 3 + Math.floor(rand() * 4), 2);
+    bgFog(ctx, rand, 120, 240, 6, 0.08);
   },
 };
 

@@ -1,0 +1,141 @@
+{
+  "id": "charity_house",
+  "name": "紙坊街・教會慈善宿舍",
+  "amb": null,
+  "tiles": [
+    "##ww###L###ww#",
+    "#B..B..B..B..#",
+    "#............#",
+    "#............#",
+    "#............#",
+    "#B..B..B..B..#",
+    "#............#",
+    "#............#",
+    "#............#",
+    "######+#######"
+  ],
+  "legend": {
+    "#": "wall",
+    "w": "window",
+    "L": "wall_lamp",
+    "B": "bed",
+    ".": "floor",
+    "+": "front_door"
+  },
+  "spawns": [
+    {
+      "id": "door",
+      "x": 6,
+      "y": 8,
+      "dir": "up"
+    },
+    {
+      "id": "bed",
+      "x": 2,
+      "y": 2,
+      "dir": "down"
+    }
+  ],
+  "exits": [],
+  "triggers": [],
+  "objects": [
+    {
+      "id": "obj_p3c1_b_bed",
+      "x": 1,
+      "y": 2,
+      "sprite": "bed_foot",
+      "solid": true,
+      "look": "dlg_p3c1_b_bed",
+      "if": {
+        "not_flag": "p3c1_b_slept"
+      }
+    },
+    {
+      "id": "obj_p3c1_b_roommate",
+      "x": 4,
+      "y": 2,
+      "sprite": "sleeper",
+      "solid": true,
+      "look": "dlg_p3c1_b_roommate",
+      "if": {
+        "not_flag": "p3c1_b_slept"
+      }
+    },
+    {
+      "id": "obj_p3c1_b_sleeper_1",
+      "x": 7,
+      "y": 6,
+      "sprite": "sleeper",
+      "solid": true,
+      "look": "dlg_p3c1_b_sleepers",
+      "if": {
+        "not_flag": "p3c1_b_slept"
+      }
+    },
+    {
+      "id": "obj_p3c1_b_sleeper_2",
+      "x": 10,
+      "y": 6,
+      "sprite": "sleeper",
+      "solid": true,
+      "look": "dlg_p3c1_b_sleepers",
+      "if": {
+        "not_flag": "p3c1_b_slept"
+      }
+    },
+    {
+      "id": "obj_p3c2_b_keeper",
+      "x": 9,
+      "y": 3,
+      "sprite": "dorm_keeper",
+      "solid": true,
+      "look": "dlg_p3c2_b_keeper",
+      "if": {
+        "all": [
+          {
+            "flag": "p3c2_started"
+          },
+          {
+            "not_flag": "p3c2_b_reunited"
+          }
+        ]
+      }
+    },
+    {
+      "id": "obj_p3c2_b_empty_bed",
+      "x": 4,
+      "y": 2,
+      "sprite": "bed_foot",
+      "solid": true,
+      "look": "dlg_p3c2_b_empty_bed",
+      "if": {
+        "all": [
+          {
+            "flag": "p3c2_started"
+          },
+          {
+            "not_flag": "p3c2_b_reunited"
+          }
+        ]
+      }
+    },
+    {
+      "id": "obj_p3c2_b_house_door",
+      "x": 6,
+      "y": 9,
+      "sprite": "office_door",
+      "solid": true,
+      "look": "dlg_p3c2_b_house_door",
+      "if": {
+        "all": [
+          {
+            "flag": "p3c2_started"
+          },
+          {
+            "not_flag": "p3c2_b_reunited"
+          }
+        ]
+      }
+    }
+  ]
+}

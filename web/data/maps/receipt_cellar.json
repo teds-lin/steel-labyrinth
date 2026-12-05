@@ -1,0 +1,261 @@
+{
+  "id": "receipt_cellar",
+  "name": "簽契所・地窖",
+  "amb": "amb_sewer",
+  "tiles": [
+    "######################",
+    "#u..####........#....#",
+    "#...####.............#",
+    "#...####........#....#",
+    "#...####........#....#",
+    "#...####........#....#",
+    "#...####........#....#",
+    "#...####........#....#",
+    "#...####........#....#",
+    "#...####........#....#",
+    "#...####........#....#",
+    "#...####........#....#",
+    "#...............#....#",
+    "######################"
+  ],
+  "legend": {
+    "#": "wall",
+    ".": "stone_floor",
+    "u": "stairs_up"
+  },
+  "spawns": [
+    {
+      "id": "stairs",
+      "x": 1,
+      "y": 2,
+      "dir": "down"
+    }
+  ],
+  "exits": [
+    {
+      "x": 1,
+      "y": 1,
+      "to": "receipt_office",
+      "spawn": "stairs",
+      "requires": {
+        "any": [
+          {
+            "not_flag": "p3c2_boss_done"
+          },
+          {
+            "flag": "p3c2_ledger_taken"
+          }
+        ]
+      },
+      "blocked": "dlg_p3c2_ledger_left"
+    }
+  ],
+  "triggers": [
+    {
+      "id": "trg_p3c2_vats",
+      "x": 8,
+      "y": 12,
+      "dialogue": "dlg_p3c2_vats",
+      "if": {
+        "not_flag": "p3c2_r4"
+      }
+    },
+    {
+      "id": "trg_p3c2_boss_17",
+      "x": 17,
+      "y": 4,
+      "dialogue": "dlg_p3c2_boss_start",
+      "if": {
+        "not_flag": "p3c2_boss_done"
+      }
+    },
+    {
+      "id": "trg_p3c2_boss_18",
+      "x": 18,
+      "y": 4,
+      "dialogue": "dlg_p3c2_boss_start",
+      "if": {
+        "not_flag": "p3c2_boss_done"
+      }
+    },
+    {
+      "id": "trg_p3c2_boss_19",
+      "x": 19,
+      "y": 4,
+      "dialogue": "dlg_p3c2_boss_start",
+      "if": {
+        "not_flag": "p3c2_boss_done"
+      }
+    },
+    {
+      "id": "trg_p3c2_boss_20",
+      "x": 20,
+      "y": 4,
+      "dialogue": "dlg_p3c2_boss_start",
+      "if": {
+        "not_flag": "p3c2_boss_done"
+      }
+    }
+  ],
+  "objects": [
+    {
+      "id": "obj_p3c2_cellar_fight",
+      "x": 5,
+      "y": 12,
+      "sprite": "paper_wisp",
+      "solid": true,
+      "look": "dlg_p3c2_cellar_fight",
+      "if": {
+        "not_flag": "p3c2_cellar_done"
+      }
+    },
+    {
+      "id": "obj_p3c2_cellar",
+      "x": 7,
+      "y": 12,
+      "sprite": "side_door",
+      "solid": true,
+      "look": "dlg_p3c2_door_look",
+      "lock": {
+        "flag": "p3c2_cellar_open",
+        "solvable_by": [
+          "mirror",
+          "dreamroad",
+          "engine",
+          "shadow"
+        ],
+        "fallback": "item:cellar_ledger_key",
+        "on_tag": {
+          "mirror": "dlg_p3c2_door_mirror",
+          "dreamroad": "dlg_p3c2_door_dreamroad",
+          "engine": "dlg_p3c2_door_engine",
+          "shadow": "dlg_p3c2_door_shadow"
+        },
+        "on_item": "dlg_p3c2_door_key",
+        "locked": "dlg_p3c2_door_locked"
+      }
+    },
+    {
+      "id": "obj_p3c2_vat_1",
+      "x": 10,
+      "y": 4,
+      "sprite": "ink_vat",
+      "solid": true,
+      "look": "dlg_p3c2_vat"
+    },
+    {
+      "id": "obj_p3c2_vat_2",
+      "x": 12,
+      "y": 4,
+      "sprite": "ink_vat",
+      "solid": true,
+      "look": "dlg_p3c2_vat"
+    },
+    {
+      "id": "obj_p3c2_vat_3",
+      "x": 14,
+      "y": 4,
+      "sprite": "ink_vat",
+      "solid": true,
+      "look": "dlg_p3c2_vat"
+    },
+    {
+      "id": "obj_p3c2_vat_4",
+      "x": 10,
+      "y": 8,
+      "sprite": "ink_vat",
+      "solid": true,
+      "look": "dlg_p3c2_vat"
+    },
+    {
+      "id": "obj_p3c2_vat_5",
+      "x": 12,
+      "y": 8,
+      "sprite": "ink_vat",
+      "solid": true,
+      "look": "dlg_p3c2_vat"
+    },
+    {
+      "id": "obj_p3c2_vat_6",
+      "x": 14,
+      "y": 8,
+      "sprite": "ink_vat",
+      "solid": true,
+      "look": "dlg_p3c2_vat"
+    },
+    {
+      "id": "obj_p3c2_worker",
+      "x": 8,
+      "y": 1,
+      "sprite": "ink_worker",
+      "solid": true,
+      "look": "dlg_p3c2_worker",
+      "if": {
+        "not_flag": "p3c2_worker_left"
+      }
+    },
+    {
+      "id": "obj_p3c2_rest",
+      "x": 18,
+      "y": 1,
+      "sprite": "rest_crate",
+      "solid": true,
+      "look": "dlg_p3c2_rest"
+    },
+    {
+      "id": "obj_p3c2_vat_deep",
+      "x": 20,
+      "y": 8,
+      "sprite": "ink_vat",
+      "solid": true,
+      "look": "dlg_p3c2_vat"
+    },
+    {
+      "id": "obj_p3c2_clerk",
+      "x": 19,
+      "y": 8,
+      "sprite": "ledger_clerk",
+      "solid": true,
+      "look": "dlg_p3c2_boss_start",
+      "if": {
+        "not_flag": "p3c2_boss_done"
+      }
+    },
+    {
+      "id": "obj_p3c2_ledger",
+      "x": 19,
+      "y": 8,
+      "sprite": "ledger",
+      "solid": true,
+      "look": "dlg_p3c2_ledger",
+      "if": {
+        "all": [
+          {
+            "flag": "p3c2_boss_done"
+          },
+          {
+            "not_flag": "p3c2_ledger_taken"
+          }
+        ]
+      }
+    },
+    {
+      "id": "obj_p3c2_old_man",
+      "x": 18,
+      "y": 10,
+      "sprite": "old_man",
+      "solid": true,
+      "look": "dlg_p3c2_old_man",
+      "if": {
+        "all": [
+          {
+            "flag": "p3c2_boss_done"
+          },
+          {
+            "not_flag": "p3c2_old_man_home"
+          }
+        ]
+      }
+    }
+  ]
+}

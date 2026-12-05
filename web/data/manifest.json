@@ -17,7 +17,16 @@
     "p2_chapter5",
     "p2_chapter6",
     "p2_chapter7",
-    "p2_finale"
+    "p2_finale",
+    "p3_prologue",
+    "p3_chapter1",
+    "p3_chapter2",
+    "p3_chapter3",
+    "p3_chapter4",
+    "p3_chapter5",
+    "p3_chapter6",
+    "p3_chapter7",
+    "p3_finale"
   ],
   "start": {
     "map": "attic",
@@ -102,7 +111,53 @@
       "rail_end",
       "signal_house",
       "signal_house_top",
-      "office_p2_dawn"
+      "office_p2_dawn",
+      "marsh_ferry",
+      "office_p3",
+      "sanatorium_hall",
+      "sanatorium_ward",
+      "capital_gate",
+      "central_station",
+      "charity_house",
+      "church_intake",
+      "clocktower_p3c1",
+      "express_train",
+      "lamp_street",
+      "lodge_p3c1",
+      "night_coach",
+      "office_p3c1",
+      "clocktower_p3c2",
+      "lodge_p3c2",
+      "paper_street",
+      "receipt_cellar",
+      "receipt_office",
+      "clocktower_p3c3",
+      "lodge_p3c3",
+      "mirror_corridor",
+      "old_waterway",
+      "clocktower_p3c4",
+      "lodge_p3c4",
+      "mirror_corridor_p3c4",
+      "registry_hall",
+      "registry_stacks",
+      "registry_vault",
+      "cathedral_nave",
+      "clocktower_p3c5",
+      "lodge_p3c5",
+      "mirror_corridor_p3c5",
+      "name_hall",
+      "name_hall_door",
+      "archive_cellar_door",
+      "archive_deep",
+      "archive_front",
+      "clocktower_p3c6",
+      "lodge_p3c6",
+      "old_waterway_p3c6",
+      "clocktower_p3c7",
+      "lodge_p3c7",
+      "mirror_corridor_p3c7",
+      "name_hall_p3c7",
+      "lodge_p3_dawn"
     ],
     "story": [
       "prologue",
@@ -122,7 +177,16 @@
       "p2_chapter5",
       "p2_chapter6",
       "p2_chapter7",
-      "p2_finale"
+      "p2_finale",
+      "p3_prologue",
+      "p3_chapter1",
+      "p3_chapter2",
+      "p3_chapter3",
+      "p3_chapter4",
+      "p3_chapter5",
+      "p3_chapter6",
+      "p3_chapter7",
+      "p3_finale"
     ],
     "lineages": [
       "trace",
@@ -190,6 +254,106 @@
             "chapter": "chapter7"
           }
         ]
+      }
+    },
+    {
+      "id": "start_part3",
+      "label": "從第三部開始",
+      "chapter": "p3_prologue",
+      "map": "office_p3",
+      "spawn": "default",
+      "dialogue": "dlg_p3p_opening",
+      "state": {
+        "lineage": {
+          "id": "trace",
+          "rank": 5
+        },
+        "ending": "beyond_the_line",
+        "party": [
+          "ada"
+        ],
+        "flags": {
+          "p2c5_covered_three": true,
+          "three_revealed": true,
+          "three_named": true,
+          "nine_revealed": true,
+          "six_seated": true,
+          "dream_unlocked": true,
+          "met_guests": true,
+          "p1_end_lamp_kept": true,
+          "marlo_trusted": true,
+          "p3_new_game": true,
+          "p2_allies_promoted": true,
+          "p2c6_saved_matilda": true
+        },
+        "items": {
+          "revolver": 1,
+          "pocket_watch": 1,
+          "sedative_incense": 2,
+          "tonic": 2,
+          "wax_solvent": 1
+        },
+        "ammo": 6,
+        "chapter_done": [
+          "prologue",
+          "chapter1",
+          "chapter2",
+          "chapter3",
+          "chapter4",
+          "chapter5",
+          "chapter6",
+          "chapter7",
+          "finale",
+          "p2_prologue",
+          "p2_chapter1",
+          "p2_chapter2",
+          "p2_chapter3",
+          "p2_chapter4",
+          "p2_chapter5",
+          "p2_chapter6",
+          "p2_chapter7",
+          "p2_finale"
+        ],
+        "promotions": [
+          {
+            "lineage": "trace",
+            "rank": 8,
+            "forced": false,
+            "chapter": "chapter4"
+          },
+          {
+            "lineage": "trace",
+            "rank": 7,
+            "forced": false,
+            "chapter": "chapter7"
+          },
+          {
+            "lineage": "trace",
+            "rank": 6,
+            "forced": false,
+            "chapter": "p2_chapter4"
+          },
+          {
+            "lineage": "trace",
+            "rank": 5,
+            "forced": false,
+            "chapter": "p2_chapter7"
+          }
+        ],
+        "allies": {
+          "ada": {
+            "rank": 7
+          },
+          "marlo": {
+            "rank": 6
+          },
+          "herb": {
+            "rank": 8
+          },
+          "nara": {
+            "rank": 7
+          }
+        }
       }
     }
   ]

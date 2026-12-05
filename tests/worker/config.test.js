@@ -191,6 +191,9 @@ describe('M4 鐘塔之夢的設定', () => {
     const files = walk(ROOT).map((f) => f.slice(ROOT.length + 1).replace(/\\/g, '/'));
     const leaked = files.filter((f) => (/(^|\/)lexicon\.json$/.test(f) || /(^|\/)personas\//.test(f)) && !f.startsWith('tests/worker/fixtures/dream/'));
     expect(leaked).toEqual([]);
+    // 私有 repo 的內部筆記（xxx-internal.md、全大寫的 XXX-LOG.md）與資料夾也不可以出現（fixtures 的假檔除外）
+    const privateFiles = files.filter((f) => ((/(^|\/)[\w.]+-internal\.md$/i.test(f) || /(^|\/)[A-Z][A-Z0-9_]*-LOG\.md$/.test(f)) && !f.startsWith('tests/worker/fixtures/dream/')) || /^(plans|story|dream)\//.test(f));
+    expect(privateFiles).toEqual([]);
     const fake = JSON.parse(readFileSync(join(ROOT, 'tests', 'worker', 'fixtures', 'dream', 'lexicon.json'), 'utf8'));
     expect(fake.chars.length + fake.words.length).toBeLessThan(50);
   });

@@ -34,6 +34,24 @@
       "field_labels": {
         "contain": "封瓶"
       }
+    },
+    {
+      "rank": 7,
+      "name": "標本師",
+      "field": [
+        "preserve"
+      ],
+      "skills": [
+        "freeze_frame"
+      ],
+      "stats": {
+        "hp": 4,
+        "sp": 6,
+        "will": 3
+      },
+      "field_labels": {
+        "preserve": "保存"
+      }
     }
   ]
 }

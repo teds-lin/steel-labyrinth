@@ -1,0 +1,168 @@
+{
+  "id": "registry_stacks",
+  "name": "名冊庫・地下庫房",
+  "on_enter": "dlg_p3c4_stacks_arrive",
+  "amb": "amb_sewer",
+  "tiles": [
+    "##########################",
+    "#u...#............#.....B#",
+    "#....#.KK.KK.KK.K.#......#",
+    "#........................T",
+    "#....#.KK.KK.KK.K.#......#",
+    "#....#............#......#",
+    "######.KK.KK.KK.K.#......#",
+    "######............########",
+    "######.KK.KK.KK.K.########",
+    "######............########",
+    "######.KK.KK.KK.K.########",
+    "######............########",
+    "######............########",
+    "##########################"
+  ],
+  "legend": {
+    "#": "wall",
+    ".": "stone_floor",
+    "K": "bookshelf",
+    "B": "bed",
+    "u": "stairs_up",
+    "T": "threshold"
+  },
+  "spawns": [
+    {
+      "id": "entry",
+      "x": 2,
+      "y": 2,
+      "dir": "right"
+    },
+    {
+      "id": "duty",
+      "x": 17,
+      "y": 3,
+      "dir": "right"
+    },
+    {
+      "id": "back",
+      "x": 23,
+      "y": 5,
+      "dir": "left"
+    }
+  ],
+  "exits": [
+    {
+      "x": 1,
+      "y": 1,
+      "to": "registry_hall",
+      "spawn": "stairs"
+    },
+    {
+      "x": 25,
+      "y": 3,
+      "to": "registry_vault",
+      "spawn": "door",
+      "requires": {
+        "any": [
+          {
+            "flag": "p3c4_promoted"
+          },
+          {
+            "flag": "p3c4_promote_tried"
+          }
+        ]
+      },
+      "blocked": "dlg_p3c4_vault_blocked"
+    }
+  ],
+  "triggers": [
+    {
+      "id": "trg_p3c4_duty",
+      "x": 18,
+      "y": 3,
+      "dialogue": "dlg_p3c4_duty",
+      "if": {
+        "not_flag": "p3c4_got_key_mat"
+      }
+    }
+  ],
+  "objects": [
+    {
+      "id": "obj_p3c4_stacks_fight",
+      "x": 4,
+      "y": 3,
+      "sprite": "ink_acolyte",
+      "solid": true,
+      "look": "dlg_p3c4_stacks_fight",
+      "if": {
+        "not_flag": "p3c4_stacks_done"
+      }
+    },
+    {
+      "id": "obj_p3c4_stacks",
+      "x": 5,
+      "y": 3,
+      "sprite": "warehouse_door",
+      "solid": true,
+      "look": "dlg_p3c4_door_look",
+      "lock": {
+        "flag": "p3c4_stacks_open",
+        "solvable_by": [
+          "mirror",
+          "dreamroad",
+          "engine",
+          "shadow"
+        ],
+        "fallback": "item:stacks_key",
+        "on_tag": {
+          "mirror": "dlg_p3c4_door_mirror",
+          "dreamroad": "dlg_p3c4_door_dreamroad",
+          "engine": "dlg_p3c4_door_engine",
+          "shadow": "dlg_p3c4_door_shadow"
+        },
+        "on_item": "dlg_p3c4_door_key",
+        "locked": "dlg_p3c4_door_locked"
+      }
+    },
+    {
+      "id": "obj_p3c4_gap",
+      "x": 9,
+      "y": 7,
+      "sprite": "cabinet_gap",
+      "solid": true,
+      "look": "dlg_p3c4_gap"
+    },
+    {
+      "id": "obj_p3c4_intern",
+      "x": 16,
+      "y": 11,
+      "sprite": "intern_clerk",
+      "solid": true,
+      "look": "dlg_p3c4_intern",
+      "if": {
+        "not_flag": "p3c4_intern_led"
+      }
+    },
+    {
+      "id": "obj_p3c4_index",
+      "x": 7,
+      "y": 11,
+      "sprite": "diff_engine",
+      "solid": true,
+      "look": "dlg_p3c4_index"
+    },
+    {
+      "id": "obj_p3c4_duty_table",
+      "x": 21,
+      "y": 2,
+      "sprite": "night_desk",
+      "solid": true,
+      "look": "dlg_p3c4_duty_table"
+    },
+    {
+      "id": "obj_p3c4_back_door",
+      "x": 24,
+      "y": 6,
+      "sprite": "side_door",
+      "solid": true,
+      "look": "dlg_p3c4_back_door"
+    }
+  ]
+}

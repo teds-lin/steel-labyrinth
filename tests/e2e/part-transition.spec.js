@@ -29,6 +29,16 @@ const TX_STORY = {
 const ALT = { id: 'tx', label: '從測試起點開始', chapter: 'tx_next', map: 'tx_room', spawn: 'default', dialogue: 'dlg_tx_open',
   state: { lineage: { id: 'trace', rank: 7 }, ending: 'lamp_kept', party: ['ada'], flags: { dream_unlocked: true }, items: { revolver: 1 }, ammo: 6 } };
 
+/** 子選單的選項：正式的其他起點＋測試起點（依位置選會隨開放的部數改變，一律依名稱選） */
+const SUB_LABELS = ['從頭開始', ...(readJson(join(WEB_DATA, 'manifest.json')).alt_starts ?? []).map((a) => a.label), ALT.label, '返回'];
+/** 在標題的子選單把游標移到 label（預設聚焦第一項） */
+async function focusTitleItem(g, page, label) {
+  const items = (await page.evaluate(() => window.__SL.title().items)).map((it) => it.label);
+  const i = items.indexOf(label);
+  expect(i, `子選單沒有「${label}」：${items.join('、')}`).toBeGreaterThanOrEqual(0);
+  for (let k = 0; k < i; k += 1) await g.key('ArrowDown');
+}
+
 const PART1 = ['prologue', 'chapter1', 'chapter2', 'chapter3', 'chapter4', 'chapter5', 'chapter6', 'chapter7', 'finale'];
 
 async function useTransitionFixture(page) {
@@ -42,7 +52,7 @@ async function useTransitionFixture(page) {
       m.chapters = [...m.chapters.slice(0, at), 'tx_next', ...m.chapters.slice(at)];
       m.files.story = [...m.files.story, 'tx_next'];
       m.files.maps = [...m.files.maps, 'tx_room'];
-      m.alt_starts = [ALT];
+      m.alt_starts = [...(m.alt_starts ?? []), ALT]; // 正式的其他起點保留（開場的交接會檢查起點設的旗標），測試起點排最後
       return send(m);
     }
     if (rel === 'story/tx_next.json') {
@@ -127,8 +137,8 @@ test.describe('跨部銜接（測試資料）', () => {
     await g.sleep(300);
     await g.key('Enter'); // 新遊戲
     await page.waitForFunction(() => (window.__SL.title()?.items ?? []).some((it) => it.label === '從頭開始'));
-    expect((await page.evaluate(() => window.__SL.title().items)).map((it) => it.label)).toEqual(['從頭開始', '從測試起點開始', '返回']);
-    await g.key('ArrowDown');
+    expect((await page.evaluate(() => window.__SL.title().items)).map((it) => it.label)).toEqual(SUB_LABELS);
+    await focusTitleItem(g, page, ALT.label);
     await g.key('Enter');
     await g.waitScene('Name');
     await page.fill('.sl-name-input', '艾琳');
@@ -154,8 +164,7 @@ test.describe('跨部銜接（測試資料）', () => {
     const first = await main();
     await g.key('Enter');
     await page.waitForFunction(() => (window.__SL.title()?.items ?? []).some((it) => it.label === '返回'));
-    await g.key('ArrowDown');
-    await g.key('ArrowDown');
+    await focusTitleItem(g, page, '返回');
     await g.key('Enter'); // 返回
     await page.waitForFunction(() => (window.__SL.title()?.items ?? [])[0]?.label === '新遊戲');
     expect(await main()).toEqual(first);

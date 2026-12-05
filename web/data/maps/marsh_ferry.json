@@ -1,0 +1,109 @@
+{
+  "id": "marsh_ferry",
+  "name": "鹽沼・石堤與渡口",
+  "amb": "amb_harbor",
+  "tiles": [
+    "~~~~~~~~~~~~~~~~~~~~~~~~##",
+    "..,..~~~~~~~~~~~~~~~~~~~##",
+    ".....~~~~~~~~~~~~~~~~~~~##",
+    ".....~~~g~~~~~g~~~~~g~~~##",
+    ".....===================+#",
+    ".,...~~~g~~~~~g~~~~~g~~~##",
+    "..pp.~~~~~~~~~~~~~~~~~~~##",
+    "..pp~~~~~~~~~~~~~~~~~~~~~~",
+    "..pp~~~~~~~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~~~~~~~~~~~"
+  ],
+  "legend": {
+    "~": "harbor_water",
+    ".": "stone_floor",
+    ",": "mist",
+    "p": "pier",
+    "=": "breakwater_stone",
+    "g": "gas_lamp",
+    "+": "front_door",
+    "#": "wall"
+  },
+  "spawns": [
+    {
+      "id": "shore",
+      "x": 2,
+      "y": 3,
+      "dir": "right"
+    },
+    {
+      "id": "gate",
+      "x": 23,
+      "y": 4,
+      "dir": "left"
+    }
+  ],
+  "exits": [
+    {
+      "x": 24,
+      "y": 4,
+      "to": "sanatorium_hall",
+      "spawn": "entry",
+      "requires": {
+        "flag": "p3p_tide_out"
+      },
+      "blocked": "dlg_p3p_causeway_blocked"
+    }
+  ],
+  "triggers": [
+    {
+      "id": "trg_p3p_marsh",
+      "x": 12,
+      "y": 4,
+      "dialogue": "dlg_p3p_marsh_fight",
+      "if": {
+        "all": [
+          {
+            "flag": "p3p_saw_clock"
+          },
+          {
+            "not_flag": "p3p_marsh_done"
+          }
+        ]
+      }
+    }
+  ],
+  "objects": [
+    {
+      "id": "obj_p3p_ferryman",
+      "x": 5,
+      "y": 4,
+      "sprite": "ferryman",
+      "solid": true,
+      "look": "dlg_p3p_ferryman",
+      "if": {
+        "all": [
+          {
+            "not_flag": "p3p_tide_out"
+          },
+          {
+            "not_flag": "p3p_saw_clock"
+          }
+        ]
+      }
+    },
+    {
+      "id": "obj_p3p_ferryman_after",
+      "x": 4,
+      "y": 5,
+      "sprite": "ferryman",
+      "solid": true,
+      "look": "dlg_p3p_ferryman_after",
+      "if": {
+        "all": [
+          {
+            "flag": "p3p_tide_out"
+          },
+          {
+            "not_flag": "p3p_saw_clock"
+          }
+        ]
+      }
+    }
+  ]
+}

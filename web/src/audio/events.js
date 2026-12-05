@@ -30,6 +30,8 @@ const SIMPLE = {
  */
 export function battleEventKey(ev, ctx) {
   if (!isObj(ev) || typeof ev.type !== 'string') return null;
+  if ((ev.type === 'buff' || ev.type === 'debuff') && ev.kept) return null; // M9：保留舊的那一筆，沒有改變
+  if (ev.type === 'delayed_set' && ev.crit) return 'battle.crit'; // M9：延遲結算的傷害爆擊（不另外送 crit 事件）
   if (Object.hasOwn(SIMPLE, ev.type)) return SIMPLE[ev.type];
   const side = (uid) => (typeof ctx?.sideOf === 'function' ? ctx.sideOf(uid) : null);
   switch (ev.type) {

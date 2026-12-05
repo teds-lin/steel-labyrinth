@@ -1,0 +1,121 @@
+{
+  "id": "archive_front",
+  "name": "燈律院總署・正廳",
+  "on_enter": "dlg_p3c6_front_arrive",
+  "amb": "amb_wind",
+  "tiles": [
+    "####################",
+    "#d.#.KK.KK..KK.KK..#",
+    "#..#...............#",
+    "#..#...CCCCCC......#",
+    "#..................#",
+    "#..#...............#",
+    "####...............#",
+    "#..................#",
+    "#...PPP.....PPP....#",
+    "#..................#",
+    "#..................#",
+    "#..................#",
+    "#..................#",
+    "#########+##########"
+  ],
+  "legend": {
+    "#": "wall",
+    ".": "stone_floor",
+    "K": "bookshelf",
+    "C": "counter",
+    "P": "pew",
+    "d": "stairs_down",
+    "+": "front_door"
+  },
+  "spawns": [
+    {
+      "id": "entry",
+      "x": 9,
+      "y": 12,
+      "dir": "up"
+    }
+  ],
+  "exits": [],
+  "triggers": [],
+  "objects": [
+    {
+      "id": "obj_p3c6_front_stairs",
+      "x": 1,
+      "y": 1,
+      "sprite": "stairs_dark",
+      "solid": true,
+      "look": "dlg_p3c6_front_stairs"
+    },
+    {
+      "id": "obj_p3c6_front_odile",
+      "x": 10,
+      "y": 4,
+      "sprite": "inspector",
+      "solid": true,
+      "look": "dlg_p3c6_front_odile"
+    },
+    {
+      "id": "obj_p3c6_front_elder",
+      "x": 16,
+      "y": 8,
+      "sprite": "church_elder",
+      "solid": true,
+      "look": "dlg_p3c6_front_elder"
+    },
+    {
+      "id": "obj_p3c6_front_guard",
+      "x": 3,
+      "y": 4,
+      "sprite": "lamp_warden",
+      "solid": true,
+      "look": "dlg_p3c6_front_guard",
+      "if": {
+        "not_flag": "p3c6_ch_entered"
+      }
+    },
+    {
+      "id": "obj_p3c6_front_guard_aside",
+      "x": 4,
+      "y": 5,
+      "sprite": "lamp_warden",
+      "solid": true,
+      "look": "dlg_p3c6_front_guard_aside",
+      "if": {
+        "flag": "p3c6_ch_entered"
+      }
+    },
+    {
+      "id": "obj_p3c6_front_warden_a",
+      "x": 7,
+      "y": 12,
+      "sprite": "lamp_warden",
+      "solid": true,
+      "look": "dlg_p3c6_front_warden"
+    },
+    {
+      "id": "obj_p3c6_front_warden_b",
+      "x": 11,
+      "y": 12,
+      "sprite": "lamp_warden",
+      "solid": true,
+      "look": "dlg_p3c6_front_warden"
+    },
+    {
+      "id": "obj_p3c6_front_board",
+      "x": 18,
+      "y": 2,
+      "sprite": "notice_board",
+      "solid": true,
+      "look": "dlg_p3c6_front_board"
+    },
+    {
+      "id": "obj_p3c6_front_door",
+      "x": 9,
+      "y": 13,
+      "sprite": "office_door",
+      "solid": true,
+      "look": "dlg_p3c6_front_door"
+    }
+  ]
+}

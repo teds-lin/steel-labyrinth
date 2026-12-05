@@ -1,0 +1,178 @@
+{
+  "id": "mirror_corridor_p3c7",
+  "name": "大教堂・鏡廊",
+  "on_enter": "dlg_p3c7_corridor_arrive",
+  "amb": "amb_sewer",
+  "tiles": [
+    "##############################",
+    "#######################......#",
+    "#MMMMMMMMMMMM.MMMMMMMM#......#",
+    "#.....................#......#",
+    ".............................#",
+    ".............................#",
+    "#.....................#......#",
+    "#MMMMMMMMMMMMMMMMMM.MM#......#",
+    "#######################......#",
+    "##############################"
+  ],
+  "legend": {
+    "#": "wall",
+    "M": "mirror",
+    ".": "stone_floor"
+  },
+  "spawns": [
+    {
+      "id": "entry",
+      "x": 1,
+      "y": 4,
+      "dir": "right"
+    }
+  ],
+  "exits": [],
+  "triggers": [
+    {
+      "id": "trg_p3c7_door",
+      "x": 22,
+      "y": 4,
+      "dialogue": "dlg_p3c7_corridor_fight",
+      "if": {
+        "not": {
+          "flag": "p3c7_corridor_done"
+        }
+      }
+    },
+    {
+      "id": "trg_p3c7_door_enter",
+      "x": 27,
+      "y": 4,
+      "dialogue": "dlg_p3c7_door_enter",
+      "if": {
+        "flag": "p3c7_door_open"
+      }
+    }
+  ],
+  "objects": [
+    {
+      "id": "obj_p3c7_corr_louis",
+      "x": 3,
+      "y": 6,
+      "sprite": "carver",
+      "solid": true,
+      "look": "dlg_p3c7_corr_louis",
+      "if": {
+        "flag": "p3_side_tower"
+      }
+    },
+    {
+      "id": "obj_p3c7_queue_mirror",
+      "x": 8,
+      "y": 3,
+      "sprite": "standing_mirror",
+      "solid": true,
+      "look": "dlg_p3c7_queue_mirror"
+    },
+    {
+      "id": "obj_p3c7_blurry",
+      "x": 13,
+      "y": 2,
+      "sprite": "blurry_mirror",
+      "solid": true,
+      "look": "dlg_p3c7_blurry"
+    },
+    {
+      "id": "obj_p3c7_lamp_out",
+      "x": 25,
+      "y": 1,
+      "sprite": "wick_lamp_out",
+      "solid": true,
+      "look": "dlg_p3c7_lamp_out"
+    },
+    {
+      "id": "obj_p3c7_passage",
+      "x": 23,
+      "y": 8,
+      "sprite": "side_passage_fallen",
+      "solid": true,
+      "look": "dlg_p3c7_passage"
+    },
+    {
+      "id": "obj_p3c7_rubble",
+      "x": 22,
+      "y": 5,
+      "sprite": "side_passage_fallen",
+      "solid": true,
+      "look": "dlg_p3c7_rubble"
+    },
+    {
+      "id": "obj_p3c7_acolyte_a",
+      "x": 26,
+      "y": 3,
+      "sprite": "ink_acolyte",
+      "solid": true,
+      "look": "dlg_p3c7_acolyte",
+      "if": {
+        "not": {
+          "flag": "p3c7_corridor_done"
+        }
+      }
+    },
+    {
+      "id": "obj_p3c7_acolyte_b",
+      "x": 25,
+      "y": 4,
+      "sprite": "ink_acolyte",
+      "solid": true,
+      "look": "dlg_p3c7_acolyte",
+      "if": {
+        "not": {
+          "flag": "p3c7_corridor_done"
+        }
+      }
+    },
+    {
+      "id": "obj_p3c7_acolyte_c",
+      "x": 26,
+      "y": 5,
+      "sprite": "ink_acolyte",
+      "solid": true,
+      "look": "dlg_p3c7_acolyte",
+      "if": {
+        "not": {
+          "flag": "p3c7_corridor_done"
+        }
+      }
+    },
+    {
+      "id": "obj_p3c7_rest",
+      "x": 24,
+      "y": 7,
+      "sprite": "stone_bench",
+      "solid": true,
+      "look": "dlg_p3c7_rest"
+    },
+    {
+      "id": "obj_p3c7_door",
+      "x": 28,
+      "y": 4,
+      "sprite": "side_door",
+      "solid": true,
+      "look": "dlg_p3c7_door_look",
+      "lock": {
+        "flag": "p3c7_door_open",
+        "solvable_by": [
+          "trace",
+          "voice",
+          "shadow"
+        ],
+        "fallback": "item:hall_side_key",
+        "on_tag": {
+          "trace": "dlg_p3c7_door_trace",
+          "voice": "dlg_p3c7_door_voice",
+          "shadow": "dlg_p3c7_door_shadow"
+        },
+        "on_item": "dlg_p3c7_door_key",
+        "locked": "dlg_p3c7_door_locked"
+      }
+    }
+  ]
+}

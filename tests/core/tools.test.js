@@ -374,6 +374,24 @@ describe('M2：build-data 多章合併', () => {
     expect(read('story/chapter2.json').end_screen).toEqual({ title: '完' });
     expect(read('story/chapter1.json').end_screen.continue).toEqual({ map: 'office', spawn: 'door' });
   });
+  it('M9：中間章節的繼續接到沒開放的地圖或對話（release.json 順序寫錯）→ 中止並指名章節，不輸出', () => {
+    for (const [i, cont] of [{ map: 'later_map', spawn: 'x' }, { map: 'office', spawn: 'door', dialogue: 'dlg_later' },
+      { map: 'office', spawn: 'door', alt: [{ if: { ending: 'e2' }, map: 'later_map', spawn: 'x' }] }].entries()) {
+      const { design, release } = setup();
+      chapterWriter(design, 'chapter1')('story/chapter1.json', { id: 'chapter1', dialogues: [], end_screen: { title: '完', continue: cont } });
+      const out = join(dir, `cont-bad${i}`);
+      const r = build(design, release, out);
+      expect(r.status, `case ${i}`).toBe(1);
+      expect(r.stderr, `case ${i}`).toMatch(/「chapter1」的 end_screen\.continue 接到沒開放/);
+      expect(existsSync(join(out, 'manifest.json')), `case ${i}`).toBe(false);
+    }
+    // 同一個章節資料夾裡的另一份 story 也檢查
+    const { design, release } = setup();
+    chapterWriter(design, 'chapter1')('story/side_story.json', { id: 'side_story', dialogues: [], end_screen: { title: '完', continue: { map: 'later_map', spawn: 'x' } } });
+    const r = build(design, release, join(dir, 'cont-bad-side'));
+    expect(r.status).toBe(1);
+    expect(r.stderr).toMatch(/「side_story」的 end_screen\.continue 接到沒開放/);
+  });
   it('最後一個開放章節沒有同名的 story → 中止', () => {
     const { design } = setup();
     const rel = join(dir, 'release-ghost.json');

@@ -1,0 +1,289 @@
+{
+  "id": "old_waterway",
+  "name": "大教堂・舊水道",
+  "on_enter": "dlg_p3c3_waterway_arrive",
+  "amb": "amb_sewer",
+  "tiles": [
+    "############################",
+    "#########.....##############",
+    "#########..........#########",
+    "###########.#####.##########",
+    "###########.#####.##########",
+    "##..###.###.#####.##########",
+    "u...........................",
+    "#....#...............#######",
+    "#~~~~~~~~~~~~~~~~~~~~#######",
+    "#~~~~~~~~~~~~~~~~~~~~#######",
+    "############################",
+    "############################",
+    "############################",
+    "############################"
+  ],
+  "legend": {
+    "#": "sewer_wall",
+    ".": "sewer_walk",
+    "~": "sewer_water",
+    "u": "stairs_up"
+  },
+  "spawns": [
+    {
+      "id": "entry",
+      "x": 1,
+      "y": 6,
+      "dir": "right"
+    },
+    {
+      "id": "corridor",
+      "x": 26,
+      "y": 6,
+      "dir": "left"
+    }
+  ],
+  "exits": [
+    {
+      "x": 0,
+      "y": 6,
+      "to": "lodge_p3c3",
+      "spawn": "door"
+    },
+    {
+      "x": 27,
+      "y": 6,
+      "to": "mirror_corridor",
+      "spawn": "entry"
+    }
+  ],
+  "triggers": [
+    {
+      "id": "trg_p3c3_wall",
+      "x": 5,
+      "y": 6,
+      "dialogue": "dlg_p3c3_wall",
+      "if": {
+        "not_flag": "p3c3_r1"
+      }
+    }
+  ],
+  "objects": [
+    {
+      "id": "obj_p3c3_w1_theo",
+      "x": 2,
+      "y": 5,
+      "sprite": "theo",
+      "solid": true,
+      "look": "dlg_p3c3_theo",
+      "if": {
+        "all": [
+          {
+            "flag": "p3_theo_free"
+          },
+          {
+            "flag": "p3c3_met_theo"
+          },
+          {
+            "not_flag": "p3c3_gate_open"
+          }
+        ]
+      }
+    },
+    {
+      "id": "obj_p3c3_w1_theo_bound",
+      "x": 2,
+      "y": 5,
+      "sprite": "theo_bound",
+      "solid": true,
+      "look": "dlg_p3c3_theo",
+      "if": {
+        "all": [
+          {
+            "flag": "p3_theo_held"
+          },
+          {
+            "flag": "p3c3_met_theo"
+          },
+          {
+            "not_flag": "p3c3_gate_open"
+          }
+        ]
+      }
+    },
+    {
+      "id": "obj_p3c3_w1_odile",
+      "x": 3,
+      "y": 5,
+      "sprite": "inspector",
+      "solid": true,
+      "look": "dlg_p3c3_odile",
+      "if": {
+        "all": [
+          {
+            "flag": "p3_theo_held"
+          },
+          {
+            "flag": "p3c3_met_theo"
+          },
+          {
+            "not_flag": "p3c3_gate_open"
+          }
+        ]
+      }
+    },
+    {
+      "id": "obj_p3c3_w2_theo",
+      "x": 18,
+      "y": 7,
+      "sprite": "theo",
+      "solid": true,
+      "look": "dlg_p3c3_theo",
+      "if": {
+        "all": [
+          {
+            "flag": "p3_theo_free"
+          },
+          {
+            "flag": "p3c3_gate_open"
+          },
+          {
+            "not_flag": "p3c3_boss_done"
+          }
+        ]
+      }
+    },
+    {
+      "id": "obj_p3c3_w2_theo_bound",
+      "x": 18,
+      "y": 7,
+      "sprite": "theo_bound",
+      "solid": true,
+      "look": "dlg_p3c3_theo",
+      "if": {
+        "all": [
+          {
+            "flag": "p3_theo_held"
+          },
+          {
+            "flag": "p3c3_gate_open"
+          },
+          {
+            "not_flag": "p3c3_boss_done"
+          }
+        ]
+      }
+    },
+    {
+      "id": "obj_p3c3_w2_odile",
+      "x": 19,
+      "y": 7,
+      "sprite": "inspector",
+      "solid": true,
+      "look": "dlg_p3c3_odile",
+      "if": {
+        "all": [
+          {
+            "flag": "p3_theo_held"
+          },
+          {
+            "flag": "p3c3_gate_open"
+          },
+          {
+            "not_flag": "p3c3_boss_done"
+          }
+        ]
+      }
+    },
+    {
+      "id": "obj_p3c3_vagrant_w",
+      "x": 7,
+      "y": 5,
+      "sprite": "vagrant",
+      "solid": true,
+      "look": "dlg_p3c3_vagrant_w",
+      "if": {
+        "not_flag": "p3c3_r1"
+      }
+    },
+    {
+      "id": "obj_p3c3_warden",
+      "x": 11,
+      "y": 5,
+      "sprite": "post_warden",
+      "solid": true,
+      "look": "dlg_p3c3_warden",
+      "if": {
+        "not_flag": "p3c3_warden_left"
+      }
+    },
+    {
+      "id": "obj_p3c3_stash",
+      "x": 9,
+      "y": 1,
+      "sprite": "supply_box",
+      "solid": true,
+      "look": "dlg_p3c3_stash"
+    },
+    {
+      "id": "obj_p3c3_grille_side",
+      "x": 14,
+      "y": 2,
+      "sprite": "checkpoint_grille",
+      "solid": true,
+      "look": "dlg_p3c3_grille_side",
+      "if": {
+        "not_flag": "p3c3_sluice_open"
+      }
+    },
+    {
+      "id": "obj_p3c3_valve",
+      "x": 18,
+      "y": 2,
+      "sprite": "sluice_gears",
+      "solid": true,
+      "look": "dlg_p3c3_valve"
+    },
+    {
+      "id": "obj_p3c3_cart_w",
+      "x": 20,
+      "y": 7,
+      "sprite": "ink_cart",
+      "solid": true,
+      "look": "dlg_p3c3_cart_w"
+    },
+    {
+      "id": "obj_p3c3_waterway_fight",
+      "x": 22,
+      "y": 6,
+      "sprite": "ink_acolyte",
+      "solid": true,
+      "look": "dlg_p3c3_waterway_fight",
+      "if": {
+        "not_flag": "p3c3_waterway_done"
+      }
+    },
+    {
+      "id": "obj_p3c3_gate",
+      "x": 24,
+      "y": 6,
+      "sprite": "iron_grille",
+      "solid": true,
+      "look": "dlg_p3c3_gate_look",
+      "lock": {
+        "flag": "p3c3_gate_open",
+        "solvable_by": [
+          "mirror",
+          "dreamroad",
+          "engine",
+          "shadow"
+        ],
+        "fallback": "item:waterway_gate_key",
+        "on_tag": {
+          "mirror": "dlg_p3c3_gate_mirror",
+          "dreamroad": "dlg_p3c3_gate_dreamroad",
+          "engine": "dlg_p3c3_gate_engine",
+          "shadow": "dlg_p3c3_gate_shadow"
+        },
+        "on_item": "dlg_p3c3_gate_key",
+        "locked": "dlg_p3c3_gate_locked"
+      }
+    }
+  ]
+}

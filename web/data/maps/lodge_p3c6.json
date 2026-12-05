@@ -1,0 +1,286 @@
+{
+  "id": "lodge_p3c6",
+  "name": "晨燈會館",
+  "amb": null,
+  "tiles": [
+    "##ww###L###ww#",
+    "#B..B..B...K.#",
+    "#............#",
+    "#............#",
+    "#...DDDD.....#",
+    "#...DDDD.....#",
+    "#............#",
+    "#ss...........",
+    "#............#",
+    "######+#######"
+  ],
+  "legend": {
+    "#": "wall",
+    "w": "window",
+    "L": "wall_lamp",
+    "B": "bed",
+    "K": "bookshelf",
+    ".": "floor",
+    "D": "desk",
+    "s": "sofa",
+    "+": "front_door"
+  },
+  "spawns": [
+    {
+      "id": "door",
+      "x": 6,
+      "y": 8,
+      "dir": "up"
+    },
+    {
+      "id": "center",
+      "x": 6,
+      "y": 6,
+      "dir": "up"
+    },
+    {
+      "id": "back",
+      "x": 12,
+      "y": 7,
+      "dir": "left"
+    }
+  ],
+  "exits": [],
+  "triggers": [],
+  "objects": [
+    {
+      "id": "obj_p3c6_roster",
+      "x": 12,
+      "y": 2,
+      "sprite": "roster_board",
+      "solid": true,
+      "look": "dlg_p3c6_roster"
+    },
+    {
+      "id": "obj_p3c6_bed",
+      "x": 1,
+      "y": 2,
+      "sprite": "bed_foot",
+      "solid": true,
+      "look": "dlg_p3c6_bed",
+      "dream": {
+        "if": {
+          "all": [
+            {
+              "flag": "dream_unlocked"
+            },
+            {
+              "flag": "p3_dream_open"
+            },
+            {
+              "flag": "p3c6_night"
+            }
+          ]
+        },
+        "map": "clocktower_p3c6",
+        "spawn": "center",
+        "prompt": "閉上眼睛，很遠的地方，好像有鐘在響。",
+        "yes": "躺下，聽鐘聲",
+        "no": "不睡了"
+      }
+    },
+    {
+      "id": "obj_p3c6_window",
+      "x": 3,
+      "y": 1,
+      "sprite": "window_sill",
+      "solid": true,
+      "look": "dlg_p3c6_prophecy",
+      "if": {
+        "all": [
+          {
+            "lineage": "abacus"
+          },
+          {
+            "rank_lte": 4
+          }
+        ]
+      }
+    },
+    {
+      "id": "obj_p3c6_clock",
+      "x": 9,
+      "y": 1,
+      "sprite": "clock_plinth",
+      "solid": true,
+      "look": "dlg_p3c6_clock"
+    },
+    {
+      "id": "obj_p3c6_map",
+      "x": 10,
+      "y": 1,
+      "sprite": "notice_board",
+      "solid": true,
+      "look": "dlg_p3c6_city_map",
+      "if": {
+        "flag": "p3c6_night"
+      }
+    },
+    {
+      "id": "obj_p3c6_lamps",
+      "x": 2,
+      "y": 1,
+      "sprite": "window_sill",
+      "solid": true,
+      "look": "dlg_p3c6_lamps",
+      "if": {
+        "all": [
+          {
+            "flag": "p3c6_night"
+          },
+          {
+            "in_party": "nara"
+          }
+        ]
+      }
+    },
+    {
+      "id": "obj_p3c6_note",
+      "x": 8,
+      "y": 4,
+      "sprite": "lina_letter",
+      "solid": true,
+      "look": "dlg_p3c6_note",
+      "if": {
+        "flag": "p3c6_night"
+      }
+    },
+    {
+      "id": "obj_p3c6_diary",
+      "x": 3,
+      "y": 4,
+      "sprite": "desk_diary",
+      "solid": true,
+      "look": "dlg_p3c6_diary",
+      "if": {
+        "flag": "p3c6_night"
+      }
+    },
+    {
+      "id": "obj_p3c6_lodge_odile",
+      "x": 7,
+      "y": 7,
+      "sprite": "inspector",
+      "solid": true,
+      "look": "dlg_p3c6_odile",
+      "if": {
+        "flag": "p3c6_night"
+      }
+    },
+    {
+      "id": "obj_p3c6_lodge_ada",
+      "x": 3,
+      "y": 6,
+      "sprite": "ada",
+      "solid": true,
+      "look": "dlg_p3c6_lodge_ada",
+      "if": {
+        "not": {
+          "in_party": "ada"
+        }
+      }
+    },
+    {
+      "id": "obj_p3c6_lodge_marlo",
+      "x": 10,
+      "y": 6,
+      "sprite": "marlo",
+      "solid": true,
+      "look": "dlg_p3c6_lodge_marlo",
+      "if": {
+        "not": {
+          "in_party": "marlo"
+        }
+      }
+    },
+    {
+      "id": "obj_p3c6_lodge_herb",
+      "x": 2,
+      "y": 8,
+      "sprite": "herb",
+      "solid": true,
+      "look": "dlg_p3c6_lodge_herb",
+      "if": {
+        "not": {
+          "in_party": "herb"
+        }
+      }
+    },
+    {
+      "id": "obj_p3c6_lodge_nara",
+      "x": 12,
+      "y": 3,
+      "sprite": "nara",
+      "solid": true,
+      "look": "dlg_p3c6_lodge_nara",
+      "if": {
+        "all": [
+          {
+            "not": {
+              "in_party": "nara"
+            }
+          },
+          {
+            "not": {
+              "flag": "p3c6_night"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "obj_p3c6_lodge_nara_n",
+      "x": 2,
+      "y": 1,
+      "sprite": "nara",
+      "solid": true,
+      "look": "dlg_p3c6_lamps",
+      "if": {
+        "all": [
+          {
+            "not": {
+              "in_party": "nara"
+            }
+          },
+          {
+            "flag": "p3c6_night"
+          }
+        ]
+      }
+    },
+    {
+      "id": "obj_p3c6_lodge_theo",
+      "x": 9,
+      "y": 2,
+      "sprite": "theo",
+      "solid": true,
+      "look": "dlg_p3c6_lodge_theo",
+      "if": {
+        "not": {
+          "in_party": "theo"
+        }
+      }
+    },
+    {
+      "id": "obj_p3c6_lodge_door",
+      "x": 6,
+      "y": 9,
+      "sprite": "office_door",
+      "solid": true,
+      "look": "dlg_p3c6_lodge_door"
+    },
+    {
+      "id": "obj_p3c6_back_door",
+      "x": 13,
+      "y": 7,
+      "sprite": "side_door",
+      "solid": true,
+      "look": "dlg_p3c6_back_door"
+    }
+  ]
+}

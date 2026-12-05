@@ -1,0 +1,162 @@
+{
+  "id": "paper_street",
+  "name": "晨冠・紙坊街",
+  "on_enter": "dlg_p3c2_street_arrive",
+  "amb": "amb_machine",
+  "tiles": [
+    "FFFFFFFFFFFFFFFFFFFFFFFF",
+    "FFFFFFFFFFFFFFFFFFFFFFFF",
+    "FFsFFFFsFFFF+FFFFsFFFFFF",
+    "..g.....g...........g...",
+    "........................",
+    "cccccccccccccccccccccccc",
+    "cccccccccccccccccccccccc",
+    "cccccccccccccccccccccccc",
+    "........................",
+    "..g.....g.......g.......",
+    "FFFFFsFFFFFFFFFFsFFFFFFF",
+    "FFFFFFFFFFFFFFFFFFFFFFFF",
+    "FFFFFFFFFFFFFFFFFFFFFFFF",
+    "FFFFFFFFFFFFFFFFFFFFFFFF"
+  ],
+  "legend": {
+    "F": "facade",
+    "s": "stoop",
+    ".": "stone_floor",
+    "c": "cobblestone",
+    "g": "gas_lamp",
+    "+": "front_door"
+  },
+  "spawns": [
+    {
+      "id": "entry",
+      "x": 1,
+      "y": 6,
+      "dir": "right"
+    },
+    {
+      "id": "house",
+      "x": 5,
+      "y": 9,
+      "dir": "up"
+    },
+    {
+      "id": "shop",
+      "x": 12,
+      "y": 3,
+      "dir": "down"
+    }
+  ],
+  "exits": [
+    {
+      "x": 12,
+      "y": 2,
+      "to": "receipt_office",
+      "spawn": "door"
+    },
+    {
+      "x": 0,
+      "y": 3,
+      "to": "lodge_p3c2",
+      "spawn": "door"
+    },
+    {
+      "x": 0,
+      "y": 4,
+      "to": "lodge_p3c2",
+      "spawn": "door"
+    },
+    {
+      "x": 0,
+      "y": 5,
+      "to": "lodge_p3c2",
+      "spawn": "door"
+    },
+    {
+      "x": 0,
+      "y": 6,
+      "to": "lodge_p3c2",
+      "spawn": "door"
+    },
+    {
+      "x": 0,
+      "y": 7,
+      "to": "lodge_p3c2",
+      "spawn": "door"
+    },
+    {
+      "x": 0,
+      "y": 8,
+      "to": "lodge_p3c2",
+      "spawn": "door"
+    },
+    {
+      "x": 0,
+      "y": 9,
+      "to": "lodge_p3c2",
+      "spawn": "door"
+    }
+  ],
+  "triggers": [],
+  "objects": [
+    {
+      "id": "obj_p3c2_queue",
+      "x": 13,
+      "y": 3,
+      "sprite": "queue_person",
+      "solid": true,
+      "look": "dlg_p3c2_queue"
+    },
+    {
+      "id": "obj_p3c2_queue_2",
+      "x": 14,
+      "y": 3,
+      "sprite": "queue_person",
+      "solid": true,
+      "look": "dlg_p3c2_queue"
+    },
+    {
+      "id": "obj_p3c2_mother",
+      "x": 15,
+      "y": 3,
+      "sprite": "young_mother",
+      "solid": true,
+      "look": "dlg_p3c2_queue",
+      "if": {
+        "not_flag": "p3c2_mother_home"
+      }
+    },
+    {
+      "id": "obj_p3c2_queue_3",
+      "x": 16,
+      "y": 3,
+      "sprite": "queue_person",
+      "solid": true,
+      "look": "dlg_p3c2_queue"
+    },
+    {
+      "id": "obj_p3c2_queue_4",
+      "x": 17,
+      "y": 3,
+      "sprite": "queue_person",
+      "solid": true,
+      "look": "dlg_p3c2_queue"
+    },
+    {
+      "id": "obj_p3c2_queue_5",
+      "x": 18,
+      "y": 3,
+      "sprite": "queue_person",
+      "solid": true,
+      "look": "dlg_p3c2_queue"
+    },
+    {
+      "id": "obj_p3c2_printer",
+      "x": 7,
+      "y": 8,
+      "sprite": "worker",
+      "solid": true,
+      "look": "dlg_p3c2_printer"
+    }
+  ]
+}

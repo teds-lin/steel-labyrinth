@@ -471,7 +471,7 @@ export function game(page, { touch = false, data = 'data/' } = {}) {
     if (cmd.skill) {
       const s = c.skills.find((x) => x.id === cmd.skill);
       if (!s) throw new Error(`行動者沒有技能 ${cmd.skill}`);
-      needTarget = s.target === 'enemy' || s.target === 'ally';
+      needTarget = ['enemy', 'ally', 'ally_other'].includes(s.target);
       if (rootSkillIds().has(s.id)) {
         await battleButton(s.name);
       } else {
@@ -481,7 +481,7 @@ export function game(page, { touch = false, data = 'data/' } = {}) {
     } else if (cmd.item) {
       const it = c.items.find((x) => x.id === cmd.item);
       if (!it) throw new Error(`沒有道具 ${cmd.item}`);
-      needTarget = it.target === 'enemy' || it.target === 'ally';
+      needTarget = ['enemy', 'ally', 'ally_other'].includes(it.target);
       await battleButton('道具');
       await battleButton((x) => x.label.startsWith(it.name));
     }

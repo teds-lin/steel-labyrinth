@@ -1,0 +1,87 @@
+{
+  "id": "church_intake",
+  "name": "教會收容處",
+  "amb": null,
+  "tiles": [
+    "##ww###L###ww#",
+    "#KK..=====.KK#",
+    "#............#",
+    "#............#",
+    "#.PP.PP..PP..#",
+    "#............#",
+    "#.PP.PP..PP..#",
+    "#............#",
+    "#............#",
+    "######+#######"
+  ],
+  "legend": {
+    "#": "wall",
+    "w": "window",
+    "L": "wall_lamp",
+    "K": "bookshelf",
+    "=": "counter",
+    ".": "chapel_floor",
+    "P": "pew",
+    "+": "front_door"
+  },
+  "spawns": [
+    {
+      "id": "entry",
+      "x": 6,
+      "y": 8,
+      "dir": "up"
+    }
+  ],
+  "exits": [],
+  "triggers": [],
+  "objects": [
+    {
+      "id": "obj_p3c1_b_carver",
+      "x": 7,
+      "y": 2,
+      "sprite": "carver",
+      "solid": true,
+      "look": "dlg_p3c1_b_carver"
+    },
+    {
+      "id": "obj_p3c1_b_ward_list",
+      "x": 11,
+      "y": 2,
+      "sprite": "notice_board",
+      "solid": true,
+      "look": "dlg_p3c1_b_ward_list"
+    },
+    {
+      "id": "obj_p3c1_b_intake_warden",
+      "x": 8,
+      "y": 8,
+      "sprite": "lamp_warden",
+      "solid": true,
+      "look": "dlg_p3c1_b_intake_warden"
+    },
+    {
+      "id": "obj_p3c1_b_intake_patient_1",
+      "x": 3,
+      "y": 5,
+      "sprite": "patient",
+      "solid": true,
+      "look": "dlg_p3c1_b_intake_patients"
+    },
+    {
+      "id": "obj_p3c1_b_intake_patient_2",
+      "x": 10,
+      "y": 7,
+      "sprite": "patient",
+      "solid": true,
+      "look": "dlg_p3c1_b_intake_patients"
+    },
+    {
+      "id": "obj_p3c1_b_intake_door",
+      "x": 6,
+      "y": 9,
+      "sprite": "office_door",
+      "solid": true,
+      "look": "dlg_p3c1_b_intake_door"
+    }
+  ]
+}
