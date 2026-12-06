@@ -227,11 +227,25 @@ test.describe('發布版（release-build：stamp-version＋stamp-urls＋build-pa
           if (s && window.__slStates[window.__slStates.length - 1] !== s) window.__slStates.push(s);
         };
         setInterval(tick, 5);
+        // 自我檢查：early.js 失敗的那一刻，載入監看必須已經裝好（否則這個測試只是靠時序碰巧通過）
+        window.__slEarlyErrorAt = [];
+        window.addEventListener('error', (ev) => {
+          const t = ev.target;
+          const src = t && t.tagName === 'SCRIPT' ? t.src : ev.filename;
+          if (typeof src === 'string' && src.includes('/src/early.js')) window.__slEarlyErrorAt.push(window.__slBootWatch?.state ?? 'not-installed');
+        }, true);
       });
+      // Google 字型樣式表擋在載入監看前面：導到立即回應的空 CSS，讓監看的安裝時間不受外部網路影響
+      await page.route(/fonts\.googleapis\.com/, (route) => route.fulfill({ status: 200, contentType: 'text/css', body: '' }));
+      await page.route(/fonts\.gstatic\.com/, (route) => route.abort());
       const earlyHits = [];
       await page.route((u) => u.pathname === '/src/early.js', async (route) => {
         earlyHits.push(route.request().url());
-        await new Promise((r) => setTimeout(r, 300)); // 等載入監看裝好再失敗（太早失敗時監看根本看不到）
+        // 等載入監看裝好再失敗（太早失敗時監看根本看不到）；最多等 10 秒
+        for (let i = 0; i < 200; i++) {
+          if (await page.evaluate(() => !!window.__slBootWatch).catch(() => false)) break;
+          await new Promise((r) => setTimeout(r, 50));
+        }
         await respond(route);
       });
       const data = watchData(page);
@@ -240,6 +254,9 @@ test.describe('發布版（release-build：stamp-version＋stamp-urls＋build-pa
       await page.goto(`${baseUrl}?test=1`);
       await expect.poll(() => page.evaluate(() => window.__SL?.currentScene?.() ?? null), { timeout: 20_000 }).toBe('Title');
       expect(earlyHits).toHaveLength(1);
+      const errAt = await page.evaluate(() => window.__slEarlyErrorAt);
+      expect(errAt.length, 'early.js 的失敗要真的發生').toBeGreaterThan(0);
+      expect(errAt, '失敗發生時載入監看必須已經裝好、還在 loading').toEqual(errAt.map(() => 'loading'));
       const states = await page.evaluate(() => window.__slStates);
       expect(states, JSON.stringify(states)).not.toContain('failed');
       expect(await page.evaluate(() => window.__slBootWatch?.state)).toBe('ok');
