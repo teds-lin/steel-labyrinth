@@ -157,6 +157,19 @@ describe('validate：審查修正（結局之後、ending 分流、起點）', (
     expectError(b3, /alt_starts 最多 3 個/);
   });
 
+  // 遊戲比對 chapter_done 偵測章末：少列前面的章節，那一章的 chapter_end 在之後還會再算一次章末（隊伍上限檢查不模擬）
+  it('起點：已完成章節必須是起點之前的全部已開放章節（不能省略或少列）', () => {
+    const b = fixture();
+    delete alt(b).state.chapter_done;
+    expectError(b, /alt_starts\[0\]\.state\.chapter_done 必須列出起點那一章（next1）之前的全部已開放章節（finale）/);
+    const b2 = fixture();
+    alt(b2).state.chapter_done = [];
+    expectError(b2, /alt_starts\[0\]\.state\.chapter_done 必須列出起點那一章（next1）之前的全部已開放章節/);
+    const b3 = fixture();
+    alt(b3).state.chapter_done = ['finale', 'finale'];
+    expectError(b3, /alt_starts\[0\]\.state\.chapter_done 必須列出/);
+  });
+
   it('起點建出來的存檔要讀得回來（直接建一次、跑讀檔驗證）', () => {
     const b = fixture();
     alt(b).state.collapse = 101;

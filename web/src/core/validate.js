@@ -162,6 +162,7 @@ function run(bundle, errors, box = null) {
   for (const enc of encounters.values()) checkEncounter(enc, ctx);
   arr(bundle.story).forEach((story) => { if (isObj(story) && isStr(story.id)) checkStoryMeta(story, errors, ctx); });
   checkPartySkills(ctx);
+  checkForwardChapterEnd(bundle, ctx);
   checkPartyLimit(bundle, ctx);
   for (const map of maps.values()) checkMap(map, ctx);
   for (const { dlg, file, story } of dialogues.values()) checkDialogue(dlg, file, ctx, story);
@@ -840,6 +841,62 @@ function checkStoryMeta(story, errors, ctx) {
 // ---------- 結局（M5） ----------
 
 const ENDING_ID_RE = /^[a-z0-9_]{1,32}$/;
+
+/**
+ * 限制（讓隊伍上限檢查成立）：前面章節的流程經接續（goto、wake、battle 的 on_win.dialogue、目的地圖的 on_enter、resolve_ending、
+ * 章末 continue）走到之後章節的章末對話時，遊戲會直接跳到那一章的章末，隊伍上限檢查不模擬，所以擋下。
+ * 播放的章節：對話所在的檔案；章末 continue（與它的地圖的 on_enter）是下一章；新遊戲、其他起點是起點那一章。
+ * 之後章節播到已經結束過的章節的章末對話（重用前面章節的對話）不算章末，可以。
+ */
+function checkForwardChapterEnd(bundle, ctx) {
+  const chapters = arr(bundle.manifest?.chapters);
+  const idx = (c) => chapters.indexOf(c);
+  const onEnter = (m) => { const v = ctx.maps.get(m)?.on_enter; return isStr(v) ? v : null; };
+  /** 一段對話播完之後接著會播的對話（在同一章播） */
+  const next = (id, home) => {
+    const out = [];
+    for (const n of arr(ctx.dialogues.get(id)?.dlg?.nodes)) {
+      if (!isObj(n)) continue;
+      for (const l of [n.effects, ...arr(n.choices).map((c) => (isObj(c) ? c.effects : null))]) for (const e of arr(l)) {
+        if (!isObj(e)) continue;
+        if (isStr(e.battle)) { const w = ctx.encounters.get(e.battle)?.on_win; if (isObj(w) && isStr(w.dialogue)) out.push(w.dialogue); }
+        if (isObj(e.goto)) out.push(onEnter(e.goto.map), e.goto.dialogue);
+        if (isObj(e.enter_dream)) out.push(onEnter(e.enter_dream.map));
+        if (isObj(e.wake)) out.push(e.wake.dialogue);
+        if (e.resolve_ending === true) for (const en of arr(ctx.storyById.get(home)?.endings)) out.push(en?.dialogue);
+      }
+    }
+    return out.filter((x) => isStr(x) && ctx.dialogues.has(x));
+  };
+  const starts = [];
+  for (const [id, { story }] of ctx.dialogues) if (idx(story) >= 0) starts.push([id, story]);
+  for (const s of arr(bundle.story)) {
+    const nx = chapters[idx(s?.id) + 1];
+    const c = isObj(s) && isObj(s.end_screen) ? s.end_screen.continue : undefined;
+    if (idx(s?.id) < 0 || !nx || !isObj(c)) continue;
+    for (const x of [c, ...arr(c.alt)]) if (isObj(x)) for (const d of [onEnter(x.map), x.dialogue]) if (isStr(d) && ctx.dialogues.has(d)) starts.push([d, nx]);
+  }
+  for (const a of [bundle.manifest?.start ? { ...bundle.manifest.start, chapter: chapters[0] } : null, ...arr(bundle.manifest?.alt_starts)]) {
+    if (!isObj(a) || idx(a.chapter) < 0) continue;
+    for (const d of [a.dialogue, onEnter(a.map)]) if (isStr(d) && ctx.dialogues.has(d)) starts.push([d, a.chapter]);
+  }
+  const reported = new Set();
+  for (const [from, home] of starts) {
+    const seen = new Set([from]);
+    const queue = [from];
+    while (queue.length) {
+      const id = queue.shift();
+      for (const v of dialogueChapterEnds(ctx.dialogues.get(id)?.dlg)) {
+        const k = `${home}|${id}|${v}`;
+        if (idx(v) > idx(home) && !reported.has(k)) {
+          reported.add(k);
+          ctx.errors.push(`${ctx.dialogues.get(from).file}：對話「${from}」在「${home}」播放，接續會走到對話「${id}」的 chapter_end「${v}」（之後的章節：遊戲會直接跳到那一章的章末）；請改成不經過那段對話`);
+        }
+      }
+      for (const x of next(id, home)) if (!seen.has(x)) { seen.add(x); queue.push(x); }
+    }
+  }
+}
 
 /** 對話裡所有 chapter_end 的值。 */
 function dialogueChapterEnds(dlg) {
@@ -1878,7 +1935,8 @@ function checkEffects(effects, where, ctx, opts = {}) {
     if (has(e, 'chapter_end') && opts.pending) ctx.errors.push(`${where}：effects[${i}] chapter_end 只能放在對話（${hint}）`);
     // resolve_ending 另有自己的錯誤（只能用在有 endings 的章節的對話），不重複報
     if (opts.pending) for (const k of PENDING_WRITERS) if (k !== 'resolve_ending' && has(e, k)) ctx.errors.push(`${where}：effects[${i}] ${k} 會留下接續，只能放在對話（${hint}）`);
-    // 遊戲比對 chapter_done 偵測章末：已經結束過的章節的 chapter_end 不算，寫成別的章節一定是寫錯
+    // 限制（讓隊伍上限檢查成立）：遊戲比對 chapter_done 偵測章末，已經結束過的章節的 chapter_end 不算；
+    // 值固定是所在對話的章節，模型才知道哪一段是章末。也代表結局對話必須和 endings 放在同一個檔案
     if (has(e, 'chapter_end') && isStr(opts.story) && e.chapter_end !== opts.story) ctx.errors.push(`${where}：effects[${i}] chapter_end 必須是所在對話的章節「${opts.story}」（這裡寫「${e.chapter_end}」）`);
     if (has(e, 'battle') && !ctx.encounters.has(e.battle)) ctx.errors.push(`${where}：effects[${i}] battle 引用不存在的遭遇「${e.battle}」`);
     if (has(e, 'set_lineage')) {
@@ -2064,6 +2122,10 @@ function checkAltStarts(manifest, ctx) {
     const before = arr(manifest.chapters).slice(0, Math.max(0, arr(manifest.chapters).indexOf(a.chapter)));
     if (st.chapter_done !== undefined && (!Array.isArray(st.chapter_done) || !st.chapter_done.every((c) => before.includes(c)))) {
       errors.push(`${W}.state.chapter_done 只能列起點那一章（${q(a.chapter)}）之前的已開放章節`);
+    } else {
+      // 而且要全部列出（限制）：遊戲比對 chapter_done 偵測章末，少列的章節的 chapter_end 之後還會再算一次章末，隊伍上限檢查不模擬
+      const done = Array.isArray(st.chapter_done) ? st.chapter_done : [];
+      if (done.length !== before.length || new Set(done).size !== done.length) errors.push(`${W}.state.chapter_done 必須列出起點那一章（${q(a.chapter)}）之前的全部已開放章節（${before.join('、')}）`);
     }
     // 晉升紀錄：存檔格式（四個欄位），而且每一筆的階位都要已經達到（rank ≥ 目前階位、< 9）
     const curRank = isObj(st.lineage) && Number.isInteger(st.lineage.rank) ? st.lineage.rank : 10;

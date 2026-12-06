@@ -127,7 +127,7 @@ web/data/
 | `{ "resonance": "lie_exposed" }` | 觸發共鳴事件（累加計數） |
 | `{ "collapse": 5 }` | 崩解值增減（必須是整數；結果夾在 0～100） |
 | `{ "use_echo": true }` | 消耗 1 次殘響（同時崩解 +5）。**只能放在選項上**，而且該選項的 `if` 必須保證 `echo_gte ≥ 1` |
-| `{ "chapter_end": "prologue" }` | 章節結束。值必須是所在對話的章節（所在 story 檔案的 id）；只能放在對話（不能放在道具 `field_effects` 或遭遇 `on_win`）。遊戲在對話播完時比對 `chapter_done` 偵測章末，已經結束過的章節再寫一次不算 |
+| `{ "chapter_end": "prologue" }` | 章節結束。只能放在對話（不能放在道具 `field_effects` 或遭遇 `on_win`）。遊戲在對話播完時比對 `chapter_done` 偵測章末，已經結束過的章節再寫一次不算。限制（讓隊伍上限檢查成立）：值必須是所在對話的章節（所在 story 檔案的 id），所以結局對話必須和 `endings` 放在同一個檔案；前面章節的流程不可以經接續（goto、wake、battle 的 `on_win.dialogue`、目的地圖的 `on_enter`、`resolve_ending`、章末 `continue`）走到之後章節的章末對話（之後章節播到已經結束過的章節的章末對話可以） |
 
 未知的效果寫法一律丟錯。
 
@@ -460,6 +460,7 @@ web/data/
    同一章其他自由入口的對話（地圖物件、觸發點等）視為任意順序、可以重播；對話中的分歧依旗標三值求值（只追蹤被 join／leave
    所在對話讀取、而且只由效果設定的旗標）。`chapter_end` 只能放在對話（道具 `field_effects`、遭遇 `on_win` 裡的 validate 擋下），
    值必須是所在對話的章節；只有目前章節的 `chapter_end` 算章末（前一章的對話在這一章重播時，它的 `chapter_end` 沒有作用）。
+   前面章節的流程經接續走到之後章節的章末對話、其他起點的 `state.chapter_done` 沒有列出之前的全部章節，validate 都會擋下（遊戲會跳章，檢查不模擬）。
    前面章節檔案裡、地圖引用到而且不動隊伍的對話（例如共用地圖上的 NPC）在之後的章節也視為可以重播。
    假設：前面章節的入隊／離隊／換隊對話不會在之後的章節重播；本章含 join／leave 的自由入口對話在章末前至少播過一次。
    任何可能的時刻人數（含主角）超過 3 就報錯。實作：`web/src/core/party-flow.js`。
@@ -518,7 +519,7 @@ web/data/
 - **條件 `{ "ending": "<id>" }`**：存檔記錄的結局 id（`state.ending`）。id 必須是某一章 `endings` 裡的結局。
 - **效果 `{ "mark_playtime_base": true }`**：把目前的 `playtime_s` 記成 `playtime_base`。通關回報（`/api/clear` 的 `play_seconds`）送 `playtime_s − playtime_base`，所以新的一部從開場起算，不會因為前一部玩很久而超過伺服器的遊戲時間上限。
 - **其他起點**：章節資料夾裡的 `alt_starts.json`（陣列），跟著章節一起開放，build-data 併進 `manifest.alt_starts`。
-  - 格式：`{ "id", "label", "chapter", "map", "spawn", "dialogue"?, "state": { "lineage"?: { id, rank }, "ending"?, "flags"?, "items"?, "ammo"?, "party"?: [隊友 id], "chapter_done"?, "promotions"? } }`。
+  - 格式：`{ "id", "label", "chapter", "map", "spawn", "dialogue"?, "state": { "lineage"?: { id, rank }, "ending"?, "flags"?, "items"?, "ammo"?, "party"?: [隊友 id], "chapter_done", "promotions"? } }`（起點不是第一章時 `chapter_done` 必填，見下方）。
   - 標題畫面有其他起點時，「新遊戲」先問從哪裡開始（「從頭開始」、各起點的 `label`、「返回」）。
   - 取名之後依 `state` 建立存檔：譜系的 `learned` 從 9 開始，位置、章節、計時從零開始，殘響次數 0。
   - `state` 另可設 `collapse`（0～100）、`resonance`（`{ 事件: 次數 }`）、`allies`（`{ "<隊友 id>": { "rank": N } }`，隊友的階位，格式與讀檔規則同存檔的 `allies`）；最多 3 個起點。
@@ -527,7 +528,7 @@ web/data/
     - 欄位規則：
       - `lineage.rank` 是 1～9 的整數；
       - 隊友不重複；
-      - `chapter_done` 只能是起點之前的章節；
+      - `chapter_done` 必須列出起點之前的全部已開放章節（不能省略或少列、不重複；限制：遊戲比對 `chapter_done` 偵測章末，少列的章節的 `chapter_end` 會再算一次章末，隊伍上限檢查不模擬）；
       - `promotions` 符合存檔格式，而且階位已經達到。
     - 直接用起點建一次存檔，跑讀檔驗證與存讀來回。
   - 免費可達性：每個起點各跑一次，結果**不併進主線**。主線（從頭玩）要自己拿得到所有東西；從起點開始的玩家，到得了的鎖也要解得開，起點之後的晉升材料也要拿得到。

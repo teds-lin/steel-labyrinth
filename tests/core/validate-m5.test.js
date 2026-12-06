@@ -321,6 +321,23 @@ describe('validate M5：endings 與 resolve_ending', () => {
     expectError(c, /對話「dlg_wrong_end」.*chapter_end 必須是所在對話的章節「chapter4」/);
   });
 
+  // 前面章節的流程經接續走到之後章節的章末對話：遊戲會直接跳到那一章的章末，隊伍上限檢查不模擬
+  it('前面章節的對話經接續走到之後章節的章末對話 → 報錯', () => {
+    const b = fixture();
+    ch4(b).dialogues.push(one('dlg_jump', '跳過去？', { effects: [{ goto: { map: 'room', spawn: 'default', dialogue: 'dlg_end_a' } }] }));
+    expectError(b, /對話「dlg_jump」在「chapter4」播放.*對話「dlg_end_a」的 chapter_end「finale」/);
+    const c = withEncounter(fixture(), [{ set_flag: 'won' }]);
+    c.encounters[0].on_win.dialogue = 'dlg_end_b';
+    ch4(c).dialogues.push(one('dlg_fight', '打。', { effects: [{ battle: 'enc' }] }));
+    expectError(c, /對話「dlg_fight」在「chapter4」播放.*對話「dlg_end_b」的 chapter_end「finale」/);
+  });
+  it('之後章節播到已結束章節的章末對話：合法（重用前面章節的對話）', () => {
+    const b = fixture();
+    ch4(b).dialogues.push(one('dlg_c4_end', '第四章完。', { effects: [{ chapter_end: 'chapter4' }] }));
+    fin(b).dialogues.push(one('dlg_back', '回想。', { effects: [{ goto: { map: 'room', spawn: 'default', dialogue: 'dlg_c4_end' } }] }));
+    expect(validateBundle(b).filter((e) => /之後的章節/.test(e))).toEqual([]);
+  });
+
   it('結局 id 跨章節唯一', () => {
     const b = fixture();
     ch4(b).endings = [{ id: 'dawn', title: '又一個黎明', dialogue: 'dlg_end_b' }];

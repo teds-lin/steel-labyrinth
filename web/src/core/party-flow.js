@@ -7,7 +7,7 @@
 //   1. 上一章結束（chapter_end）時的每個世界，先跑這一章的開場：continue（依 alt 的 if）地圖的 on_enter（第一次進入才有，
 //      兩種都走），再播 continue 的對話（ChapterEndScene.continueNext）。新遊戲、其他起點則是先播起點的對話再播 on_enter（NameScene）。
 //   2. 本章的「自由入口對話」（本章檔案裡、地圖物件、觸發點、出口等引用到的，或沒有被任何接續引用的；加上前面章節檔案裡
-//      地圖引用到、連同接續都不動隊伍、但會寫這一章或之後還會讀的旗標或改寫結局的對話，例如共用地圖上的 NPC）可以以任意順序、
+//      地圖引用到、連同接續都不動隊伍、但會寫這一章或之後還會讀的旗標、改寫結局，或接續會走到本章章末的對話，例如共用地圖上的 NPC）可以以任意順序、
 //      任意次數播放：對每個世界反覆套用，直到不再出現新的世界（不動點）。
 //   3. 對話內部逐條路徑模擬：節點 effects → branches（依序比對）／choices（條件不是「一定不成立」的都可以選）。
 //      待處理的事（battle、goto、enter_dream、wake、resolve_ending；promote、open_chat、open_trade 也寫進 pending，但不播劇情對話、
@@ -24,8 +24,9 @@
 //      - 戰鬥輸了「重新挑戰」：prepareRetry 把 pending 清成 null 再開戰，打贏後外層各批照跑（見 D）。
 //   4. 本章的世界在本章的 chapter_end 那一刻（那段對話播完時；剩下的待處理清掉）記為「章末世界」，交給下一章。
 //      chapter_end 只在對話裡有效（遊戲在對話播完時比對 chapter_done 偵測）；遭遇 on_win、道具裡的 chapter_end 由 validate 擋下。
-//      已經結束過的章節的 chapter_end（例如前一章的對話在這一章重播）不算章末，沒有作用。validate 要求 chapter_end 的值等於
-//      所在對話的章節；之後章節的對話提早在這一章播出、寫了之後章節的 chapter_end 的情況不模擬（遊戲會直接跳到那一章的章末）。
+//      已經結束過的章節的 chapter_end（例如前一章的對話在這一章重播）不算章末，沒有作用。validate 的限制讓這樣判斷成立：
+//      chapter_end 的值必須等於所在對話的章節；其他起點的 chapter_done 必須列出之前的全部章節；前面章節的流程經接續走到之後章節的
+//      章末對話（遊戲會直接跳到那一章的章末，模型不模擬）會被擋下。
 // - 條件三值求值：追蹤中的旗標（只由對話／遭遇／道具效果 set_flag、clear_flag 設定的旗標；begin_part 清掉保留清單以外的，
 //   而且被含 join／leave／set_party 的對話讀取）、in_party、結局（判定過或起點帶著）可以確定真假；其他條件一律「不確定」，兩條路都走。
 //   只為速度的精簡（結果相同）：真假都接到同一個節點的讀取不算（見下方「精簡」）；每章開始時，之後不會再改變去向的旗標從世界裡拿掉，
@@ -581,10 +582,11 @@ export function partyOverflow(bundle) {
   const readsEnding = new Set([...dialogues].filter(([, d]) => arr(d.nodes).some((n) => isObj(n)
     && [...arr(n.branches), ...arr(n.choices)].some((c) => isObj(c) && condReadsEnding(c.if)))).map(([id]) => `d:${id}`));
   const endingLive = new Array(order.length + 1).fill(false);
-  // 前面章節的對話重播（replayOf）只取會寫「這一章或之後還會讀」的旗標、或會改寫結局的：存活範圍和重播的對話互相影響，反覆算到不再變動
+  // 前面章節的對話重播（replayOf）只取會寫「這一章或之後還會讀」的旗標、會改寫結局、或接續會走到本章章末的：存活範圍和重播的對話互相影響，反覆算到不再變動
   let replay = order.map(() => []);
-  const writesLive = (u, live) => [...closureOf(u)].some((x) => (x.startsWith('d:') && endingDlgSet.has(x.slice(2)))
-    || units.get(x)?.effects.some((e) => (isStr(e.set_flag) && live.has(e.set_flag)) || (isStr(e.clear_flag) && live.has(e.clear_flag)) || isObj(e.begin_part) || e.resolve_ending === true));
+  const writesLive = (u, live, ch) => [...closureOf(u)].some((x) => (x.startsWith('d:') && endingDlgSet.has(x.slice(2)))
+    || units.get(x)?.effects.some((e) => (isStr(e.set_flag) && live.has(e.set_flag)) || (isStr(e.clear_flag) && live.has(e.clear_flag)) || isObj(e.begin_part) || e.resolve_ending === true
+      || (x.startsWith('d:') && e.chapter_end === ch))); // 接續會走到本章的章末（章末世界多一條路）
   for (;;) {
   for (let i = order.length - 1; i >= 0; i -= 1) {
     const ch = order[i];
@@ -599,7 +601,7 @@ export function partyOverflow(bundle) {
     endingLive[i] = endingLive[i + 1] || entry.some((u) => [...closureOf(u)].some((x) => readsEnding.has(x)))
       || arr(stories.find((s) => s.id === ch)?.end_screen?.continue?.alt).some((a) => condReadsEnding(a?.if)) || endingsFor(ch).some((e) => condReadsEnding(e.if));
   }
-    const next = order.map((_, i) => replayOf(i).filter((u) => writesLive(u, liveFrom[i])));
+    const next = order.map((_, i) => replayOf(i).filter((u) => writesLive(u, liveFrom[i], order[i])));
     if (JSON.stringify(next) === JSON.stringify(replay)) break;
     replay = next;
   }

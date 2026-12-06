@@ -139,7 +139,7 @@ describe('validate：跨部交接（begin_part）', () => {
 
   it('起點的開場對話含 begin_part：起點預設的旗標要都在 keep_flags 裡', () => {
     const b = fixture();
-    b.manifest.alt_starts = [{ id: 'pb', label: '從下一部開始', chapter: 'pb_c1', map: 'office2', spawn: 'default', dialogue: 'dlg_open', state: { lineage: { id: 'trace', rank: 9 }, flags: { pa_end_good: true, pb_new_game: true } } }];
+    b.manifest.alt_starts = [{ id: 'pb', label: '從下一部開始', chapter: 'pb_c1', map: 'office2', spawn: 'default', dialogue: 'dlg_open', state: { lineage: { id: 'trace', rank: 9 }, flags: { pa_end_good: true, pb_new_game: true }, chapter_done: ['pa_end'] } }];
     expectError(b, /起點預設的旗標 pb_new_game 不在 keep_flags 裡/);
     dlg(b, 'dlg_open').nodes[1].effects[0] = BP({ keep_flags: ['pa_end_good', 'pb_new_game'] });
     expectOk(b);
@@ -482,7 +482,7 @@ describe('validate：跨部交接（第四輪審查補的規則）', () => {
     const b2 = fixture();
     b2.manifest.chapters.push('pb_c2');
     b2.story.push({ id: 'pb_c2', title: '下一部第二章', end_screen: { title: '完', subtitle: '待續' }, dialogues: [one('dlg_c2', '第二章。')] });
-    b2.manifest.alt_starts = [{ id: 'pbc2', label: '從第二章開始', chapter: 'pb_c2', map: 'office2', spawn: 'default', dialogue: 'dlg_c2', state: { lineage: { id: 'trace', rank: 9 } } }];
+    b2.manifest.alt_starts = [{ id: 'pbc2', label: '從第二章開始', chapter: 'pb_c2', map: 'office2', spawn: 'default', dialogue: 'dlg_c2', state: { lineage: { id: 'trace', rank: 9 }, chapter_done: ['pa_end', 'pb_c1'] } }];
     expectError(b2, /state.flags 要有「part_begun:pb」/);
     b2.manifest.alt_starts[0].state.flags = { 'part_begun:pb': true };
     expect(errsOf(b2).filter((e) => /alt_starts/.test(e))).toEqual([]);

@@ -1,7 +1,9 @@
 // 隊伍上限檢查（party-flow.js）：模型處理接續的順序要和遊戲（MapScene 的 runDialogue／runPending）一致，否則會漏報。
 // 每一組都有「修正前漏報」的情境，以及「不會因此多報」的對照。
 import { describe, it, expect } from 'vitest';
+import { fileURLToPath } from 'node:url';
 import { partyOverflow } from '../../web/src/core/party-flow.js';
+import { loadBundle } from '../../tools/lib/bundle.mjs';
 
 const node = (id, extra = {}) => ({ id, speaker: null, text: '……', ...extra });
 const dlg = (id, nodes) => ({ id, start: nodes[0].id, nodes });
@@ -207,6 +209,78 @@ describe('隊伍上限檢查：前面章節檔案裡的對話在之後的章節�
   });
 });
 
+describe('隊伍上限檢查：重播的對話（篩選、存活範圍、不動點）', () => {
+  const objs = (...ids) => ids.map((d, i) => ({ id: `o${i}`, dialogue: d }));
+  const gate = (cond) => dlg('dlg_gate', [node('n1', { effects: [{ join_party: 'ally_b' }], branches: [{ if: cond, next: 'j' }], next: 'END' }), node('j', { effects: [{ join_party: 'ally_c' }], next: 'END' })]);
+  // 第一章的 NPC 要第二章的旗標才走到接續（battle 或 goto），接到第二章的章末；另一個章末用值班表收成一人
+  const replayEnd = (npcNext, encounters = []) => bundle([
+    story('c1', [fx('dlg_open', [{ join_party: 'ally_a' }]),
+      dlg('dlg_npc', [node('n1', { branches: [{ if: { flag: 'c2_ready' }, next: 'n2' }], next: 'END' }), node('n2', { effects: [npcNext], next: 'END' })]),
+      fx('dlg_c1_end', [{ chapter_end: 'c1' }])], cont(null)),
+    story('c2', [fx('dlg_c2_join', [{ join_party: 'ally_b' }, { set_flag: 'c2_ready' }]), fx('dlg_c2_fin', [{ chapter_end: 'c2' }]),
+      fx('dlg_c2_alt_end', [{ set_party: ['ally_a'] }, { chapter_end: 'c2' }])], cont(null)),
+    story('c3', [fx('dlg_c3_join', [{ join_party: 'ally_c' }]), fx('dlg_c3_end', [{ chapter_end: 'c3' }])]),
+  ], { maps: [{ id: 'm', objects: objs('dlg_npc', 'dlg_c1_end', 'dlg_c2_join', 'dlg_c2_alt_end', 'dlg_c3_join', 'dlg_c3_end') }], encounters });
+  it('前章的 NPC 經 battle → on_win.dialogue 接到本章的章末：照樣重播（章末世界多一條路），會超員', () => {
+    expect(partyOverflow(replayEnd({ battle: 'enc_x' }, [{ id: 'enc_x', on_win: { dialogue: 'dlg_c2_fin' } }]))).toEqual(ABC);
+  });
+  it('前章的 NPC 經 goto 接到本章的章末：照樣重播，會超員', () => {
+    expect(partyOverflow(replayEnd(G('dlg_c2_fin')))).toEqual(ABC);
+  });
+
+  // 重播的 NPC 讀 f2（第二章只有它讀）才設 fk：f2 要留在第二章的存活範圍裡
+  const replayReads = (withSetter) => bundle([
+    story('c1', [fx('dlg_open', [{ join_party: 'ally_a' }]),
+      dlg('dlg_npc', [node('n1', { branches: [{ if: { flag: 'f2' }, next: 's' }], next: 'END' }), node('s', { effects: [{ set_flag: 'fk' }], next: 'END' })]),
+      ...(withSetter ? [fx('dlg_set_f2', [{ set_flag: 'f2' }])] : []),
+      dlg('dlg_c1_p', [node('n1', { branches: [{ if: { flag: 'f2' }, next: 'q' }], next: 'END' }), node('q', { effects: [{ join_party: 'ally_a' }], next: 'END' })]),
+      fx('dlg_c1_end', [{ clear_flag: 'fk' }, { chapter_end: 'c1' }])], cont(null)),
+    story('c2', [gate({ flag: 'fk' }), fx('dlg_c2_end', [{ chapter_end: 'c2' }])]),
+  ], { maps: [{ id: 'm', objects: objs('dlg_npc', ...(withSetter ? ['dlg_set_f2'] : []), 'dlg_c1_p', 'dlg_c1_end', 'dlg_gate', 'dlg_c2_end') }] });
+  it('重播的對話讀到的旗標也算存活範圍（之後讀不到的旗標才拿掉）：會超員', () => {
+    expect(partyOverflow(replayReads(true))).toEqual(ABC);
+  });
+  it('對照：沒有人設 f2：不報', () => {
+    expect(partyOverflow(replayReads(false))).toBe(null);
+  });
+
+  it('重播的 NPC 只 clear_flag：照樣重播，會超員', () => {
+    const b = (withNpc) => bundle([
+      story('c1', [fx('dlg_open', [{ join_party: 'ally_a' }]), ...(withNpc ? [fx('dlg_npc', [{ clear_flag: 'fk' }])] : []), fx('dlg_c1_end', [{ set_flag: 'fk' }, { chapter_end: 'c1' }])], cont(null)),
+      story('c2', [gate({ not_flag: 'fk' }), fx('dlg_c2_end', [{ chapter_end: 'c2' }])]),
+    ], { maps: [{ id: 'm', objects: objs(...(withNpc ? ['dlg_npc'] : []), 'dlg_c1_end', 'dlg_gate', 'dlg_c2_end') }] });
+    expect(partyOverflow(b(true))).toEqual(ABC);
+    expect(partyOverflow(b(false))).toBe(null);
+  });
+
+  it('重播的 NPC 重新判定結局（resolve_ending）：下一章依結局分歧，會超員', () => {
+    const b = (withSetter) => bundle([
+      story('c1', [fx('dlg_open', [{ join_party: 'ally_a' }]),
+        dlg('dlg_c1_p', [node('n1', { branches: [{ if: { flag: 'zz' }, next: 'q' }], next: 'END' }), node('q', { effects: [{ join_party: 'ally_a' }], next: 'END' })]),
+        fx('dlg_npc', [{ resolve_ending: true }]),
+        fx('dlg_end_a', [{ chapter_end: 'c1' }]), fx('dlg_end_b', [{ chapter_end: 'c1' }])],
+      { endings: [{ id: 'end_a', if: { flag: 'zz' }, dialogue: 'dlg_end_a' }, { id: 'end_b', dialogue: 'dlg_end_b' }], ...cont(null) }),
+      story('c2', [...(withSetter ? [fx('dlg_set_zz', [{ set_flag: 'zz' }])] : []), gate({ ending: 'end_a' }), fx('dlg_c2_end', [{ chapter_end: 'c2' }])]),
+    ], { maps: [{ id: 'm', objects: objs('dlg_c1_p', 'dlg_npc', ...(withSetter ? ['dlg_set_zz'] : []), 'dlg_gate', 'dlg_c2_end') }] });
+    expect(partyOverflow(b(true))).toEqual(ABC);
+    expect(partyOverflow(b(false))).toBe(null);
+  });
+});
+
+describe('隊伍上限檢查：同一段對話有章末和沒有章末兩種結果', () => {
+  // 對話先打遭遇（贏了入隊），再選「結束這一章」或「再等等」：選再等等的那條路，遭遇照打、會超員
+  for (const order of ['章末在前', '章末在後']) {
+    it(`選項順序：${order}，兩種結果都要留著`, () => {
+      const end = { text: '結束', effects: [{ chapter_end: 'c1' }], next: 'END' };
+      const stay = { text: '再等等', next: 'END' };
+      const b = bundle([story('c1', [fx('dlg_open', [{ join_party: 'ally_a' }, { join_party: 'ally_b' }]),
+        dlg('dlg_talk', [node('n1', { effects: [{ battle: 'enc_x' }], choices: order === '章末在前' ? [end, stay] : [stay, end] })])])],
+      { encounters: [{ id: 'enc_x', on_win: { effects: [{ join_party: 'ally_c' }] } }] });
+      expect(partyOverflow(b)).toEqual(ABC);
+    });
+  }
+});
+
 describe('隊伍上限檢查：wake 的對話', () => {
   it('醒來後播 wake 帶的對話（接續）：入隊，會超員', () => {
     const b = bundle([story('c1', [fx('dlg_open', [{ join_party: 'ally_a' }, { join_party: 'ally_b' }]),
@@ -382,4 +456,14 @@ describe('隊伍上限檢查：進入有 on_enter 的地圖', () => {
     const b = bundle([story('c1', [open, fx('dlg_talk', [{ join_party: 'ally_a' }, G('dlg_leave', 'm2')]), leaveA, enter])], { maps: maps(null) });
     expect(partyOverflow(b)).toBe(null);
   });
+});
+
+describe('隊伍上限檢查：正式資料的效能守門', () => {
+  // 重播的篩選、對話結果的記憶等精簡被拿掉時會慢上幾十倍（篩選拿掉約 44 秒）：守住上限
+  it('web/data 在 10 秒內算完（超員與否由資料檢查負責）', () => {
+    const { bundle } = loadBundle(fileURLToPath(new URL('../../web/data/', import.meta.url)));
+    const t = performance.now();
+    partyOverflow(bundle);
+    expect(performance.now() - t).toBeLessThan(10000);
+  }, 60000);
 });
