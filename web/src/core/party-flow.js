@@ -18,7 +18,8 @@
 //      - resolve_ending：同 ending.js，用目前章節的 endings 依序三值求值：確定成立 → 取它並停止；不確定 → 也可能（繼續看下一個）；
 //        確定不成立 → 跳過。每個可能的結局各走一條路（世界記住結局 id），只播那個結局的對話。
 //      - 道具（地圖選單）、觸發點／調查直接開打的遭遇留下的待處理，流程結束時還在 pending，等下一段對話播完才處理；
-//        存檔一律把 pending 寫成 null，所以也加上清掉的世界。同一件事在留下的 pending 裡只算一份（見假設 C）。
+//        存檔一律把 pending 寫成 null，所以也加上清掉的世界。留下的 pending 存成集合（見假設 C）。
+//      - 戰鬥輸了「重新挑戰」：prepareRetry 把 pending 清成 null 再開戰，打贏後外層各批照跑（見 D）。
 //   4. 本章的世界在 chapter_end 那一刻（那段對話播完時；剩下的待處理清掉）記為「章末世界」，交給下一章。
 //      chapter_end 只在對話裡有效（遊戲在對話播完時才偵測）；遭遇 on_win、道具裡的 chapter_end 由 validate 擋下。
 // - 條件三值求值：追蹤中的旗標（只由對話／遭遇／道具效果 set_flag、clear_flag 設定的旗標；begin_part 清掉保留清單以外的，
@@ -30,7 +31,11 @@
 //   B. 本章含 join／leave 的自由入口對話（連同它的接續），在本章結束前至少播過一次（入隊、離隊都是主線節拍）。
 //      只含 set_party 的對話（值班表）玩家可以不碰，不在此列；但它和含 join／leave 的對話一樣參與旗標追蹤與任意順序的重播。
 //      章末世界只採計滿足 B 的世界；如果一個都沒有（例如本章沒有 chapter_end），改用本章所有可能的世界。
-//   C. 流程結束時留下的待處理（道具、直接開打的遭遇），同一件事連續累積多次（中間不播任何對話）只算一次。
+//   C. 流程結束時留下的待處理（道具、直接開打的遭遇）存成排序過、不重複的集合，取出時分岔「下一個處理哪一個」，各種順序都走
+//      （遊戲照使用的先後處理，是其中一種，所以順序不會漏）。唯一的簡化：同一件事累積多次（同一個道具連用、中間不播任何對話）
+//      只處理一次。模型裡這些來源隨時可用、次數不限，世界數最多是「會留下不同待處理的來源數」的 2 的次方倍（不是階乘）。
+//   D. 不是假設，是遊戲的現況（模型照著走）：重新挑戰清掉的 pending 包含同一批前面的遭遇（沒有 on_win.dialogue）留下的接續，
+//      那些接續就此消失；所以 pending 不空時，遭遇多一條「先清掉 pending 再套 on_win」的路。
 // 回傳最大的超員隊伍（成員 id 陣列，不含主角），沒有超員回 null。
 import { HERO_ID, MAX_PARTY } from './stats.js';
 
@@ -111,7 +116,7 @@ export function partyOverflow(bundle) {
 
   // ---- 待處理的事（task，同遊戲的 state.pending 與 runPending 的一批）----
   // ['d', 對話]、['D', 結局對話]（resolve_ending 挑中的）、['e', 遭遇]、['i', 道具]、['g', 地圖, 對話或 null]（goto）、
-  // ['n', 地圖]（enter_dream）、['r']（resolve_ending）、['x']（可能播一段沒有效果的系統對話）、
+  // ['n', 地圖]（enter_dream）、['r']（resolve_ending）、['x']（可能播一段沒有效果的系統對話）、['S', [...]]（流程結束時留下的待處理，集合）、
   // ['$']（runPending：把目前的待處理整批取出來處理，處理完再取，直到沒有）
   const DRAIN = Object.freeze(['$']);
   const isDrain = (t) => t[0] === '$';
@@ -182,11 +187,11 @@ export function partyOverflow(bundle) {
   // 精簡前的追蹤集合：決定哪些單元要執行（relevant）。只寫被精簡掉的旗標的單元照樣執行——它的接續可能走進結局對話、改寫世界的結局
   const tracked0 = new Set(tracked);
   // 精簡（只影響速度，結果完全相同）：一個條件的每個結果，經過「沒有作用、也沒有條件」的節點之後都接到同一個節點時，
-  // 它讀的旗標不改變任何世界（有作用＝入隊、離隊、換隊、寫追蹤中的旗標、交接、章末、接續；只可能播系統對話的 'x' 不算）。選項另外要有一個不帶條件的（不會全部被藏起來）。
+  // 它讀的旗標不改變任何世界（有作用＝入隊、離隊、換隊、寫追蹤中的旗標、交接、章末、接續，含可能播系統對話的 promote、open_chat）。選項另外要有一個不帶條件的（不會全部被藏起來）。
   // 任何一段對話裡都沒有「會改變去向」的讀取的旗標不追蹤；追蹤的旗標變少，有作用的效果也跟著變少，所以反覆精簡到不再變動為止。
   const acts = (effects) => arr(effects).some((e) => isObj(e) && (isStr(e.join_party) || isStr(e.leave_party) || Array.isArray(e.set_party)
     || (isStr(e.set_flag) && tracked.has(e.set_flag)) || (isStr(e.clear_flag) && tracked.has(e.clear_flag)) || isObj(e.begin_part)
-    || isStr(e.chapter_end) || tasksOf(e).some((t) => t[0] !== 'x')));
+    || isStr(e.chapter_end) || tasksOf(e).length > 0));
   /** 對話裡「會改變去向」的條件讀到的旗標（依目前追蹤的旗標判斷有沒有作用）。 */
   const decisiveReads = (d) => {
     const out = new Set();
@@ -327,6 +332,7 @@ export function partyOverflow(bundle) {
       case 'n': return `enter_dream 地圖 ${t[1]}`;
       case 'r': return 'resolve_ending';
       case 'x': return 'promote／open_chat';
+      case 'S': return t[1].map(taskName).join('、');
       default: return '接續';
     }
   };
@@ -343,6 +349,13 @@ export function partyOverflow(bundle) {
         count.set(k, n);
       }
     }
+  };
+  /** 流程結束時留下的待處理 → 排序過、不重複的集合（攤平之前留下的集合；假設 C）；沒有就是空的。 */
+  const leftover = (pend) => {
+    if (!pend.length) return pend;
+    const all = new Map();
+    for (const t of pend) for (const x of t[0] === 'S' ? t[1] : [t]) all.set(JSON.stringify(x), x);
+    return [['S', [...all.keys()].sort().map((k) => all.get(k))]];
   };
   /** 對話播完要做 runPending（K 前面加一個 ['$']）。連續兩個 ['$'] 和一個相同（前一個取到沒有才結束，後一個一定取不到），只留一個。 */
   const sealed = (K) => (K.length && isDrain(K[0]) ? K : [DRAIN, ...K]);
@@ -417,10 +430,11 @@ export function partyOverflow(bundle) {
    *   接續裡又播的對話先處理完自己的（深度優先），才回到外層這一批剩下的。
    * - 遭遇：可逃跑的也可能什麼都沒有；贏了先套 on_win.effects（待處理接在 w.pend 後面），有 on_win.dialogue 才接著播
    *   （它播完的 runPending 會連同 on_win.effects 留下的一起取走）；沒有的話留在 w.pend，外層這一批剩下的先跑。
+   *   w.pend 不空時另外走「重新挑戰」：w.pend 先清空再套 on_win（假設區 D）。
    * - goto：先播 on_enter（第一次進入才有：不知道是不是第一次，兩種都走）再播 goto.dialogue；enter_dream：on_enter（同樣兩種）。
    * - resolve_ending：依 ending.js 的挑法分岔（見 'r'）。
-   * - K 處理完（流程結束）時 w.pend 可能還有東西（遭遇、道具留下的），留在世界裡等下一個入口；存檔一律把 pending 寫成 null，
-   *   所以也加上清掉的那個世界（存檔再讀檔）。
+   * - K 處理完（流程結束）時 w.pend 可能還有東西（遭遇、道具留下的），存成集合 ['S', [...]] 留在世界裡等下一個入口（假設 C）；
+   *   取出時 ['S', …] 分岔成「先處理其中一個，其餘的集合留在原處」。存檔一律把 pending 寫成 null，所以也加上清掉的那個世界（存檔再讀檔）。
    */
   const run = (K0, w0, ch) => {
     const ends = new Map();
@@ -436,9 +450,8 @@ export function partyOverflow(bundle) {
       seen.add(sk);
       if (seen.size > MAX_WORLDS * 10) throw new Error('隊伍上限檢查：狀態太多');
       if (!K.length) {
-        // 留下的待處理裡同一件事只留第一份（同一個道具連用、中間不播任何對話，只算一次），否則世界會無限多
-        const once = new Map(w.pend.map((x) => [JSON.stringify(x), x]));
-        const x = once.size === w.pend.length ? w : mk(w.party, w.flags, w.mask, w.ending, [...once.values()]);
+        // 流程結束時留下的待處理（假設 C）：存成排序過、不重複的集合 ['S', [...]]，取出時再分岔「下一個處理哪一個」
+        const x = mk(w.party, w.flags, w.mask, w.ending, leftover(w.pend));
         ends.set(keyOf(x), x);
         if (w.pend.length) { const y = mk(w.party, w.flags, w.mask, w.ending); ends.set(keyOf(y), y); }
         continue;
@@ -465,10 +478,19 @@ export function partyOverflow(bundle) {
           const enc = encounters.get(t[1]);
           if (!enc) { stack.push({ w, K: rest }); break; }
           if (enc.can_flee === true) stack.push({ w, K: rest }); // 逃跑：沒有劇情
+          const next = isStr(enc.on_win?.dialogue) ? [['d', enc.on_win.dialogue], ...rest] : rest;
           const r = apply(enc.on_win?.effects, w, false);
-          push({ w: r.w, K: isStr(enc.on_win?.dialogue) ? [['d', enc.on_win.dialogue], ...rest] : rest }, t);
+          push({ w: r.w, K: next }, t);
+          // 輸了「重新挑戰」：prepareRetry 把 pending 清成 null，打贏後外層各批照跑（假設 D）
+          if (w.pend.length) push({ w: apply(enc.on_win?.effects, mk(w.party, w.flags, w.mask, w.ending), false).w, K: next }, t);
           break;
         }
+        case 'S': // 流程結束時留下的待處理（集合）：每一個都可能是下一個，其餘的留在原處
+          t[1].forEach((x, i) => {
+            const others = t[1].filter((_, j) => j !== i);
+            push({ w, K: [x, ...(others.length ? [['S', others]] : []), ...rest] }, x);
+          });
+          break;
         case 'i': {
           const r = apply(itemById.get(t[1])?.field_effects, w, false);
           push({ w: r.w, K: rest }, t);

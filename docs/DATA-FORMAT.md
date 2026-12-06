@@ -127,7 +127,7 @@ web/data/
 | `{ "resonance": "lie_exposed" }` | 觸發共鳴事件（累加計數） |
 | `{ "collapse": 5 }` | 崩解值增減（必須是整數；結果夾在 0～100） |
 | `{ "use_echo": true }` | 消耗 1 次殘響（同時崩解 +5）。**只能放在選項上**，而且該選項的 `if` 必須保證 `echo_gte ≥ 1` |
-| `{ "chapter_end": "prologue" }` | 章節結束 |
+| `{ "chapter_end": "prologue" }` | 章節結束。只能放在對話（不能放在道具 `field_effects` 或遭遇 `on_win`：遊戲在對話播完時才偵測章末） |
 
 未知的效果寫法一律丟錯。
 
@@ -443,9 +443,13 @@ web/data/
    的技能與道具；`commands()` 把消耗靈性的技能標成 `usable: false`、`reason: "silence"`，`act()` 收到時丟錯；
    敵人的 AI 在禁聲中也不選消耗靈性的技能。機率受目標意志減免（敵對效果，同其他狀態），回合數照一般狀態遞減。
 7. **隊伍上限檢查依劇情順序**（取代規格補充 3 第 3 條的兩兩比對）：validate 從新遊戲開始，依 `manifest.chapters`
-   的順序追蹤「可能的隊伍狀態」：章節開場（上一章 `end_screen.continue` 的對話）一定先播；接續的對話
-   （`goto`／`wake` 的 dialogue、遭遇 `on_win`、結局對話）在原對話之後依序發生；同一章其他自由入口的對話（地圖物件、
-   觸發點等）視為任意順序、可以重播；對話中的分歧依旗標三值求值（只追蹤被 join／leave 所在對話讀取、而且只由效果設定的旗標）。
+   的順序追蹤「可能的隊伍狀態」：章節開場最先播，順序和遊戲相同——下一章先播 `end_screen.continue` 地圖的 `on_enter`
+   （第一次進入才有，兩種都算）再播 continue 的對話；新遊戲、其他起點先播起點的對話再播起點地圖的 `on_enter`。
+   接續（`battle`、`goto`、`enter_dream`、`wake`、`resolve_ending`）照遊戲的 pending 處理：對話播完才整批依序處理，
+   接續裡又播的對話先處理完自己的接續；`goto` 先播目的地圖的 `on_enter`（第一次進入才有，兩種都算）再播 goto 的對話；
+   遭遇先套 `on_win.effects` 再播 `on_win.dialogue`；`resolve_ending` 依這一章的 `endings` 分岔，只播挑中的那個結局對話。
+   同一章其他自由入口的對話（地圖物件、觸發點等）視為任意順序、可以重播；對話中的分歧依旗標三值求值（只追蹤被 join／leave
+   所在對話讀取、而且只由效果設定的旗標）。`chapter_end` 只能放在對話（道具 `field_effects`、遭遇 `on_win` 裡的 validate 擋下）。
    假設：前一章的入隊／離隊對話不會在之後的章節重播；本章含 join／leave 的自由入口對話在章末前至少播過一次。
    任何可能的時刻人數（含主角）超過 3 就報錯。實作：`web/src/core/party-flow.js`。
 8. **夢客的預寫台詞依章節上傳**：`tools/upload-dream.mjs` 讀全部章節的 story，人設資料帶
