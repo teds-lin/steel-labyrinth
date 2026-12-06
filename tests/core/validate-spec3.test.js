@@ -133,7 +133,10 @@ describe('第 4 條：once 的觸發點不能接可逃跑的戰鬥', () => {
   });
   it('不能逃跑的戰鬥（enc_boss）＋ once: true → 合法', () => {
     const b = fresh();
-    Object.assign(trg(b, 'warehouse', 'trg_boss_warn_a'), { once: true, battle: 'enc_boss' });
+    // enc_boss 勝利後會走到章末（觸發點直接開打另有規則擋下），所以用一份勝利後沒有對話的不可逃跑複本
+    const boss = b.encounters.find((e) => e.id === 'enc_boss');
+    b.encounters.push({ ...structuredClone(boss), id: 'enc_boss_plain', can_flee: false, on_win: {} });
+    Object.assign(trg(b, 'warehouse', 'trg_boss_warn_a'), { once: true, battle: 'enc_boss_plain' });
     expect(validateBundle(b)).toEqual([]);
   });
 });

@@ -843,15 +843,23 @@ function checkStoryMeta(story, errors, ctx) {
 const ENDING_ID_RE = /^[a-z0-9_]{1,32}$/;
 
 /**
- * 限制（讓隊伍上限檢查成立）：前面章節的流程經接續（goto、wake、battle 的 on_win.dialogue、目的地圖的 on_enter、resolve_ending、
- * 章末 continue）走到之後章節的章末對話時，遊戲會直接跳到那一章的章末，隊伍上限檢查不模擬，所以擋下。
- * 播放的章節：對話所在的檔案；章末 continue（與它的地圖的 on_enter）是下一章；新遊戲、其他起點是起點那一章。
+ * 限制（讓隊伍上限檢查成立）：前面章節的流程經接續（goto、wake、battle 的 on_win.dialogue、目的地圖的 on_enter、enter_dream、
+ * resolve_ending、章末 continue）走到之後章節的章末對話時，遊戲會直接跳到那一章的章末，隊伍上限檢查不模擬，所以擋下。
+ * 播放的章節只看位置推定、不看條件：對話所在的檔案；章末 continue（與它的地圖的 on_enter）是下一章；新遊戲、其他起點是起點那一章。
  * 之後章節播到已經結束過的章節的章末對話（重用前面章節的對話）不算章末，可以。
+ * 地圖物件、觸發點直接開打的遭遇（不經對話）不知道在哪一章播，勝利後的對話連同接續不可以有任何 chapter_end。
  */
 function checkForwardChapterEnd(bundle, ctx) {
   const chapters = arr(bundle.manifest?.chapters);
   const idx = (c) => chapters.indexOf(c);
   const onEnter = (m) => { const v = ctx.maps.get(m)?.on_enter; return isStr(v) ? v : null; };
+  const withEndings = [...ctx.storyById.values()].filter((st) => arr(st.endings).length > 0);
+  /** resolve_ending 判定用的 endings（同 ending.js：這一章有 endings 就用它，否則唯一一個有 endings 的章節）；不知道章節（null）時全部都算 */
+  const endingsAt = (home) => {
+    if (home === null) return withEndings.flatMap((st) => arr(st.endings));
+    const own = arr(ctx.storyById.get(home)?.endings);
+    return own.length ? own : withEndings.length === 1 ? arr(withEndings[0].endings) : [];
+  };
   /** 一段對話播完之後接著會播的對話（在同一章播） */
   const next = (id, home) => {
     const out = [];
@@ -863,37 +871,51 @@ function checkForwardChapterEnd(bundle, ctx) {
         if (isObj(e.goto)) out.push(onEnter(e.goto.map), e.goto.dialogue);
         if (isObj(e.enter_dream)) out.push(onEnter(e.enter_dream.map));
         if (isObj(e.wake)) out.push(e.wake.dialogue);
-        if (e.resolve_ending === true) for (const en of arr(ctx.storyById.get(home)?.endings)) out.push(en?.dialogue);
+        if (e.resolve_ending === true) for (const en of endingsAt(home)) out.push(en?.dialogue);
       }
     }
     return out.filter((x) => isStr(x) && ctx.dialogues.has(x));
   };
+  /** 從 from 開始（連同自己）會播到的對話 */
+  const reach = (from, home) => {
+    const seen = new Set([from]);
+    const queue = [from];
+    while (queue.length) for (const x of next(queue.shift(), home)) if (!seen.has(x)) { seen.add(x); queue.push(x); }
+    return [...seen];
+  };
+  // 起點：[對話, 播放的章節, 錯誤訊息裡怎麼稱呼它]
   const starts = [];
-  for (const [id, { story }] of ctx.dialogues) if (idx(story) >= 0) starts.push([id, story]);
+  for (const [id, { story }] of ctx.dialogues) if (idx(story) >= 0) starts.push([id, story, `對話「${id}」（在「${story}」的檔案裡）`]);
   for (const s of arr(bundle.story)) {
     const nx = chapters[idx(s?.id) + 1];
     const c = isObj(s) && isObj(s.end_screen) ? s.end_screen.continue : undefined;
     if (idx(s?.id) < 0 || !nx || !isObj(c)) continue;
-    for (const x of [c, ...arr(c.alt)]) if (isObj(x)) for (const d of [onEnter(x.map), x.dialogue]) if (isStr(d) && ctx.dialogues.has(d)) starts.push([d, nx]);
+    for (const x of [c, ...arr(c.alt)]) if (isObj(x)) for (const d of [onEnter(x.map), x.dialogue]) if (isStr(d) && ctx.dialogues.has(d)) starts.push([d, nx, `「${s.id}」章末 continue 的對話「${d}」（在「${nx}」播放）`]);
   }
   for (const a of [bundle.manifest?.start ? { ...bundle.manifest.start, chapter: chapters[0] } : null, ...arr(bundle.manifest?.alt_starts)]) {
     if (!isObj(a) || idx(a.chapter) < 0) continue;
-    for (const d of [a.dialogue, onEnter(a.map)]) if (isStr(d) && ctx.dialogues.has(d)) starts.push([d, a.chapter]);
+    for (const d of [a.dialogue, onEnter(a.map)]) if (isStr(d) && ctx.dialogues.has(d)) starts.push([d, a.chapter, `起點的對話「${d}」（從「${a.chapter}」開始）`]);
   }
   const reported = new Set();
-  for (const [from, home] of starts) {
-    const seen = new Set([from]);
-    const queue = [from];
-    while (queue.length) {
-      const id = queue.shift();
+  for (const [from, home, label] of starts) {
+    for (const id of reach(from, home)) {
       for (const v of dialogueChapterEnds(ctx.dialogues.get(id)?.dlg)) {
-        const k = `${home}|${id}|${v}`;
+        const k = `${label}|${id}|${v}`;
         if (idx(v) > idx(home) && !reported.has(k)) {
           reported.add(k);
-          ctx.errors.push(`${ctx.dialogues.get(from).file}：對話「${from}」在「${home}」播放，接續會走到對話「${id}」的 chapter_end「${v}」（之後的章節：遊戲會直接跳到那一章的章末）；請改成不經過那段對話`);
+          ctx.errors.push(`${ctx.dialogues.get(from).file}：${label}的接續會走到對話「${id}」的 chapter_end「${v}」（之後的章節：遊戲會直接跳到那一章的章末）；請把這條分支搬到「${v}」的檔案裡的新對話`);
         }
       }
-      for (const x of next(id, home)) if (!seen.has(x)) { seen.add(x); queue.push(x); }
+    }
+  }
+  // 地圖物件、觸發點直接開打的遭遇
+  for (const map of ctx.maps.values()) {
+    for (const [kind, list] of [['物件', map.objects], ['觸發點', map.triggers]]) for (const o of arr(list)) {
+      if (!isObj(o) || !isStr(o.battle)) continue;
+      const w = ctx.encounters.get(o.battle)?.on_win;
+      if (!isObj(w) || !isStr(w.dialogue) || !ctx.dialogues.has(w.dialogue)) continue;
+      const hit = reach(w.dialogue, null).find((id) => dialogueChapterEnds(ctx.dialogues.get(id)?.dlg).length > 0);
+      if (hit) ctx.errors.push(`maps/${map.id}.json：${kind}「${o.id}」直接開打的遭遇「${o.battle}」，勝利後的對話連同接續不可以有 chapter_end（對話「${hit}」；不知道在哪一章播）；請改成在對話裡用 battle 開打`);
     }
   }
 }

@@ -221,10 +221,11 @@ describe('隊伍上限檢查：重播的對話（篩選、存活範圍、不動�
       fx('dlg_c2_alt_end', [{ set_party: ['ally_a'] }, { chapter_end: 'c2' }])], cont(null)),
     story('c3', [fx('dlg_c3_join', [{ join_party: 'ally_c' }]), fx('dlg_c3_end', [{ chapter_end: 'c3' }])]),
   ], { maps: [{ id: 'm', objects: objs('dlg_npc', 'dlg_c1_end', 'dlg_c2_join', 'dlg_c2_alt_end', 'dlg_c3_join', 'dlg_c3_end') }], encounters });
-  it('前章的 NPC 經 battle → on_win.dialogue 接到本章的章末：照樣重播（章末世界多一條路），會超員', () => {
+  // validate 會擋下這種資料（前章檔案的流程往後跳到之後章節的章末）；這裡直接測模型的保險
+  it('前章的 NPC 經 battle → on_win.dialogue 接到本章的章末（validate 會擋，測模型的保險）：照樣重播，會超員', () => {
     expect(partyOverflow(replayEnd({ battle: 'enc_x' }, [{ id: 'enc_x', on_win: { dialogue: 'dlg_c2_fin' } }]))).toEqual(ABC);
   });
-  it('前章的 NPC 經 goto 接到本章的章末：照樣重播，會超員', () => {
+  it('前章的 NPC 經 goto 接到本章的章末（validate 會擋，測模型的保險）：照樣重播，會超員', () => {
     expect(partyOverflow(replayEnd(G('dlg_c2_fin')))).toEqual(ABC);
   });
 

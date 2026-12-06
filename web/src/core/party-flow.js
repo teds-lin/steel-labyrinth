@@ -24,9 +24,10 @@
 //      - 戰鬥輸了「重新挑戰」：prepareRetry 把 pending 清成 null 再開戰，打贏後外層各批照跑（見 D）。
 //   4. 本章的世界在本章的 chapter_end 那一刻（那段對話播完時；剩下的待處理清掉）記為「章末世界」，交給下一章。
 //      chapter_end 只在對話裡有效（遊戲在對話播完時比對 chapter_done 偵測）；遭遇 on_win、道具裡的 chapter_end 由 validate 擋下。
-//      已經結束過的章節的 chapter_end（例如前一章的對話在這一章重播）不算章末，沒有作用。validate 的限制讓這樣判斷成立：
-//      chapter_end 的值必須等於所在對話的章節；其他起點的 chapter_done 必須列出之前的全部章節；前面章節的流程經接續走到之後章節的
-//      章末對話（遊戲會直接跳到那一章的章末，模型不模擬）會被擋下。
+//      已經結束過的章節的 chapter_end（例如前一章的對話在這一章重播）不算章末，沒有作用。之後章節的 chapter_end 在這一章播出時，
+//      遊戲會直接跳到那一章的章末，模型不模擬；validate 用位置推定擋下大部分：chapter_end 的值必須等於所在對話的章節；其他起點的
+//      chapter_done 必須列出之前的全部章節；前面章節檔案裡的流程經接續走到之後章節的章末對話；地圖直接開打的遭遇勝利後走到任何章末。
+//      檢查不到的見假設 E。
 // - 條件三值求值：追蹤中的旗標（只由對話／遭遇／道具效果 set_flag、clear_flag 設定的旗標；begin_part 清掉保留清單以外的，
 //   而且被含 join／leave／set_party 的對話讀取）、in_party、結局（判定過或起點帶著）可以確定真假；其他條件一律「不確定」，兩條路都走。
 //   只為速度的精簡（結果相同）：真假都接到同一個節點的讀取不算（見下方「精簡」）；每章開始時，之後不會再改變去向的旗標從世界裡拿掉，
@@ -41,8 +42,10 @@
 //      只處理一次。模型裡這些來源隨時可用、次數不限，世界數最多是「會留下不同待處理的來源數」的 2 的次方倍（不是階乘）。
 //   D. 不是假設，是遊戲的現況（模型照著走）：重新挑戰清掉的 pending 包含同一批前面的遭遇（沒有 on_win.dialogue）留下的接續，
 //      那些接續就此消失；所以 pending 不空時，遭遇多一條「先清掉 pending 再套 on_win」的路。
-//   validate 已禁止道具 field_effects 與遭遇 on_win.effects 放會留下接續的效果（battle、goto、enter_dream、wake、open_chat、
-//   open_trade、resolve_ending、promote），所以假設 C、D 與留下集合的分岔在合法資料裡不會發生；模型照樣保留，當作保險。
+//      （validate 已禁止道具 field_effects 與遭遇 on_win.effects 放會留下接續的效果（battle、goto、enter_dream、wake、open_chat、
+//      open_trade、resolve_ending、promote），所以假設 C、D 與留下集合的分岔在合法資料裡不會發生；模型照樣保留，當作保險。）
+//   E. 之後章節檔案裡、地圖直接引用的對話（物件 look／echo／lock、觸發點、出口 blocked、地圖 on_enter），在之前的章節不會播出
+//      （劇本要用旗標守門，例如 pX_started；validate 不做可達性分析，檢查不到）。
 // 回傳最大的超員隊伍（成員 id 陣列，不含主角），沒有超員回 null。
 import { HERO_ID, MAX_PARTY } from './stats.js';
 
@@ -586,7 +589,7 @@ export function partyOverflow(bundle) {
   let replay = order.map(() => []);
   const writesLive = (u, live, ch) => [...closureOf(u)].some((x) => (x.startsWith('d:') && endingDlgSet.has(x.slice(2)))
     || units.get(x)?.effects.some((e) => (isStr(e.set_flag) && live.has(e.set_flag)) || (isStr(e.clear_flag) && live.has(e.clear_flag)) || isObj(e.begin_part) || e.resolve_ending === true
-      || (x.startsWith('d:') && e.chapter_end === ch))); // 接續會走到本章的章末（章末世界多一條路）
+      || (x.startsWith('d:') && e.chapter_end === ch))); // 接續會走到本章的章末（章末世界多一條路）：合法資料裡 validate 擋下往後跳，用不到；和假設 C、D 一樣是保險
   for (;;) {
   for (let i = order.length - 1; i >= 0; i -= 1) {
     const ch = order[i];

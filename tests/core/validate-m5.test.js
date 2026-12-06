@@ -322,14 +322,76 @@ describe('validate M5：endings 與 resolve_ending', () => {
   });
 
   // 前面章節的流程經接續走到之後章節的章末對話：遊戲會直接跳到那一章的章末，隊伍上限檢查不模擬
+  const FWD = (who) => new RegExp(`${who}的接續會走到對話「dlg_end_a」的 chapter_end「finale」`);
+  const hall = (onEnter) => ({ id: 'hall', name: '走廊', tiles: ['..'], legend: { '.': 'floor' }, spawns: [{ id: 'default', x: 0, y: 0 }], on_enter: onEnter });
   it('前面章節的對話經接續走到之後章節的章末對話 → 報錯', () => {
     const b = fixture();
     ch4(b).dialogues.push(one('dlg_jump', '跳過去？', { effects: [{ goto: { map: 'room', spawn: 'default', dialogue: 'dlg_end_a' } }] }));
-    expectError(b, /對話「dlg_jump」在「chapter4」播放.*對話「dlg_end_a」的 chapter_end「finale」/);
+    expectError(b, FWD('對話「dlg_jump」（在「chapter4」的檔案裡）'));
     const c = withEncounter(fixture(), [{ set_flag: 'won' }]);
     c.encounters[0].on_win.dialogue = 'dlg_end_b';
     ch4(c).dialogues.push(one('dlg_fight', '打。', { effects: [{ battle: 'enc' }] }));
-    expectError(c, /對話「dlg_fight」在「chapter4」播放.*對話「dlg_end_b」的 chapter_end「finale」/);
+    expectError(c, /對話「dlg_fight」（在「chapter4」的檔案裡）的接續會走到對話「dlg_end_b」的 chapter_end「finale」/);
+  });
+  it('往後跳的走訪：goto 目的地圖的 on_enter、enter_dream、wake、選項的效果、兩層以上的接續都算', () => {
+    const b1 = fixture();
+    b1.maps.push(hall('dlg_end_a'));
+    ch4(b1).dialogues.push(one('dlg_jump', '走。', { effects: [{ goto: { map: 'hall', spawn: 'default' } }] }));
+    expectError(b1, FWD('對話「dlg_jump」（在「chapter4」的檔案裡）'));
+    const b2 = fixture();
+    b2.maps.find((m) => m.id === 'dream').on_enter = 'dlg_end_a';
+    expectError(b2, FWD('對話「dlg_bed」（在「chapter4」的檔案裡）'));
+    const b3 = fixture();
+    ch4(b3).dialogues.push(one('dlg_jump', '醒來。', { effects: [{ wake: { dialogue: 'dlg_end_a' } }] }));
+    expectError(b3, FWD('對話「dlg_jump」（在「chapter4」的檔案裡）'));
+    const b4 = fixture();
+    ch4(b4).dialogues.push(one('dlg_jump', '要走嗎？', { choices: [{ text: '走', effects: [{ goto: { map: 'room', spawn: 'default', dialogue: 'dlg_end_a' } }], next: 'END' }, { text: '留', next: 'END' }] }));
+    expectError(b4, FWD('對話「dlg_jump」（在「chapter4」的檔案裡）'));
+    // 中間那段在終章的檔案裡（它自己在終章播，不算往後跳）：要從第四章的對話走兩層才看得到
+    const b5 = fixture();
+    fin(b5).dialogues.push(one('dlg_mid', '中途。', { effects: [{ goto: { map: 'room', spawn: 'default', dialogue: 'dlg_end_a' } }] }));
+    ch4(b5).dialogues.push(one('dlg_jump', '走。', { effects: [{ goto: { map: 'room', spawn: 'default', dialogue: 'dlg_mid' } }] }));
+    expectError(b5, FWD('對話「dlg_jump」（在「chapter4」的檔案裡）'));
+  });
+  it('往後跳的走訪：resolve_ending 在沒有 endings 的章節，同 ending.js 改用唯一一個有 endings 的章節', () => {
+    const b = fixture();
+    ch4(b).dialogues.push(one('dlg_judge', '判定。', { effects: [{ resolve_ending: true }] }));
+    expectError(b, FWD('對話「dlg_judge」（在「chapter4」的檔案裡）'));
+  });
+  it('往後跳的起點：新遊戲的對話（放在之後章節的檔案裡）以起點那一章計', () => {
+    const b = fixture();
+    fin(b).dialogues.push(one('dlg_intro', '序。', { effects: [{ goto: { map: 'room', spawn: 'default', dialogue: 'dlg_end_a' } }] }));
+    b.manifest.start.dialogue = 'dlg_intro';
+    expectError(b, FWD('起點的對話「dlg_intro」（從「chapter4」開始）'));
+  });
+  it('往後跳的起點：章末 continue 的對話以下一章計', () => {
+    // 三章：chapter4 → mid → finale；chapter4 的 continue 對話放在 chapter4 的檔案裡、在 mid 播，接續走到 finale 的章末
+    const b = fixture();
+    b.manifest.chapters = ['chapter4', 'mid', 'finale'];
+    b.manifest.files.story = ['chapter4', 'mid', 'finale'];
+    b.story.splice(1, 0, { id: 'mid', title: '間章', end_screen: { title: '間章　完', subtitle: '待續' }, dialogues: [one('dlg_mid_x', '間章。')] });
+    ch4(b).dialogues.push(one('dlg_c4_cont', '下一章。', { effects: [{ goto: { map: 'room', spawn: 'default', dialogue: 'dlg_end_a' } }] }));
+    ch4(b).end_screen.continue = { map: 'room', spawn: 'default', dialogue: 'dlg_c4_cont' };
+    expectError(b, FWD('「chapter4」章末 continue 的對話「dlg_c4_cont」（在「mid」播放）'));
+  });
+  it('地圖物件、觸發點直接開打的遭遇：勝利後的對話連同接續不可以有 chapter_end', () => {
+    const b = withEncounter(fixture(), [{ set_flag: 'won' }]);
+    b.encounters[0].on_win.dialogue = 'dlg_end_a';
+    b.maps[0].tiles = ['........'];
+    b.maps[0].triggers = [{ id: 't1', x: 5, y: 0, battle: 'enc' }];
+    expectError(b, /maps\/room\.json：觸發點「t1」直接開打的遭遇「enc」，勝利後的對話連同接續不可以有 chapter_end（對話「dlg_end_a」/);
+    const c = withEncounter(fixture(), [{ set_flag: 'won' }]);
+    fin(c).dialogues.push(one('dlg_win', '贏了。', { effects: [{ goto: { map: 'room', spawn: 'default', dialogue: 'dlg_end_b' } }] }));
+    c.encounters[0].on_win.dialogue = 'dlg_win';
+    c.maps[0].tiles = ['........'];
+    c.maps[0].objects.push({ id: 'o_enc', x: 5, y: 0, solid: true, battle: 'enc' });
+    expectError(c, /maps\/room\.json：物件「o_enc」直接開打的遭遇「enc」，勝利後的對話連同接續不可以有 chapter_end（對話「dlg_end_b」/);
+    const d = withEncounter(fixture(), [{ set_flag: 'won' }]);
+    fin(d).dialogues.push(one('dlg_win', '贏了。'));
+    d.encounters[0].on_win.dialogue = 'dlg_win';
+    d.maps[0].tiles = ['........'];
+    d.maps[0].triggers = [{ id: 't1', x: 5, y: 0, battle: 'enc' }];
+    expect(validateBundle(d).filter((e) => /直接開打/.test(e))).toEqual([]);
   });
   it('之後章節播到已結束章節的章末對話：合法（重用前面章節的對話）', () => {
     const b = fixture();
