@@ -31,8 +31,9 @@ async function fetchJson(base, rel, errors, { optional = false } = {}) {
 
 /**
  * 回傳 { bundle, errors }；errors 含讀檔錯誤與 validateBundle 的內容錯誤。
- * partyFlow：要不要跑隊伍上限檢查。預設只在本機開發／E2E（ASSET_VERSION 'dev'）跑；正式版（tools/stamp-urls.mjs 改寫過 ASSET_VERSION）
- * 開機時略過——CI 已用同一份完整檢查驗過發布資料，新舊混用由其他結構檢查擋，而它佔玩家端驗證約 3/4 的時間（詳見 validateBundle）。
+ * partyFlow：要不要跑隊伍上限檢查。預設只在本機開發與本機 E2E（ASSET_VERSION 'dev'）跑；正式版（tools/stamp-urls.mjs 改寫過 ASSET_VERSION，
+ * 含對正式網站跑的 E2E 與 stamped-build 測試）開機時略過——CI 已用同一份完整檢查驗過發布資料，它又佔玩家端驗證約 3/4 的時間；
+ * 新舊混用時的取捨見 validateBundle 的說明。
  */
 export async function loadBundle(baseUrl = new URL('data/', document.baseURI), { partyFlow = ASSET_VERSION === 'dev' } = {}) {
   const errors = [];

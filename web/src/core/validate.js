@@ -33,11 +33,12 @@ const extraKeys = (obj, allowed) => Object.keys(obj).filter((k) => !allowed.incl
 
 /**
  * 回傳錯誤字串陣列；空陣列代表資料合法。
- * partyFlow：要不要跑隊伍上限檢查（partyOverflow）。預設 true，tools/check-data.mjs（CI 的 npm run check）與所有測試都不傳、照跑完整檢查。
+ * partyFlow：要不要跑隊伍上限檢查（partyOverflow）。預設 true，tools/check-data.mjs（CI 的 npm run check）與既有的資料測試都不傳、照跑完整檢查。
  * 只有正式版玩家端開機（web/src/data-loader.js，ASSET_VERSION 不是 'dev'）傳 false，理由：
  * - 發布的資料在 CI 已經用同一份完整檢查驗過，玩家端重跑只是重複；
- * - 玩家端唯一獨有的風險是部署後新舊檔案混用（快取），那會表現成交叉引用、欄位等結構錯誤，由其他檢查擋下，不需要隊伍上限檢查；
- * - partyOverflow 約佔玩家端驗證 3/4 的時間（要依劇情順序列舉可能的隊伍狀態）。
+ * - 玩家端唯一獨有的風險是部署後新舊檔案混用（快取）：引用壞掉的混用由其他結構檢查擋下；引用都對得上、只有隊伍超員的混用
+ *   不會在開機擋下，要到執行期 join_party 丟錯（對話顯示略過或中止的提示，存檔不受影響，重新整理即可）——機率低、影響小，接受這個風險；
+ * - partyOverflow 約佔玩家端驗證 3/4 的時間（要依劇情順序列舉可能的隊伍狀態）。接續循環的偵測也在 partyOverflow 裡，一併只在 CI／開發時跑。
  * 隊伍上限檢查只會往錯誤清單加東西、沒有其他副作用，略過它不影響其餘檢查的結果。
  */
 export function validateBundle(bundle, { partyFlow = true } = {}) {

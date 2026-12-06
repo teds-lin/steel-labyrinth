@@ -14,7 +14,7 @@ const readJson = (p) => JSON.parse(readFileSync(p, 'utf8'));
 
 /**
  * 會超員：characters.json 多三名測試隊友（複製第一名角色、換 id），開場對話的起點一次加入三人
- * → 主角＋3 人＝4 人，超過隊伍上限 3（只有隊伍上限檢查 partyOverflow 抓得到，其他規則都合法）。
+ * → 至少主角＋3 人，超過隊伍上限 3（套在正式資料上還會加上開場已在隊上的人；只有隊伍上限檢查 partyOverflow 抓得到，其他規則都合法）。
  */
 export function overflowPatch(rel, data, manifest) {
   if (rel === 'characters.json') {

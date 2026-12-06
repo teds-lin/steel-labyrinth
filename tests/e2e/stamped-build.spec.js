@@ -123,8 +123,11 @@ test.describe('發布版（stamp-version＋stamp-urls）', () => {
     await routePatched(page, prefix, overflowPatch);
     const errors = [];
     page.on('pageerror', (e) => errors.push(e.message));
+    const patched = []; // 確認真的讀到改過的資料（掛勾失效、讀到原本的資料時這個測試會照樣進標題）
+    page.on('request', (r) => { if (r.url().includes(`${prefix}characters.json`)) patched.push(r.url()); });
     await page.goto(`${baseUrl}?test=1&data=${prefix}`);
     await expect.poll(() => page.evaluate(() => window.__SL?.currentScene?.() ?? null), { timeout: 20_000 }).toBe('Title');
+    expect(patched.length).toBeGreaterThan(0);
     expect(errors).toEqual([]);
     await expect(page.locator('#boot-error')).toBeHidden();
   });
