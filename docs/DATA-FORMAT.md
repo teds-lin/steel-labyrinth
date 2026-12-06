@@ -127,7 +127,7 @@ web/data/
 | `{ "resonance": "lie_exposed" }` | 觸發共鳴事件（累加計數） |
 | `{ "collapse": 5 }` | 崩解值增減（必須是整數；結果夾在 0～100） |
 | `{ "use_echo": true }` | 消耗 1 次殘響（同時崩解 +5）。**只能放在選項上**，而且該選項的 `if` 必須保證 `echo_gte ≥ 1` |
-| `{ "chapter_end": "prologue" }` | 章節結束。只能放在對話（不能放在道具 `field_effects` 或遭遇 `on_win`：遊戲在對話播完時才偵測章末） |
+| `{ "chapter_end": "prologue" }` | 章節結束。值必須是所在對話的章節（所在 story 檔案的 id）；只能放在對話（不能放在道具 `field_effects` 或遭遇 `on_win`）。遊戲在對話播完時比對 `chapter_done` 偵測章末，已經結束過的章節再寫一次不算 |
 
 未知的效果寫法一律丟錯。
 
@@ -458,8 +458,10 @@ web/data/
    接續裡又播的對話先處理完自己的接續；`goto` 先播目的地圖的 `on_enter`（第一次進入才有，兩種都算）再播 goto 的對話；
    遭遇先套 `on_win.effects` 再播 `on_win.dialogue`；`resolve_ending` 依這一章的 `endings` 分岔，只播挑中的那個結局對話。
    同一章其他自由入口的對話（地圖物件、觸發點等）視為任意順序、可以重播；對話中的分歧依旗標三值求值（只追蹤被 join／leave
-   所在對話讀取、而且只由效果設定的旗標）。`chapter_end` 只能放在對話（道具 `field_effects`、遭遇 `on_win` 裡的 validate 擋下）。
-   假設：前一章的入隊／離隊對話不會在之後的章節重播；本章含 join／leave 的自由入口對話在章末前至少播過一次。
+   所在對話讀取、而且只由效果設定的旗標）。`chapter_end` 只能放在對話（道具 `field_effects`、遭遇 `on_win` 裡的 validate 擋下），
+   值必須是所在對話的章節；只有目前章節的 `chapter_end` 算章末（前一章的對話在這一章重播時，它的 `chapter_end` 沒有作用）。
+   前面章節檔案裡、地圖引用到而且不動隊伍的對話（例如共用地圖上的 NPC）在之後的章節也視為可以重播。
+   假設：前面章節的入隊／離隊／換隊對話不會在之後的章節重播；本章含 join／leave 的自由入口對話在章末前至少播過一次。
    任何可能的時刻人數（含主角）超過 3 就報錯。實作：`web/src/core/party-flow.js`。
 8. **夢客的預寫台詞依章節上傳**：`tools/upload-dream.mjs` 讀全部章節的 story，人設資料帶
    `scripted`（章節順序最早的一份）與 `scripted_by_chapter`（`{ 章節: 預寫台詞 }`，每章都要有 greeting／fallback／quota／filtered）。

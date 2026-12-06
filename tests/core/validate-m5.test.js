@@ -311,6 +311,16 @@ describe('validate M5：endings 與 resolve_ending', () => {
     expectError(b, /結局「dawn」：結局對話「dlg_end_b」必須有 \{ "chapter_end": "finale" \}/);
   });
 
+  // 遊戲比對 chapter_done 偵測章末：已經結束過的章節的 chapter_end 不算，寫成別的章節一定是寫錯
+  it('chapter_end 的值必須是所在對話的章節', () => {
+    const b = fixture();
+    ch4(b).dialogues.push(one('dlg_wrong_end', '結束？', { effects: [{ chapter_end: 'finale' }] }));
+    expectError(b, /對話「dlg_wrong_end」.*chapter_end 必須是所在對話的章節「chapter4」（這裡寫「finale」）/);
+    const c = fixture();
+    ch4(c).dialogues.push(one('dlg_wrong_end', '結束？', { choices: [{ text: '好', effects: [{ chapter_end: 'finale' }], next: 'END' }] }));
+    expectError(c, /對話「dlg_wrong_end」.*chapter_end 必須是所在對話的章節「chapter4」/);
+  });
+
   it('結局 id 跨章節唯一', () => {
     const b = fixture();
     ch4(b).endings = [{ id: 'dawn', title: '又一個黎明', dialogue: 'dlg_end_b' }];
@@ -369,10 +379,18 @@ describe('validate M5：endings 與 resolve_ending', () => {
   };
   for (const [k, v] of Object.entries(PENDING_SAMPLES)) {
     it(`會留下接續的效果（${k}）不能放在道具 field_effects 或遭遇 on_win`, () => {
-      const b = fixture();
-      b.items[0].field_effects = [{ [k]: v }];
-      expectError(b, new RegExp(`道具「echo_moss」.*${k} 會留下接續`));
-      expectError(withEncounter(fixture(), [{ set_flag: 'won' }, { [k]: v }]), new RegExp(`遭遇「enc」.*effects\\[1\\] ${k} 會留下接續`));
+      const item = fixture();
+      item.items[0].field_effects = [{ [k]: v }];
+      const enc = withEncounter(fixture(), [{ set_flag: 'won' }, { [k]: v }]);
+      if (k === 'resolve_ending') {
+        // 只報它自己的錯誤（只能用在有 endings 的章節的對話），不重複報
+        expectError(item, /道具「echo_moss」.*resolve_ending 只能用在有 endings 的章節的對話/);
+        expectError(enc, /遭遇「enc」.*effects\[1\] resolve_ending 只能用在有 endings 的章節的對話/);
+        expect([...validateBundle(item), ...validateBundle(enc)].filter((e) => /resolve_ending 會留下接續/.test(e))).toEqual([]);
+        return;
+      }
+      expectError(item, new RegExp(`道具「echo_moss」.*${k} 會留下接續，只能放在對話（不可以放在道具；要觸發劇情，改在對話裡判斷持有道具）`));
+      expectError(enc, new RegExp(`遭遇「enc」.*effects\\[1\\] ${k} 會留下接續，只能放在對話（不可以放在遭遇的 on_win；勝利後的劇情寫在 on_win.dialogue 的對話裡）`));
     });
   }
   it('道具、遭遇 on_win 不會留下接續的效果照樣可以用', () => {

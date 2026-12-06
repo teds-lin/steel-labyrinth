@@ -539,7 +539,7 @@ function checkItem(item, ctx) {
   if (item.field_effects !== undefined) {
     if (!Array.isArray(item.field_effects) || item.field_effects.length === 0) errors.push(`${where}：field_effects 必須是至少一個效果的陣列`);
     else {
-      checkEffects(item.field_effects, `${where} field_effects`, ctx, { pending: true });
+      checkEffects(item.field_effects, `${where} field_effects`, ctx, { pending: 'item' });
       if (usesEcho(item.field_effects)) errors.push(`${where}：field_effects 不可使用 use_echo`);
     }
   }
@@ -779,7 +779,7 @@ function checkEncounter(enc, ctx) {
     if (!isObj(enc.on_win)) errors.push(`${where}：on_win 必須是物件`);
     else {
       for (const k of extraKeys(enc.on_win, ['effects', 'dialogue'])) errors.push(`${where}：on_win 不認得的欄位「${k}」`);
-      checkEffects(enc.on_win.effects, `${where} on_win`, ctx, { pending: true });
+      checkEffects(enc.on_win.effects, `${where} on_win`, ctx, { pending: 'encounter' });
       refDialogue(enc.on_win.dialogue, `${where} on_win`, 'dialogue', ctx);
     }
   }
@@ -1853,7 +1853,7 @@ function checkCond(cond, where, ctx, opts = {}) {
 
 /**
  * opts.story：效果所在對話的章節 id（道具 field_effects、遭遇 on_win 沒有章節）。
- * opts.pending：道具 field_effects、遭遇 on_win（不在對話播放中套用）。遊戲只在對話播完時比對 chapter_done 偵測章末
+ * opts.pending：'item'（道具 field_effects）、'encounter'（遭遇 on_win），都不在對話播放中套用。遊戲只在對話播完時比對 chapter_done 偵測章末
  * （MapScene.runDialogue 的 before 快照），這裡的 chapter_end 永遠偵測不到，之後同一章真正的章末也會因為已經記過而失效。
  * 會寫進 state.pending 的效果（PENDING_WRITERS）也不行：留在 pending 等下一段對話播完才處理（地圖選單用道具、沒有 on_win.dialogue
  * 的遭遇），重新挑戰、存檔都會把它清掉，順序也難以預料。勝利後要接劇情，寫在 on_win.dialogue 的對話裡。
@@ -1874,8 +1874,12 @@ function checkEffects(effects, where, ctx, opts = {}) {
     if (has(e, 'chapter_end') && !ctx.storyIds.has(e.chapter_end)) {
       ctx.errors.push(`${where}：effects[${i}] chapter_end 引用沒有載入的章節（story）「${e.chapter_end}」`);
     }
-    if (has(e, 'chapter_end') && opts.pending === true) ctx.errors.push(`${where}：effects[${i}] chapter_end 只能放在對話（不可以放在道具、遭遇的 on_win）`);
-    if (opts.pending === true) for (const k of PENDING_WRITERS) if (has(e, k)) ctx.errors.push(`${where}：effects[${i}] ${k} 會留下接續，只能放在對話（不可以放在道具、遭遇的 on_win；勝利後的劇情寫在 on_win.dialogue 的對話裡）`);
+    const hint = opts.pending === 'item' ? '不可以放在道具；要觸發劇情，改在對話裡判斷持有道具' : '不可以放在遭遇的 on_win；勝利後的劇情寫在 on_win.dialogue 的對話裡';
+    if (has(e, 'chapter_end') && opts.pending) ctx.errors.push(`${where}：effects[${i}] chapter_end 只能放在對話（${hint}）`);
+    // resolve_ending 另有自己的錯誤（只能用在有 endings 的章節的對話），不重複報
+    if (opts.pending) for (const k of PENDING_WRITERS) if (k !== 'resolve_ending' && has(e, k)) ctx.errors.push(`${where}：effects[${i}] ${k} 會留下接續，只能放在對話（${hint}）`);
+    // 遊戲比對 chapter_done 偵測章末：已經結束過的章節的 chapter_end 不算，寫成別的章節一定是寫錯
+    if (has(e, 'chapter_end') && isStr(opts.story) && e.chapter_end !== opts.story) ctx.errors.push(`${where}：effects[${i}] chapter_end 必須是所在對話的章節「${opts.story}」（這裡寫「${e.chapter_end}」）`);
     if (has(e, 'battle') && !ctx.encounters.has(e.battle)) ctx.errors.push(`${where}：effects[${i}] battle 引用不存在的遭遇「${e.battle}」`);
     if (has(e, 'set_lineage')) {
       const { id, rank } = e.set_lineage;
