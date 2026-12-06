@@ -25,9 +25,10 @@ const isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 const isStr = (v) => typeof v === 'string' && v !== '';
 const arr = (v) => (Array.isArray(v) ? v : []);
 const MAX_WORLDS = 20000;
-// 同一個單元同時在接續佇列裡排了超過這麼多次＝接續形成循環（正式資料最多 1 次；兩個結局共用一段對話時，
-// resolve_ending 會把它排兩次）。接續會越排越長，不提早停的話要跑到「狀態太多」才停，而且每一步都越來越慢。
-const QUEUE_REPEAT_LIMIT = 8;
+// 同一個單元同時在接續佇列裡排了超過這麼多次＝接續形成循環（正式資料最多 1 次）。合法的內容也可能排很多次
+// （一段對話連打同一個遭遇、多個結局共用一段對話、以旗標守門的中樞選單），所以上限放寬；
+// 真正的循環會無限排下去，不提早停的話要跑到「狀態太多」才停，而且每一步都越來越慢。
+const QUEUE_REPEAT_LIMIT = 64;
 
 /** 對話的所有效果（節點與選項）。 */
 const dialogueEffects = (dlg) => arr(dlg?.nodes).flatMap((n) => (isObj(n) ? [...arr(n.effects), ...arr(n.choices).flatMap((c) => (isObj(c) ? arr(c.effects) : []))] : [])).filter(isObj);
@@ -269,7 +270,7 @@ export function partyOverflow(bundle) {
       const count = new Map();
       for (const x of q) {
         const n = (count.get(x) ?? 0) + 1;
-        if (n > QUEUE_REPEAT_LIMIT) throw new Error(`隊伍上限檢查：${unitName(src)} 的接續形成循環（等待中的接續裡，${unitName(x)} 超過 ${QUEUE_REPEAT_LIMIT} 次；檢查 goto、wake、battle、on_win 是否接回自己）`);
+        if (n > QUEUE_REPEAT_LIMIT) throw new Error(`隊伍上限檢查：${unitName(src)} 的接續形成循環（等待中的接續裡，${unitName(x)} 超過 ${QUEUE_REPEAT_LIMIT} 次；檢查節點的 next、goto、wake、battle、on_win 是否接回自己）`);
         count.set(x, n);
       }
     }

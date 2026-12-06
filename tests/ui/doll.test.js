@@ -33,6 +33,9 @@ describe('紙娃娃設定', () => {
     expect(dollProblems({ hair: 'mohawk', hat: 'crown' })).toHaveLength(2);
     expect(dollProblems({ face: ['beard'], acc: ['sword'] })).toHaveLength(2);
     expect(dollProblems({ colors: { cape: 'k' } })).toEqual(['colors 的「cape」不存在']);
+    expect(dollProblems({ acc: ['apron', 'shackles'] })).toEqual(['acc「apron」不能和「shackles」一起用']);
+    expect(dollProblems({ acc: ['shackles', 'lantern', 'shawl'] })).toHaveLength(2);
+    expect(dollProblems({ acc: ['highcollar', 'pin', 'chain', 'scarf', 'shackles'] })).toEqual([]);
     expect(dollProblems({ colors: { top: '#ff0000' } })).toEqual(['colors 的「top: #ff0000」不在 PAL 裡']);
     expect(() => dollPixels({ body: 'cape' }, 'down', 0)).toThrow();
     expect(() => dollPixels({}, 'north', 0)).toThrow();

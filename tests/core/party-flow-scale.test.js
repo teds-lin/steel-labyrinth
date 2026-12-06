@@ -242,4 +242,22 @@ describe('隊伍上限檢查：接續形成循環時提早報錯', () => {
     expect(() => partyOverflow(loopBundle())).toThrow(/循環.*(enc_kl|dlg_kl_after)|(enc_kl|dlg_kl_after).*循環/);
     expect(performance.now() - t).toBeLessThan(2000);
   }, 10000);
+
+  // 不是循環、只是同一個單元排了很多次：照樣算出超員，不可以報成循環
+  const legitBundle = (dialogues, extra = {}) => ({
+    manifest: { chapters: ['kl2'], start: { dialogue: 'dlg_kl2_open' } },
+    maps: [], items: [], encounters: [{ id: 'enc_kl2', on_win: {} }],
+    story: [{ id: 'kl2', title: '測試', dialogues: [dlg('dlg_kl2_open', [node('n1', { next: 'END' })]), ...dialogues], ...extra }],
+  });
+  const joins = [{ join_party: 'ally_a' }, { join_party: 'ally_b' }, { join_party: 'ally_c' }, { leave_party: 'ally_c' }];
+  it('一段對話連打同一個遭遇 12 次：不是循環', () => {
+    const b = legitBundle([dlg('dlg_kl2_x', [node('n0', { effects: joins, next: 'n1' }),
+      ...Array.from({ length: 12 }, (_, i) => node(`n${i + 1}`, { effects: [{ battle: 'enc_kl2' }], next: i === 11 ? 'END' : `n${i + 2}` }))])]);
+    expect(partyOverflow(b)).toEqual(['ally_a', 'ally_b', 'ally_c']);
+  });
+  it('12 個結局共用同一段對話再 resolve_ending：不是循環', () => {
+    const b = legitBundle([dlg('dlg_kl2_x', [node('n0', { effects: [...joins, { resolve_ending: true }], next: 'END' })]), dlg('dlg_kl2_end', [node('n1', { next: 'END' })])],
+      { endings: Array.from({ length: 12 }, (_, i) => ({ id: `end_${i}`, dialogue: 'dlg_kl2_end' })) });
+    expect(partyOverflow(b)).toEqual(['ally_a', 'ally_b', 'ally_c']);
+  });
 });

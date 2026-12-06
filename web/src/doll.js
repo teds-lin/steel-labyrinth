@@ -19,6 +19,7 @@ export const HAIR_STYLES = ['none', 'short', 'messy', 'slick', 'long', 'bun', 't
 export const HAT_STYLES = ['none', 'wide', 'cap', 'newsboy', 'peaked', 'knit', 'hood', 'scarf'];
 export const FACE_STYLES = ['glasses', 'moustache', 'fog', 'mask', 'wax', 'pipe'];
 export const ACC_STYLES = ['pin', 'chain', 'apron', 'board', 'papers', 'pole', 'lantern', 'case', 'bells', 'stole', 'shawl', 'scarf', 'barnacles', 'highcollar', 'shackles'];
+const SHACKLES_OK = ['pin', 'chain', 'scarf', 'highcollar'];
 /** colors 的欄位；沒填的用預設（皮膚 p、眼睛 k、鞋子 k）。 */
 export const COLOR_SLOTS = ['skin', 'eye', 'hair', 'hat', 'top', 'under', 'bottom', 'shoes', 'acc', 'glove', 'metal', 'wood', 'paper', 'dark', 'glass', 'fog'];
 const COLOR_DEFAULTS = { skin: 'p', eye: 'k', shoes: 'k', metal: 'l', wood: 'm', paper: 'x', dark: 'K', glass: 'v', fog: 'l' };
@@ -395,6 +396,10 @@ export function dollProblems(cfg) {
   check(cfg.hat ?? 'none', HAT_STYLES, 'hat');
   for (const f of cfg.face ?? []) check(f, FACE_STYLES, 'face');
   for (const a of cfg.acc ?? []) check(a, ACC_STYLES, 'acc');
+  // 鐐銬會把兩隻手收到身前：拿在手上或蓋住手臂、身前的配件（圍裙、披肩、提燈、箱子……）會畫壞，只允許頸部與胸前的小配件
+  if ((cfg.acc ?? []).includes('shackles')) {
+    for (const a of cfg.acc) if (a !== 'shackles' && ACC_STYLES.includes(a) && !SHACKLES_OK.includes(a)) out.push(`acc「${a}」不能和「shackles」一起用`);
+  }
   for (const [slot, key] of Object.entries(cfg.colors ?? {})) {
     if (!COLOR_SLOTS.includes(slot)) out.push(`colors 的「${slot}」不存在`);
     else if (!Object.hasOwn(PAL, key)) out.push(`colors 的「${slot}: ${key}」不在 PAL 裡`);
