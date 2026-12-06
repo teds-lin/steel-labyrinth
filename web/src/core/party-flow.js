@@ -25,6 +25,9 @@ const isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 const isStr = (v) => typeof v === 'string' && v !== '';
 const arr = (v) => (Array.isArray(v) ? v : []);
 const MAX_WORLDS = 20000;
+// 同一個單元同時在接續佇列裡排了超過這麼多次＝接續形成循環（正式資料最多 1 次；兩個結局共用一段對話時，
+// resolve_ending 會把它排兩次）。接續會越排越長，不提早停的話要跑到「狀態太多」才停，而且每一步都越來越慢。
+const QUEUE_REPEAT_LIMIT = 8;
 
 /** 對話的所有效果（節點與選項）。 */
 const dialogueEffects = (dlg) => arr(dlg?.nodes).flatMap((n) => (isObj(n) ? [...arr(n.effects), ...arr(n.choices).flatMap((c) => (isObj(c) ? arr(c.effects) : []))] : [])).filter(isObj);
@@ -207,7 +210,8 @@ export function partyOverflow(bundle) {
   const globalFree = [...units.keys()].filter((u) => ((u.startsWith('e:') && mapRefs.has(u.slice(2))) || u.startsWith('i:')) && relevant(u));
 
   // ---- 世界 ----
-  const keyOf = (w) => `${w.party.join(',')}|${w.flags.join(',')}|${w.mask}|${w.ending ?? ''}`;
+  // 用 JSON 編碼：id 含逗號、直線也不會讓兩個不同的世界撞成同一個 key（例如隊伍 ['a,b'] 與 ['a','b']）
+  const keyOf = (w) => JSON.stringify([w.party, w.flags, w.mask, w.ending]);
   const mk = (party, flags, mask, ending = null) => ({ party: [...party].sort(), flags: [...flags].sort(), mask, ending });
   let worst = null;
   const notePeak = (party) => {
@@ -257,6 +261,21 @@ export function partyOverflow(bundle) {
     return { w: mk(party, flags, w.mask, w.ending), pend, ended };
   };
 
+  const unitName = (u) => `${{ d: '對話', e: '遭遇', i: '道具' }[u[0]]} ${u.slice(2)}`;
+  /** 單元 src 接上新的接續；同一個單元排太多次就停（接續形成循環，例如遭遇贏了之後的對話又接回同一個遭遇）。 */
+  const enqueue = (src, pend, queue) => {
+    const q = pend.length ? [...pend, ...queue] : queue;
+    if (q.length > QUEUE_REPEAT_LIMIT) {
+      const count = new Map();
+      for (const x of q) {
+        const n = (count.get(x) ?? 0) + 1;
+        if (n > QUEUE_REPEAT_LIMIT) throw new Error(`隊伍上限檢查：${unitName(src)} 的接續形成循環（等待中的接續裡，${unitName(x)} 超過 ${QUEUE_REPEAT_LIMIT} 次；檢查 goto、wake、battle、on_win 是否接回自己）`);
+        count.set(x, n);
+      }
+    }
+    return q;
+  };
+
   /**
    * 從世界 w 執行單元 u（含所有接續）。回傳 { ends: 世界[], exits: 世界[] }。
    * 狀態：{ at: 'u'（單元，unit）或 'v'（對話頂點：dlg、node、ci＝選項序號或 null）, w, queue（之後要接續的單元）, ended }。
@@ -274,8 +293,11 @@ export function partyOverflow(bundle) {
     };
     while (stack.length) {
       const st = stack.pop();
-      const pos = st.at === 'u' ? ['u', st.unit] : ['v', st.dlg, st.node, st.ci];
-      const sk = `${JSON.stringify(pos)}|${keyOf(st.w)}|${JSON.stringify(st.queue)}|${st.ended}`;
+      // 狀態的 key：一次 JSON 編碼（單元 7 欄、對話頂點 9 欄，長度不同不會撞；id 含任何符號都不會混淆）
+      const sw = st.w;
+      const sk = JSON.stringify(st.at === 'u'
+        ? [st.unit, sw.party, sw.flags, sw.mask, sw.ending, st.queue, st.ended]
+        : [st.dlg, st.node, st.ci, sw.party, sw.flags, sw.mask, sw.ending, st.queue, st.ended]);
       if (seen.has(sk)) continue;
       seen.add(sk);
       if (seen.size > MAX_WORLDS * 10) throw new Error('隊伍上限檢查：狀態太多');
@@ -293,11 +315,11 @@ export function partyOverflow(bundle) {
           if (enc.can_flee === true) finish(st);
           const r = apply(enc.on_win?.effects, st.w);
           const more = [...r.pend, ...(isStr(enc.on_win?.dialogue) ? [`d:${enc.on_win.dialogue}`] : [])];
-          finish({ ...st, w: r.w, queue: [...more, ...st.queue], ended: st.ended || r.ended });
+          finish({ ...st, w: r.w, queue: enqueue(id, more, st.queue), ended: st.ended || r.ended });
         } else {
           const it = arr(bundle.items).find((x) => x?.id === id.slice(2));
           const r = apply(it?.field_effects, st.w);
-          finish({ ...st, w: r.w, queue: [...r.pend, ...st.queue], ended: st.ended || r.ended });
+          finish({ ...st, w: r.w, queue: enqueue(id, r.pend, st.queue), ended: st.ended || r.ended });
         }
         continue;
       }
@@ -313,11 +335,11 @@ export function partyOverflow(bundle) {
       if (ci !== null) {
         const c = arr(node.choices)[ci];
         const r = apply(c?.effects, st.w);
-        goNext(c?.next, { ...st, w: r.w, queue: [...r.pend, ...st.queue], ended: st.ended || r.ended });
+        goNext(c?.next, { ...st, w: r.w, queue: enqueue(`d:${dlgId}`, r.pend, st.queue), ended: st.ended || r.ended });
         continue;
       }
       const r = apply(node.effects, st.w);
-      const s = { ...st, w: r.w, queue: [...r.pend, ...st.queue], ended: st.ended || r.ended };
+      const s = { ...st, w: r.w, queue: enqueue(`d:${dlgId}`, r.pend, st.queue), ended: st.ended || r.ended };
       if (Array.isArray(node.choices) && node.choices.length) {
         node.choices.forEach((c, i) => {
           if (isObj(c) && (c.if === undefined || ev(c.if, s.w) !== false)) stack.push({ ...s, at: 'v', dlg: dlgId, node: nodeId, ci: i });
@@ -402,7 +424,7 @@ export function partyOverflow(bundle) {
     const starts = new Map();
     for (const { w, openings } of carry) {
       const start = mk(w.party, liveFlags(w.flags, ci), 0, w.ending);
-      const k = `${keyOf(start)}|${JSON.stringify(openings)}`;
+      const k = `${keyOf(start)}|${JSON.stringify(openings)}`; // 兩段都是 JSON（自帶邊界），id 含「|」也不會混淆
       if (!starts.has(k)) starts.set(k, { start, openings });
     }
     for (const { start, openings } of starts.values()) {

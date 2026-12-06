@@ -190,3 +190,56 @@ describe('隊伍上限檢查：旗標多的時候不爆量', () => {
     expect(partyOverflow(b)).toEqual(['ally_a', 'ally_b', 'ally_c']);
   });
 });
+
+describe('隊伍上限檢查：世界的 key 不會撞', () => {
+  it('隊友 id 含逗號：「ally_a,ally_b」一個人和 ally_a＋ally_b 兩個人是不同的世界（舊的 key 會把後者合併掉、漏報超員）', () => {
+    // 只能選一次：一個人（id 含逗號）或兩個人；選過之後再加 ally_c。選兩個人那條路會超員。
+    const pick = dlg('dlg_kk_pick', [
+      node('n0', { branches: [{ if: { flag: 'kk_picked' }, next: 'END' }], next: 'n1' }),
+      node('n1', { choices: [
+        { text: '一', effects: [{ join_party: 'ally_a,ally_b' }, { set_flag: 'kk_picked' }], next: 'END' },
+        { text: '二', effects: [{ join_party: 'ally_a' }, { join_party: 'ally_b' }, { set_flag: 'kk_picked' }], next: 'END' },
+      ] }),
+    ]);
+    const late = dlg('dlg_kk_late', [node('n0', { branches: [{ if: { flag: 'kk_picked' }, next: 'J' }], next: 'END' }), node('J', { effects: [{ join_party: 'ally_c' }], next: 'END' })]);
+    const s = { id: 'kk1', title: '測試', dialogues: [dlg('dlg_kk_open', [node('n1', { next: 'END' })]), pick, late] };
+    expect(partyOverflow(bundle([s]))).toEqual(['ally_a', 'ally_b', 'ally_c']);
+  });
+
+  it('id 含直線「|」也不會和欄位分隔混淆', () => {
+    // 世界一：隊伍 ['x|y']、旗標 ['z']；世界二：隊伍 ['x']、旗標 ['y|z']——舊的 key 都是「x|y|z|…」。世界二之後會超員
+    const s = { id: 'kb1', title: '測試', dialogues: [
+      dlg('dlg_kb_open', [node('n1', { next: 'END' })]),
+      dlg('dlg_kb_pick', [
+        node('n0', { branches: [{ if: { any: [{ flag: 'z' }, { flag: 'y|z' }] }, next: 'END' }], next: 'n1' }),
+        node('n1', { choices: [
+          { text: '一', effects: [{ join_party: 'x|y' }, { set_flag: 'z' }], next: 'END' },
+          { text: '二', effects: [{ join_party: 'x' }, { set_flag: 'y|z' }], next: 'END' },
+        ] }),
+      ]),
+      dlg('dlg_kb_late', [node('n0', { branches: [{ if: { flag: 'y|z' }, next: 'J' }], next: 'END' }), node('J', { effects: [{ join_party: 'ally_b' }, { join_party: 'ally_c' }], next: 'END' })]),
+    ] };
+    expect(partyOverflow(bundle([s]))).toEqual(['ally_b', 'ally_c', 'x']);
+  });
+});
+
+describe('隊伍上限檢查：接續形成循環時提早報錯', () => {
+  // 遭遇贏了之後的對話又接回同一個遭遇（同時還有另一個接續）：舊的檢查要排到「狀態太多」才停，而且越跑越慢
+  const loopBundle = () => ({
+    manifest: { chapters: ['kl1'], start: { dialogue: 'dlg_kl_open' } },
+    maps: [{ id: 'm', objects: [{ id: 'o', dialogue: 'dlg_kl_talk' }] }],
+    items: [],
+    encounters: [{ id: 'enc_kl', on_win: { dialogue: 'dlg_kl_after' } }],
+    story: [{ id: 'kl1', title: '測試', dialogues: [
+      dlg('dlg_kl_open', [node('n1', { next: 'END' })]),
+      dlg('dlg_kl_talk', [node('n1', { effects: [{ join_party: 'ally_a' }, { join_party: 'ally_b' }, { join_party: 'ally_c' }, { leave_party: 'ally_c' }, { battle: 'enc_kl' }], next: 'END' })]),
+      dlg('dlg_kl_after', [node('n1', { effects: [{ battle: 'enc_kl' }, { goto: { map: 'm', spawn: 'default', dialogue: 'dlg_kl_open' } }], next: 'END' })]),
+    ] }],
+  });
+
+  it('很快丟出清楚的錯誤，指出是哪個單元形成循環', () => {
+    const t = performance.now();
+    expect(() => partyOverflow(loopBundle())).toThrow(/循環.*(enc_kl|dlg_kl_after)|(enc_kl|dlg_kl_after).*循環/);
+    expect(performance.now() - t).toBeLessThan(2000);
+  }, 10000);
+});
