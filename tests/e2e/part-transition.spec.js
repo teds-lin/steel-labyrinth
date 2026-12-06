@@ -53,6 +53,8 @@ async function useTransitionFixture(page) {
       m.files.story = [...m.files.story, 'tx_next'];
       m.files.maps = [...m.files.maps, 'tx_room'];
       m.alt_starts = [...(m.alt_starts ?? []), ALT]; // 正式的其他起點保留（開場的交接會檢查起點設的旗標），測試起點排最後
+      // validate 要求起點的 chapter_done 列出起點之前的全部已開放章節：插入測試章後重算（正式起點多了 tx_next）
+      m.alt_starts = m.alt_starts.map((a) => ({ ...a, state: { ...a.state, chapter_done: m.chapters.slice(0, m.chapters.indexOf(a.chapter)) } }));
       return send(m);
     }
     if (rel === 'story/tx_next.json') {
