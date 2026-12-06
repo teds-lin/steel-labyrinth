@@ -355,6 +355,32 @@ describe('validate M5：endings 與 resolve_ending', () => {
     expectError(c, /遭遇「enc」.*chapter_end 只能放在對話/);
   });
 
+  // 會寫進 state.pending 的效果（對話結束後才處理）不能放在道具、遭遇 on_win：勝利後要接劇情，寫在 on_win.dialogue 的對話裡
+  const PENDING_SAMPLES = {
+    battle: 'enc', goto: { map: 'room', spawn: 'default', dialogue: 'dlg_start' }, enter_dream: { map: 'dream', spawn: 'default' },
+    wake: true, open_chat: 'nine', open_trade: 'nine', resolve_ending: true, promote: { lineage: 'trace', rank: 8 },
+  };
+  const withEncounter = (c, effects) => {
+    c.characters = [{ id: 'hero', name: '{name}', base: { hp: 10, sp: 0, atk: 1, def: 0, spd: 1, will: 0, eva: 0 }, skills: ['attack'] }];
+    c.skills = [{ id: 'attack', name: '攻擊', target: 'enemy', effects: [{ type: 'damage', power: 100 }] }];
+    c.enemies = [{ id: 'rat', name: '老鼠', rank: 9, stats: { hp: 1, sp: 0, atk: 1, def: 0, spd: 1, will: 0, eva: 0 }, skills: ['attack'], ai: [{ skill: 'attack', weight: 1 }] }];
+    c.encounters = [{ id: 'enc', enemies: ['rat'], on_win: { effects } }];
+    return c;
+  };
+  for (const [k, v] of Object.entries(PENDING_SAMPLES)) {
+    it(`會留下接續的效果（${k}）不能放在道具 field_effects 或遭遇 on_win`, () => {
+      const b = fixture();
+      b.items[0].field_effects = [{ [k]: v }];
+      expectError(b, new RegExp(`道具「echo_moss」.*${k} 會留下接續`));
+      expectError(withEncounter(fixture(), [{ set_flag: 'won' }, { [k]: v }]), new RegExp(`遭遇「enc」.*effects\\[1\\] ${k} 會留下接續`));
+    });
+  }
+  it('道具、遭遇 on_win 不會留下接續的效果照樣可以用', () => {
+    const b = withEncounter(fixture(), [{ set_flag: 'won' }, { give_item: 'echo_moss' }]);
+    b.items[0].field_effects = [{ collapse: -5 }];
+    expect(validateBundle(b).filter((e) => /會留下接續/.test(e))).toEqual([]);
+  });
+
   it('resolve_ending 寫法：只能是 true', () => {
     const b = fixture();
     dlg(b, 'dlg_final').nodes[0].effects = [{ resolve_ending: 'dawn' }];

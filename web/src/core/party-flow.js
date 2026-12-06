@@ -36,6 +36,8 @@
 //      只處理一次。模型裡這些來源隨時可用、次數不限，世界數最多是「會留下不同待處理的來源數」的 2 的次方倍（不是階乘）。
 //   D. 不是假設，是遊戲的現況（模型照著走）：重新挑戰清掉的 pending 包含同一批前面的遭遇（沒有 on_win.dialogue）留下的接續，
 //      那些接續就此消失；所以 pending 不空時，遭遇多一條「先清掉 pending 再套 on_win」的路。
+//   validate 已禁止道具 field_effects 與遭遇 on_win.effects 放會留下接續的效果（battle、goto、enter_dream、wake、open_chat、
+//   open_trade、resolve_ending、promote），所以假設 C、D 與留下集合的分岔在合法資料裡不會發生；模型照樣保留，當作保險。
 // 回傳最大的超員隊伍（成員 id 陣列，不含主角），沒有超員回 null。
 import { HERO_ID, MAX_PARTY } from './stats.js';
 

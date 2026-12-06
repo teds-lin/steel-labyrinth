@@ -1358,6 +1358,8 @@ function freelySolvable(lock, item, mapId, free) {
 // ---------- 跨部交接（M9） ----------
 
 const PENDING_EFFECTS = ['goto', 'battle', 'enter_dream', 'wake', 'open_chat', 'open_trade', 'resolve_ending']; // 對話結束後才處理的效果
+// 會寫進 state.pending 的效果：上面那些，加上 promote（成功寫 promoted、失敗寫 promote_failed，失敗時畫面播一段說明對話）
+const PENDING_WRITERS = [...PENDING_EFFECTS, 'promote'];
 
 /**
  * begin_part 的位置與交接前後的一致性（DATA-FORMAT「跨部交接」）：
@@ -1853,6 +1855,8 @@ function checkCond(cond, where, ctx, opts = {}) {
  * opts.story：效果所在對話的章節 id（道具 field_effects、遭遇 on_win 沒有章節）。
  * opts.pending：道具 field_effects、遭遇 on_win（不在對話播放中套用）。遊戲只在對話播完時比對 chapter_done 偵測章末
  * （MapScene.runDialogue 的 before 快照），這裡的 chapter_end 永遠偵測不到，之後同一章真正的章末也會因為已經記過而失效。
+ * 會寫進 state.pending 的效果（PENDING_WRITERS）也不行：留在 pending 等下一段對話播完才處理（地圖選單用道具、沒有 on_win.dialogue
+ * 的遭遇），重新挑戰、存檔都會把它清掉，順序也難以預料。勝利後要接劇情，寫在 on_win.dialogue 的對話裡。
  */
 function checkEffects(effects, where, ctx, opts = {}) {
   if (effects === undefined) return;
@@ -1871,6 +1875,7 @@ function checkEffects(effects, where, ctx, opts = {}) {
       ctx.errors.push(`${where}：effects[${i}] chapter_end 引用沒有載入的章節（story）「${e.chapter_end}」`);
     }
     if (has(e, 'chapter_end') && opts.pending === true) ctx.errors.push(`${where}：effects[${i}] chapter_end 只能放在對話（不可以放在道具、遭遇的 on_win）`);
+    if (opts.pending === true) for (const k of PENDING_WRITERS) if (has(e, k)) ctx.errors.push(`${where}：effects[${i}] ${k} 會留下接續，只能放在對話（不可以放在道具、遭遇的 on_win；勝利後的劇情寫在 on_win.dialogue 的對話裡）`);
     if (has(e, 'battle') && !ctx.encounters.has(e.battle)) ctx.errors.push(`${where}：effects[${i}] battle 引用不存在的遭遇「${e.battle}」`);
     if (has(e, 'set_lineage')) {
       const { id, rank } = e.set_lineage;

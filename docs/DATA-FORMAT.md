@@ -131,6 +131,11 @@ web/data/
 
 未知的效果寫法一律丟錯。
 
+**會留下接續的效果只能放在對話**：`battle`、`goto`、`enter_dream`、`wake`、`open_chat`、`open_trade`、`resolve_ending`、`promote`
+會寫進 `state.pending`，等對話播完才處理。放在道具 `field_effects`（地圖選單使用）或遭遇 `on_win.effects` 時，要等下一段對話播完才處理，
+重新挑戰、存檔都會把它清掉，所以 validate 報錯。勝利後要接劇情（再打一場、移動地圖、入夢、晉升……），寫在 `on_win.dialogue` 那段對話裡；
+道具要觸發劇情，改成在對話裡判斷持有道具。`chapter_end` 同樣只能放在對話。
+
 ## 遊戲狀態（存檔只存這些事實）
 ```jsonc
 { "schema_version": 1,
@@ -261,6 +266,8 @@ web/data/
     "on_win": { "effects": [ { "set_flag": "dock_fight_1" } ], "dialogue": "dlg_after_fight" },
     "on_lose": "retry" } ]             // retry＝回到戰前自動存檔；continue＝照樣執行 on_win 的劇情（教學戰用）
 ```
+`on_win.effects` 只能放馬上生效的效果（旗標、道具、入隊……）；會留下接續的效果（`battle`、`goto`、`enter_dream`、`wake`、`open_chat`、
+`open_trade`、`resolve_ending`、`promote`）與 `chapter_end` 不行，要寫在 `on_win.dialogue` 那段對話裡（見「效果（effect）」）。
 
 ## 地圖與對話的擴充
 - 物件與觸發點可以加 `"battle": "enc_id"`：調查物件或踩到觸發點時，先播 `look`／`dialogue`（若有），再開始戰鬥。
@@ -293,6 +300,8 @@ web/data/
 1. **道具**：items.json 的道具可以加
    - `"target"`（同技能的 target）＋`"battle_effects": [效果積木]`：戰鬥中使用，用掉 1 個。
    - `"field_effects": [對話效果]`：在地圖選單中使用（例如鎮靜香 `{ "collapse": -15 }`），用掉 1 個。
+     只能放馬上生效的效果；會留下接續的效果（`battle`、`goto`、`enter_dream`、`wake`、`open_chat`、`open_trade`、`resolve_ending`、
+     `promote`）與 `chapter_end` 不行（見「效果（effect）」）。
    兩者都沒有的道具是劇情道具，不能使用。
 2. **buff／debuff 可以用加法**：寫 `"amount": 20` 代表能力值直接 ±20（eva 這類百分比能力值請用 amount）；`pct` 與 `amount` 擇一。
 3. **意志減免只套用在敵對效果**：`status` 的機率減免、只有在「施放者與目標不同陣營」時才計算；我方對自己或隊友施放的 guard、taunt 必定成功。
