@@ -19,7 +19,7 @@ export const HAIR_STYLES = ['none', 'short', 'messy', 'slick', 'long', 'bun', 't
 export const HAT_STYLES = ['none', 'wide', 'cap', 'newsboy', 'peaked', 'knit', 'hood', 'scarf'];
 export const FACE_STYLES = ['glasses', 'moustache', 'fog', 'mask', 'wax', 'pipe'];
 export const ACC_STYLES = ['pin', 'chain', 'apron', 'board', 'papers', 'pole', 'lantern', 'case', 'bells', 'stole', 'shawl', 'scarf', 'barnacles', 'highcollar', 'shackles'];
-const SHACKLES_OK = ['pin', 'chain', 'scarf', 'highcollar'];
+const SHACKLES_OK = ['pin', 'chain', 'scarf', 'highcollar', 'bells'];
 /** colors 的欄位；沒填的用預設（皮膚 p、眼睛 k、鞋子 k）。 */
 export const COLOR_SLOTS = ['skin', 'eye', 'hair', 'hat', 'top', 'under', 'bottom', 'shoes', 'acc', 'glove', 'metal', 'wood', 'paper', 'dark', 'glass', 'fog'];
 const COLOR_DEFAULTS = { skin: 'p', eye: 'k', shoes: 'k', metal: 'l', wood: 'm', paper: 'x', dark: 'K', glass: 'v', fog: 'l' };
