@@ -7,8 +7,10 @@
 //   2. 本章的「自由入口對話」（地圖物件、觸發點、出口等引用到的，或沒有被任何接續引用的）可以以任意順序、
 //      任意次數播放：對每個世界反覆套用，直到不再出現新的世界（不動點）。
 //   3. 對話內部逐條路徑模擬：節點 effects → branches（依序比對）／choices（條件不是「一定不成立」的都可以選）；
-//      對話結束後依序處理接續：battle（on_win.effects＋on_win.dialogue；可逃跑的遭遇也可能沒有接續）、
-//      goto.dialogue、wake.dialogue、resolve_ending（每個結局對話）。接續的對話只從接續進入，所以順序是確定的。
+//      節點與選項留下的接續：battle（on_win.effects＋on_win.dialogue；可逃跑的遭遇也可能沒有接續）、
+//      goto.dialogue、wake.dialogue、resolve_ending（每個結局對話），依播放順序累加，對話結束後整批依序處理；
+//      接續裡又播的對話先處理完它自己的接續，才回到外層這一批剩下的（深度優先，和遊戲的 pending 相同）。
+//      接續的對話只從接續進入，所以順序是確定的。
 //   4. 本章的世界在 chapter_end 那一刻記為「章末世界」，交給下一章。
 // - 條件三值求值：追蹤中的旗標（只由對話／遭遇／道具效果 set_flag、clear_flag 設定的旗標；begin_part 清掉保留清單以外的，
 //   而且被含 join／leave／set_party 的對話讀取）與 in_party 可以確定真假；其他條件一律「不確定」，兩條路都走。
@@ -25,13 +27,14 @@ const isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 const isStr = (v) => typeof v === 'string' && v !== '';
 const arr = (v) => (Array.isArray(v) ? v : []);
 const MAX_WORLDS = 20000;
-// 同一個單元同時在接續佇列裡排了超過這麼多次＝接續形成循環（正式資料最多 1 次）。合法的內容也可能排很多次
-// （一段對話連打同一個遭遇、多個結局共用一段對話），所以上限放寬；
+// 同一個單元同時在等待中的接續（播放中對話自己的接續＋外層佇列）裡排了超過這麼多次＝接續形成循環（正式資料最多 1 次）。
+// 合法的內容也可能排很多次（一段對話連打同一個遭遇、多個結局共用一段對話），所以上限放寬；
 // 真正的循環會無限排下去，不提早停的話要跑到「狀態太多」才停，而且每一步都越來越慢。
 // 已知限制（舊版就有）：選項 next 繞回中樞節點、選了就打遭遇的中樞選單，模型可能當成永遠選得到而報成循環
 // （例如守門旗標沒被追蹤，或旗標在遭遇的 on_win 才設：接續要等對話結束才處理，回到選單時還沒設）。
-// 這種選單的寫法：選項 next 設 END，挑戰放進 goto 的子對話，子對話裡先打遭遇、之後的效果或節點（或 on_win）
-// 再 goto 回中樞；中樞重播時狀態相同，會被去重停下來。勝利旗標照樣寫在 on_win，可逃跑的遭遇逃跑後挑戰還在。
+// 這種選單的寫法：選項 next 設 END，挑戰放進 goto 的子對話，子對話裡先打遭遇、之後再 goto 回中樞
+// （同一個節點的效果、之後的節點，或 on_win 都可以）；中樞重播時狀態相同，會被去重停下來。
+// 勝利旗標照樣寫在 on_win，可逃跑的遭遇逃跑後挑戰還在。
 const QUEUE_REPEAT_LIMIT = 64;
 
 /** 對話的所有效果（節點與選項）。 */
@@ -267,42 +270,58 @@ export function partyOverflow(bundle) {
   };
 
   const unitName = (u) => `${{ d: '對話', e: '遭遇', i: '道具' }[u[0]]} ${u.slice(2)}`;
-  /** 單元 src 接上新的接續；同一個單元排太多次就停（接續形成循環，例如遭遇贏了之後的對話又接回同一個遭遇）。 */
-  const enqueue = (src, pend, queue) => {
-    const q = pend.length ? [...pend, ...queue] : queue;
-    if (q.length > QUEUE_REPEAT_LIMIT) {
-      const count = new Map();
-      for (const x of q) {
+  /** 等待中的接續（對話自己的 dq＋外層的 queue）裡同一個單元排太多次就停（接續形成循環，例如遭遇贏了之後的對話又接回同一個遭遇）。 */
+  const checkRepeat = (src, dq, queue) => {
+    if (dq.length + queue.length <= QUEUE_REPEAT_LIMIT) return;
+    const count = new Map();
+    for (const list of [dq, queue]) {
+      for (const x of list) {
         const n = (count.get(x) ?? 0) + 1;
         if (n > QUEUE_REPEAT_LIMIT) throw new Error(`隊伍上限檢查：${unitName(src)} 的接續形成循環（等待中的接續裡，${unitName(x)} 超過 ${QUEUE_REPEAT_LIMIT} 次；檢查節點的 next、goto、wake、battle、on_win 是否接回自己）`);
         count.set(x, n);
       }
     }
+  };
+  /** 遭遇、道具（不是對話頂點）的接續：馬上排到外層佇列最前面。 */
+  const enqueue = (src, pend, queue) => {
+    if (!pend.length) return queue;
+    const q = [...pend, ...queue];
+    checkRepeat(src, [], q);
     return q;
+  };
+  /** 對話頂點的接續：依播放順序累加到這段對話自己的 dq，對話結束時（finish）才整批排到外層佇列最前面。 */
+  const accrue = (src, pend, st) => {
+    if (!pend.length) return st.dq;
+    const dq = [...st.dq, ...pend];
+    checkRepeat(src, dq, st.queue);
+    return dq;
   };
 
   /**
    * 從世界 w 執行單元 u（含所有接續）。回傳 { ends: 世界[], exits: 世界[] }。
-   * 狀態：{ at: 'u'（單元，unit）或 'v'（對話頂點：dlg、node、ci＝選項序號或 null）, w, queue（之後要接續的單元）, ended }。
+   * 狀態：{ at: 'u'（單元，unit）或 'v'（對話頂點：dlg、node、ci＝選項序號或 null）, w, queue（之後要接續的單元）,
+   *   dq（播放中的這段對話到目前為止留下的接續，依播放順序；不在對話裡時是空的）, ended }。
+   * 對話結束時 dq 整批排到 queue 最前面：同一段對話的接續依序處理，接續裡又播的對話也先處理完自己的（深度優先），才回到外層剩下的。
    * 位置用欄位記，不拼成字串再解析（id 含冒號也不會解錯）。
    */
   const run = (u, w0) => {
     const ends = new Map();
     const exits = new Map();
     const seen = new Set();
-    const stack = [{ at: 'u', unit: u, w: w0, queue: [], ended: false }];
+    const stack = [{ at: 'u', unit: u, w: w0, queue: [], dq: [], ended: false }];
     const finish = (st) => {
       if (st.ended) { exits.set(keyOf(st.w), st.w); return; }
-      if (st.queue.length) { stack.push({ at: 'u', unit: st.queue[0], w: st.w, queue: st.queue.slice(1), ended: false }); return; }
+      const q = st.dq.length ? [...st.dq, ...st.queue] : st.queue; // 對話結束：這段對話的接續整批排到最前面
+      if (q.length) { stack.push({ at: 'u', unit: q[0], w: st.w, queue: q.slice(1), dq: [], ended: false }); return; }
       ends.set(keyOf(st.w), st.w);
     };
     while (stack.length) {
       const st = stack.pop();
-      // 狀態的 key：一次 JSON 編碼（單元 7 欄、對話頂點 9 欄，長度不同不會撞；id 含任何符號都不會混淆）
+      // 狀態的 key：一次 JSON 編碼（單元 8 欄、對話頂點 10 欄，長度不同不會撞；id 含任何符號都不會混淆）
       const sw = st.w;
       const sk = JSON.stringify(st.at === 'u'
-        ? [st.unit, sw.party, sw.flags, sw.mask, sw.ending, st.queue, st.ended]
-        : [st.dlg, st.node, st.ci, sw.party, sw.flags, sw.mask, sw.ending, st.queue, st.ended]);
+        ? [st.unit, sw.party, sw.flags, sw.mask, sw.ending, st.queue, st.dq, st.ended]
+        : [st.dlg, st.node, st.ci, sw.party, sw.flags, sw.mask, sw.ending, st.queue, st.dq, st.ended]);
       if (seen.has(sk)) continue;
       seen.add(sk);
       if (seen.size > MAX_WORLDS * 10) throw new Error('隊伍上限檢查：狀態太多');
@@ -340,11 +359,11 @@ export function partyOverflow(bundle) {
       if (ci !== null) {
         const c = arr(node.choices)[ci];
         const r = apply(c?.effects, st.w);
-        goNext(c?.next, { ...st, w: r.w, queue: enqueue(`d:${dlgId}`, r.pend, st.queue), ended: st.ended || r.ended });
+        goNext(c?.next, { ...st, w: r.w, dq: accrue(`d:${dlgId}`, r.pend, st), ended: st.ended || r.ended });
         continue;
       }
       const r = apply(node.effects, st.w);
-      const s = { ...st, w: r.w, queue: enqueue(`d:${dlgId}`, r.pend, st.queue), ended: st.ended || r.ended };
+      const s = { ...st, w: r.w, dq: accrue(`d:${dlgId}`, r.pend, st), ended: st.ended || r.ended };
       if (Array.isArray(node.choices) && node.choices.length) {
         node.choices.forEach((c, i) => {
           if (isObj(c) && (c.if === undefined || ev(c.if, s.w) !== false)) stack.push({ ...s, at: 'v', dlg: dlgId, node: nodeId, ci: i });

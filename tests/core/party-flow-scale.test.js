@@ -261,3 +261,58 @@ describe('隊伍上限檢查：接續形成循環時提早報錯', () => {
     expect(partyOverflow(b)).toEqual(['ally_a', 'ally_b', 'ally_c']);
   });
 });
+
+describe('隊伍上限檢查：接續依遊戲的順序處理', () => {
+  // 遊戲：對話中的接續依序累加，對話結束後整批依序處理；接續裡又播的對話先處理完自己的接續，才回到外層剩下的
+  const G = (d) => ({ goto: { map: 'm', spawn: 'default', dialogue: d } });
+  const orderBundle = (talkNodes, extraDialogues = []) => ({
+    manifest: { chapters: ['ko1'], start: { dialogue: 'dlg_ko_open' } },
+    maps: [{ id: 'm', objects: [{ id: 'o', dialogue: 'dlg_ko_talk' }] }],
+    items: [], encounters: [{ id: 'enc_ko', on_win: { effects: [{ join_party: 'ally_c' }] } }],
+    story: [{ id: 'ko1', title: '測試', dialogues: [
+      dlg('dlg_ko_open', [node('n1', { effects: [{ join_party: 'ally_a' }, { join_party: 'ally_b' }], next: 'END' })]),
+      dlg('dlg_ko_talk', talkNodes),
+      dlg('dlg_ko_leave', [node('l1', { effects: [{ leave_party: 'ally_b' }], next: 'END' })]),
+      ...extraDialogues,
+    ] }],
+  });
+
+  it('前一個節點打遭遇（贏了入隊）、後一個節點 goto 離隊對話：先入隊再離隊，會超員', () => {
+    const b = orderBundle([node('n1', { effects: [{ battle: 'enc_ko' }], next: 'n2' }), node('n2', { effects: [G('dlg_ko_leave')], next: 'END' })]);
+    expect(partyOverflow(b)).toEqual(['ally_a', 'ally_b', 'ally_c']);
+  });
+
+  it('前一個節點 goto 入隊對話、後一個節點 goto 離隊對話：先入隊再離隊，會超員', () => {
+    const b = orderBundle([node('n1', { effects: [G('dlg_ko_join')], next: 'n2' }), node('n2', { effects: [G('dlg_ko_leave')], next: 'END' })],
+      [dlg('dlg_ko_join', [node('j1', { effects: [{ join_party: 'ally_c' }], next: 'END' })])]);
+    expect(partyOverflow(b)).toEqual(['ally_a', 'ally_b', 'ally_c']);
+  });
+
+  // 中樞選單：選項 next 設 END、goto 子對話；子對話先打遭遇，下一個節點再 goto 回中樞
+  const hubBundle = ({ overflow }) => ({
+    manifest: { chapters: ['kh1'], start: { dialogue: 'dlg_kh_open' } },
+    maps: [{ id: 'm', objects: [{ id: 'npc', dialogue: 'dlg_kh_hub' }, { id: 'x', dialogue: 'dlg_kh_end' }] }],
+    items: [], encounters: [{ id: 'enc_kh', can_flee: true, on_win: { effects: [{ set_flag: 'kh_won' }, ...(overflow ? [{ join_party: 'ally_c' }] : [])] } }],
+    story: [{ id: 'kh1', title: '測試', dialogues: [
+      dlg('dlg_kh_open', [node('o1', { effects: overflow ? [{ join_party: 'ally_a' }, { join_party: 'ally_b' }] : [], next: 'END' })]),
+      // 讀勝利旗標的換隊對話（讓旗標被追蹤）
+      dlg('dlg_kh_party', [node('p0', { branches: [{ if: { flag: 'kh_won' }, next: 'p2' }], next: 'p1' }),
+        node('p1', { effects: [{ join_party: 'ally_a' }, { leave_party: 'ally_a' }], next: 'END' }),
+        node('p2', { effects: [{ join_party: 'ally_b' }, { leave_party: 'ally_b' }, { join_party: 'ally_c' }, { leave_party: 'ally_c' }], next: 'END' })]),
+      dlg('dlg_kh_hub', [node('h1', { choices: [
+        { text: '挑戰', if: { not_flag: 'kh_won' }, effects: [G('dlg_kh_sub')], next: 'END' },
+        { text: '離開', next: 'END' },
+      ] })]),
+      dlg('dlg_kh_sub', [node('s1', { effects: [{ battle: 'enc_kh' }], next: 's2' }), node('s2', { effects: [G('dlg_kh_hub')], next: 'END' })]),
+      dlg('dlg_kh_end', [node('e1', { effects: [{ chapter_end: 'kh1' }], next: 'END' })]),
+    ] }],
+  });
+
+  it('中樞選單的子對話先打遭遇、下一個節點再 goto 回中樞：不是循環', () => {
+    expect(partyOverflow(hubBundle({ overflow: false }))).toBe(null);
+  });
+
+  it('同樣的中樞選單，遭遇贏了會超員：照樣報出來', () => {
+    expect(partyOverflow(hubBundle({ overflow: true }))).toEqual(['ally_a', 'ally_b', 'ally_c']);
+  });
+});
