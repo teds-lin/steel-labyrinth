@@ -1,18 +1,20 @@
 // Cron 清理改成寫入列數預算制（PURGE_ROW_BUDGET）：選名單時估計每位候選人的寫入列數（成本），
-// 依成本由小到大、再依 player_id 排序，取「累計不超過預算」的最長前綴；空帳號（成本最低）一定先刪，
-// 過期的重度玩家刪到預算為止，剩下的之後的清理繼續刪。章節統計整批最多每章 1 列，不算在預算裡。
+// 依成本由小到大、再依 player_id 排序，取「累計不超過預算」的最長前綴。存檔一律以 3 格計，成本最低的一級是 14 列
+// （空帳號、沒有通關紀錄的過期玩家），PURGE_ROW_BUDGET ≥ PURGE_BATCH × 14 時這一級的前 PURGE_BATCH 位一定刪得完；
+// 有通關紀錄的過期玩家刪到預算為止，剩下的之後的清理繼續刪。章節統計整批最多每章 1 列，不算在預算裡；
+// rows_written 只算玩家清理（含章節統計），過期限流清理另計在 expired_rate_limits。
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { startWorker, metered, readWranglerConfig, ROOT } from './helpers.js';
+import { startWorker, metered, readWranglerConfig, seedExpiredIpBuckets, ROOT } from './helpers.js';
 import worker, { purgeRun } from '../../worker/src/index.js';
-import { PLAYER_BUCKET_KINDS, PLAYER_FIXED_ROWS } from '../../worker/src/ratelimit.js';
+import { PLAYER_BUCKET_KINDS, PLAYER_FIXED_ROWS, MAX_SAVE_SLOTS } from '../../worker/src/ratelimit.js';
 
 const DAY = 86400;
 const nowSec = () => Math.floor(Date.now() / 1000);
 const CHAPTERS = String(readWranglerConfig().vars.CHAPTERS).split(',');
-/** 測試用的成本公式（和 worker 的估計相同）：players 本身＋計數 trigger＋每一種玩家 bucket＋存檔列數＋通關紀錄列數。 */
-const cost = ({ saves = 0, clears = 0 } = {}) => 2 + PLAYER_BUCKET_KINDS.length + saves + clears;
+/** 測試用的成本公式（和 worker 的估計相同）：players 本身＋計數 trigger＋每一種玩家 bucket＋存檔一律 3 格＋通關紀錄列數。 */
+const cost = ({ clears = 0 } = {}) => 2 + PLAYER_BUCKET_KINDS.length + 3 + clears;
 const ids = (prefix, n) => Array.from({ length: n }, (_, i) => `${prefix}${String(i).padStart(4, '0')}`);
 
 /**
@@ -42,7 +44,7 @@ describe('Cron 清理：寫入列數預算制（PURGE_ROW_BUDGET）', () => {
   beforeEach(() => { logSpy = vi.spyOn(console, 'log').mockImplementation(() => {}); });
   afterEach(() => { logSpy.mockRestore(); });
 
-  it('空帳號優先全部刪除、過期的重度玩家刪到預算為止，隔天繼續刪；每次的 rows_written ≤ 預算＋章數，且等於實際寫入', async () => {
+  it('成本最低的空帳號全部刪除、過期的重度玩家刪到預算為止，隔天繼續刪；rows_written ≤ 預算＋章數（不含過期限流清理），加上 expired_rate_limits 等於實際寫入', async () => {
     const w = await startWorker();
     try {
       const now = nowSec();
@@ -53,7 +55,7 @@ describe('Cron 清理：寫入列數預算制（PURGE_ROW_BUDGET）', () => {
       await seed(w, { prefix: 'e', n: E, created: now - 8 * DAY, lastSeen: now - DAY });
       await seed(w, { prefix: 'h', n: H, created: 1000, lastSeen: 1000, slots: 3, chapters: CHAPTERS });
       const emptyCost = cost();
-      const heavyCost = cost({ saves: 3, clears: CHAPTERS.length });
+      const heavyCost = cost({ clears: CHAPTERS.length });
       // 用同一個公式算每天預期刪幾位：空帳號先刪，剩下的預算給重度玩家（不超過 batch 人）
       const expected = [];
       for (let e = E, h = H; e + h > 0;) {
@@ -72,6 +74,8 @@ describe('Cron 清理：寫入列數預算制（PURGE_ROW_BUDGET）', () => {
       let e = E;
       let h = H;
       for (let d = 0; d < expected.length; d++) {
+        const IP = 3000; // 每天另有大量過期的 IP bucket：不算在預算裡，也不算進 rows_written
+        await seedExpiredIpBuckets(w.db, IP);
         const meter = metered(w.db);
         const s = await purgeRun(meter.db, now + d * DAY, { batch, budget });
         e -= expected[d].de;
@@ -80,7 +84,8 @@ describe('Cron 清理：寫入列數預算制（PURGE_ROW_BUDGET）', () => {
         expect(await countLike(w, 'e')).toBe(e);
         expect(await countLike(w, 'h')).toBe(h);
         expect(s.row_budget).toBe(budget);
-        expect(s.rows_written).toBe(meter.written());
+        expect(s.expired_rate_limits).toBe(IP);
+        expect(s.rows_written + s.expired_rate_limits).toBe(meter.written());
         expect(s.rows_written).toBeLessThanOrEqual(budget + CHAPTERS.length);
         expect(s.rows_written).toBeGreaterThan(0);
       }
@@ -96,8 +101,10 @@ describe('Cron 清理：寫入列數預算制（PURGE_ROW_BUDGET）', () => {
   });
 
   it('估計成本是上限：所有玩家相關資料表都造滿的玩家，實際寫入（扣掉章節統計）≤ 估計；bucket 種類與玩家相關資料表都算進去了', async () => {
-    // 估計成本的固定部分＝players 本身＋計數 trigger＋玩家 bucket 種類數
+    // 估計成本的固定部分＝players 本身＋計數 trigger＋玩家 bucket 種類數；存檔一律以格數上限計（saves.slot 的 CHECK）
     expect(PLAYER_FIXED_ROWS).toBe(2 + PLAYER_BUCKET_KINDS.length);
+    expect(MAX_SAVE_SLOTS).toBe(3);
+    expect(readFileSync(join(ROOT, 'worker', 'migrations', '0001_init.sql'), 'utf8')).toContain(`CHECK (slot BETWEEN 1 AND ${MAX_SAVE_SLOTS})`);
     // worker 程式裡每一種 pl:<kind>: bucket 都在清單裡（以後新增 bucket 種類卻忘了算進成本、忘了刪，這裡會擋下來）
     const src = readdirSync(join(ROOT, 'worker', 'src')).filter((f) => f.endsWith('.js'))
       .map((f) => readFileSync(join(ROOT, 'worker', 'src', f), 'utf8')).join('\n');
@@ -127,7 +134,7 @@ describe('Cron 清理：寫入列數預算制（PURGE_ROW_BUDGET）', () => {
       await seed(w, { prefix: 'full', n: 1, created: 1000, lastSeen: 1000, slots: 3, nullSlots: 1, chapters: CHAPTERS });
       expect((await w.db.prepare('SELECT COUNT(*) AS n FROM saves WHERE data IS NULL').first()).n).toBe(1);
       await w.db.prepare("DELETE FROM rate_limits WHERE substr(bucket, 1, 3) <> 'pl:'").run(); // 只量玩家本身
-      const est = cost({ saves: 3, clears: CHAPTERS.length });
+      const est = cost({ clears: CHAPTERS.length });
       // 預算差 1 列 → 不刪；剛好等於估計 → 刪（SQL 算的成本就是這個公式）
       expect((await purgeRun(w.db, now, { budget: est - 1 })).deleted_players).toBe(0);
       const meter = metered(w.db);
@@ -146,11 +153,11 @@ describe('Cron 清理：寫入列數預算制（PURGE_ROW_BUDGET）', () => {
     const w = await startWorker();
     try {
       const now = nowSec();
-      // k1：成本最高但 player_id 最小；k2：有存檔沒有通關；k3：空帳號
+      // k1：成本最高但 player_id 最小；k2：過期、通關 1 章；k3：空帳號
       await seed(w, { prefix: 'k1-', n: 1, created: 1000, lastSeen: 1000, slots: 3, chapters: CHAPTERS });
-      await seed(w, { prefix: 'k2-', n: 1, created: 1000, lastSeen: 1000, slots: 3 });
+      await seed(w, { prefix: 'k2-', n: 1, created: 1000, lastSeen: 1000, slots: 3, chapters: CHAPTERS.slice(0, 1) });
       await seed(w, { prefix: 'k3-', n: 1, created: now - 8 * DAY, lastSeen: now });
-      const [c1, c2, c3] = [cost({ saves: 3, clears: CHAPTERS.length }), cost({ saves: 3 }), cost()];
+      const [c1, c2, c3] = [cost({ clears: CHAPTERS.length }), cost({ clears: 1 }), cost()];
       expect(c3 < c2 && c2 < c1).toBe(true);
       // 預算只夠最便宜的一位（差 1 列就夠第二位）
       expect((await purgeRun(w.db, now, { budget: c3 + c2 - 1 })).deleted_players).toBe(1);
@@ -170,7 +177,27 @@ describe('Cron 清理：寫入列數預算制（PURGE_ROW_BUDGET）', () => {
     }
   });
 
-  it('預算不夠任何一位：刪 0 人、不執行刪除的 batch，rows_written 只有過期限流紀錄的列數，不報錯', async () => {
+  it('存檔一律以 3 格計：沒有存檔、3 格都是已刪除空槽的空帳號，和有存檔沒通關的過期玩家，估計成本都是 14', async () => {
+    const w = await startWorker();
+    try {
+      const now = nowSec();
+      expect(cost()).toBe(14);
+      await seed(w, { prefix: 'a-', n: 1, created: now - 8 * DAY, lastSeen: now }); // 0 格
+      await seed(w, { prefix: 'b-', n: 1, created: now - 8 * DAY, lastSeen: now, slots: 3, nullSlots: 3 }); // 3 格空槽
+      await seed(w, { prefix: 'c-', n: 1, created: 1000, lastSeen: 1000, slots: 1 }); // 過期、1 格存檔、沒通關
+      // 預算 13：一位都刪不了；14：只刪 player_id 最小的一位；28：剩下兩位一起刪
+      expect((await purgeRun(w.db, now, { budget: 13 })).deleted_players).toBe(0);
+      expect((await purgeRun(w.db, now, { budget: 14 })).deleted_players).toBe(1);
+      expect([await exists(w, 'a-0000'), await exists(w, 'b-0000'), await exists(w, 'c-0000')]).toEqual([false, true, true]);
+      expect((await purgeRun(w.db, now, { budget: 27 })).deleted_players).toBe(1);
+      expect((await purgeRun(w.db, now, { budget: 14 })).deleted_players).toBe(1);
+      expect([await exists(w, 'b-0000'), await exists(w, 'c-0000')]).toEqual([false, false]);
+    } finally {
+      await w.close();
+    }
+  });
+
+  it('預算不夠任何一位：刪 0 人、不執行刪除的 batch，rows_written 是 0（過期限流清理另計在 expired_rate_limits），不報錯', async () => {
     const w = await startWorker();
     try {
       const now = nowSec();
@@ -184,7 +211,7 @@ describe('Cron 清理：寫入列數預算制（PURGE_ROW_BUDGET）', () => {
       expect(s.deleted_players).toBe(0);
       expect(meter.batches()).toBe(1); // 只有過期限流紀錄那一個 batch
       expect(s.expired_rate_limits).toBe(2);
-      expect(s.rows_written).toBe(2);
+      expect(s.rows_written).toBe(0);
       expect(meter.written()).toBe(2);
       expect(await exists(w, 'p0000')).toBe(true);
     } finally {
@@ -192,12 +219,12 @@ describe('Cron 清理：寫入列數預算制（PURGE_ROW_BUDGET）', () => {
     }
   });
 
-  it('選名單之後才上傳存檔的空帳號不刪（刪除時再判斷一次條件）', async () => {
+  it('選名單之後才上傳存檔的空帳號不刪（刪除時再判斷一次條件）；上傳再刪除、留下空槽的仍會刪，實際寫入不超過估計', async () => {
     const w = await startWorker();
     try {
       const now = nowSec();
       await seed(w, { prefix: 'u', n: 2, created: now - 8 * DAY, lastSeen: now });
-      // 第一次 .all()（選名單）回來之後，u0000 上傳了一份存檔
+      // 第一次 .all()（選名單）回來之後，u0000 上傳了一份存檔；u0001 上傳又刪除 3 格（留下 3 格空槽，仍是空帳號）
       let picked = null;
       const hooked = {
         prepare: (sql) => {
@@ -212,6 +239,8 @@ describe('Cron 清理：寫入列數預算制（PURGE_ROW_BUDGET）', () => {
                   if (picked === null) {
                     picked = r.results.map((x) => x.player_id);
                     await w.db.prepare("INSERT INTO saves (player_id, slot, version, data, data_sha256, summary, updated_at) VALUES ('u0000', 1, 1, '{}', 'h', '{}', ?)").bind(now).run();
+                    await w.db.prepare(`INSERT INTO saves (player_id, slot, version, data, data_sha256, summary, updated_at)
+                      SELECT 'u0001', value, 2, NULL, NULL, NULL, ? FROM json_each('[1,2,3]')`).bind(now).run();
                   }
                   return r;
                 },
@@ -227,7 +256,8 @@ describe('Cron 清理：寫入列數預算制（PURGE_ROW_BUDGET）', () => {
       expect(await exists(w, 'u0000')).toBe(true);
       expect(await exists(w, 'u0001')).toBe(false);
       expect((await w.db.prepare("SELECT COUNT(*) AS n FROM rate_limits WHERE bucket LIKE '%:u0000'").first()).n).toBe(PLAYER_BUCKET_KINDS.length);
-      // 實際寫入只會比估計少（u0000 算在估計裡但沒有刪）
+      // u0001 的實際寫入（3 格空槽＋9 個 bucket＋玩家本身＋計數）剛好等於估計；u0000 算在估計裡但沒有刪
+      expect(s.rows_written).toBe(cost());
       expect(s.rows_written).toBeLessThanOrEqual(2 * cost());
     } finally {
       await w.close();
@@ -240,7 +270,7 @@ describe('Cron 清理：寫入列數預算制（PURGE_ROW_BUDGET）', () => {
       const now = nowSec();
       await seed(w, { prefix: 'old', n: 50, created: 1000, lastSeen: 1000, slots: 3, chapters: CHAPTERS });
       await seed(w, { prefix: 'new', n: 5, created: now - 30 * DAY, lastSeen: now, slots: 1, chapters: CHAPTERS.slice(0, 5) });
-      const heavyCost = cost({ saves: 3, clears: CHAPTERS.length });
+      const heavyCost = cost({ clears: CHAPTERS.length });
       const s = await purgeRun(w.db, now, { budget: 20 * heavyCost + heavyCost - 1, batch: 450 });
       expect(s.deleted_players).toBe(20);
       expect(await countLike(w, 'old')).toBe(30);
@@ -272,7 +302,8 @@ describe('Cron 清理：寫入列數預算制（PURGE_ROW_BUDGET）', () => {
       expect(log.row_budget).toBe(Number(vars.PURGE_ROW_BUDGET));
       expect(log.batch).toBe(Number(vars.PURGE_BATCH));
       expect(log.deleted_players).toBe(5);
-      expect(log.rows_written).toBe(3 * cost() + 2 * cost({ saves: 3, clears: 3 }) + 3); // 3 章的統計各 1 列
+      // 實際寫入：空帳號沒有存檔（估計以 3 格計，實際少 3 列）；過期玩家 3 格存檔＋3 章；章節統計 3 章各 1 列
+      expect(log.rows_written).toBe(3 * (cost() - 3) + 2 * cost({ clears: 3 }) + 3);
       const row = await w.db.prepare('SELECT * FROM purge_runs WHERE day = ?').bind(new Date(now * 1000).toISOString().slice(0, 10)).first();
       expect(row.rows_written).toBe(log.rows_written);
       for (const pid of [...ids('sa', 3), ...ids('sb', 2)]) expect(lines[0]).not.toContain(pid);

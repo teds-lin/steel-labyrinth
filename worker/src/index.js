@@ -14,14 +14,14 @@ import {
 } from './codes.js';
 import {
   hitAll, tryHitAll, assertBelow, below, dayWindow, limitOf, purgeExpired, rateLimited, WINDOW_SEC,
-  PLAYER_BUCKET_KINDS, PLAYER_FIXED_ROWS,
+  PLAYER_BUCKET_KINDS, PLAYER_FIXED_ROWS, MAX_SAVE_SLOTS,
 } from './ratelimit.js';
 import { buildSummary, DATA_LIMIT } from './summary.js';
 import { MeteredDb } from './db.js';
 import { verifyTurnstile } from './turnstile.js';
 import { signPass, passTtlOf, remainingToday, chat as dreamChat } from './dream.js';
 
-const SLOT_COUNT = 3;
+const SLOT_COUNT = MAX_SAVE_SLOTS;
 const LAST_SEEN_GRANULARITY = 86400; // last_seen 一天最多更新一次，省 D1 寫入額度
 const INACTIVE_SEC = 180 * 86400; // Cron：超過 180 天未登入的玩家連同資料刪除
 const EMPTY_ACCOUNT_SEC = 7 * 86400; // Cron：建立（created_at）超過 7 天、沒有存檔也沒有通關紀錄的玩家刪除，不看 last_seen（修訂 4 第 2 節、修訂 5a）
@@ -436,8 +436,11 @@ async function stats(request, env, now, ctx) {
 // Cron 要刪的玩家：超過 180 天未登入（?1），或建立超過 7 天（created_at < ?2，修訂 5a）而且沒有任何存檔
 // （已刪除的空槽不算）也沒有通關紀錄。空帳號不看 last_seen：否則只要定期被碰一下（任何已登入請求每天更新一次 last_seen）
 // 就永遠不會被刪。修訂 4b 第 3 節改看 last_seen 的規則由修訂 5a 取代。
-// 符合條件的玩家不一定當天就刪：purgeRun 依估計寫入列數由小到大、在 PURGE_ROW_BUDGET 之內刪（空帳號成本最低，一定先刪），
-// 過期的重度玩家很多時，會在 180 天之後的幾天內陸續刪除（不會比 180 天早）。
+// 符合條件的玩家不一定當天就刪：purgeRun 依估計寫入列數由小到大（相同時依 player_id）、在 PURGE_ROW_BUDGET 之內刪。
+// 空帳號和沒有通關紀錄的過期玩家估計成本都是最低的 14 列，PURGE_ROW_BUDGET ≥ PURGE_BATCH × 14，所以這一級的前 PURGE_BATCH 位
+// 每天一定刪得完（≥ 每日最多新建帳號數，空帳號不會累積）。有通關紀錄的過期玩家排在後面，刪到預算為止：同時過期的人很多、
+// 又同時有大量空帳號時，最壞可能晚數週才刪（例如 27 章、5,000 位每章都通關的玩家同時過期，每天另有 375 個空帳號時，PURGE_BATCH 只剩 75 個名額，約 67 天清完）；
+// 不會比 180 天早。
 const PURGE_WHERE = `(p.last_seen < ?1 OR (p.created_at < ?2
   AND NOT EXISTS (SELECT 1 FROM saves s WHERE s.player_id = p.player_id AND s.data IS NOT NULL)
   AND NOT EXISTS (SELECT 1 FROM clears c WHERE c.player_id = p.player_id)))`;
@@ -447,25 +450,28 @@ const PURGE_TARGETS = `SELECT p.player_id FROM players p JOIN json_each(?3) j ON
 /**
  * Cron（每天一次）：刪除超過 180 天未登入的玩家，以及建立超過 7 天的空帳號（修訂 4 第 2 節、修訂 5a），連同其存檔、通關紀錄；
  * 另外刪除過期的限流紀錄。
- * 寫入列數預算制（2026-12）：選名單時估計每位候選人的寫入列數（成本＝PLAYER_FIXED_ROWS＋存檔列數〔含已刪除的空槽〕＋通關紀錄列數），
- * 依成本由小到大、再依 player_id 排序，取「累計成本 ≤ budget（PURGE_ROW_BUDGET）」的最長前綴，而且最多 batch（PURGE_BATCH）人；
- * 遇到第一位會超過預算的就停（已經由小到大排序，後面不會更便宜）。空帳號成本最低，一定先刪；剩下的之後的清理繼續刪。
- * 章節統計整批最多每章寫 1 列，不算在預算裡。刪除時照舊再判斷一次條件，所以實際寫入只會比估計少。
+ * 寫入列數預算制（2026-12）：選名單時估計每位候選人的寫入列數（成本＝PLAYER_FIXED_ROWS＋MAX_SAVE_SLOTS＋通關紀錄列數；
+ * 存檔一律以 3 格計，所以是嚴格上限），依成本由小到大、再依 player_id 排序，取「累計成本 ≤ budget（PURGE_ROW_BUDGET）」的最長前綴，
+ * 而且最多 batch（PURGE_BATCH）人；遇到第一位會超過預算的就停（已經由小到大排序，後面不會更便宜）。
+ * 成本最低的一級（14 列：空帳號、沒有通關紀錄的過期玩家）排在最前面，PURGE_ROW_BUDGET ≥ PURGE_BATCH × 14 時前 PURGE_BATCH 位一定刪得完；
+ * 剩下的之後的清理繼續刪。章節統計整批最多每章寫 1 列，不算在預算裡（前提：migration 0006 已套用，見下方相容分支）。
+ * 刪除時照舊再判斷一次條件，所以實際寫入只會比估計少。
  * budget 預設 Infinity（只受 batch 限制），直接呼叫的測試與工具行為不變；scheduled 傳 vars 的 PURGE_ROW_BUDGET。
  * 回傳匯總 { at, deleted_players, expired_rate_limits, batch, row_budget, rows_written, ms }（row_budget 不設預算時是 null）；
- * rows_written＝刪除 batch 與過期限流清理每一句 meta.rows_written 的總和。另外 console.log 一行結構化 JSON（event:'purge' 加上這些欄位），
- * 不含 player_id 或權杖；過期限流數與寫入列數取自 meta，不增加任何 D1 讀寫。執行紀錄（purge_runs）由 scheduled 另外寫（recordPurgeRun）。
+ * rows_written＝玩家清理那個 batch（含章節統計）每一句 meta.rows_written 的總和，不含過期限流清理（那部分是 expired_rate_limits，
+ * WITHOUT ROWID 刪除每列寫 1 列；這次清理的總寫入＝rows_written＋expired_rate_limits）。另外 console.log 一行結構化 JSON
+ * （event:'purge' 加上這些欄位），不含 player_id 或權杖；過期限流數與寫入列數取自 meta，不增加任何 D1 讀寫。
+ * 執行紀錄（purge_runs）由 scheduled 另外寫（recordPurgeRun）。
  */
 export async function purgeRun(db, now, { batch = 500, budget = Infinity } = {}) {
   const t0 = Date.now();
   const stale = now - INACTIVE_SEC;
   const empty = now - EMPTY_ACCOUNT_SEC;
   const { results } = await db.prepare(`SELECT p.player_id,
-      ?4 + (SELECT COUNT(*) FROM saves s WHERE s.player_id = p.player_id)
-         + (SELECT COUNT(*) FROM clears c WHERE c.player_id = p.player_id) AS cost
+      ?4 + (SELECT COUNT(*) FROM clears c WHERE c.player_id = p.player_id) AS cost
     FROM players p WHERE ${PURGE_WHERE}
     ORDER BY cost, p.player_id LIMIT ?3`)
-    .bind(stale, empty, batch, PLAYER_FIXED_ROWS).all();
+    .bind(stale, empty, batch, PLAYER_FIXED_ROWS + MAX_SAVE_SLOTS).all();
   const picked = [];
   let estimate = 0;
   for (const r of results) {
@@ -480,6 +486,7 @@ export async function purgeRun(db, now, { batch = 500, budget = Infinity } = {})
     const rs = await db.batch([
       // 章節統計按章節彙總扣除（每章最多寫 1 列），再刪通關紀錄（migration 0006 拿掉了逐筆更新統計的 trigger）。
       // 舊的 trigger 還在時（Worker 先部署、0006 還沒套）交給 trigger 扣，不重複扣；所以部署與 migration 的先後順序都不會算錯。
+      // 但那時每刪一筆通關紀錄會多寫 1 列（trigger），實際寫入會超過預算：預算上限的前提是 0006 已套用（正式環境已套用）。
       db.prepare(`UPDATE chapter_stats SET players = players - x.n, total_seconds = total_seconds - x.s
         FROM (SELECT chapter, COUNT(*) AS n, SUM(play_seconds) AS s FROM clears WHERE player_id IN (${PURGE_TARGETS}) GROUP BY chapter) AS x
         WHERE chapter_stats.chapter = x.chapter
@@ -493,8 +500,7 @@ export async function purgeRun(db, now, { batch = 500, budget = Infinity } = {})
     deleted = rs[4]?.results?.length ?? 0;
     for (const r of rs) rowsWritten += r?.meta?.rows_written ?? 0;
   }
-  const [expiredRs] = await db.batch([purgeExpired(db, now)]);
-  rowsWritten += expiredRs?.meta?.rows_written ?? 0;
+  const [expiredRs] = await db.batch([purgeExpired(db, now)]); // 不算進 rows_written（見 expired_rate_limits）
   const summary = {
     at: now, deleted_players: deleted, expired_rate_limits: expiredRs?.meta?.changes ?? 0, batch,
     row_budget: Number.isFinite(budget) ? budget : null, rows_written: rowsWritten, ms: Date.now() - t0,

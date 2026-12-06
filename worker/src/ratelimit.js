@@ -114,9 +114,14 @@ export function purgeExpired(db, now) {
 export const PLAYER_BUCKET_KINDS = Object.freeze(['write', 'clear', 'rotate', 'rsv', 'transfer', 'dpass', 'dchat', 'dcall', 'dmin']);
 /**
  * Cron 清理成本（寫入列數）估計的固定部分：players 本身 1＋trigger players_count_delete 更新 counters 1＋玩家 bucket 種類數。
- * bucket 一律以種類數計（不管實際有幾個），只會高估；每位候選人再加上存檔列數與通關紀錄列數（見 index.js 的 purgeRun）。
+ * bucket 一律以種類數計（不管實際有幾個），只會高估；每位候選人再加上 MAX_SAVE_SLOTS 與通關紀錄列數（見 index.js 的 purgeRun）。
  */
 export const PLAYER_FIXED_ROWS = 2 + PLAYER_BUCKET_KINDS.length;
+/**
+ * 每位玩家的存檔格數上限（saves.slot 有 CHECK 1～3，index.js 的 SLOT_COUNT 也用它）。清理成本的存檔一律以這個數計，不看當下有幾格：
+ * 選名單到刪除之間，空帳號可能上傳再刪除存檔、留下已刪除的空槽（刪除時也是一列），照當下格數估計會低估。
+ */
+export const MAX_SAVE_SLOTS = 3;
 
 // ---------- M4：加權計數（夢客對話的 neurons 預算） ----------
 // 和 ATOMIC_UPSERT 相同的原子性，但每個 bucket 加自己的量（inc）：全部「count＋inc ≤ limit」才一起加，否則一列都不寫。

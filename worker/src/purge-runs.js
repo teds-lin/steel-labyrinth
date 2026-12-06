@@ -7,7 +7,7 @@ export const PURGE_RUNS_KEEP_DAYS = 60;
 /**
  * 寫一列清理的執行紀錄（UTC 日期為鍵，同一天重跑覆蓋），並刪掉超過 PURGE_RUNS_KEEP_DAYS 天的舊紀錄。每天約 2 列寫入，
  * 計入 tests/worker/cron-cost.test.js 的每日上限。Workers Logs 只保留 3 天，這張表讓漏跑的日子在 60 天內都查得到。
- * rows_written（這次清理的實際寫入列數）需要 migration 0007；還沒套用時這裡會失敗，由 scheduled 印 purge_record_failed，清理本身不受影響。
+ * rows_written（這次玩家清理的實際寫入列數，含章節統計、不含過期限流清理；總寫入＝rows_written＋expired_rate_limits）需要 migration 0007；還沒套用時這裡會失敗，由 scheduled 印 purge_record_failed，清理本身不受影響。
  */
 export async function recordPurgeRun(db, now, s) {
   const day = (sec) => new Date(sec * 1000).toISOString().slice(0, 10);

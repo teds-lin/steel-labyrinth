@@ -228,6 +228,12 @@ export function metered(db) {
   };
 }
 
+/** 造 n 個已過期的 IP bucket（Cron 的過期限流清理會刪掉；量「玩家清理」與「過期限流清理」分開計算時用）。 */
+export function seedExpiredIpBuckets(db, n, resetAt = 1) {
+  return db.prepare(`WITH RECURSIVE seq(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM seq WHERE i < ?1)
+    INSERT INTO rate_limits (bucket, count, reset_at) SELECT 'ip:old:' || i, 1, ?2 FROM seq`).bind(n, resetAt).run();
+}
+
 /** 客戶端產生的一組秘密（API 修訂 2 A）。 */
 export const newSecrets = () => ({ token: generateToken(), transfer_code: generateTransferCode(), turnstile_token: tsToken('create_player') });
 
