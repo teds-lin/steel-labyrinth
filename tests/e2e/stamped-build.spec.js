@@ -199,14 +199,57 @@ test.describe('發布版（release-build：stamp-version＋stamp-urls＋build-pa
       expect(Object.values(t).every((v) => typeof v === 'number'), JSON.stringify(t)).toBe(true);
       const dataMs = t['sl-data-ready'] - t['sl-boot-start'];
       const afterData = t['sl-fonts-done'] - t['sl-data-ready'];
-      // 舊行為（固定等 2.5 秒）：afterData＝2500 − dataMs；dataMs < 1800 時一定 > 700，和新行為（約 300）分得開
-      expect(dataMs, `資料要在 1.8 秒內就緒，這個測試才分得出舊的 2.5 秒上限（${JSON.stringify(t)}）`).toBeLessThan(1800);
-      expect(afterData, JSON.stringify(t)).toBeGreaterThanOrEqual(250); // 字型沒到：真的等到了上限
-      expect(afterData, JSON.stringify(t)).toBeLessThan(700);
+      // 新行為：afterData 約 300 ms（不受機器快慢影響；下限 250 表示字型沒到、真的等到了上限）。
+      // 舊行為（固定等 2.5 秒）：afterData＝2500 − dataMs。上限取 1000：資料在 1.5 秒內就緒的機器上一定分得出新舊；
+      // 更慢的機器分不出來但也不會誤判失敗（記在 annotation 裡）。
+      testInfo.annotations.push({ type: '開機時間', description: `資料就緒 ${Math.round(dataMs)} ms、之後等字型 ${Math.round(afterData)} ms` });
+      if (dataMs >= 1500) testInfo.annotations.push({ type: '注意', description: '資料就緒太慢，這次分不出舊的 2.5 秒上限' });
+      expect(afterData, JSON.stringify(t)).toBeGreaterThanOrEqual(250);
+      expect(afterData, JSON.stringify(t)).toBeLessThan(1000);
     } finally {
       await page.unrouteAll({ behavior: 'ignoreErrors' });
     }
   });
+
+  // early.js 只是提早抓（index.html 標了 data-optional）：它失敗時只會變慢，載入監看不可以顯示「載入失敗」
+  for (const [name, respond] of [
+    ['回 404', (route) => route.fulfill({ status: 404, body: 'not found' })],
+    ['模組連結失敗（import 不存在的 export）', (route) => route.fulfill({
+      status: 200, contentType: 'text/javascript; charset=utf-8', body: "import { test_no_such_export } from './data-pack.js';\nexport { test_no_such_export };\n",
+    })],
+  ]) {
+    test(`src/early.js ${name}：照常進標題、載入監看從頭到尾沒有 failed、資料由 data-loader 自己抓 pack`, async ({ page }, testInfo) => {
+      test.skip(testInfo.project.name !== 'desktop', '只跑 desktop');
+      await page.addInitScript(() => {
+        window.__slStates = [];
+        const tick = () => {
+          const s = window.__slBootWatch?.state;
+          if (s && window.__slStates[window.__slStates.length - 1] !== s) window.__slStates.push(s);
+        };
+        setInterval(tick, 5);
+      });
+      const earlyHits = [];
+      await page.route((u) => u.pathname === '/src/early.js', async (route) => {
+        earlyHits.push(route.request().url());
+        await new Promise((r) => setTimeout(r, 300)); // 等載入監看裝好再失敗（太早失敗時監看根本看不到）
+        await respond(route);
+      });
+      const data = watchData(page);
+      const errors = [];
+      page.on('pageerror', (e) => errors.push(e.message));
+      await page.goto(`${baseUrl}?test=1`);
+      await expect.poll(() => page.evaluate(() => window.__SL?.currentScene?.() ?? null), { timeout: 20_000 }).toBe('Title');
+      expect(earlyHits).toHaveLength(1);
+      const states = await page.evaluate(() => window.__slStates);
+      expect(states, JSON.stringify(states)).not.toContain('failed');
+      expect(await page.evaluate(() => window.__slBootWatch?.state)).toBe('ok');
+      // 顯示過失敗畫面的話 className 會留在 failed（ok() 只把它藏起來）
+      expect(await page.locator('#load-status').getAttribute('class')).not.toBe('failed');
+      await expect(page.locator('#load-status')).toBeHidden();
+      expect(data, 'early.js 沒執行：data-loader 自己抓 pack（仍只有 1 個請求，沒有逐檔）').toEqual(['/data/pack.json']);
+      expect(errors.filter((m) => !/test_no_such_export/.test(m))).toEqual([]);
+    });
+  }
 
   // 以下用 ?data= 測試掛勾載入改過的正式資料（tests/lib/bad-data.js；網址帶 ?v= 也照樣攔得到）。
   test('正式版開機略過隊伍上限檢查：會超員的資料照樣進標題', async ({ page }, testInfo) => {

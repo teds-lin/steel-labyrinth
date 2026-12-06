@@ -3,12 +3,12 @@
 // 單行 JSON { format, version: ASSET_VERSION, manifest, files: { 相對路徑: 內容 } }，內容＝瀏覽器 data-loader 會讀的每一個檔案。
 // 產生後用完整的 validateBundle 驗 pack 組出的 bundle，有任何問題就不寫出、exit 1。
 import { describe, it, expect } from 'vitest';
-import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, existsSync, cpSync, readdirSync, statSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, existsSync, cpSync, readdirSync, statSync, symlinkSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve, dirname } from 'node:path';
 import { spawnSync } from 'node:child_process';
-import { buildPack, PACK_FILE } from '../../tools/lib/pack.mjs';
-import { brokenRefPatch, readPatched } from '../lib/bad-data.js';
+import { buildPack, checkPack, PACK_FILE } from '../../tools/lib/pack.mjs';
+import { brokenRefPatch, overflowPatch, readPatched } from '../lib/bad-data.js';
 
 const ROOT = resolve(import.meta.dirname, '../..');
 const WEB_DATA = join(ROOT, 'web', 'data');
@@ -95,6 +95,24 @@ describe('build-pack.mjs（命令列）', () => {
     expect(r.stderr).toContain('dlg_test_missing');
     expect(existsSync(join(web, 'data', 'pack.json'))).toBe(false);
   });
+  it('會超員但結構合法的資料 → exit 1（隊伍上限），不寫出', () => {
+    const web = makeWeb({ patch: overflowPatch });
+    const r = runPack(web);
+    expect(r.status).toBe(1);
+    expect(r.stderr).toMatch(/隊伍上限/);
+    expect(existsSync(join(web, 'data', 'pack.json'))).toBe(false);
+  });
+  it('JSON 來回一次會變的內容（數字 1e400 → Infinity → null）：pack 與逐檔不同 → exit 1，不寫出', () => {
+    const web = makeWeb();
+    const p = join(web, 'data', 'items.json');
+    const text = readFileSync(p, 'utf8').replace(/^\s*\[\s*\{/, '[{"test_extra_big": 1e400, ');
+    expect(text).toContain('1e400');
+    writeFileSync(p, text);
+    const r = runPack(web);
+    expect(r.status, r.stderr).toBe(1);
+    expect(r.stderr).toContain('不同');
+    expect(existsSync(join(web, 'data', 'pack.json'))).toBe(false);
+  });
   it('manifest 列出的檔案不存在 → exit 1，不寫出', () => {
     const web = makeWeb();
     const m = readJson(join(web, 'data', 'manifest.json'));
@@ -104,6 +122,37 @@ describe('build-pack.mjs（命令列）', () => {
     expect(r.status).toBe(1);
     expect(r.stderr).toContain('test_no_such_story');
     expect(existsSync(join(web, 'data', 'pack.json'))).toBe(false);
+  });
+});
+
+describe('checkPack：寫出前的三道防線', () => {
+  /** M5 測試資料產生的 pack（JSON 來回一次＝瀏覽器實際拿到的內容）。 */
+  async function m5Pack(version = V) {
+    const { pack, errors } = await buildPack(M5, version);
+    expect(errors).toEqual([]);
+    return JSON.parse(JSON.stringify(pack));
+  }
+  it('正常的 pack：沒有問題', async () => {
+    expect(await checkPack(await m5Pack(), M5, V)).toEqual([]);
+  });
+  it('pack 內容與資料目錄不同（手改 pack 裡的文字，結構仍合法）→ 回報不同', async () => {
+    const pack = await m5Pack();
+    const rel = `story/${pack.manifest.files.story[0]}.json`;
+    pack.files[rel] = { ...pack.files[rel], test_extra_note: 'test_changed' };
+    const problems = await checkPack(pack, M5, V);
+    expect(problems.join('\n')).toContain('不同');
+  });
+  it('pack 的 version 與預期（樹上的 ASSET_VERSION）不同 → 回報，不是拿 pack 自己的 version 比自己', async () => {
+    const pack = await m5Pack('2026.01.01.1-0000000');
+    const problems = await checkPack(pack, M5, V);
+    expect(problems.length).toBeGreaterThan(0);
+    expect(problems.join('\n')).toContain(V);
+  });
+  it('會超員但結構合法的資料 → 用完整檢查（含隊伍上限）擋下', async () => {
+    const web = makeWeb({ patch: overflowPatch });
+    const { pack } = await buildPack(join(web, 'data'), V);
+    const problems = await checkPack(JSON.parse(JSON.stringify(pack)), join(web, 'data'), V);
+    expect(problems.join('\n')).toMatch(/隊伍上限/);
   });
 });
 
@@ -134,6 +183,28 @@ describe('release-build.mjs：發布建置（CI 與 stamped-build E2E 共用）'
     expect(vsrc).toContain(`ASSET_VERSION = '${token}'`);
     expect(readFileSync(join(web, 'index.html'), 'utf8')).toContain(`src/early.js?v=${token}`);
     expect(readJson(join(web, 'data', 'pack.json')).version).toBe(token);
+  });
+  it('CI 原地執行（不帶參數、改寫的就是工具旁邊的 web/）：build-pack 匯入的是已加上 ?v= 的模組，照樣成功', () => {
+    // 暫存複本：tools/、web/src/（完整）、迷你 index.html、M5 測試資料、package.json；node_modules 用符號連結
+    const repo = mkdtempSync(join(tmpdir(), 'release-inplace-'));
+    cpSync(join(ROOT, 'tools'), join(repo, 'tools'), { recursive: true });
+    cpSync(join(ROOT, 'web', 'src'), join(repo, 'web', 'src'), { recursive: true });
+    cpSync(M5, join(repo, 'web', 'data'), { recursive: true });
+    cpSync(join(ROOT, 'package.json'), join(repo, 'package.json'));
+    symlinkSync(join(ROOT, 'node_modules'), join(repo, 'node_modules'), 'dir');
+    writeFileSync(join(repo, 'web', 'index.html'), '<!doctype html><script type="module" async data-optional src="src/early.js"></script>\n');
+    writeFileSync(join(repo, '.gitignore'), 'node_modules\n');
+    const sh = (...a) => { const r = spawnSync('git', a, { cwd: repo, encoding: 'utf8', env: CLEAN_ENV }); expect(r.status, r.stderr).toBe(0); return r.stdout.trim(); };
+    sh('init', '-q'); sh('config', 'user.email', 'a@b.c'); sh('config', 'user.name', 'x'); sh('add', '-A'); sh('commit', '-q', '-m', 'c');
+    const sha = sh('rev-parse', 'HEAD');
+
+    const r = spawnSync(process.execPath, [join(repo, 'tools', 'release-build.mjs')], { cwd: repo, encoding: 'utf8', env: CLEAN_ENV });
+    expect(r.status, `${r.stdout}\n${r.stderr}`).toBe(0);
+    const vsrc = readFileSync(join(repo, 'web', 'src', 'version.js'), 'utf8');
+    const token = `${/GAME_VERSION = '([^']+)'/.exec(vsrc)[1]}-${sha.slice(0, 7)}`;
+    // 確認真的是原地改寫：工具匯入的 data-loader.js 已帶 ?v=
+    expect(readFileSync(join(repo, 'web', 'src', 'data-loader.js'), 'utf8')).toContain(`./core/validate.js?v=${token}`);
+    expect(readJson(join(repo, 'web', 'data', 'pack.json')).version).toBe(token);
   });
   it('任何一步失敗就停（exit 非 0），不會產生 pack', () => {
     const web = makeWeb({ asset: 'dev' }); // 不是 git repo：stamp-version 失敗

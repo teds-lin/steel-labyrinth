@@ -5,8 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#101319">
   <title>鋼鐵迷都</title>
-  <!-- 正式版提早抓合併資料檔 data/pack.json（見 src/early.js）：放在字型樣式表之前，請求越早發出越好；不用 link rel=preload（WebKit 會下載兩次、Chrome 會讓 no-cache 失效） -->
-  <script type="module" async src="src/early.js"></script>
+  <!-- 正式版提早抓合併資料檔 data/pack.json（見 src/early.js）：放在字型樣式表之前，請求越早發出越好；不用 link rel=preload（WebKit 會下載兩次、Chrome 會讓 no-cache 失效）。
+       data-optional：它失敗只會變慢（data-loader 會自己抓），下面的載入監看不把它當成載入失敗。
+       日後若要移除 early.js：先拿掉這行，但保留一個空的 early.js 至少跨過一次快取期限（max-age 10 分鐘），否則快取裡的舊 index.html 會抓到 404。 -->
+  <script type="module" async data-optional src="src/early.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700&display=swap">
@@ -149,6 +151,7 @@
   <script>
     // 載入監看（刻意不是 module：主模組圖壞掉時它仍然會執行）。
     // 事故：發版後瀏覽器拿快取的舊模組配新模組 → 模組連結失敗 → Phaser 沒建立 → 畫面全黑。這裡負責把黑畫面換成可以點的提示。
+    // - 標了 data-optional 的 script（src/early.js）下載、連結或執行失敗不算失敗（只會變慢）。
     // - 失敗（立即顯示「載入失敗，請重新整理」）：本站的 script 下載失敗（404、網路）、啟動前本站 .js 檔丟出的錯誤
     //   （模組連結失敗是 SyntaxError），或 load 事件後 2 秒 main.js 仍未回報啟動。非 async 的 module script 一定在
     //   DOMContentLoaded 之前執行完，load 又在其後，所以這個判斷不會把慢網路當成失敗（模組圖裡不得使用 top-level await）。
@@ -210,6 +213,20 @@
       function sameOrigin(url) {
         try { return new URL(url, location.href).origin === location.origin; } catch (e) { return false; }
       }
+      // 選用的 script（標了 data-optional，例如 src/early.js 只是提早抓資料）：下載、連結或執行失敗只會變慢，不算載入失敗
+      function isOptionalScript(el) {
+        return !!(el && el.hasAttribute && el.hasAttribute('data-optional'));
+      }
+      function isOptionalScriptFile(url) {
+        try {
+          var path = new URL(url, location.href).pathname;
+          var list = document.querySelectorAll('script[data-optional][src]');
+          for (var i = 0; i < list.length; i++) {
+            if (new URL(list[i].src, location.href).pathname === path) return true;
+          }
+        } catch (e) { /* 判斷不了就照一般規則 */ }
+        return false;
+      }
       function isOwnScriptFile(url) {
         return !!url && sameOrigin(url) && /\.js$/i.test(String(url).split(/[?#]/)[0]);
       }
@@ -228,11 +245,11 @@
         if (state !== 'loading' && state !== 'slow') return;
         var t = ev.target;
         if (t && t !== window && t.nodeType === 1) {
-          if (t.tagName === 'SCRIPT' && sameOrigin(t.src || '')) fail('script-error');
-          return; // 其他元素（例如外部字型的 link）載入失敗不算
+          if (t.tagName === 'SCRIPT' && sameOrigin(t.src || '') && !isOptionalScript(t)) fail('script-error');
+          return; // 其他元素（例如外部字型的 link）、選用的 script 載入失敗不算
         }
         // 執行期／語法／模組連結錯誤：只算本站 .js 檔丟出的。瀏覽器外掛或內建瀏覽器注入的程式，filename 是頁面本身或空白，不算。
-        if (isOwnScriptFile(ev.filename)) fail('runtime-error');
+        if (isOwnScriptFile(ev.filename) && !isOptionalScriptFile(ev.filename)) fail('runtime-error');
       }, true);
       window.addEventListener('load', function () {
         if (state !== 'loading' && state !== 'slow') return;

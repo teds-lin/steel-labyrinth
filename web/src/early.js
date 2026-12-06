@@ -6,6 +6,9 @@
 // - 只 import 小模組。version.js、asset-url.js 是 data-pack.js 的相依，這裡直接列出來，讓瀏覽器第一輪就一起下載
 //   （不必等 data-pack.js 解析完才發現）；它們和主程式共用同一個網址（tools/stamp-urls.mjs 加上相同的 ?v=），不會載入兩次。
 // - 不可使用 top-level await（載入監看的判斷前提，見 tools/lib/stamp-urls.mjs 的說明）。
+// - index.html 的 script 標了 data-optional：這個檔案下載、連結或執行失敗時，載入監看不顯示「載入失敗」，只是變成 data-loader 自己抓。
+// - 日後若要移除 early.js：先從 index.html 拿掉它的 script，但保留一個空的 early.js 至少跨過一次快取期限（GitHub Pages 的 max-age 10 分鐘），
+//   否則快取裡的舊 index.html 會抓到 404（雖然有 data-optional 不會顯示失敗，仍會在主控台留下錯誤）。
 import './version.js';
 import './asset-url.js';
 import { startEarlyPack } from './data-pack.js';

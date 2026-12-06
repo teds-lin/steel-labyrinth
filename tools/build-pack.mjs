@@ -35,7 +35,7 @@ try {
   const { pack, errors } = await buildPack(dataDir, version);
   if (errors.length) fail(`讀取資料失敗（${dataDir}），共 ${errors.length} 個問題：`, errors);
   text = JSON.stringify(pack);
-  const problems = await checkPack(JSON.parse(text), dataDir); // 驗瀏覽器實際拿到的內容（JSON 來回一次）
+  const problems = await checkPack(JSON.parse(text), dataDir, version); // 驗瀏覽器實際拿到的內容（JSON 來回一次）；版本要等於樹上的 ASSET_VERSION
   if (problems.length) fail(`pack 驗證失敗，共 ${problems.length} 個問題：`, problems);
 } catch (e) {
   fail(`產生 pack 失敗：${e.message}`);

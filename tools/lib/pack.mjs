@@ -56,12 +56,13 @@ export function buildPack(dataDir, version) {
 }
 
 /**
- * 驗 pack（應傳入 JSON 來回一次之後的物件＝瀏覽器實際拿到的內容）：
- * 1. 瀏覽器會用它（外層格式、版本、完整）；2. 組出的 bundle 通過完整的 validateBundle（含隊伍上限）；
- * 3. 與直接從資料目錄逐檔組出的 bundle 完全相同。回傳問題清單（空＝通過）。
+ * 驗 pack（應傳入 JSON 來回一次之後的物件＝瀏覽器實際拿到的內容）；version＝預期的版本（樹上 src/version.js 的 ASSET_VERSION）：
+ * 1. 瀏覽器會用它（外層格式、版本等於 version、完整）；2. 組出的 bundle 通過完整的 validateBundle（含隊伍上限）；
+ * 3. 與直接從資料目錄逐檔組出的 bundle 完全相同（例如 1e400 這種 JSON 來回一次會變的內容）。回傳問題清單（空＝通過）。
  */
-export async function checkPack(pack, dataDir) {
-  const fromPack = await bundleFromPack(pack, { partyFlow: true, version: pack?.version });
+export async function checkPack(pack, dataDir, version) {
+  if (pack?.version !== version) return [`pack 的 version「${pack?.version}」與預期的 ASSET_VERSION「${version}」不同`];
+  const fromPack = await bundleFromPack(pack, { partyFlow: true, version });
   if (!fromPack) return ['pack 的格式不對或不完整，瀏覽器不會使用它'];
   if (fromPack.errors.length) return fromPack.errors;
   const fromDir = finishBundle(await collectBundle(collectReader(dirReader(dataDir))), { partyFlow: true });
