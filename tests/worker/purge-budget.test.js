@@ -1,5 +1,5 @@
 // Cron 清理改成寫入列數預算制（PURGE_ROW_BUDGET）：選名單時估計每位候選人的寫入列數（成本），
-// 依成本由小到大、再依 player_id 排序，取「累計不超過預算」的最長前綴。存檔一律以 3 格計，成本最低的一級是 14 列
+// 依成本由小到大（相同時空帳號優先）、再依 player_id 排序，取「累計不超過預算」的最長前綴。存檔一律以 3 格計，成本最低的一級是 14 列
 // （空帳號、沒有通關紀錄的過期玩家），PURGE_ROW_BUDGET ≥ PURGE_BATCH × 14 時這一級的前 PURGE_BATCH 位一定刪得完；
 // 有通關紀錄的過期玩家刪到預算為止，剩下的之後的清理繼續刪。章節統計整批最多每章 1 列，不算在預算裡；
 // rows_written 只算玩家清理（含章節統計），過期限流清理另計在 expired_rate_limits。
@@ -172,6 +172,21 @@ describe('Cron 清理：寫入列數預算制（PURGE_ROW_BUDGET）', () => {
       expect([await exists(w, 't1-0000'), await exists(w, 't2-0000'), await exists(w, 'k1-0000')]).toEqual([false, true, true]);
       expect((await purgeRun(w.db, now, { budget: c3 + c1 - 1 })).deleted_players).toBe(1);
       expect([await exists(w, 't2-0000'), await exists(w, 'k1-0000')]).toEqual([false, true]);
+    } finally {
+      await w.close();
+    }
+  });
+
+  it('同一級成本裡空帳號優先：player_id 較小的過期玩家（1 格存檔、沒通關，同為 14 列）很多時，375 個空帳號仍然當天全部刪除', async () => {
+    const w = await startWorker();
+    try {
+      const now = nowSec();
+      await seed(w, { prefix: 'a', n: 500, created: 1000, lastSeen: 1000, slots: 1 });
+      await seed(w, { prefix: 'e', n: 375, created: now - 8 * DAY, lastSeen: now });
+      const s = await purgeRun(w.db, now, { batch: 450, budget: 9000 });
+      expect(s.deleted_players).toBe(450);
+      expect(await countLike(w, 'e')).toBe(0);
+      expect(await countLike(w, 'a')).toBe(500 - 75);
     } finally {
       await w.close();
     }

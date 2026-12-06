@@ -436,11 +436,11 @@ async function stats(request, env, now, ctx) {
 // Cron 要刪的玩家：超過 180 天未登入（?1），或建立超過 7 天（created_at < ?2，修訂 5a）而且沒有任何存檔
 // （已刪除的空槽不算）也沒有通關紀錄。空帳號不看 last_seen：否則只要定期被碰一下（任何已登入請求每天更新一次 last_seen）
 // 就永遠不會被刪。修訂 4b 第 3 節改看 last_seen 的規則由修訂 5a 取代。
-// 符合條件的玩家不一定當天就刪：purgeRun 依估計寫入列數由小到大（相同時依 player_id）、在 PURGE_ROW_BUDGET 之內刪。
+// 符合條件的玩家不一定當天就刪：purgeRun 依估計寫入列數由小到大（相同時空帳號優先〔last_seen 未過期的排前面〕，再依 player_id）、在 PURGE_ROW_BUDGET 之內刪。
 // 空帳號和沒有通關紀錄的過期玩家估計成本都是最低的 14 列，PURGE_ROW_BUDGET ≥ PURGE_BATCH × 14，所以這一級的前 PURGE_BATCH 位
 // 每天一定刪得完（≥ 每日最多新建帳號數，空帳號不會累積）。有通關紀錄的過期玩家排在後面，刪到預算為止：同時過期的人很多、
-// 又同時有大量空帳號時，最壞可能晚數週才刪（例如 27 章、5,000 位每章都通關的玩家同時過期，每天另有 375 個空帳號時，PURGE_BATCH 只剩 75 個名額，約 67 天清完）；
-// 不會比 180 天早。
+// 又同時有大量空帳號時，最壞可能晚數週才刪（例如 27 章、5,000 位每章都通關的玩家同時過期，每天另有 375 個空帳號時，PURGE_BATCH 只剩 75 個名額，約 67 天清完；
+// 兩者合計其實受 MAX_PLAYERS 限制，所以這是寬鬆上限）；不會比 180 天早。
 const PURGE_WHERE = `(p.last_seen < ?1 OR (p.created_at < ?2
   AND NOT EXISTS (SELECT 1 FROM saves s WHERE s.player_id = p.player_id AND s.data IS NOT NULL)
   AND NOT EXISTS (SELECT 1 FROM clears c WHERE c.player_id = p.player_id)))`;
@@ -451,7 +451,7 @@ const PURGE_TARGETS = `SELECT p.player_id FROM players p JOIN json_each(?3) j ON
  * Cron（每天一次）：刪除超過 180 天未登入的玩家，以及建立超過 7 天的空帳號（修訂 4 第 2 節、修訂 5a），連同其存檔、通關紀錄；
  * 另外刪除過期的限流紀錄。
  * 寫入列數預算制（2026-12）：選名單時估計每位候選人的寫入列數（成本＝PLAYER_FIXED_ROWS＋MAX_SAVE_SLOTS＋通關紀錄列數；
- * 存檔一律以 3 格計，所以是嚴格上限），依成本由小到大、再依 player_id 排序，取「累計成本 ≤ budget（PURGE_ROW_BUDGET）」的最長前綴，
+ * 存檔一律以 3 格計，所以是嚴格上限），依成本由小到大（相同時空帳號優先）、再依 player_id 排序，取「累計成本 ≤ budget（PURGE_ROW_BUDGET）」的最長前綴，
  * 而且最多 batch（PURGE_BATCH）人；遇到第一位會超過預算的就停（已經由小到大排序，後面不會更便宜）。
  * 成本最低的一級（14 列：空帳號、沒有通關紀錄的過期玩家）排在最前面，PURGE_ROW_BUDGET ≥ PURGE_BATCH × 14 時前 PURGE_BATCH 位一定刪得完；
  * 剩下的之後的清理繼續刪。章節統計整批最多每章寫 1 列，不算在預算裡（前提：migration 0006 已套用，見下方相容分支）。
@@ -470,7 +470,7 @@ export async function purgeRun(db, now, { batch = 500, budget = Infinity } = {})
   const { results } = await db.prepare(`SELECT p.player_id,
       ?4 + (SELECT COUNT(*) FROM clears c WHERE c.player_id = p.player_id) AS cost
     FROM players p WHERE ${PURGE_WHERE}
-    ORDER BY cost, p.player_id LIMIT ?3`)
+    ORDER BY cost, (p.last_seen < ?1), p.player_id LIMIT ?3`)
     .bind(stale, empty, batch, PLAYER_FIXED_ROWS + MAX_SAVE_SLOTS).all();
   const picked = [];
   let estimate = 0;
