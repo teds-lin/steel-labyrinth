@@ -55,6 +55,7 @@ describe('同源資源載入點盤點', () => {
   // 每個檔案裡 fetch( 出現的次數與理由。新增 fetch 時：同源的 .js／.json 一律經過 assetUrl()，再把它加進這張表。
   const FETCH_SITES = {
     'data-loader.js': 1, // 遊戲資料 JSON：assetUrl(new URL(rel, base))
+    'data-pack.js': 1, // 合併資料檔 data/pack.json（正式版；early.js 提早抓與 data-loader 共用）：packUrl() 經過 assetUrl
     'audio/index.js': 2, // 音訊目錄 catalog.json：assetUrl；音檔本身（fetchFn）刻意不加版本，理由見 audio/index.js
     'audio/loader.js': 1, // 由呼叫端注入的 fetch（上面的 fetchFn），網址由 backend-webaudio 組
     'cloud-client.js': 1, // 雲端存檔 Worker（另一個網域，不屬於 Pages 的快取問題）
@@ -70,6 +71,7 @@ describe('同源資源載入點盤點', () => {
   it('同源 JSON 的 fetch 都經過 assetUrl', () => {
     const src = sources();
     expect(stripComments(src['data-loader.js'])).toMatch(/fetch\(assetUrl\(/);
+    expect(stripComments(src['data-pack.js'])).toMatch(/return assetUrl\(new URL\(PACK_FILE, base\)/);
     expect(stripComments(src['audio/index.js'])).toMatch(/fetch\(assetUrl\('audio\/catalog\.json'\)\)/);
   });
   it('沒有其他會載入同源檔案的寫法（new Image、XMLHttpRequest、Phaser Loader、import.meta.url）', () => {

@@ -6,20 +6,28 @@ import { session } from '../session.js';
 import { addText } from '../ui/widgets.js';
 import { loadPixelFont } from '../ui/pixel-font.js';
 import { loadPortraits } from '../ui/portraits.js';
+import { fontDeadline, FONT_WAIT_TOTAL_MS } from '../boot-wait.js';
 
-async function waitFonts(timeoutMs = 2500) {
+/** 開機各階段的時間點（performance.mark；E2E 用來確認字型等待上限，見 tests/e2e/stamped-build.spec.js）。不支援就略過。 */
+function mark(name) {
+  try { performance.mark(name); } catch { /* 略過 */ }
+}
+
+/**
+ * 等字型：字型好了、資料載入（含驗證）完成後再過 300 ms、或總共 2.5 秒，取最早的（見 boot-wait.js）。
+ * Phaser 的文字畫好後不會因為字型晚到而重畫，這裡只決定什麼時候開始畫。
+ */
+async function waitFonts(dataReady) {
   if (!document.fonts?.load) return;
-  const timeout = new Promise((r) => setTimeout(r, timeoutMs));
+  let fonts;
   try {
-    await Promise.race([
-      Promise.all([
-        document.fonts.load(`16px ${FONT}`, '鋼鐵迷都存檔讀取'),
-        document.fonts.load(`bold 16px ${FONT}`, '鋼鐵迷都'),
-        loadPixelFont(timeoutMs),
-      ]),
-      timeout,
+    fonts = Promise.all([
+      document.fonts.load(`16px ${FONT}`, '鋼鐵迷都存檔讀取'),
+      document.fonts.load(`bold 16px ${FONT}`, '鋼鐵迷都'),
+      loadPixelFont(FONT_WAIT_TOTAL_MS),
     ]);
   } catch { /* 字型載入失敗就用系統字型 */ }
+  await fontDeadline(fonts, dataReady);
 }
 
 export class BootScene extends Phaser.Scene {
@@ -34,8 +42,11 @@ export class BootScene extends Phaser.Scene {
 
   async run() {
     let result;
+    mark('sl-boot-start');
     try {
-      [result] = await Promise.all([loadBundle(dataBase()), waitFonts()]);
+      const data = loadBundle(dataBase());
+      data.then(() => mark('sl-data-ready'), () => {});
+      [result] = await Promise.all([data, waitFonts(data).then(() => mark('sl-fonts-done'))]);
     } catch (e) {
       result = { bundle: null, errors: [`載入時發生錯誤：${e?.message ?? e}`] };
     }

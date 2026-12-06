@@ -63,6 +63,12 @@ export function loadPatched(dir, patch) {
   };
 }
 
+/** 合併資料檔（data/pack.json，見 web/src/data-pack.js）的每個檔案都經過 patch；回傳新的 pack（不改到傳進來的）。 */
+export function patchPack(pack, patch) {
+  const files = Object.fromEntries(Object.entries(pack.files).map(([rel, data]) => [rel, patch(rel, data, pack.manifest)]));
+  return { ...pack, files };
+}
+
 /** 只允許 base 底下的相對路徑。 */
 function safeJoin(base, rel) {
   const p = normalize(join(base, rel));

@@ -5,3 +5,5 @@ node_modules/
 .dev.vars
 test-results/
 playwright-report/
+# 發布時才產生的合併資料檔（tools/build-pack.mjs），不進 repo
+web/data/pack.json

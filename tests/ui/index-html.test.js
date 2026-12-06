@@ -31,3 +31,17 @@ describe('不支援 module 的舊瀏覽器', () => {
     expect(html).toContain('瀏覽器版本太舊，請更新後再試');
   });
 });
+
+describe('提早抓遊戲資料（src/early.js）', () => {
+  const head = html.slice(0, html.indexOf('</head>'));
+  const tag = /<script\b[^>]*\bsrc="src\/early\.js"[^>]*><\/script>/.exec(head)?.[0] ?? null;
+  it('在 <head> 裡、Google 字型樣式表之前，是 type="module" 而且 async', () => {
+    expect(tag, '<head> 裡找不到 src/early.js 的 script').not.toBeNull();
+    expect(tag).toMatch(/\btype="module"/);
+    expect(tag).toMatch(/\basync\b/);
+    expect(head.indexOf(tag)).toBeLessThan(head.indexOf('fonts.googleapis.com/css2'));
+  });
+  it('沒有用 <link rel=preload> 預載資料（WebKit 會下載兩次、Chrome 會讓 no-cache 失效）', () => {
+    expect(html).not.toMatch(/rel="?(?:preload|prefetch)"?[^>]*pack\.json/);
+  });
+});

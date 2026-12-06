@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#101319">
   <title>鋼鐵迷都</title>
+  <!-- 正式版提早抓合併資料檔 data/pack.json（見 src/early.js）：放在字型樣式表之前，請求越早發出越好；不用 link rel=preload（WebKit 會下載兩次、Chrome 會讓 no-cache 失效） -->
+  <script type="module" async src="src/early.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700&display=swap">

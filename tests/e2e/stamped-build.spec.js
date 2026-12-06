@@ -1,16 +1,19 @@
-// 發布流程整合測試：對 web/ 的複本實際跑 stamp-version＋stamp-urls（和 GitHub Actions 相同的步驟），
+// 發布流程整合測試：對 web/ 的複本實際跑 tools/release-build.mjs（stamp-version＋stamp-urls＋build-pack，和 GitHub Actions 是同一支），
 // 再用本機靜態伺服器（tools/serve.mjs，SERVE_ROOT 指向複本）載入，確認：
 // - 遊戲正常啟動到標題畫面；
 // - 沒有任何不帶版本的同源 .js／.json 請求；
 // - 每個模組只載入一次（同一路徑若以不同網址載入，瀏覽器會建立兩個模組實例，例如 session 單例被複製）；
-// - 正式版開機略過隊伍上限檢查（會超員的測試資料照樣進標題），但交叉引用壞掉的資料（新舊混用）仍顯示錯誤畫面。
+// - 遊戲資料只有 1 個合併檔 data/pack.json 的請求（src/early.js 提早發出、data-loader 接手），沒有逐檔的 JSON 請求；
+//   pack 內容壞掉（交叉引用）照樣顯示錯誤畫面；pack 版本不一致（新舊混用）時退回逐檔讀取、正常進標題；
+// - Google 字型很慢時，資料驗證完成後約 0.3 秒就開始畫（不等滿 2.5 秒）；
+// - 正式版開機略過隊伍上限檢查（會超員的測試資料照樣進標題），但交叉引用壞掉的資料（新舊混用）仍顯示錯誤畫面（?data= 的逐檔路徑）。
 // 只跑 desktop（mobile 重跑一次沒有額外意義）。複本放在 Playwright 的輸出目錄（每次執行開始時由 Playwright 清空）。
 import { test, expect } from '@playwright/test';
 import { cpSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, resolve, relative } from 'node:path';
 import { spawn, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { overflowPatch, brokenRefPatch, routePatched, MISSING_DIALOGUE } from '../lib/bad-data.js';
+import { overflowPatch, brokenRefPatch, routePatched, patchPack, MISSING_DIALOGUE } from '../lib/bad-data.js';
 
 const ROOT = resolve(import.meta.dirname, '../..');
 let dir; // 改寫後的 web/ 複本
@@ -36,29 +39,33 @@ function hashTree(d) {
 const GIT_DIR = spawnSync('git', ['rev-parse', '--absolute-git-dir'], { cwd: ROOT, encoding: 'utf8' }).stdout.trim();
 const node = (args) => spawnSync(process.execPath, args, { cwd: ROOT, encoding: 'utf8', env: { ...process.env, GIT_DIR } });
 
-test.describe('發布版（stamp-version＋stamp-urls）', () => {
+test.describe('發布版（release-build：stamp-version＋stamp-urls＋build-pack）', () => {
   test.beforeAll(async ({}, testInfo) => {
     if (testInfo.project.name !== 'desktop') return;
     dir = testInfo.outputPath('stamped-web');
     cpSync(join(ROOT, 'web'), dir, { recursive: true });
 
-    const sv = node([join(ROOT, 'tools', 'stamp-version.mjs'), join(dir, 'src', 'version.js')]);
-    expect(sv.status, sv.stderr).toBe(0);
+    const rb = node([join(ROOT, 'tools', 'release-build.mjs'), dir]);
+    expect(rb.status, `${rb.stdout}\n${rb.stderr}`).toBe(0);
     version = /GAME_VERSION = '([^']+)'/.exec(readFileSync(join(dir, 'src', 'version.js'), 'utf8'))[1];
     expect(version).not.toBe('dev');
-
-    const su = node([join(ROOT, 'tools', 'stamp-urls.mjs'), dir]);
-    expect(su.status, `${su.stdout}\n${su.stderr}`).toBe(0);
     const sha = spawnSync('git', ['rev-parse', 'HEAD'], { cwd: ROOT, encoding: 'utf8' }).stdout.trim();
     token = `${version}-${sha.slice(0, 7)}`;
     const vsrc = readFileSync(join(dir, 'src', 'version.js'), 'utf8');
     expect(vsrc).toContain(`export const GAME_VERSION = '${version}';`); // 玩家看得到的版本號不變
     expect(vsrc).toContain(`export const ASSET_VERSION = '${token}';`);
 
-    // 冪等：再跑一次，所有檔案逐位元組相同
+    // 合併資料檔：單行、version＝網址參數
+    const packText = readFileSync(join(dir, 'data', 'pack.json'), 'utf8');
+    expect(packText.includes('\n')).toBe(false);
+    expect(JSON.parse(packText).version).toBe(token);
+
+    // 冪等：stamp-urls、build-pack 再跑一次，所有檔案逐位元組相同
     const before = hashTree(dir);
-    const again = node([join(ROOT, 'tools', 'stamp-urls.mjs'), dir]);
-    expect(again.status, again.stderr).toBe(0);
+    for (const tool of ['stamp-urls.mjs', 'build-pack.mjs']) {
+      const again = node([join(ROOT, 'tools', tool), dir]);
+      expect(again.status, `${tool}\n${again.stderr}`).toBe(0);
+    }
     expect(hashTree(dir)).toEqual(before);
 
     server = spawn(process.execPath, [join(ROOT, 'tools', 'serve.mjs')], {
@@ -81,7 +88,7 @@ test.describe('發布版（stamp-version＋stamp-urls）', () => {
     server?.kill();
   });
 
-  test('遊戲正常啟動；同源 .js／.json 全部帶版本；每個模組只載入一次', async ({ page }, testInfo) => {
+  test('遊戲正常啟動；同源 .js／.json 全部帶版本；每個模組只載入一次；遊戲資料只有 1 個 pack 請求', async ({ page }, testInfo) => {
     test.skip(testInfo.project.name !== 'desktop', '只跑 desktop');
     const origin = new URL(baseUrl).origin;
     const reqs = [];
@@ -103,9 +110,10 @@ test.describe('發布版（stamp-version＋stamp-urls）', () => {
     const js = assets.filter((u) => u.pathname.endsWith('.js'));
     const json = assets.filter((u) => u.pathname.endsWith('.json'));
     expect(js.length, '應該載入了整個模組圖').toBeGreaterThan(50);
-    expect(json.length, '應該載入了遊戲資料').toBeGreaterThan(5);
-    expect(json.map((u) => u.pathname)).toEqual(expect.arrayContaining(['/data/manifest.json', '/audio/catalog.json']));
-    expect(js.map((u) => u.pathname)).toEqual(expect.arrayContaining(['/vendor/phaser.min.js', '/src/main.js', '/src/version.js']));
+    expect(json.map((u) => u.pathname)).toEqual(expect.arrayContaining(['/audio/catalog.json']));
+    const data = json.filter((u) => u.pathname.startsWith('/data/')).map((u) => u.pathname);
+    expect(data, '遊戲資料只有 1 個合併檔請求（early.js 提早發出、data-loader 接手；沒有逐檔的 JSON 請求）').toEqual(['/data/pack.json']);
+    expect(js.map((u) => u.pathname)).toEqual(expect.arrayContaining(['/vendor/phaser.min.js', '/src/main.js', '/src/version.js', '/src/early.js']));
 
     const unversioned = assets.filter((u) => u.searchParams.get('v') !== token || u.searchParams.getAll('v').length !== 1).map((u) => u.href);
     expect(unversioned, '不得有不帶（或帶錯）版本的同源 .js／.json 請求').toEqual([]);
@@ -114,6 +122,90 @@ test.describe('發布版（stamp-version＋stamp-urls）', () => {
     for (const u of js) (byPath[u.pathname] ??= []).push(u.href);
     const dup = Object.entries(byPath).filter(([, list]) => list.length !== 1);
     expect(dup, '每個模組只能載入一次（同路徑不同網址＝兩個模組實例）').toEqual([]);
+  });
+
+  /** 攔截 data/pack.json：取得發布版的內容、經 mutate 修改後回傳。回傳攔到的請求網址清單。 */
+  async function routePack(page, mutate) {
+    const hits = [];
+    await page.route((u) => u.pathname === '/data/pack.json', async (route) => {
+      hits.push(route.request().url());
+      const res = await route.fetch();
+      await route.fulfill({ response: res, body: JSON.stringify(mutate(await res.json())) });
+    });
+    return hits;
+  }
+  /** 同源的遊戲資料 JSON 請求（路徑）。 */
+  function watchData(page) {
+    const origin = new URL(baseUrl).origin;
+    const paths = [];
+    page.on('request', (r) => {
+      const u = new URL(r.url());
+      if (u.origin === origin && u.pathname.startsWith('/data/') && u.pathname.endsWith('.json')) paths.push(u.pathname);
+    });
+    return paths;
+  }
+
+  test('pack 內容壞掉（交叉引用，新舊混用）：照樣顯示「遊戲資料載入失敗」，不退回逐檔', async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name !== 'desktop', '只跑 desktop');
+    const hits = await routePack(page, (pack) => patchPack(pack, brokenRefPatch));
+    const data = watchData(page);
+    await page.goto(`${baseUrl}?test=1`);
+    const box = page.locator('#boot-error');
+    await expect(box).toBeVisible({ timeout: 20_000 });
+    await expect(box).toContainText('遊戲資料載入失敗');
+    await expect(box).toContainText(MISSING_DIALOGUE);
+    expect(hits).toHaveLength(1);
+    expect(data).toEqual(['/data/pack.json']);
+    expect(await page.evaluate(() => window.__SL?.currentScene?.() ?? null)).not.toBe('Title');
+  });
+
+  test('pack 版本不一致（部署後新舊混用）：退回逐檔讀取，正常進標題', async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name !== 'desktop', '只跑 desktop');
+    const hits = await routePack(page, (pack) => ({ ...pack, version: '2026.01.01-0000000' }));
+    const data = watchData(page);
+    const errors = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    await page.goto(`${baseUrl}?test=1`);
+    await expect.poll(() => page.evaluate(() => window.__SL?.currentScene?.() ?? null), { timeout: 20_000 }).toBe('Title');
+    expect(errors).toEqual([]);
+    await expect(page.locator('#boot-error')).toBeHidden();
+    expect(hits).toHaveLength(1);
+    expect(data).toContain('/data/manifest.json');
+    expect(data.length, '退回逐檔：manifest 列出的檔案都讀了').toBeGreaterThan(100);
+  });
+
+  test('Google 字型很慢（延遲 5 秒）：資料驗證完成後約 0.3 秒就開始畫標題，不等滿 2.5 秒', async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name !== 'desktop', '只跑 desktop');
+    // 樣式表立即回應（它擋住後面的一般 script，不能延遲），字型檔本身延遲 5 秒後失敗：不需要連外網路，結果固定
+    const slowFont = 'https://fonts.gstatic.com/s/test-slow/slow.woff2';
+    await page.route('https://fonts.googleapis.com/**', (route) => route.fulfill({
+      status: 200,
+      contentType: 'text/css; charset=utf-8',
+      body: [400, 700].map((w) => `@font-face { font-family: 'Noto Sans TC'; font-style: normal; font-weight: ${w}; font-display: swap; src: url(${slowFont}?w=${w}) format('woff2'); }`).join('\n'),
+    }));
+    const fontHits = [];
+    await page.route('https://fonts.gstatic.com/**', async (route) => {
+      fontHits.push(route.request().url());
+      await new Promise((r) => setTimeout(r, 5000));
+      await route.abort().catch(() => {}); // 測試可能已經結束
+    });
+    try {
+      await page.goto(`${baseUrl}?test=1`);
+      await expect.poll(() => page.evaluate(() => window.__SL?.currentScene?.() ?? null), { timeout: 20_000 }).toBe('Title');
+      const t = await page.evaluate(() => Object.fromEntries(['sl-boot-start', 'sl-data-ready', 'sl-fonts-done']
+        .map((n) => [n, performance.getEntriesByName(n)[0]?.startTime ?? null])));
+      expect(fontHits.length, '應該有請求慢的字型檔').toBeGreaterThan(0);
+      expect(await page.evaluate(() => document.fonts.check('16px "Noto Sans TC"', '鋼')), '進標題時字型應該還沒到').toBe(false);
+      expect(Object.values(t).every((v) => typeof v === 'number'), JSON.stringify(t)).toBe(true);
+      const dataMs = t['sl-data-ready'] - t['sl-boot-start'];
+      const afterData = t['sl-fonts-done'] - t['sl-data-ready'];
+      // 舊行為（固定等 2.5 秒）：afterData＝2500 − dataMs；dataMs < 1800 時一定 > 700，和新行為（約 300）分得開
+      expect(dataMs, `資料要在 1.8 秒內就緒，這個測試才分得出舊的 2.5 秒上限（${JSON.stringify(t)}）`).toBeLessThan(1800);
+      expect(afterData, JSON.stringify(t)).toBeGreaterThanOrEqual(250); // 字型沒到：真的等到了上限
+      expect(afterData, JSON.stringify(t)).toBeLessThan(700);
+    } finally {
+      await page.unrouteAll({ behavior: 'ignoreErrors' });
+    }
   });
 
   // 以下用 ?data= 測試掛勾載入改過的正式資料（tests/lib/bad-data.js；網址帶 ?v= 也照樣攔得到）。
@@ -136,11 +228,13 @@ test.describe('發布版（stamp-version＋stamp-urls）', () => {
     test.skip(testInfo.project.name !== 'desktop', '只跑 desktop');
     const prefix = '__fixture/brokenref/';
     await routePatched(page, prefix, brokenRefPatch);
+    const data = watchData(page);
     await page.goto(`${baseUrl}?test=1&data=${prefix}`);
     const box = page.locator('#boot-error');
     await expect(box).toBeVisible({ timeout: 20_000 });
     await expect(box).toContainText('遊戲資料載入失敗');
     await expect(box).toContainText(MISSING_DIALOGUE);
     expect(await page.evaluate(() => window.__SL?.currentScene?.() ?? null)).not.toBe('Title');
+    expect(data, '?data= 改讀別的資料夾：early.js 與 data-loader 都不讀預設的 pack').not.toContain('/data/pack.json');
   });
 });
