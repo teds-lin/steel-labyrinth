@@ -2,6 +2,7 @@
 // 讀檔層級的問題（缺檔、JSON 壞、檔名與 id 不符）收進 errors，內容規則交給 core/validate.js。
 import { validateBundle, portraitErrors } from './core/validate.js';
 import { assetUrl } from './asset-url.js';
+import { ASSET_VERSION } from './version.js';
 
 /** 戰鬥資料的固定檔名（manifest.files 不列，與 tools/lib/bundle.mjs 的 BATTLE_FILES 相同）；不存在時視為空陣列。 */
 export const BATTLE_FILES = ['characters', 'skills', 'enemies', 'encounters'];
@@ -28,8 +29,12 @@ async function fetchJson(base, rel, errors, { optional = false } = {}) {
   }
 }
 
-/** 回傳 { bundle, errors }；errors 含讀檔錯誤與 validateBundle 的內容錯誤。 */
-export async function loadBundle(baseUrl = new URL('data/', document.baseURI)) {
+/**
+ * 回傳 { bundle, errors }；errors 含讀檔錯誤與 validateBundle 的內容錯誤。
+ * partyFlow：要不要跑隊伍上限檢查。預設只在本機開發／E2E（ASSET_VERSION 'dev'）跑；正式版（tools/stamp-urls.mjs 改寫過 ASSET_VERSION）
+ * 開機時略過——CI 已用同一份完整檢查驗過發布資料，新舊混用由其他結構檢查擋，而它佔玩家端驗證約 3/4 的時間（詳見 validateBundle）。
+ */
+export async function loadBundle(baseUrl = new URL('data/', document.baseURI), { partyFlow = ASSET_VERSION === 'dev' } = {}) {
   const errors = [];
   const manifest = await fetchJson(baseUrl, 'manifest.json', errors);
   if (manifest === undefined) return { bundle: null, errors };
@@ -57,7 +62,7 @@ export async function loadBundle(baseUrl = new URL('data/', document.baseURI)) {
   const bundle = { manifest, tiles, items, lineages, maps, story };
   BATTLE_FILES.forEach((kind, i) => { bundle[kind] = battle[i] ?? []; });
   const portraits = battle[BATTLE_FILES.length];
-  if (errors.length === 0) errors.push(...validateBundle(bundle));
+  if (errors.length === 0) errors.push(...validateBundle(bundle, { partyFlow }));
   // 頭像在驗證之後才掛上：形狀不對時（validate 會報錯）改成空陣列，不讓整個遊戲載入失敗
   bundle.portraits = Array.isArray(portraits) && portraitErrors(portraits).length === 0 ? portraits : [];
   return { bundle, errors };

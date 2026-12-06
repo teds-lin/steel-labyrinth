@@ -2,13 +2,15 @@
 // 再用本機靜態伺服器（tools/serve.mjs，SERVE_ROOT 指向複本）載入，確認：
 // - 遊戲正常啟動到標題畫面；
 // - 沒有任何不帶版本的同源 .js／.json 請求；
-// - 每個模組只載入一次（同一路徑若以不同網址載入，瀏覽器會建立兩個模組實例，例如 session 單例被複製）。
+// - 每個模組只載入一次（同一路徑若以不同網址載入，瀏覽器會建立兩個模組實例，例如 session 單例被複製）；
+// - 正式版開機略過隊伍上限檢查（會超員的測試資料照樣進標題），但交叉引用壞掉的資料（新舊混用）仍顯示錯誤畫面。
 // 只跑 desktop（mobile 重跑一次沒有額外意義）。複本放在 Playwright 的輸出目錄（每次執行開始時由 Playwright 清空）。
 import { test, expect } from '@playwright/test';
 import { cpSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, resolve, relative } from 'node:path';
 import { spawn, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
+import { overflowPatch, brokenRefPatch, routePatched, MISSING_DIALOGUE } from '../lib/bad-data.js';
 
 const ROOT = resolve(import.meta.dirname, '../..');
 let dir; // 改寫後的 web/ 複本
@@ -112,5 +114,30 @@ test.describe('發布版（stamp-version＋stamp-urls）', () => {
     for (const u of js) (byPath[u.pathname] ??= []).push(u.href);
     const dup = Object.entries(byPath).filter(([, list]) => list.length !== 1);
     expect(dup, '每個模組只能載入一次（同路徑不同網址＝兩個模組實例）').toEqual([]);
+  });
+
+  // 以下用 ?data= 測試掛勾載入改過的正式資料（tests/lib/bad-data.js；網址帶 ?v= 也照樣攔得到）。
+  test('正式版開機略過隊伍上限檢查：會超員的資料照樣進標題', async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name !== 'desktop', '只跑 desktop');
+    const prefix = '__fixture/overflow/';
+    await routePatched(page, prefix, overflowPatch);
+    const errors = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    await page.goto(`${baseUrl}?test=1&data=${prefix}`);
+    await expect.poll(() => page.evaluate(() => window.__SL?.currentScene?.() ?? null), { timeout: 20_000 }).toBe('Title');
+    expect(errors).toEqual([]);
+    await expect(page.locator('#boot-error')).toBeHidden();
+  });
+
+  test('正式版仍擋交叉引用壞掉的資料（部署後新舊混用）：顯示「遊戲資料載入失敗」', async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name !== 'desktop', '只跑 desktop');
+    const prefix = '__fixture/brokenref/';
+    await routePatched(page, prefix, brokenRefPatch);
+    await page.goto(`${baseUrl}?test=1&data=${prefix}`);
+    const box = page.locator('#boot-error');
+    await expect(box).toBeVisible({ timeout: 20_000 });
+    await expect(box).toContainText('遊戲資料載入失敗');
+    await expect(box).toContainText(MISSING_DIALOGUE);
+    expect(await page.evaluate(() => window.__SL?.currentScene?.() ?? null)).not.toBe('Title');
   });
 });

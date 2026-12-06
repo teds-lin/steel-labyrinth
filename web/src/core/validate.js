@@ -31,11 +31,19 @@ const PHASE_DIALOGUE_EFFECTS = ['set_flag', 'clear_flag'];
 /** 物件裡不在 allowed 清單的鍵（_ 開頭的私有註記發布前會剝除，這裡放行）。 */
 const extraKeys = (obj, allowed) => Object.keys(obj).filter((k) => !allowed.includes(k) && !k.startsWith('_'));
 
-/** 回傳錯誤字串陣列；空陣列代表資料合法。 */
-export function validateBundle(bundle) {
+/**
+ * 回傳錯誤字串陣列；空陣列代表資料合法。
+ * partyFlow：要不要跑隊伍上限檢查（partyOverflow）。預設 true，tools/check-data.mjs（CI 的 npm run check）與所有測試都不傳、照跑完整檢查。
+ * 只有正式版玩家端開機（web/src/data-loader.js，ASSET_VERSION 不是 'dev'）傳 false，理由：
+ * - 發布的資料在 CI 已經用同一份完整檢查驗過，玩家端重跑只是重複；
+ * - 玩家端唯一獨有的風險是部署後新舊檔案混用（快取），那會表現成交叉引用、欄位等結構錯誤，由其他檢查擋下，不需要隊伍上限檢查；
+ * - partyOverflow 約佔玩家端驗證 3/4 的時間（要依劇情順序列舉可能的隊伍狀態）。
+ * 隊伍上限檢查只會往錯誤清單加東西、沒有其他副作用，略過它不影響其餘檢查的結果。
+ */
+export function validateBundle(bundle, { partyFlow = true } = {}) {
   const errors = [];
   try {
-    run(bundle, errors);
+    run(bundle, errors, null, { partyFlow });
   } catch (e) {
     errors.push(`檢查器內部錯誤（資料形狀可能嚴重錯誤）：${e?.message ?? e}`);
   }
@@ -96,7 +104,7 @@ function checkPortraits(list, errors) {
   }
 }
 
-function run(bundle, errors, box = null) {
+function run(bundle, errors, box = null, { partyFlow = true } = {}) {
   if (!isObj(bundle)) {
     errors.push('bundle：必須是物件');
     return;
@@ -163,7 +171,7 @@ function run(bundle, errors, box = null) {
   arr(bundle.story).forEach((story) => { if (isObj(story) && isStr(story.id)) checkStoryMeta(story, errors, ctx); });
   checkPartySkills(ctx);
   checkForwardChapterEnd(bundle, ctx);
-  checkPartyLimit(bundle, ctx);
+  if (partyFlow) checkPartyLimit(bundle, ctx); // 正式版玩家端略過，理由見 validateBundle
   for (const map of maps.values()) checkMap(map, ctx);
   for (const { dlg, file, story } of dialogues.values()) checkDialogue(dlg, file, ctx, story);
   checkDreamPlacement(ctx);
