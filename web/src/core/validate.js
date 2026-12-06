@@ -539,7 +539,7 @@ function checkItem(item, ctx) {
   if (item.field_effects !== undefined) {
     if (!Array.isArray(item.field_effects) || item.field_effects.length === 0) errors.push(`${where}：field_effects 必須是至少一個效果的陣列`);
     else {
-      checkEffects(item.field_effects, `${where} field_effects`, ctx);
+      checkEffects(item.field_effects, `${where} field_effects`, ctx, { pending: true });
       if (usesEcho(item.field_effects)) errors.push(`${where}：field_effects 不可使用 use_echo`);
     }
   }
@@ -779,7 +779,7 @@ function checkEncounter(enc, ctx) {
     if (!isObj(enc.on_win)) errors.push(`${where}：on_win 必須是物件`);
     else {
       for (const k of extraKeys(enc.on_win, ['effects', 'dialogue'])) errors.push(`${where}：on_win 不認得的欄位「${k}」`);
-      checkEffects(enc.on_win.effects, `${where} on_win`, ctx);
+      checkEffects(enc.on_win.effects, `${where} on_win`, ctx, { pending: true });
       refDialogue(enc.on_win.dialogue, `${where} on_win`, 'dialogue', ctx);
     }
   }
@@ -1849,7 +1849,11 @@ function checkCond(cond, where, ctx, opts = {}) {
   }
 }
 
-/** opts.story：效果所在對話的章節 id（道具 field_effects、遭遇 on_win 沒有章節）。 */
+/**
+ * opts.story：效果所在對話的章節 id（道具 field_effects、遭遇 on_win 沒有章節）。
+ * opts.pending：道具 field_effects、遭遇 on_win（不在對話播放中套用）。遊戲只在對話播完時比對 chapter_done 偵測章末
+ * （MapScene.runDialogue 的 before 快照），這裡的 chapter_end 永遠偵測不到，之後同一章真正的章末也會因為已經記過而失效。
+ */
 function checkEffects(effects, where, ctx, opts = {}) {
   if (effects === undefined) return;
   if (!Array.isArray(effects)) {
@@ -1866,6 +1870,7 @@ function checkEffects(effects, where, ctx, opts = {}) {
     if (has(e, 'chapter_end') && !ctx.storyIds.has(e.chapter_end)) {
       ctx.errors.push(`${where}：effects[${i}] chapter_end 引用沒有載入的章節（story）「${e.chapter_end}」`);
     }
+    if (has(e, 'chapter_end') && opts.pending === true) ctx.errors.push(`${where}：effects[${i}] chapter_end 只能放在對話（不可以放在道具、遭遇的 on_win）`);
     if (has(e, 'battle') && !ctx.encounters.has(e.battle)) ctx.errors.push(`${where}：effects[${i}] battle 引用不存在的遭遇「${e.battle}」`);
     if (has(e, 'set_lineage')) {
       const { id, rank } = e.set_lineage;

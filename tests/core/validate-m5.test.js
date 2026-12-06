@@ -341,6 +341,20 @@ describe('validate M5：endings 與 resolve_ending', () => {
     expectError(c, /遭遇「enc」.*resolve_ending 只能用在有 endings 的章節/);
   });
 
+  // 遊戲只在對話播完時比對 chapter_done 偵測章末（MapScene.runDialogue 的 before 快照）：
+  // 戰鬥結算、地圖選單用道具時寫進去的 chapter_end 永遠偵測不到，而且之後同一章真正的章末也會因為已經記過而失效
+  it('chapter_end 不能放在道具 field_effects 或遭遇 on_win', () => {
+    const b = fixture();
+    b.items[0].field_effects = [{ chapter_end: 'chapter4' }];
+    expectError(b, /道具「echo_moss」.*chapter_end 只能放在對話/);
+    const c = fixture();
+    c.characters = [{ id: 'hero', name: '{name}', base: { hp: 10, sp: 0, atk: 1, def: 0, spd: 1, will: 0, eva: 0 }, skills: ['attack'] }];
+    c.skills = [{ id: 'attack', name: '攻擊', target: 'enemy', effects: [{ type: 'damage', power: 100 }] }];
+    c.enemies = [{ id: 'rat', name: '老鼠', rank: 9, stats: { hp: 1, sp: 0, atk: 1, def: 0, spd: 1, will: 0, eva: 0 }, skills: ['attack'], ai: [{ skill: 'attack', weight: 1 }] }];
+    c.encounters = [{ id: 'enc', enemies: ['rat'], on_win: { effects: [{ chapter_end: 'chapter4' }] } }];
+    expectError(c, /遭遇「enc」.*chapter_end 只能放在對話/);
+  });
+
   it('resolve_ending 寫法：只能是 true', () => {
     const b = fixture();
     dlg(b, 'dlg_final').nodes[0].effects = [{ resolve_ending: 'dawn' }];

@@ -1,0 +1,200 @@
+// 隊伍上限檢查（party-flow.js）：模型處理接續的順序要和遊戲（MapScene 的 runDialogue／runPending）一致，否則會漏報。
+// 每一組都有「修正前漏報」的情境，以及「不會因此多報」的對照。
+import { describe, it, expect } from 'vitest';
+import { partyOverflow } from '../../web/src/core/party-flow.js';
+
+const node = (id, extra = {}) => ({ id, speaker: null, text: '……', ...extra });
+const dlg = (id, nodes) => ({ id, start: nodes[0].id, nodes });
+const fx = (id, effects) => dlg(id, [node('n1', { effects, next: 'END' })]);
+const G = (d, map = 'm') => ({ goto: { map, spawn: 'default', ...(d ? { dialogue: d } : {}) } });
+const ABC = ['ally_a', 'ally_b', 'ally_c'];
+const story = (id, dialogues, extra = {}) => ({ id, title: '測試', dialogues, ...extra });
+const bundle = (stories, { maps = [{ id: 'm', objects: [{ id: 'o', dialogue: 'dlg_talk' }] }], encounters = [], items = [], start } = {}) => ({
+  manifest: { chapters: stories.map((s) => s.id), start: start ?? { dialogue: stories[0].dialogues[0].id } },
+  story: stories, maps, encounters, items,
+});
+const cont = (dialogue, map = 'm') => ({ end_screen: { title: '完', subtitle: '待續', continue: { map, spawn: 'default', dialogue } } });
+
+describe('隊伍上限檢查：resolve_ending 只挑這一章的一個結局（分岔）', () => {
+  // 開場兩人；判定對話 resolve_ending
+  const open = fx('dlg_open', [{ join_party: 'ally_a' }, { join_party: 'ally_b' }]);
+  const talk = fx('dlg_talk', [{ resolve_ending: true }]);
+
+  it('第一個結局的 if 不確定、第二個結局的對話入隊：第二個結局那條路會超員', () => {
+    const b = bundle([story('c1', [open, talk,
+      fx('dlg_end_a', [{ chapter_end: 'c1' }]),
+      fx('dlg_end_b', [{ join_party: 'ally_c' }, { chapter_end: 'c1' }])],
+    { endings: [{ id: 'end_a', if: { flag: 'zz' }, dialogue: 'dlg_end_a' }, { id: 'end_b', dialogue: 'dlg_end_b' }] })]);
+    expect(partyOverflow(b)).toEqual(ABC);
+  });
+
+  it('只看所在那一章的 endings：第二章判定時不會播第一章的結局對話', () => {
+    const c1 = story('c1', [open, fx('dlg_c1_judge', [{ resolve_ending: true }]), fx('dlg_end_x', [{ chapter_end: 'c1' }])],
+      { endings: [{ id: 'end_x', dialogue: 'dlg_end_x' }], ...cont('dlg_c2_open') });
+    const c2 = story('c2', [fx('dlg_c2_open', []), talk, fx('dlg_end_y', [{ join_party: 'ally_c' }, { chapter_end: 'c2' }])],
+      { endings: [{ id: 'end_y', dialogue: 'dlg_end_y' }] });
+    expect(partyOverflow(bundle([c1, c2]))).toEqual(ABC);
+  });
+
+  it('下一章依結局分歧：不確定的結局也帶著自己的結局 id 進下一章', () => {
+    const c1 = story('c1', [open, talk, fx('dlg_end_a', [{ chapter_end: 'c1' }]), fx('dlg_end_b', [{ chapter_end: 'c1' }])],
+      { endings: [{ id: 'end_a', if: { flag: 'zz' }, dialogue: 'dlg_end_a' }, { id: 'end_b', dialogue: 'dlg_end_b' }], ...cont('dlg_c2_open') });
+    const c2 = story('c2', [dlg('dlg_c2_open', [node('n1', { branches: [{ if: { ending: 'end_b' }, next: 'j' }], next: 'END' }), node('j', { effects: [{ join_party: 'ally_c' }], next: 'END' })])]);
+    expect(partyOverflow(bundle([c1, c2]))).toEqual(ABC);
+  });
+
+  it('結局隔一章才讀（中間那一章沒有 ending 條件）：結局照樣帶到讀它的那一章', () => {
+    const c1 = story('c1', [open, talk, fx('dlg_end_a', [{ chapter_end: 'c1' }]), fx('dlg_end_b', [{ chapter_end: 'c1' }])],
+      { endings: [{ id: 'end_a', if: { flag: 'zz' }, dialogue: 'dlg_end_a' }, { id: 'end_b', dialogue: 'dlg_end_b' }], ...cont('dlg_c2_open') });
+    const c2 = story('c2', [fx('dlg_c2_open', []), fx('dlg_c2_end', [{ chapter_end: 'c2' }])], cont('dlg_c3_open'));
+    const c3 = story('c3', [dlg('dlg_c3_open', [node('n1', { branches: [{ if: { ending: 'end_b' }, next: 'j' }], next: 'END' }), node('j', { effects: [{ join_party: 'ally_c' }], next: 'END' })])]);
+    const b = bundle([c1, c2, c3], { maps: [{ id: 'm', objects: [{ id: 'o', dialogue: 'dlg_talk' }, { id: 'p', dialogue: 'dlg_c2_end' }] }] });
+    expect(partyOverflow(b)).toEqual(ABC);
+  });
+
+  it('前一章設的追蹤旗標之後只在結局的 if 讀：照樣帶進判定的那一章（不會被當成沒設而跳過那個結局）', () => {
+    // fk 被含入隊的對話讀取（追蹤中）、第一章就設好；第二章只有結局的 if 讀它
+    const c1 = story('c1', [fx('dlg_open', [{ join_party: 'ally_a' }, { join_party: 'ally_b' }, { set_flag: 'fk' }]),
+      dlg('dlg_side', [node('n1', { branches: [{ if: { flag: 'fk' }, next: 'END' }], next: 'j' }), node('j', { effects: [{ join_party: 'ally_a' }], next: 'END' })]),
+      fx('dlg_end1', [{ chapter_end: 'c1' }])], cont('dlg_c2_open'));
+    const c2 = story('c2', [fx('dlg_c2_open', []), talk,
+      fx('dlg_end_a', [{ join_party: 'ally_c' }, { chapter_end: 'c2' }]),
+      fx('dlg_end_b', [{ chapter_end: 'c2' }])],
+    { endings: [{ id: 'end_a', if: { flag: 'fk' }, dialogue: 'dlg_end_a' }, { id: 'end_b', dialogue: 'dlg_end_b' }] });
+    const b = bundle([c1, c2], { maps: [{ id: 'm', objects: [{ id: 'o', dialogue: 'dlg_talk' }, { id: 'p', dialogue: 'dlg_end1' }] }] });
+    expect(partyOverflow(b)).toEqual(ABC);
+  });
+
+  it('對照：第一個結局沒有 if（一定成立），後面的結局永遠不會播：不報', () => {
+    const b = bundle([story('c1', [open, talk,
+      fx('dlg_end_a', [{ chapter_end: 'c1' }]),
+      fx('dlg_end_b', [{ join_party: 'ally_c' }, { chapter_end: 'c1' }])],
+    { endings: [{ id: 'end_a', dialogue: 'dlg_end_a' }, { id: 'end_b', dialogue: 'dlg_end_b' }] })]);
+    expect(partyOverflow(b)).toBe(null);
+  });
+
+  it('對照：第一個結局的 if 用追蹤中的旗標、判定時一定成立：只走第一個結局，不報', () => {
+    // fk 被含入隊的對話讀取（追蹤中）；開場就設好
+    const b = bundle([story('c1', [fx('dlg_open', [{ join_party: 'ally_a' }, { join_party: 'ally_b' }, { set_flag: 'fk' }]), talk,
+      dlg('dlg_side', [node('n1', { branches: [{ if: { flag: 'fk' }, next: 'END' }], next: 'j' }), node('j', { effects: [{ join_party: 'ally_a' }], next: 'END' })]),
+      fx('dlg_end_a', [{ chapter_end: 'c1' }]),
+      fx('dlg_end_b', [{ join_party: 'ally_c' }, { chapter_end: 'c1' }])],
+    { endings: [{ id: 'end_a', if: { flag: 'fk' }, dialogue: 'dlg_end_a' }, { id: 'end_b', dialogue: 'dlg_end_b' }] })]);
+    expect(partyOverflow(b)).toBe(null);
+  });
+
+  it('對照：下一章依結局分歧，判定一定是第一個結局：不報', () => {
+    const c1 = story('c1', [open, talk, fx('dlg_end_a', [{ chapter_end: 'c1' }]), fx('dlg_end_b', [{ chapter_end: 'c1' }])],
+      { endings: [{ id: 'end_a', dialogue: 'dlg_end_a' }, { id: 'end_b', dialogue: 'dlg_end_b' }], ...cont('dlg_c2_open') });
+    const c2 = story('c2', [dlg('dlg_c2_open', [node('n1', { branches: [{ if: { ending: 'end_b' }, next: 'j' }], next: 'END' }), node('j', { effects: [{ join_party: 'ally_c' }], next: 'END' })])]);
+    expect(partyOverflow(bundle([c1, c2]))).toBe(null);
+  });
+});
+
+describe('隊伍上限檢查：遭遇的 on_win.effects 留下的接續', () => {
+  // 開場兩人；對話打遭遇
+  const open = fx('dlg_open', [{ join_party: 'ally_a' }, { join_party: 'ally_b' }]);
+  const join = fx('dlg_join', [{ join_party: 'ally_c' }]);
+  const leave = fx('dlg_leave', [{ leave_party: 'ally_b' }]);
+
+  it('on_win.effects 先套用（接續寫進待處理），on_win.dialogue 先播：入隊對話先、goto 離隊後，會超員', () => {
+    const b = bundle([story('c1', [open, fx('dlg_talk', [{ battle: 'enc_x' }]), join, leave])],
+      { encounters: [{ id: 'enc_x', on_win: { effects: [G('dlg_leave')], dialogue: 'dlg_join' } }] });
+    expect(partyOverflow(b)).toEqual(ABC);
+  });
+
+  it('對照：反過來（on_win.dialogue 離隊、effects 的 goto 入隊）：先離隊再入隊，不報', () => {
+    const b = bundle([story('c1', [open, fx('dlg_talk', [{ battle: 'enc_x' }]), join, leave])],
+      { encounters: [{ id: 'enc_x', on_win: { effects: [G('dlg_join')], dialogue: 'dlg_leave' } }] });
+    expect(partyOverflow(b)).toBe(null);
+  });
+
+  it('沒有 on_win.dialogue：接續留著，同一批後面的 goto 先播（入隊），之後才輪到它（離隊），會超員', () => {
+    const b = bundle([story('c1', [open, fx('dlg_talk', [{ battle: 'enc_x' }, G('dlg_join')]), join, leave])],
+      { encounters: [{ id: 'enc_x', on_win: { effects: [G('dlg_leave')] } }] });
+    expect(partyOverflow(b)).toEqual(ABC);
+  });
+
+  it('對照：反過來（遭遇留下的 goto 入隊、同一批後面的 goto 離隊）：先離隊再入隊，不報', () => {
+    const b = bundle([story('c1', [open, fx('dlg_talk', [{ battle: 'enc_x' }, G('dlg_leave')]), join, leave])],
+      { encounters: [{ id: 'enc_x', on_win: { effects: [G('dlg_join')] } }] });
+    expect(partyOverflow(b)).toBe(null);
+  });
+});
+
+describe('隊伍上限檢查：系統對話（晉升失敗、沒開雲端的自由交談）播完也會取走待處理', () => {
+  const open = fx('dlg_open', [{ join_party: 'ally_a' }, { join_party: 'ally_b' }]);
+  const join = fx('dlg_join', [{ join_party: 'ally_c' }]);
+  const leave = fx('dlg_leave', [{ leave_party: 'ally_b' }]);
+  for (const [name, mid] of [['promote', { promote: { lineage: 'lin_x', rank: 8 } }], ['open_chat', { open_chat: 'guest_x' }]]) {
+    it(`${name}：遭遇留下的 goto（入隊）在系統對話播完時就處理，早於同一批後面的 goto（離隊），會超員`, () => {
+      const b = bundle([story('c1', [open, fx('dlg_talk', [{ battle: 'enc_x' }, mid, G('dlg_leave')]), join, leave])],
+        { encounters: [{ id: 'enc_x', on_win: { effects: [G('dlg_join')] } }] });
+      expect(partyOverflow(b)).toEqual(ABC);
+    });
+  }
+});
+
+describe('隊伍上限檢查：道具 field_effects 留下的接續', () => {
+  // 開場一人。道具接到「ally_b 在隊上才讓 ally_c 入隊」的對話；dlg_talk 本身 ally_b 入隊、接續 goto 讓 ally_b 離隊
+  const open = fx('dlg_open', [{ join_party: 'ally_a' }]);
+  const gated = dlg('dlg_gated', [node('n1', { branches: [{ if: { in_party: 'ally_b' }, next: 'j' }], next: 'END' }), node('j', { effects: [{ join_party: 'ally_c' }], next: 'END' })]);
+  const leave = fx('dlg_leave', [{ leave_party: 'ally_b' }]);
+
+  it('道具的接續等下一段對話播完才處理（在那段對話自己的接續之前）：ally_b 還在隊上，會超員', () => {
+    const b = bundle([story('c1', [open, fx('dlg_talk', [{ join_party: 'ally_b' }, G('dlg_leave')]), gated, leave])],
+      { items: [{ id: 'it_x', name: '測試道具', desc: '…', field_effects: [G('dlg_gated')] }] });
+    expect(partyOverflow(b)).toEqual(ABC);
+  });
+
+  it('下一段對話不影響隊伍（模型平常略過）也會把道具的接續取出來處理', () => {
+    // 開場兩人；唯一會動隊伍的自由入口是讓 ally_b 離隊。跟不相干的 NPC 說話（dlg_talk）時，道具的接續在 ally_b 還在時處理
+    const b = bundle([story('c1', [fx('dlg_open', [{ join_party: 'ally_a' }, { join_party: 'ally_b' }]), fx('dlg_talk', []), gated, leave])],
+      { maps: [{ id: 'm', objects: [{ id: 'o', dialogue: 'dlg_talk' }, { id: 'p', dialogue: 'dlg_leave' }] }],
+        items: [{ id: 'it_x', name: '測試道具', desc: '…', field_effects: [G('dlg_gated')] }] });
+    expect(partyOverflow(b)).toEqual(ABC);
+  });
+
+  it('對照：那段對話的接續在道具的接續之後（ally_b 先離隊）：不會在兩人之外再多一人，不報', () => {
+    // dlg_talk 本身就讓 ally_b 離隊（不靠接續）：道具的接續處理時 ally_b 已經不在
+    const b = bundle([story('c1', [open, fx('dlg_talk', [{ join_party: 'ally_b' }, { leave_party: 'ally_b' }]), gated, leave])],
+      { items: [{ id: 'it_x', name: '測試道具', desc: '…', field_effects: [G('dlg_gated')] }] });
+    expect(partyOverflow(b)).toBe(null);
+  });
+});
+
+describe('隊伍上限檢查：進入有 on_enter 的地圖', () => {
+  // 開場 ally_b；dlg_talk 讓 ally_a 入隊後 goto（或入夢）到地圖 m2，goto 的對話讓 ally_a 離隊
+  const open = fx('dlg_open', [{ join_party: 'ally_b' }]);
+  const leaveA = fx('dlg_leave', [{ leave_party: 'ally_a' }]);
+  const enter = fx('dlg_enter', [{ join_party: 'ally_c' }, { leave_party: 'ally_c' }]);
+  const maps = (onEnter = 'dlg_enter') => [{ id: 'm', objects: [{ id: 'o', dialogue: 'dlg_talk' }] }, { id: 'm2', ...(onEnter ? { on_enter: onEnter } : {}), objects: [] }];
+
+  it('goto：先播 on_enter（第一次進入）再播 goto 的對話：on_enter 播的時候 ally_a 還在，會超員', () => {
+    const b = bundle([story('c1', [open, fx('dlg_talk', [{ join_party: 'ally_a' }, G('dlg_leave', 'm2')]), leaveA, enter])], { maps: maps() });
+    expect(partyOverflow(b)).toEqual(ABC);
+  });
+
+  it('enter_dream：入夢時播 on_enter，之後才輪到同一批後面的接續（離隊），會超員', () => {
+    const b = bundle([story('c1', [open, fx('dlg_talk', [{ join_party: 'ally_a' }, { enter_dream: { map: 'm2', spawn: 'default' } }, G('dlg_leave')]), leaveA, enter])], { maps: maps() });
+    expect(partyOverflow(b)).toEqual(ABC);
+  });
+
+  it('下一章的開場：先播 continue 地圖的 on_enter，再播 continue 的對話', () => {
+    // 第一章結束時只有 ally_a；第二章 on_enter 讓 ally_c 入隊，開場對話讓 ally_b 暫時入隊
+    const c1 = story('c1', [fx('dlg_open', [{ join_party: 'ally_a' }]), fx('dlg_end1', [{ chapter_end: 'c1' }])], cont('dlg_c2_open', 'm2'));
+    const c2 = story('c2', [fx('dlg_c2_open', [{ join_party: 'ally_b' }, { leave_party: 'ally_b' }]), fx('dlg_enter', [{ join_party: 'ally_c' }])]);
+    const b = bundle([c1, c2], { maps: [{ id: 'm', objects: [{ id: 'o', dialogue: 'dlg_end1' }] }, { id: 'm2', on_enter: 'dlg_enter', objects: [] }] });
+    expect(partyOverflow(b)).toEqual(ABC);
+  });
+
+  it('對照：on_enter 的對話不影響隊伍：不報', () => {
+    const b = bundle([story('c1', [open, fx('dlg_talk', [{ join_party: 'ally_a' }, G('dlg_leave', 'm2')]), leaveA, fx('dlg_enter', [])])], { maps: maps() });
+    expect(partyOverflow(b)).toBe(null);
+  });
+
+  it('對照：地圖沒有 on_enter：不報', () => {
+    const b = bundle([story('c1', [open, fx('dlg_talk', [{ join_party: 'ally_a' }, G('dlg_leave', 'm2')]), leaveA, enter])], { maps: maps(null) });
+    expect(partyOverflow(b)).toBe(null);
+  });
+});
