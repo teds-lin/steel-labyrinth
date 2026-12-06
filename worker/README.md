@@ -24,7 +24,9 @@ Cloudflare Worker＋D1＋Workers AI。API 規格見 `docs/API.md`（與前文衝
   - **部署順序不拘**：清理程式會檢查舊 trigger 還在不在，還在就交給 trigger 扣，不會重複扣；所以「先部署 Worker 再套 migration」不會算錯。反過來（先套 0006、舊 Worker 還在線上）時，要避開 Cron 的 UTC 03:17，否則那一次統計會少扣，事後可以用下面的 SQL 重算。建議先部署 Worker、再套 0006。
   - 萬一統計偏掉，可以從通關紀錄重算（只寫章節數那麼多列）：
     `UPDATE chapter_stats SET players = (SELECT COUNT(*) FROM clears c WHERE c.chapter = chapter_stats.chapter), total_seconds = (SELECT COALESCE(SUM(play_seconds), 0) FROM clears c WHERE c.chapter = chapter_stats.chapter);`
-- 新的變更一律加新檔（`0006_*.sql`…）。**`wrangler deploy` 不會自動套用 migration**：部署前先跑 `npm run worker:migrate:remote`（例外：`0006_purge_stats.sql` 順序不拘，建議先部署 Worker 再套，見上）。
+- `0007_purge_runs_rows_written.sql`：`purge_runs` 加 `rows_written`（每次清理的實際寫入列數，允許 NULL；docs/API.md「補充（2026-12-06）」）。
+  - **部署順序：先 `npm run worker:migrate:remote`（0007），再 `npm run worker:deploy`**。順序顛倒時新 Worker 只會寫執行紀錄失敗（印 `purge_record_failed`），清理照常完成。
+- 新的變更一律加新檔（`0008_*.sql`…）。**`wrangler deploy` 不會自動套用 migration**：部署前先跑 `npm run worker:migrate:remote`（例外：`0006_purge_stats.sql` 順序不拘，建議先部署 Worker 再套，見上）。
 
 ## 部署（需要 `wrangler login` 一次）
 1. `npx wrangler d1 create steel-labyrinth`，把回傳的 `database_id` 填進 `worker/wrangler.toml`。
@@ -35,14 +37,14 @@ Cloudflare Worker＋D1＋Workers AI。API 規格見 `docs/API.md`（與前文衝
    M4 另外兩個 secret（同樣用 `wrangler secret put`，不要寫進任何檔案）：
    - `TURNSTILE_SECRET`：Cloudflare 儀表板建立 Turnstile 小工具（hostname `teds-lin.github.io`）後的 secret key。
    - `DREAM_PASS_SECRET`：夢境通行證的 HMAC 金鑰，至少 32 字元的隨機字串（產生方式同上）。更換只會讓尚未過期的通行證失效（玩家重新入夢即可）。
-4. M4：上傳夢客人設與詞表（見下方「鐘塔之夢」），再 `npm run worker:deploy`。Cron Trigger（`wrangler.toml` 的 `[triggers] crons`，每天 UTC 03:17 清理：180 天未登入的玩家、建立超過 7 天（`created_at`，不看 `last_seen`，API.md 修訂 5a）的空帳號，每次最多 `PURGE_BATCH` 人）會隨部署自動註冊，**不需要另外設定**；部署輸出會列出 `schedule: 17 3 * * *`。
+4. M4：上傳夢客人設與詞表（見下方「鐘塔之夢」），再 `npm run worker:deploy`。Cron Trigger（`wrangler.toml` 的 `[triggers] crons`，每天 UTC 03:17 清理：180 天未登入的玩家、建立超過 7 天（`created_at`，不看 `last_seen`，API.md 修訂 5a）的空帳號，每次最多 `PURGE_BATCH` 人、估計寫入不超過 `PURGE_ROW_BUDGET` 列）會隨部署自動註冊，**不需要另外設定**；部署輸出會列出 `schedule: 17 3 * * *`。
 5. 把部署輸出的 `https://steel-labyrinth.<帳號>.workers.dev` 填進 **`web/src/cloud/endpoint.js` 的 `API_BASE_DEFAULT`**（預設是空字串＝雲端功能停用），再發布網站。`web/src/config.js` 只是呼叫它，不要改那裡。
 6. 需要調整限流值、容量或統計門檻時，改 `wrangler.toml` 的 `[vars]`，跑 `npm test`（`tests/worker/cron-cost.test.js` 會用新值重算每日最壞寫入並擋下超過 10 萬列的設定）後重新部署。
 
 ### 部署前檢查清單
 - [ ] `npm test` 全綠（含 `tests/worker`、`tests/core`）；`npm run worker:build` 成功。
-- [ ] `test-results/cron-cost-total.txt`（`npm test` 產生）的每日最壞寫入低於 10 萬列，而且有合理餘裕（目前 83,636 列：第一～三部開放；同一個測試另外推算再加 9 章為 87,695 列，兩者都斷言低於 95,000；見下方「成本與限制」與 docs/API.md「補充（2026-12-05）」）。
-- [ ] `[vars]` 有修訂 4 的新值：`RL_WRITE_PER_HOUR=20`、`RL_ROTATE_PER_HOUR=3`、`RL_CLEAR_PER_HOUR=10`、`RL_RESERVED_PER_HOUR=3`、`RL_WRITE_GLOBAL_PER_HOUR=100`、`RL_WRITE_GLOBAL_PER_DAY=4000`、`RL_PLAYER_PER_HOUR_V6_48=10`、`RL_TRANSFER_PER_HOUR_V6_48=20`、`MAX_PLAYER_SECONDS=36000`，以及 M5 修正輪的 `RL_PLAYER_GLOBAL_PER_HOUR=15`、`PURGE_BATCH=450`、`ENDINGS="finale:fog_walker,finale:lamp_kept,finale:dawn"`（「章節:結局」配對），以及 2026-12-02 的 `RL_TRANSFER_GLOBAL_PER_HOUR=60`（`tests/worker/config.test.js`、`clear-ending.test.js` 把關）。
+- [ ] `test-results/cron-cost-total.txt`（`npm test` 產生）的每日最壞寫入低於 10 萬列，而且有合理餘裕（目前 74,186 列：第一～三部開放、清理改成寫入列數預算制之後；同一個測試另外推算再加 9 章為 74,195 列，兩者都斷言低於 95,000；見下方「成本與限制」與 docs/API.md「補充（2026-12-06）」）。
+- [ ] `[vars]` 有修訂 4 的新值：`RL_WRITE_PER_HOUR=20`、`RL_ROTATE_PER_HOUR=3`、`RL_CLEAR_PER_HOUR=10`、`RL_RESERVED_PER_HOUR=3`、`RL_WRITE_GLOBAL_PER_HOUR=100`、`RL_WRITE_GLOBAL_PER_DAY=4000`、`RL_PLAYER_PER_HOUR_V6_48=10`、`RL_TRANSFER_PER_HOUR_V6_48=20`、`MAX_PLAYER_SECONDS=36000`，以及 M5 修正輪的 `RL_PLAYER_GLOBAL_PER_HOUR=15`、`PURGE_BATCH=450`、`ENDINGS="finale:fog_walker,finale:lamp_kept,finale:dawn"`（「章節:結局」配對），以及 2026-12-02 的 `RL_TRANSFER_GLOBAL_PER_HOUR=60`、2026-12-06 的 `PURGE_ROW_BUDGET=9000`（`tests/worker/config.test.js`、`clear-ending.test.js` 把關）。
 - [ ] `wrangler.toml` 的 `database_id` 已換成實際值（不是全 0）。
 - [ ] `ALLOWED_ORIGINS` 只有 `https://teds-lin.github.io`（沒有 localhost；測試會擋）。
 - [ ] `CHAPTERS` 等於 `web/data/manifest.json` 的 `chapters`（新增章節時兩邊一起改；測試會擋）。
@@ -61,9 +63,9 @@ Cloudflare Worker＋D1＋Workers AI。API 規格見 `docs/API.md`（與前文衝
 - 來源：IPv4 以單一位址、IPv6 以 /64 計算；IPv6 另以 /48 限制（建立玩家 10、轉移 20）。
 - 低熵秘密 400：權杖不同字元少於 16 種、轉移碼同一字元出現 4 次以上（客戶端用同一份判斷重抽，官方客戶端不會被誤殺）。
 - `MAX_PLAYERS=5000`：最壞 5000 × 3 格 × 16 KB ≈ 240 MB，低於 D1 免費方案每個資料庫 500 MB 的一半。建立超過 7 天、沒有存檔也沒有通關紀錄的空帳號由 Cron 刪除，釋出名額——看 `created_at` 而不看 `last_seen`（API.md 修訂 5a），所以惡意建立的空帳號不能靠定期讀取一直佔住名額。玩家這一側的代價：啟用雲端 7 天內都沒上傳過存檔的帳號會被清除，回到遊戲時會看到連結失效的重新連結頁面，重新啟用雲端存檔即可。
-- Cron 每次最多刪 `PURGE_BATCH=450` 人（M5 修正輪起；必須 ≥ 每日最多新建帳號數 15 × 25＝375，空帳號才不會累積；單次寫入列數＝每人「14 列＋每章 1 列」〔玩家本身、3 格存檔、容量計數、9 個玩家限流 bucket：write、clear、rotate、rsv、transfer、dpass、dchat、dcall、dmin，加上每章的通關紀錄〕，再加上整批的章節統計每章最多 1 列：第一部 9 章時實測 10,359 列，第一、二部共 18 章時實測 14,418 列；2026-11-29 以前統計由 trigger 逐筆扣，第一部 9 章時每人 32 列）；玩家的限流紀錄與玩家一起刪，IP 與全域的過期限流紀錄每天清。
+- Cron 每次最多刪 `PURGE_BATCH=450` 人（M5 修正輪起；必須 ≥ 每日最多新建帳號數 15 × 25＝375，空帳號才不會累積），而且估計寫入列數累計不超過 `PURGE_ROW_BUDGET=9000`（2026-12-06 起，docs/API.md「補充（2026-12-06）」）。每人的寫入列數＝「14 列＋每章 1 列」〔玩家本身、3 格存檔、容量計數、9 個玩家限流 bucket：write、clear、rotate、rsv、transfer、dpass、dchat、dcall、dmin，加上每章的通關紀錄〕；依這個估計由小到大刪，空帳號（最多 14 列）一定先刪，`PURGE_ROW_BUDGET` ≥ 450 × 14＝6,300，所以每天一定清得完 450 個空帳號；過期的重度玩家刪到預算為止，剩下的在之後的清理中陸續刪除（超過 180 天未登入的帳號不會比 180 天早刪，但可能晚幾天）。整批的章節統計每章最多 1 列，不算在預算裡：一次清理最多「9,000＋章數」列（27 章時實測最壞情況 9,006 列）。玩家的限流紀錄與玩家一起刪，IP 與全域的過期限流紀錄每天清。每次清理的實際寫入列數記在 `purge_runs.rows_written`（migration 0007）與 log 的 `rows_written`。
 - `GET /api/stats` 讀 `chapter_stats`（讀取列數＝章節數），並用 Cache API 快取 60 秒。注意：Cache API 在 `*.workers.dev` 網域上可能不生效；即使不生效，每次也只讀幾列。回報通關的遊戲時間上限 `MAX_PLAYER_SECONDS=36000`（10 小時）。
-- 惡意流量的每日寫入上限由 `tests/worker/cron-cost.test.js` 依 API.md 修訂 4 第 6 節／4a 的算式（一個 UTC 日 25 個時間窗、每次已登入寫入以最貴的「新通關」計、Cron 以每日 `PURGE_BATCH` 人計、含 IP 限流紀錄清理），用 `wrangler.toml` 的實際值與實測的每請求寫入列數計算，另含並行失敗路徑（實測 0 列），斷言低於免費的 10 萬列並留 5% 餘裕（< 95,000；目前 83,636 列，含夢境通行證、夢客對話與清理執行紀錄；Cron 用實測一次清理 `PURGE_BATCH` 人的列數），並斷言目前與推算再加 9 章都低於 95,000 列（保留 5% 餘裕），並斷言 `PURGE_BATCH` ≥ 每日最多新建帳號數；調整 `[vars]` 時這個測試會把關。
+- 惡意流量的每日寫入上限由 `tests/worker/cron-cost.test.js` 依 API.md 修訂 4 第 6 節／4a 的算式（一個 UTC 日 25 個時間窗、每次已登入寫入以最貴的「新通關」計、Cron 以「`PURGE_ROW_BUDGET`＋章數」計、含 IP 限流紀錄清理），用 `wrangler.toml` 的實際值與實測的每請求寫入列數計算，另含並行失敗路徑（實測 0 列），斷言低於免費的 10 萬列並留 5% 餘裕（< 95,000；目前 74,186 列，含夢境通行證、夢客對話與清理執行紀錄；Cron 用上限「預算＋章數」，並實測一次清理 `PURGE_BATCH` 個最壞情況玩家不超過這個上限），並斷言目前與推算再加 9 章（74,195 列）都低於 95,000 列（保留 5% 餘裕），並斷言 `PURGE_BATCH` ≥ 每日最多新建帳號數、`PURGE_ROW_BUDGET` ≥ `PURGE_BATCH` × 實測空帳號每人列數；調整 `[vars]` 時這個測試會把關。
 - **在加上 Turnstile 之前，全域額度仍可被有心人耗盡（門檻與時間點，修訂 4b 重估）**：要讓正常玩家連保留通道都寫不進去，必須「全域每日預算 4,000 用完」**而且**「全域每小時上限 100 被佔滿」。修訂 4b 之後每個帳號每小時最多只能消耗 3 次每日預算（並行也一樣），所以 N 個帳號從 UTC 午夜起持續寫入，約在 4,000 ÷ (3N) 小時後用完每日預算，之後鎖死到下一個 UTC 午夜（台灣時間早上 8 點）；佔滿每小時上限只需另外約 4 個帳號（每帳號每小時 30 次一般寫入）。換算：約 170 個帳號 → UTC 8 點（台灣下午 4 點）起鎖死；約 340 個 → UTC 4 點起；約 1,340 個 → UTC 1 點起，幾乎整天。少於約 56 個帳號整天也用不完每日預算（修正前約 5 個帳號以並行請求就能在一天內用完）。帳號建立受每 IP 每小時 5 個、每 /48 每小時 10 個、全域每小時 15 個限制（M5 修正輪由 60 調降）：170 個帳號至少約 12 小時、1,340 個至少約 90 小時（約 4 天；都需要 3 個以上的 IPv4 或 2 個以上的 IPv6 /48 才能跑滿全域 15）；帳號可以事先慢慢建好囤著（有存檔就不會被 Cron 清掉，上限 `MAX_PLAYERS=5000`）。另外約 3 個 IPv4 就能佔滿建立玩家（15）、約 6 個 IPv4 或 3 個 IPv6 /48 就能佔滿轉移（60；2026-12-02 由 120 調降，原本要 12 個 IPv4）的全域每小時上限（/48 限制只對 IPv6 有效）；轉移額度被佔滿時，建立玩家、rotate、換裝置轉移全部回 429，新玩家也無法啟用雲端存檔（修訂 4b 第 2 節的代價；`/api/transfer` 沒有 Turnstile，佔滿不需要通過驗證）。被耗盡時影響是「雲端暫時無法使用」，本機遊戲不受影響；通關紀錄會留在本機，之後補送。
 
 ## 鐘塔之夢（M4）

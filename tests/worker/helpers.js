@@ -72,10 +72,10 @@ export function devVarOverrides() {
   return out;
 }
 
-/** 依檔名順序回傳 migrations/*.sql 的所有 SQL 敘述。 */
-export function migrationStatements() {
+/** 依檔名順序回傳 migrations/*.sql 的所有 SQL 敘述。pick(檔名) 可以只取一部分（例如測「套用某個 migration 之前寫入的舊列」）。 */
+export function migrationStatements(pick = () => true) {
   const dir = join(WORKER_DIR, 'migrations');
-  const files = readdirSync(dir).filter((f) => f.endsWith('.sql')).sort();
+  const files = readdirSync(dir).filter((f) => f.endsWith('.sql') && pick(f)).sort();
   return files.flatMap((f) => unstable_splitSqlQuery(readFileSync(join(dir, f), 'utf8')));
 }
 
@@ -129,7 +129,7 @@ export const aiReply = (content, { finish_reason = 'stop', reasoning = null, usa
 /** 預設的假 AI 回覆：台灣繁體、不提設定。 */
 export const DEFAULT_AI_REPLY = '鐘聲又慢了半拍。你今天看起來很累，坐下來聽我說一會兒吧。';
 
-export async function startWorker({ varsOverride = {}, bindingsOverride, config = CONFIG_PATH, noAi = false } = {}) {
+export async function startWorker({ varsOverride = {}, bindingsOverride, config = CONFIG_PATH, noAi = false, migrate = true } = {}) {
   const cfg = unstable_readConfig({ config }, { hideWarnings: true });
   const d1 = cfg.d1_databases.find((d) => d.binding === 'DB');
   const { TRANSFER_PEPPER: _devPepper, ...devVars } = devVarOverrides();
@@ -175,8 +175,8 @@ export async function startWorker({ varsOverride = {}, bindingsOverride, config 
   }));
   await mf.ready;
   const db = await mf.getD1Database('DB');
-  // D1 預設強制外鍵；和正式環境一致。
-  await db.batch(migrationStatements().map((s) => db.prepare(s)));
+  // D1 預設強制外鍵；和正式環境一致。migrate:false 時不套 migration（測試自己分段套用）。
+  if (migrate) await db.batch(migrationStatements().map((s) => db.prepare(s)));
   let ipSeq = 0;
   const fetch = (path, init = {}) => mf.dispatchFetch(`${BASE}${path}`, init);
   return {
@@ -202,6 +202,30 @@ export function d1Rows(res) {
   const m = /^read=(\d+); written=(\d+)$/.exec(h);
   if (!m) throw new Error(`x-d1-rows 格式不對：${h}`);
   return { read: Number(m[1]), written: Number(m[2]) };
+}
+
+/**
+ * 包一層 D1：累計 batch／all／run 的寫入列數（meta.rows_written，和 x-d1-rows 同一個來源），並記錄 batch 呼叫次數。
+ * 給直接呼叫 purgeRun／recordPurgeRun 的額度量測用。
+ */
+export function metered(db) {
+  let written = 0;
+  let batches = 0;
+  const wrap = (st) => ({
+    bind: (...a) => wrap(st.bind(...a)),
+    all: async () => { const r = await st.all(); written += r.meta.rows_written; return r; },
+    run: async () => { const r = await st.run(); written += r.meta.rows_written; return r; },
+    first: async () => (await st.all()).results[0] ?? null,
+    raw: st,
+  });
+  return {
+    db: {
+      prepare: (sql) => wrap(db.prepare(sql)),
+      batch: async (sts) => { batches++; const rs = await db.batch(sts.map((s) => s.raw ?? s)); for (const r of rs) written += r.meta.rows_written; return rs; },
+    },
+    written: () => written,
+    batches: () => batches,
+  };
 }
 
 /** 客戶端產生的一組秘密（API 修訂 2 A）。 */

@@ -44,6 +44,9 @@ describe('wrangler.toml', () => {
     expect(Number(cfg.vars.RL_WRITE_GLOBAL_PER_HOUR)).toBe(100); // 修訂 4a（保留通道之外；原 400 在修訂 4 的算式下超過免費額度）
     expect(Number(cfg.vars.RL_WRITE_GLOBAL_PER_DAY)).toBe(4000); // 修訂 4a：保留通道的全域每日預算
     expect(Number(cfg.vars.PURGE_BATCH)).toBe(450); // 修訂 4 第 2 節；M5 修正輪：建立玩家全域上限降到 15 後，用省下的寫入額度調高（≥ 每日最多新建帳號數 15 × 25）
+    // 2026-12：Cron 清理的寫入列數預算（玩家相關的寫入；章節統計另計），必須 ≥ PURGE_BATCH × 空帳號每人最多列數（cron-cost.test.js 實測把關）
+    expect(Number.isInteger(Number(cfg.vars.PURGE_ROW_BUDGET)) && Number(cfg.vars.PURGE_ROW_BUDGET) > 0).toBe(true);
+    expect(Number(cfg.vars.PURGE_ROW_BUDGET)).toBe(9000);
     expect(Number(cfg.vars.MAX_PLAYER_SECONDS)).toBe(36000); // 修訂 4 第 7 節
     expect(Number(cfg.vars.MAX_PLAYERS)).toBe(5000); // 修訂 3
     expect(Number(cfg.vars.STATS_MIN_PLAYERS)).toBe(3);
@@ -99,6 +102,27 @@ describe('migration', () => {
     const files = readdirSync(join(ROOT, 'worker', 'migrations')).filter((f) => f.endsWith('.sql')).sort();
     expect(files[0]).toBe('0001_init.sql');
     expect(files[1]).toMatch(/^0002_[a-z0-9_]+\.sql$/);
+  });
+
+  it('0007 在 purge_runs 加 rows_written（允許 NULL）：套用之前寫入的舊列是 NULL；0001～0006 的檔名不變', async () => {
+    const files = readdirSync(join(ROOT, 'worker', 'migrations')).filter((f) => f.endsWith('.sql')).sort();
+    expect(files.slice(0, 7)).toEqual(['0001_init.sql', '0002_revision2.sql', '0003_dream.sql', '0004_dream_blocklist.sql',
+      '0005_purge_runs.sql', '0006_purge_stats.sql', '0007_purge_runs_rows_written.sql']);
+    const w = await startWorker({ migrate: false });
+    try {
+      const cols = async () => (await w.db.prepare("SELECT name FROM pragma_table_info('purge_runs')").all()).results.map((c) => c.name);
+      const apply = (pick) => w.db.batch(migrationStatements(pick).map((s) => w.db.prepare(s)));
+      await apply((f) => f < '0007');
+      expect(await cols()).not.toContain('rows_written');
+      await w.db.prepare("INSERT INTO purge_runs (day, at, deleted_players, expired_rate_limits, batch, ms) VALUES ('2026-12-01', 1, 0, 0, 450, 1)").run();
+      await apply((f) => f.startsWith('0007_'));
+      expect(await cols()).toContain('rows_written');
+      expect((await w.db.prepare("SELECT rows_written FROM purge_runs WHERE day = '2026-12-01'").first()).rows_written).toBeNull();
+      const later = migrationStatements((f) => f > '0007_purge_runs_rows_written.sql');
+      if (later.length > 0) await w.db.batch(later.map((s) => w.db.prepare(s)));
+    } finally {
+      await w.close();
+    }
   });
 
   it('套用全部 migration 後：rate_limits 沒有 reset_at 索引、saves 有 data_sha256 欄位', async () => {

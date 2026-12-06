@@ -51,7 +51,7 @@ describe('Cron：purge_runs 執行紀錄', () => {
   const rows = async () => (await w.db.prepare('SELECT * FROM purge_runs ORDER BY day').all()).results;
   const quiet = () => vi.spyOn(console, 'log').mockImplementation(() => {});
 
-  it('scheduled 清理完成後寫一列：UTC 日期、排程時間、刪除數、過期限流數、批次、耗時（與 log 一致）', async () => {
+  it('scheduled 清理完成後寫一列：UTC 日期、排程時間、刪除數、過期限流數、批次、寫入列數、耗時（與 log 一致）', async () => {
     await w.db.prepare('DELETE FROM purge_runs').run();
     const now = Math.floor(Date.now() / 1000);
     const stale = await newPlayer(w);
@@ -62,7 +62,8 @@ describe('Cron：purge_runs 執行紀錄', () => {
       const log = JSON.parse(spy.mock.calls.map((c) => c.join(' ')).find((l) => l.includes('"event":"purge"')));
       const r = await rows();
       expect(r).toHaveLength(1);
-      expect(r[0]).toMatchObject({ day: utcDay(now), at: now, deleted_players: 1, expired_rate_limits: log.expired_rate_limits, batch: 450, ms: log.ms });
+      expect(r[0]).toMatchObject({ day: utcDay(now), at: now, deleted_players: 1, expired_rate_limits: log.expired_rate_limits, batch: 450, ms: log.ms, rows_written: log.rows_written });
+      expect(log.rows_written).toBeGreaterThan(0);
     } finally { spy.mockRestore(); }
   });
 

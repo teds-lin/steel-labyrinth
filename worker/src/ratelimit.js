@@ -110,6 +110,14 @@ export function purgeExpired(db, now) {
   return db.prepare("DELETE FROM rate_limits WHERE reset_at <= ? AND substr(bucket, 1, 3) <> 'pl:'").bind(now);
 }
 
+/** 玩家的限流 bucket 種類（pl:<kind>:<player_id>）：Cron 刪除玩家時一起刪（index.js 的 purgeRun）。新增種類時一定要加進來。 */
+export const PLAYER_BUCKET_KINDS = Object.freeze(['write', 'clear', 'rotate', 'rsv', 'transfer', 'dpass', 'dchat', 'dcall', 'dmin']);
+/**
+ * Cron 清理成本（寫入列數）估計的固定部分：players 本身 1＋trigger players_count_delete 更新 counters 1＋玩家 bucket 種類數。
+ * bucket 一律以種類數計（不管實際有幾個），只會高估；每位候選人再加上存檔列數與通關紀錄列數（見 index.js 的 purgeRun）。
+ */
+export const PLAYER_FIXED_ROWS = 2 + PLAYER_BUCKET_KINDS.length;
+
 // ---------- M4：加權計數（夢客對話的 neurons 預算） ----------
 // 和 ATOMIC_UPSERT 相同的原子性，但每個 bucket 加自己的量（inc）：全部「count＋inc ≤ limit」才一起加，否則一列都不寫。
 // ?1：[[bucket, limit, 新時間窗結束時間, inc], …] 的 JSON；?2：現在。RETURNING 加完後的 count。
