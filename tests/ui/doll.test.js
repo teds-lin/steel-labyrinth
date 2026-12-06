@@ -4,7 +4,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { resolve } from 'node:path';
 import {
   dollPixels, dollRegions, dollProblems, dollPalette, walkFrameName,
-  DOLL_W, DOLL_H, DOLL_DIRS, DOLL_FRAMES, DOLL_OUTLINE,
+  DOLL_W, DOLL_H, DOLL_DIRS, DOLL_FRAMES, DOLL_OUTLINE, ACC_STYLES,
 } from '../../web/src/doll.js';
 import { DOLL_CAST } from '../../web/src/doll-cast.js';
 
@@ -93,6 +93,50 @@ describe('紙娃娃畫面', () => {
       });
     });
   }
+});
+
+describe('鐐銬（shackles）', () => {
+  const cfg = { body: 'coat', colors: { top: 'c', bottom: 'C' }, acc: ['shackles'] };
+  const metal = (rows) => rows.flatMap((row, y) => row.map((r, x) => (r === 'M' ? [x, y] : null))).filter(Boolean);
+  it('是配件樣式之一', () => {
+    expect(ACC_STYLES).toContain('shackles');
+    expect(dollProblems(cfg)).toEqual([]);
+  });
+  it('正面：兩個鐐環在手腕（身體左右各一）、中間有短鍊相連；雙手併在身前，不再垂在身體兩側', () => {
+    for (let f = 0; f < DOLL_FRAMES; f++) {
+      const rows = dollRegions(cfg, 'down', f);
+      const m = metal(rows);
+      expect(m.length, `格 ${f}`).toBeGreaterThanOrEqual(5);
+      expect(m.every(([, y]) => y >= 18 && y <= 23), `格 ${f}`).toBe(true);
+      expect(m.some(([x]) => x < 11) && m.some(([x]) => x > 12), `格 ${f}：左右各一個鐐環`).toBe(true);
+      expect(m.some(([x]) => x === 11 || x === 12), `格 ${f}：中間的鍊子`).toBe(true);
+      // 鐐環旁邊就是手（N）
+      const hands = rows.flatMap((row, y) => row.map((r, x) => (r === 'N' ? [x, y] : null))).filter(Boolean);
+      expect(hands.length, `格 ${f}`).toBeGreaterThan(0);
+      expect(hands.every(([x]) => x >= 8 && x <= 15), `格 ${f}：手在身前`).toBe(true);
+      for (let y = 18; y < DOLL_H; y++) for (const x of [0, 1, 2, 3, 4, 5, 6, 17, 18, 19, 20, 21, 22, 23]) expect(rows[y][x], `格 ${f} (${x},${y})`).toBe('.');
+    }
+  });
+  it('側面看得到一點（手伸在身前）、背面看不到鐵', () => {
+    for (let f = 0; f < DOLL_FRAMES; f++) {
+      const side = metal(dollRegions(cfg, 'left', f));
+      expect(side.length, `格 ${f}`).toBeGreaterThanOrEqual(1);
+      expect(side.length, `格 ${f}`).toBeLessThanOrEqual(4);
+      expect(side.some(([x]) => x < 9), `格 ${f}：鐵在身體前方`).toBe(true);
+      expect(metal(dollRegions(cfg, 'up', f))).toEqual([]);
+    }
+  });
+  it('背心的袖子（V）也一樣改成併在身前', () => {
+    const rows = dollRegions({ ...cfg, body: 'vest', colors: { ...cfg.colors, under: 'w' } }, 'down', 0);
+    for (let y = 18; y < DOLL_H; y++) for (const x of [6, 17]) expect(rows[y][x], `(${x},${y})`).toBe('.');
+    for (let y = 19; y < DOLL_H; y++) for (const x of [7, 16]) expect(rows[y][x], `(${x},${y})`).toBe('.');
+    expect(rows.flat().includes('R')).toBe(false);
+    expect(rows[19][8]).toBe('V'); // 前臂是袖子色
+  });
+  it('theo_bound 和 theo 同一套外觀，只多了鐐銬', () => {
+    const { acc = [], ...rest } = DOLL_CAST.theo;
+    expect(DOLL_CAST.theo_bound).toEqual({ ...rest, acc: [...acc, 'shackles'] });
+  });
 });
 
 describe('格名', () => {

@@ -18,7 +18,7 @@ export const BODY_STYLES = ['coat', 'vest', 'long', 'robe', 'dress'];
 export const HAIR_STYLES = ['none', 'short', 'messy', 'slick', 'long', 'bun', 'tied'];
 export const HAT_STYLES = ['none', 'wide', 'cap', 'newsboy', 'peaked', 'knit', 'hood', 'scarf'];
 export const FACE_STYLES = ['glasses', 'moustache', 'fog', 'mask', 'wax', 'pipe'];
-export const ACC_STYLES = ['pin', 'chain', 'apron', 'board', 'papers', 'pole', 'lantern', 'case', 'bells', 'stole', 'shawl', 'scarf', 'barnacles', 'highcollar'];
+export const ACC_STYLES = ['pin', 'chain', 'apron', 'board', 'papers', 'pole', 'lantern', 'case', 'bells', 'stole', 'shawl', 'scarf', 'barnacles', 'highcollar', 'shackles'];
 /** colors 的欄位；沒填的用預設（皮膚 p、眼睛 k、鞋子 k）。 */
 export const COLOR_SLOTS = ['skin', 'eye', 'hair', 'hat', 'top', 'under', 'bottom', 'shoes', 'acc', 'glove', 'metal', 'wood', 'paper', 'dark', 'glass', 'fog'];
 const COLOR_DEFAULTS = { skin: 'p', eye: 'k', shoes: 'k', metal: 'l', wood: 'm', paper: 'x', dark: 'K', glass: 'v', fog: 'l' };
@@ -353,6 +353,34 @@ function accessory(d, view, frame, a) {
       else if (side) d.rect(13, 8, 15, 12, 'T');
       else { d.rect(7, 8, 8, 12, 'T'); d.rect(15, 8, 16, 12, 'T'); }
       break;
+    case 'shackles': {
+      // 雙手在身前扣著鐵鐐銬：前臂往身前收，兩個鐐環扣在手腕、中間一小段鍊子（金屬色）。三格的手都不擺動。
+      // 手臂的區塊照身體決定（外套 R、背心的袖子 V），從還沒改過的上臂讀。
+      if (side) {
+        const arm = d.get(11, 14);
+        // 原本垂下的前臂與手：還原成那一列的軀幹（長外套 T、裙 B……取同一列沒被手臂蓋到的點）
+        for (let y = 18; y <= 21; y++) {
+          let fill = null;
+          for (let x = 9; x <= 14 && !fill; x++) if (![arm, 'N', '.'].includes(d.get(x, y))) fill = d.get(x, y);
+          for (let x = 9; x <= 14; x++) if ([arm, 'N'].includes(d.get(x, y))) d.set(x, y, fill ?? 'T');
+        }
+        d.row(18, 10, 11, arm); d.row(19, 9, 10, arm);
+        d.set(8, 19, 'M'); // 鐐環（遠側那隻手的鐐環被擋住）
+        d.row(20, 7, 8, 'N'); // 併在身前的手
+        d.set(8, 21, 'M'); // 垂下的一節鍊子
+      } else {
+        const arm = d.get(6, 14);
+        for (const x of [6, 7, 16, 17]) for (let y = 18; y <= 21; y++) d.set(x, y, '.');
+        d.set(7, 18, arm); d.set(16, 18, arm);
+        if (back) break; // 背面：只看到手肘往前彎，手和鐵都被身體擋住
+        d.set(8, 18, arm); d.set(15, 18, arm);
+        d.row(19, 8, 9, arm); d.row(19, 14, 15, arm);
+        d.row(20, 9, 10, 'M'); d.row(20, 13, 14, 'M'); // 兩個鐐環
+        d.row(21, 9, 10, 'N'); d.row(21, 13, 14, 'N'); // 手
+        d.row(21, 11, 12, 'M'); // 中間的短鍊
+      }
+      break;
+    }
     default: break;
   }
 }

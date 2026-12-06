@@ -55,6 +55,7 @@ export const DOLL_CAST = {
   vagrant: { body: 'coat', hair: 'messy', face: ['moustache'], acc: ['barnacles'], colors: { hair: 'h', top: 'm', under: 'q', bottom: 'C', paper: 'q' } },
   post_warden: { body: 'coat', hair: 'short', hat: 'peaked', acc: ['highcollar', 'pin', 'lantern'], colors: { hair: 'h', hat: 'g', acc: 'G', top: 'g', under: 'w', bottom: 'G', metal: 'x', glass: 'o' } },
   theo: { body: 'long', hair: 'short', hat: 'hood', face: ['moustache'], colors: { hair: 'h', hat: 'C', top: 'C', under: 'w', bottom: 'C' } },
+  theo_bound: { body: 'long', hair: 'short', hat: 'hood', face: ['moustache'], acc: ['shackles'], colors: { hair: 'h', hat: 'C', top: 'C', under: 'w', bottom: 'C' } },
   registry_clerk: { body: 'vest', hair: 'short', acc: ['board'], colors: { hair: 'h', top: 'C', under: 'S', bottom: 'C', acc: 'C', dark: 'x', paper: 'k' } },
   name_eraser: { body: 'robe', hair: 'slick', acc: ['case'], colors: { hair: 'K', top: 'K', under: 'G', glove: 'j', dark: 'B' } },
   guest_one: { body: 'vest', hair: 'tied', hat: 'knit', face: ['fog'], colors: { hair: 'k', hat: 'r', top: 'e', under: 'y', bottom: 'q' } },
