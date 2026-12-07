@@ -56,7 +56,7 @@ function tickDurations(u, log) {
   }
 }
 
-/** 勝敗判定（失控由崩解效果當場判定）。回傳是否已結束。 */
+/** 勝敗判定（崩解滿了的 Game Over 由崩解效果當場判定）。回傳是否已結束。 */
 function checkEnd(draft, log) {
   if (draft.outcome !== null) { draft.actor = null; return true; }
   const partyAlive = draft.units.some((u) => u.side === 'party' && u.alive);
@@ -250,7 +250,7 @@ export function commands(battle, data) {
     const cost = costOf(s);
     const targets = validTargets(battle, actor, s.target);
     let reason = null;
-    if (cost.sp > 0 && hasStatus(actor, 'silence')) reason = 'silence'; // 禁聲：消耗靈性的技能不能用
+    if (cost.sp > 0 && hasStatus(actor, 'silence')) reason = 'silence'; // 禁聲：消耗靈力的技能不能用
     else if (cost.sp > actor.sp) reason = 'sp';
     else if (cost.ammo > battle.ammo) reason = 'ammo';
     else if (targets.length === 0) reason = 'no_target';
@@ -309,8 +309,8 @@ export function act(battle, command, data) {
       if (!actor.skills.includes(command.skill)) throw new Error(`「${actor.name}」不會技能「${String(command.skill)}」`);
       const skill = skillDef(data, command.skill);
       const cost = costOf(skill);
-      if (cost.sp > 0 && hasStatus(actor, 'silence')) throw new Error(`禁聲中，無法使用消耗靈性的技能「${skill.id}」`);
-      if (cost.sp > actor.sp) throw new Error(`靈性不足，無法使用「${skill.id}」`);
+      if (cost.sp > 0 && hasStatus(actor, 'silence')) throw new Error(`禁聲中，無法使用消耗靈力的技能「${skill.id}」`);
+      if (cost.sp > actor.sp) throw new Error(`靈力不足，無法使用「${skill.id}」`);
       if (cost.ammo > draft.ammo) throw new Error(`子彈不足，無法使用「${skill.id}」`);
       const target = redirectTarget(draft, actor, skill.target, confuseTarget(draft, actor, skill, checkTarget(draft, actor, skill, command.target), log), log);
       performMut(draft, actor, skill, target, data, log);
@@ -406,7 +406,7 @@ export function turnOrder(battle, n = 6) {
 export const RETRY_COLLAPSE_CAP = 60;
 
 /**
- * 規格補充 2 第 1 條：「重新挑戰」的開戰狀態＝戰前狀態，但全隊生命、靈性回滿（寫成 deriveStats 的上限數值），
+ * 規格補充 2 第 1 條：「重新挑戰」的開戰狀態＝戰前狀態，但全隊生命、靈力回滿（寫成 deriveStats 的上限數值），
  * 崩解改為 min(戰前崩解, 60)。其他（子彈、道具、旗標）照戰前。pending 清成 null。純函式，不修改輸入。
  * 用法：GameOver「重新挑戰」→ startBattle(enc, prepareRetry(pre, data), data, 新種子, retryOptions(pre))。
  */
@@ -443,8 +443,8 @@ function writeBack(battle, state, revive) {
  *   next＝on_win.dialogue ? { type:'dialogue', dialogue } : null。
  * - fled：回寫狀態，沒有獎勵與劇情；next null。
  * - defeat：on_lose 'continue' → 與勝利相同的劇情（不發掉落）；否則（預設 'retry'）state 不變、next { type:'retry' }。
- * - lost_control：一律 state 不變、next { type:'retry' }（畫面顯示失控／Game Over，提供重新挑戰或回標題）。
- * - 重試戰（startBattle 的 opts.retry）：回寫的崩解＝max(戰後, battle.retry.preCollapse)；生命、靈性照戰後的值。
+ * - lost_control：一律 state 不變、next { type:'retry' }（畫面顯示崩解／Game Over，提供重新挑戰或回標題）。
+ * - 重試戰（startBattle 的 opts.retry）：回寫的崩解＝max(戰後, battle.retry.preCollapse)；生命、靈力照戰後的值。
  */
 export function finishBattle(battle, state, data) {
   if (battle.outcome === null) throw new Error('戰鬥尚未結束');

@@ -89,11 +89,11 @@ async function pickGameOver(page, g, i, touch) {
   }
 }
 
-/** 隊伍滿血滿靈性、崩解 min(戰前, 60)：由 prepareRetry 計算的結果。 */
+/** 隊伍滿血滿靈力、崩解 min(戰前, 60)：由 prepareRetry 計算的結果。 */
 function expectRetryState(b, preCollapse, preAmmo) {
   for (const u of b.units.filter((x) => x.side === 'party')) {
     expect(u.hp, `${u.id} 生命`).toBe(u.maxHp);
-    expect(u.sp, `${u.id} 靈性`).toBe(u.maxSp);
+    expect(u.sp, `${u.id} 靈力`).toBe(u.maxSp);
   }
   expect(b.collapse).toBe(Math.min(preCollapse, 60));
   expect(b.ammo).toBe(preAmmo);
@@ -106,7 +106,7 @@ const dropMemoryBackup = (page) => page.evaluate(async () => {
 });
 
 test.describe('M2 修正（畫面層）', () => {
-  test('#1 重新挑戰：全隊恢復（生命靈性回滿、崩解 ≤ 60）後重打同一場', async ({ page }, testInfo) => {
+  test('#1 重新挑戰：全隊恢復（生命靈力回滿、崩解 ≤ 60）後重打同一場', async ({ page }, testInfo) => {
     const touch = isTouch(testInfo);
     await seedSaves(page, { 1: dyingBossSave() });
     const g = game(page, { touch });

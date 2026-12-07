@@ -333,11 +333,11 @@ test.describe('M2 戰鬥', () => {
     const lose = await g.fightBattle(() => ({ skill: 'guard' }), { maxTurns: 400 });
     expect(lose.scene).toBe('GameOver');
     const go = await sl(page, () => window.__SL.gameOver());
-    expect(['戰敗', '失控']).toContain(go.title);
+    expect(['戰敗', '崩解']).toContain(go.title);
     expect(go.items.map((i) => i.label)).toEqual(['重新挑戰', '回標題']);
     if (testInfo.project.name === 'mobile') await page.screenshot({ path: testInfo.outputPath('gameover-mobile.png') });
 
-    // 重新挑戰：戰前狀態經 prepareRetry——全隊生命、靈性回滿，崩解 min(戰前, 60)，子彈與戰前相同
+    // 重新挑戰：戰前狀態經 prepareRetry——全隊生命、靈力回滿，崩解 min(戰前, 60)，子彈與戰前相同
     if (touch) {
       const r = go.items[0];
       await g.tap(r.x + r.w / 2, r.y + r.h / 2);
@@ -438,7 +438,7 @@ test.describe('M2 戰鬥', () => {
     expect(m.page).toBe('member');
     const skills = readData('skills.json');
     for (const id of ['hypnosis', 'requiem']) expect(m.note).toContain(skills.find((x) => x.id === id).name);
-    expect(m.note).toContain('安眠師');
+    expect(m.note).toContain('撫夢師');
     s = await g.st();
     expect(s.collapse).toBe(after);
   });
@@ -475,7 +475,7 @@ test.describe('M2 戰鬥', () => {
     await g.finishDialogue();
     await g.waitScene('Battle');
     let b = await g.battleWait();
-    // 輪到主角（靈性 2，預兆要 4）
+    // 輪到主角（靈力 2，預兆要 4）
     while (b.actor.id !== 'hero') {
       await g.battleCommand({ skill: 'guard' });
       b = await g.battleWait();
@@ -501,8 +501,8 @@ test.describe('M2 戰鬥', () => {
     check(b);
     const omen = b.menu.buttons.find((x) => x.label === '預兆');
     expect(omen.enabled).toBe(false);
-    expect(omen.sub).toContain('靈性 4');
-    expect(omen.sub).toContain('靈性不足');
+    expect(omen.sub).toContain('靈力 4');
+    expect(omen.sub).toContain('靈力不足');
     if (testInfo.project.name === 'mobile') await page.screenshot({ path: testInfo.outputPath('battle-skills-mobile.png') });
     await g.battleButton('返回');
     b = await g.battleWait();
@@ -567,7 +567,7 @@ test.describe('M2 戰鬥', () => {
     await g.battleButton('技能');
     b = await g.battleWait();
     const me = b.units.find((u) => u.uid === b.actor.uid);
-    expect(b.menu.title).toBe(`技能　靈性 ${me.sp}/${me.maxSp}`);
+    expect(b.menu.title).toBe(`技能　靈力 ${me.sp}/${me.maxSp}`);
     const skillBtns = b.menu.buttons.filter((x) => skillDesc(x.label));
     expect(skillBtns.length).toBeGreaterThanOrEqual(1);
     const first = skillBtns[0];

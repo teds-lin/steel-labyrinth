@@ -142,7 +142,7 @@ export function applyEffect(effect, state, data) {
     case 'heal_party':
       return { ...state, party: partyOf(state).map((m) => ({ ...m, hp: null, sp: null })) };
     case 'set_party': {
-      // 主角保留目前的生命與靈性；原本就在隊上的隊友保留，新加入的回滿（同 join_party）
+      // 主角保留目前的生命與靈力；原本就在隊上的隊友保留，新加入的回滿（同 join_party）
       const party = partyOf(state);
       const hero = party.find((m) => m?.id === HERO_ID) ?? { id: HERO_ID, hp: null, sp: null };
       return { ...state, party: [{ ...hero }, ...v.map((id) => { const m = party.find((x) => x?.id === id); return m ? { ...m } : { id, hp: null, sp: null }; })] };

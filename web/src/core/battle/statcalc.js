@@ -23,7 +23,7 @@ export const hpRatio = (unit) => (unit.stats.hp > 0 ? unit.hp / unit.stats.hp : 
 
 /** 狀態（status 積木）。 */
 // bind（影縛，M5）：持續期間跳過行動；受到傷害不會解除（和 sleep 不同）；機率受意志減免（敵對效果，同其他狀態）。
-// silence（禁聲，M5 整合）：持續期間只能用不消耗靈性的技能與道具；機率受意志減免（敵對效果）。
+// silence（禁聲，M5 整合）：持續期間只能用不消耗靈力的技能與道具；機率受意志減免（敵對效果）。
 // M8：deceived（誤認：下一次單體攻擊改打自己人）、misdirect（轉向：下一次單體攻擊改打對方的另一個目標）、
 //     decoy（分身：敵人優先選它、閃避 +DECOY_EVA）、nightmare（噩夢：睡眠中被跳過的回合扣血、不會醒）、
 //     stance（定式：連續第 STANCE_STREAK 次用同一招起傷害加成）。

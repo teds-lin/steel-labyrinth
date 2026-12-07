@@ -43,7 +43,7 @@ export function echoFacing(map, state, data) {
 const WARNING_TEXT = {
   relocated: '存檔位置異常，已移到起點',
   name_sanitized: '存檔的名字已重新整理',
-  party_clamped: '隊伍的生命或靈性超過上限，已調整',
+  party_clamped: '隊伍的生命或靈力超過上限，已調整',
   dream_return_reset: '夢醒後要回去的位置異常，已改成這一章的起點',
   dream_return_relocated: '夢醒後要回去的位置異常，已移到該地圖的起點',
   woke_up: '夢境已經不存在，你從夢中醒來了',

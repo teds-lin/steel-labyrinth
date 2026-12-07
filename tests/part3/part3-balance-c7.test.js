@@ -297,7 +297,7 @@ test('第七章決戰的定身與新技能：定身全開、新技能全開（�
   assert.deepEqual(bad, []);
 });
 
-test(`第七章的退路：崩解 95～99 開打不失控（結構）、階 4 打最終 Boss（晉升失敗；基準、_h、_t、抹了墨、小門前），三條譜系，smart 勝率 ≥ ${EDGE_WIN * 100}%`, (t) => {
+test(`第七章的退路：崩解 95～99 開打不會 Game Over（結構）、階 4 打最終 Boss（晉升失敗；基準、_h、_t、抹了墨、小門前），三條譜系，smart 勝率 ≥ ${EDGE_WIN * 100}%`, (t) => {
   assert.equal(Object.keys(res.edge).length, 3);
   for (const [label, v] of Object.entries(res.edge)) {
     assert.deepEqual(Object.values(v.c99).filter((x) => x !== null), [], `${label} 崩解 95～99 開打時就結束了：${JSON.stringify(v.c99)}`);
@@ -310,12 +310,12 @@ test(`第七章的退路：崩解 95～99 開打不失控（結構）、階 4 �
   }
 });
 
-test('第七章的崩解上限：「崩解 85＋抹墨」第二場開打時不到 100（不會一開打就失控），打得過 _waned；帶著崩解 95 打得過小門前的遭遇', (t) => {
+test('第七章的崩解上限：「崩解 85＋抹墨」第二場開打時不到 100（不會一開打就 Game Over），打得過 _waned；帶著崩解 95 打得過小門前的遭遇', (t) => {
   const { ink85, corridor95 } = res.collapse;
   assert.ok(ink85 && corridor95, '要量到「崩解 85＋抹墨」與「崩解 95 打小門前」');
   diag(`崩解 85＋抹墨 → ${ink85.collapse}：${line(ink85.by)}；崩解 95 打小門前：${line(corridor95.by)}`);
   assert.ok(ink85.collapse < 100, `崩解 85 抹墨之後是 ${ink85.collapse}`);
-  assert.equal(ink85.lost, false, '開打時失控');
+  assert.equal(ink85.lost, false, '開打時崩解');
   assert.ok(ink85.by.smart.win >= EDGE_WIN, `崩解 85＋抹墨打 _waned 勝率 ${pct(ink85.by.smart.win)}`);
   assert.ok(corridor95.by.smart.win >= EDGE_WIN, `崩解 95 打小門前勝率 ${pct(corridor95.by.smart.win)}`);
 });

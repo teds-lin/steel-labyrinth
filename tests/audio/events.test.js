@@ -41,7 +41,7 @@ describe('battleEventKey：BattleScene.playEvent 的事件型別 → 事件鍵',
     expect(key({ type: 'defeated', uid: 'e2' })).toBe('battle.down');
     expect(key({ type: 'defeated', uid: 'p1' })).toBeNull();
   });
-  it('勝利、戰敗、失控', () => {
+  it('勝利、戰敗、崩解', () => {
     expect(key({ type: 'victory' })).toBe('battle.victory');
     expect(key({ type: 'defeat' })).toBe('battle.defeat');
     expect(key({ type: 'lost_control' })).toBe('battle.lost_control');

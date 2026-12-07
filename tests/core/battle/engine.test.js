@@ -90,7 +90,7 @@ describe('act（我方行動）', () => {
     expect(byUid(r.battle, 'p0').ct).toBeLessThan(100);
     expect(r.battle.actor).not.toBe(null);
   });
-  it('消耗：靈性與子彈扣在戰鬥狀態；開槍固定 25 傷害', () => {
+  it('消耗：靈力與子彈扣在戰鬥狀態；開槍固定 25 傷害', () => {
     const b = playerFirst('enc_one', heroState());
     const r = act(b, { type: 'skill', skill: 'shoot', target: 'e0' }, data);
     expect(r.battle.ammo).toBe(2);
@@ -290,7 +290,7 @@ describe('finishBattle（回寫遊戲狀態）', () => {
     expect(r.state.party[1]).toEqual({ id: 'ada', hp: 1, sp: 35 });
     expect(r.next).toBe(null);
   });
-  it('失敗＋on_lose retry（預設）→ 不改 state，next 為 retry；失控同樣 retry', () => {
+  it('失敗＋on_lose retry（預設）→ 不改 state，next 為 retry；崩解同樣 retry', () => {
     const s = heroState();
     const b = { ...startBattle('enc_one', s, data, 1), outcome: 'defeat' };
     expect(finishBattle(b, s, data)).toEqual({ state: s, outcome: 'defeat', rewards: { items: [] }, next: { type: 'retry' } });

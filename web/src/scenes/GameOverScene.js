@@ -1,4 +1,4 @@
-// Game Over：戰敗或失控。「重新挑戰」＝戰前狀態經 core 的 prepareRetry（全隊生命靈性回滿、崩解 ≤ 60）後重打同一場；
+// Game Over：戰敗或崩解。「重新挑戰」＝戰前狀態經 core 的 prepareRetry（全隊生命靈力回滿、崩解 ≤ 60）後重打同一場；
 // 這場重試戰帶 retryOptions(戰前狀態)：不能逃跑、結束時崩解取 max(戰後, 戰前)（規格補充 3 第 1 條）；
 // 「回標題」結束這次遊戲。地圖與 UI 場景在戰鬥期間是睡眠狀態，重新挑戰時維持睡眠，回標題時一併停止。
 import { WIDTH, COLORS, TEST_MODE, battleSeed } from '../config.js';
@@ -9,7 +9,7 @@ import { prepareRetry, retryOptions } from '../core/battle/engine.js';
 
 const TEXTS = {
   defeat: { title: '戰敗', body: '隊伍全滅了。\n霧氣慢慢掩蓋了倒下的身影……' },
-  lost_control: { title: '失控', body: '崩解到達了極限。\n腦中的聲音蓋過了你自己的聲音……' },
+  lost_control: { title: '崩解', body: '已經到了極限。\n腦中的聲音蓋過了你自己的聲音……' },
 };
 const NO_RETRY = '無法重新挑戰，請讀取存檔';
 

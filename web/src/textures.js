@@ -808,7 +808,7 @@ const ICONS = {
   clock_plinth: [ // 停了的大鐘：玻璃裂開，鐘座上兩道淺痕
     '...SSSSSS...', '..SyyyyyyS..', '.SyykyyfyyS.', '.SyykyfyyyS.', '.SyykkkyfyS.', '.SyyyyyfyyS.',
     '..SyyyyyyS..', '...SSSSSS...', '....GGGG....', '...GlgglG...', '..GGGGGGGG..', '.GGGGGGGGGG.'],
-  hush_monk: [ // 靜默修士：灰兜袍、較簡陋的鐵口罩
+  hush_monk: [ // 啞詠者：灰兜袍、較簡陋的鐵口罩
     '...GGGGGG...', '..GGGGGGGG..', '..GGppppGG..', '..GpkppkpG..', '..GSSSSSSG..', '..GGSkkSGG..',
     '.GGGGGGGGGG.', 'GGGGGGGGGGGG', 'pGGGGGGGGGGp', '.GGGGGGGGGG.', '..GGG..GGG..', '..kkk..kkk..'],
   // ---- M5 第七章：港口、沉堤、舊燈塔 ----

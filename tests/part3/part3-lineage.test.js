@@ -136,7 +136,7 @@ test('少了 dawn_oath／night_oath喝不成', () => {
 const RANKS = {
   trace: { 4: ['頂替者', ['alias'], ['stand_in'], 16, 40, [...R4, 'stand_in_badge']], 3: ['引路人', ['maze'], ['astray'], 13, 45, [...R3, 'maze_thread']] },
   dream: { 4: ['共夢者', ['mass_sleep'], ['shared_dream'], 16, 40, [...R4, 'shared_pillow']], 3: ['護眠人', [], ['dream_ward'], 13, 45, [...R3, 'sleep_seal']] },
-  abacus: { 4: ['演算之眼', [], ['omniscience'], 16, 40, [...R4, 'glass_lens']], 3: ['因果簿記官', [], ['ledger'], 13, 45, [...R3, 'ledger_page']] },
+  abacus: { 4: ['千算者', [], ['omniscience'], 16, 40, [...R4, 'glass_lens']], 3: ['因果簿記官', [], ['ledger'], 13, 45, [...R3, 'ledger_page']] },
 };
 test('新階位的名稱、探索標籤、技能、共鳴門檻、硬喝崩解、材料（手寫預期）', () => {
   for (const [lid, ranks] of Object.entries(RANKS)) {

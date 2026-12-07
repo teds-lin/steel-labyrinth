@@ -463,7 +463,7 @@ export class MenuScene extends Phaser.Scene {
       console.warn('partyStatus 失敗', e);
     }
     const items = list.map((m) => ({
-      label: `${m.name}　生命 ${m.hp}/${m.max.hp}　靈性 ${m.sp}/${m.max.sp}`,
+      label: `${m.name}　生命 ${m.hp}/${m.max.hp}　靈力 ${m.sp}/${m.max.sp}`,
       sub: STAT_LABELS.map(([k, n]) => `${n} ${m.max[k]}`).join('　'),
       onSelect: () => this.showMember(m.id),
     }));
@@ -481,14 +481,14 @@ export class MenuScene extends Phaser.Scene {
     if (!m) { this.showParty(); return; }
     const skills = availableSkills(id, session.state, session.data).map((sid) => {
       const sk = (session.data?.skills ?? []).find((x) => x.id === sid);
-      // 數字前用不換行空白，避免自動換行把「（靈性」和「6）」拆到兩行
-      const cost = [sk?.cost?.sp ? `靈性\u00a0${sk.cost.sp}` : null, sk?.cost?.ammo ? `子彈\u00a0${sk.cost.ammo}` : null].filter(Boolean).join('・');
+      // 數字前用不換行空白，避免自動換行把「（靈力」和「6）」拆到兩行
+      const cost = [sk?.cost?.sp ? `靈力\u00a0${sk.cost.sp}` : null, sk?.cost?.ammo ? `子彈\u00a0${sk.cost.ammo}` : null].filter(Boolean).join('・');
       return `・${sk?.name ?? sid}${cost ? `（${cost}）` : ''}：${sk?.desc ?? ''}`;
     });
     const lin = this.lineageName(id);
     const note = [
       lin ? `譜系：${lin}` : null,
-      `生命 ${m.hp}/${m.max.hp}　靈性 ${m.sp}/${m.max.sp}`,
+      `生命 ${m.hp}/${m.max.hp}　靈力 ${m.sp}/${m.max.sp}`,
       STAT_LABELS.map(([k, n]) => `${n} ${m.max[k]}`).join('　'),
       '',
       '技能',

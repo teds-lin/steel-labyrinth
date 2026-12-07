@@ -197,7 +197,7 @@ web/data/
 | 鍵 | 意義 |
 |---|---|
 | `hp` | 生命上限 |
-| `sp` | 靈性上限（施放技能的消耗） |
+| `sp` | 靈力上限（施放技能的消耗） |
 | `atk`／`def` | 攻擊／防禦 |
 | `spd` | 速度（行動順序） |
 | `will` | 意志（減免崩解、抵抗異常狀態） |
@@ -238,7 +238,7 @@ web/data/
 |---|---|---|
 | `damage` | `power`（%）、`stat`（預設 atk）、`ignore_def`、`fixed` | 見傷害公式；有 `fixed` 就是固定傷害 |
 | `heal` | `pct`（生命上限的 %）或 `amount` | 回復生命，不超過上限 |
-| `sp` | `amount` | 回復／扣除靈性 |
+| `sp` | `amount` | 回復／扣除靈力 |
 | `buff`／`debuff` | `stat`、`pct`、`turns` | 能力值 ±pct%；同一能力值同類效果整筆擇一（M9，見「戰鬥機制（M9）」） |
 | `status` | `status`（sleep／confuse／taunt／guard／bind／silence，M8 加上 deceived／misdirect／decoy／nightmare／stance）、`chance`（%）、`turns` | 機率受目標 `will` 減免：實際機率＝chance × 50 ÷ (50＋will)。nightmare 例外，見「戰鬥的新狀態與積木（M8）」 |
 | `cure` | `status` | 移除目標的指定狀態（M8）；目標沒有這個狀態時送出 `cure_none`，畫面顯示「沒有○○」 |
@@ -291,7 +291,7 @@ web/data/
 | `{ "set_lineage": { "id": "trace", "rank": 9 } }` | 主角成為該譜系、階位 |
 | `{ "join_party": "ada" }`／`{ "leave_party": "ada" }` | 隊友加入／離開（隊伍最多 3 人，主角永遠在） |
 | `{ "give_ammo": 6 }` | 子彈增加（上限 12） |
-| `{ "heal_party": true }` | 全隊生命與靈性回滿 |
+| `{ "heal_party": true }` | 全隊生命與靈力回滿 |
 | `{ "goto": { "map": "office", "spawn": "door", "dialogue": "dlg_x" } }` | 對話結束後移動到其他地圖（dialogue 選填） |
 | `{ "set_party": ["ally_a", "ally_b"] }` | 一次換整隊（M8，見「隊伍（M8）」） |
 | `{ "promote_ally": { "id": "ally_a", "rank": 7 } }` | 隊友晉升（M8，見「隊伍（M8）」） |
@@ -305,7 +305,7 @@ web/data/
   "ammo": 3,
   "pending": null }                    // 對話結束後要執行的事（battle／goto），存檔時一律為 null
 ```
-- v1→v2 遷移：`party` ＝ 只有主角、生命與靈性為滿值（遷移時無法算上限，記為 `null`，讀檔時由 `sanitizeLoadedState` 補成上限）；`ammo` ＝ 持有 revolver 時 3，否則 0。
+- v1→v2 遷移：`party` ＝ 只有主角、生命與靈力為滿值（遷移時無法算上限，記為 `null`，讀檔時由 `sanitizeLoadedState` 補成上限）；`ammo` ＝ 持有 revolver 時 3，否則 0。
 - 讀檔驗證：hp／sp 為 0 以上的整數或 null（超過上限時夾到上限並警告 `party_clamped`，不拒絕，以免調降數值後舊存檔無法讀取）；隊伍成員必須存在於 characters.json、主角必須在第一位、不可重複；ammo 0～12 整數。
 - 戰鬥開始前自動存檔到 `steel-labyrinth:save:auto`，給「重新挑戰」使用；不占用 3 個手動存檔槽。
 
@@ -324,7 +324,7 @@ web/data/
 6. **免費可達性分析**的入口也包含：`goto` 的 dialogue、`end_screen.continue` 的地圖與 dialogue、遭遇 `on_win.dialogue`（遭遇本身必須能從免費入口觸發）。
 
 ## 規格補充 2（2026-10-17，依 M2 第一輪對抗審查定案）
-1. **重新挑戰**：戰敗或失控後的「重新挑戰」＝戰前狀態，但全隊生命、靈性回滿，崩解改為 min(戰前崩解, 60)。由核心 `prepareRetry(preState, data)` 計算。
+1. **重新挑戰**：戰敗或崩解後的「重新挑戰」＝戰前狀態，但全隊生命、靈力回滿，崩解改為 min(戰前崩解, 60)。由核心 `prepareRetry(preState, data)` 計算。
 2. **睡眠**：受到傷害（damage 事件 amount ≥ 1）就會醒來，移除 sleep 狀態。
 3. **預兆的收益**：被 `reveal_intent` 揭露的意圖，在該敵人執行它時，對我方造成的傷害 × 0.5、`collapse` 增加量 × 0.5（在其他減免之後計算，結果 round，最少 1 才算命中傷害）。揭露的意圖在施放時就寫進 log 的 `intent_revealed`，畫面必須立刻顯示，不依賴之後再查詢。
 4. **崩解要命中才算**：一次行動的所有目標都閃避時，該行動的 `collapse` 不生效。
@@ -337,7 +337,7 @@ web/data/
 11. 計畫 S2 提到的 `battle_seed` **不存檔**：每次開戰（含重新挑戰）都產生新種子。
 
 ## 規格補充 3（2026-10-17，依 M2 第二輪對抗審查定案）
-1. **重新挑戰不能撈好處**：重新挑戰的那場戰鬥一律不能逃跑；結束（勝利或 continue）時，崩解寫回 max(戰後崩解, 戰前崩解)。生命、靈性照戰後的值。
+1. **重新挑戰不能撈好處**：重新挑戰的那場戰鬥一律不能逃跑；結束（勝利或 continue）時，崩解寫回 max(戰後崩解, 戰前崩解)。生命、靈力照戰後的值。
 2. **催眠要有正收益**：睡眠中的目標受到的**第一次**傷害 × 1.5（在其他倍率之後、round 之前計算），然後醒來（`wake` 事件）。
 3. **隊伍上限檢查**：validate 計算「可能同時在隊」的人數時要算進 `leave_party`；輪替隊友（任何時刻 ≤ 3 人）不可誤報。
 4. **一次性觸發點的戰鬥**：觸發點同時有 `once: true` 與可逃跑（`can_flee: true`）的 `battle` 時，validate 報錯（逃跑後遭遇會永久消失）；請改用 `if: { not_flag }` 搭配勝利旗標。
@@ -461,9 +461,9 @@ web/data/
 5. **探索標籤的顯示名稱**：譜系 rank 可以加 `"field_labels": { "voice": "借聲" }`（選填；鍵必須是該階位 `field` 裡的標籤，
    值是非空字串）。畫面（HUD、晉升演出、解鎖提示）依資料顯示，找不到就顯示標籤 id。
    匯出 `lineages/<id>.json#ranks.<階>.field_labels.<標籤>`。
-6. **戰鬥狀態 `silence`（禁聲）**：`status` 積木可以用 `"silence"`。持續期間只能使用不消耗靈性（`cost.sp` 為 0 或沒有）
-   的技能與道具；`commands()` 把消耗靈性的技能標成 `usable: false`、`reason: "silence"`，`act()` 收到時丟錯；
-   敵人的 AI 在禁聲中也不選消耗靈性的技能。機率受目標意志減免（敵對效果，同其他狀態），回合數照一般狀態遞減。
+6. **戰鬥狀態 `silence`（禁聲）**：`status` 積木可以用 `"silence"`。持續期間只能使用不消耗靈力（`cost.sp` 為 0 或沒有）
+   的技能與道具；`commands()` 把消耗靈力的技能標成 `usable: false`、`reason: "silence"`，`act()` 收到時丟錯；
+   敵人的 AI 在禁聲中也不選消耗靈力的技能。機率受目標意志減免（敵對效果，同其他狀態），回合數照一般狀態遞減。
 7. **隊伍上限檢查依劇情順序**（取代規格補充 3 第 3 條的兩兩比對）：validate 從新遊戲開始，依 `manifest.chapters`
    的順序追蹤「可能的隊伍狀態」：章節開場最先播，順序和遊戲相同——下一章先播 `end_screen.continue` 地圖的 `on_enter`
    （第一次進入才有，兩種都算）再播 continue 的對話；新遊戲、其他起點先播起點的對話再播起點地圖的 `on_enter`。
@@ -603,10 +603,10 @@ web/data/
 - 基礎譜系必須在某個開放章節的 `lineages/` 裡；章節沒開放，延伸的階位就不會出現在公開 repo。階位連續、交織等規則照舊由 validate 檢查。
 
 ## 隊伍（2026-11-29，M8）
-- 效果 `{ "set_party": ["ally_a", "ally_b"] }`：一次換整隊（只列隊友，不含主角、不重複，加上主角最多 3 人；`[]` 是主角一人）。主角保留目前的生命與靈性；原本就在隊上的隊友保留，新加入的回滿（同 `join_party`）；不在名單的隊友離隊。validate 檢查角色存在；隊伍上限檢查認得它（換好整隊之後再入隊會被追蹤）。
+- 效果 `{ "set_party": ["ally_a", "ally_b"] }`：一次換整隊（只列隊友，不含主角、不重複，加上主角最多 3 人；`[]` 是主角一人）。主角保留目前的生命與靈力；原本就在隊上的隊友保留，新加入的回滿（同 `join_party`）；不在名單的隊友離隊。validate 檢查角色存在；隊伍上限檢查認得它（換好整隊之後再入隊會被追蹤）。
 - 效果 `{ "promote_ally": { "id": "ally_a", "rank": 7 } }`：隊友晉升，寫進存檔的 `allies`（不論在不在隊上）。階位只升不降：已經比 rank 強就不變（重播同一段對話不會倒退）。角色必須有譜系（`characters.json` 的 `lineage`），而且譜系有開放這一階（validate 檢查；執行時資料錯誤丟錯）。
 - 隊友的能力值與技能：依 `allies` 的階位（比 `characters.json` 的預設強時才用）計算該譜系 rank ≥ 目前階位的所有階位。
-- 晉升時目前的生命、靈性不會跟著補（和主角晉升一樣）；需要時在同一段對話加 `heal_party`。`promote_ally` 的階位必須比預設強（validate 檢查），執行時沒有變強就不寫入。
+- 晉升時目前的生命、靈力不會跟著補（和主角晉升一樣）；需要時在同一段對話加 `heal_party`。`promote_ally` 的階位必須比預設強（validate 檢查），執行時沒有變強就不寫入。
 - 隊伍上限檢查（補充 2026-10-20 第 7 條）的假設 B 只算含 `join_party`／`leave_party` 的對話；只有 `set_party` 的對話（值班表）玩家可以不碰，所以「不換人」的情況也會被檢查。值班表和其他自由入口一樣被視為可以任意順序重播。
 - **建議寫法**（避免隊伍上限誤報、也避免執行時超員）：
   - 劇情強制入隊放在章節開場（`continue` 的對話）或接續裡，保證比同一章的值班表先發生；而且因為上一章的值班表可能已經選滿，開場要**用 `set_party` 一次排好隊伍**（含強制入隊的人），或先 `leave_party`／`set_party` 騰出空位再 `join_party`。

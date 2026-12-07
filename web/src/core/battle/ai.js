@@ -110,7 +110,7 @@ export function decideIntentMut(draft, unit, data) {
     return { rule, skill, target, ok, viable };
   });
   const passing = cands.filter((c) => c.ok);
-  // 禁聲中：消耗靈性的技能視同付不起（只能用不耗靈性的技能）
+  // 禁聲中：消耗靈力的技能視同付不起（只能用不耗靈力的技能）
   const silenced = hasStatus(unit, 'silence');
   const affordable = passing.filter((c) => costSp(c.skill) <= unit.sp && !(silenced && costSp(c.skill) > 0));
   const viable = cands.filter((c) => c.viable);

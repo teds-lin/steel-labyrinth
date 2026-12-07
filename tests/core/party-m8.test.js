@@ -28,7 +28,7 @@ describe('set_party：一次換整隊', () => {
     expect(checkEffect({ set_party: ['hero'] })).not.toEqual([]);
     expect(checkEffect({ set_party: 'ally_a' })).not.toEqual([]);
   });
-  it('主角保留目前的生命與靈性；原本在隊上的保留，新加入的回滿；不在名單的離隊', () => {
+  it('主角保留目前的生命與靈力；原本在隊上的保留，新加入的回滿；不在名單的離隊', () => {
     const s = applyEffect({ set_party: ['ally_b', 'ally_a'] }, st());
     expect(s.party).toEqual([{ id: 'hero', hp: 30, sp: 10 }, { id: 'ally_b', hp: null, sp: null }, { id: 'ally_a', hp: 12, sp: 3 }]);
     expect(applyEffect({ set_party: [] }, st()).party).toEqual([{ id: 'hero', hp: 30, sp: 10 }]);

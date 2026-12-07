@@ -3,7 +3,7 @@
 //
 // 流程：create → startBattle（開場 log）→ 迴圈 { 我方：選指令 → act；敵方：advanceEnemy（一次一個） }
 //      → 結束：勝利／逃脫／教學戰戰敗（on_lose: continue）→ 結果畫面 →「繼續」回地圖；
-//              戰敗／失控（retry）→ GameOver 場景。
+//              戰敗／崩解（retry）→ GameOver 場景。
 import { shakeCamera } from '../render.js';
 import { WIDTH, HEIGHT, COLORS, TEST_MODE } from '../config.js';
 import { session, claimKey } from '../session.js';

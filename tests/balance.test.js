@@ -9,9 +9,9 @@
 //   （工頭給鑰匙、對妻子隱瞞：崩解 +3、工寮補給箱繃帶×1＋子彈 3 發、線索用【回溯】）→ 過橋遭遇 enc_dock_1 → 拖痕
 //   → 霧影 enc_dock_2 → 柱子 → 推理 → 倉庫：貨箱（繃帶、鎮靜香）→ enc_warehouse → 休息點（全隊回滿）→ enc_boss。
 //   路線刻意選「保守」的一條：會加崩解的選項都選、碼頭小屋的爐子（回復點）在過橋前，過橋後不回頭，
-//   所以 enc_dock_1 → enc_dock_2 → enc_warehouse 之間沒有回復；Boss 前有倉庫的休息點（生命靈性回滿，崩解不回）。
+//   所以 enc_dock_1 → enc_dock_2 → enc_warehouse 之間沒有回復；Boss 前有倉庫的休息點（生命靈力回滿，崩解不回）。
 //   每遇到一場戰鬥：用當下的狀態打 N 場，再把「可以繼續劇情」的戰後狀態合成一個最差四分位狀態接回劇情：
-//   每位隊員的生命／靈性、子彈、每種道具數取第 25 百分位，崩解取第 75 百分位（worstQuartileState）。
+//   每位隊員的生命／靈力、子彈、每種道具數取第 25 百分位，崩解取第 75 百分位（worstQuartileState）。
 //   所以下一場的戰前狀態包含上一場的消耗（受傷、用掉的子彈與道具、累積的崩解、掉落的繃帶）。
 //   每種策略各走一條自己的鏈（不用道具的策略，道具就一直留在背包裡）；亂按策略用合理策略那條鏈的戰前狀態。
 //
@@ -20,7 +20,7 @@
 //                艾妲催眠；預兆看到重擊要打自己就防禦；一般戰只普攻（子彈留給 Boss）。← B9 的「合理策略」
 //   noItemNoOmen 同上，但不用道具、不用預兆（Boss ≥ 30% 的下限）。
 //   noOmen       合理策略但不用預兆（只在 Boss 戰前狀態上比較：預兆要有實質價值，至少多 5% 勝率）。
-//   hypnosis     催眠單一策略：艾妲一有靈性就催眠 Boss，其餘普攻（睡眠受傷就醒，不該比合理策略強）。
+//   hypnosis     催眠單一策略：艾妲一有靈力就催眠 Boss，其餘普攻（睡眠受傷就醒，不該比合理策略強）。
 //   smartNoHypnosis 合理策略但完全不催眠（規格補充 3 第 2 條：催眠要有正收益 → 合理策略 ≥ 它）。
 //   hypnosisSmart   聰明催眠（審查者 hyp2.mjs）：有小怪時催眠 Boss、Boss 睡著時改打小怪。只用來檢查「最強策略」上限。
 //   basic        engine 的 basicPolicy（普攻＋生命低時繃帶），只記錄（只跑第一組種子）。
@@ -107,7 +107,7 @@ beforeAll(() => {
     for (const enc of ORDER) {
       const st = list.map((c) => c.stats.get(enc));
       const v = st.map((s) => s.victory);
-      rows.push(`${name.padEnd(12)} ${enc.padEnd(14)} 勝 平均 ${pct(avg(v)).padStart(6)} 最差 ${pct(Math.min(...v)).padStart(6)}  失控 ${pct(avg(st.map((s) => s.lostControl))).padStart(5)}  回合 ${avg(st.map((s) => s.avgRounds)).toFixed(1).padStart(4)}（最多 ${Math.max(...st.map((s) => s.maxRounds))}）  崩解 ${st[0].startCollapse} → ${avg(st.map((s) => s.avgCollapse)).toFixed(1)}`);
+      rows.push(`${name.padEnd(12)} ${enc.padEnd(14)} 勝 平均 ${pct(avg(v)).padStart(6)} 最差 ${pct(Math.min(...v)).padStart(6)}  崩解滿 ${pct(avg(st.map((s) => s.lostControl))).padStart(5)}  回合 ${avg(st.map((s) => s.avgRounds)).toFixed(1).padStart(4)}（最多 ${Math.max(...st.map((s) => s.maxRounds))}）  崩解 ${st[0].startCollapse} → ${avg(st.map((s) => s.avgCollapse)).toFixed(1)}`);
     }
   }
   for (const [k, list] of Object.entries(boss)) {
@@ -226,7 +226,7 @@ describe('回合數與崩解（合理策略、不用道具不用預兆；每組�
         for (const c of chains[name]) expect(c.stats.get(enc).avgRounds).toBeLessThanOrEqual(8);
       });
     }
-    it(`${name} ${BOSS}：平均 ≤ 20 回合；平均最終崩解 < 70；失控 < 15%`, () => {
+    it(`${name} ${BOSS}：平均 ≤ 20 回合；平均最終崩解 < 70；崩解滿 < 15%`, () => {
       for (const c of chains[name]) {
         const s = c.stats.get(BOSS);
         expect(s.avgRounds).toBeLessThanOrEqual(20);

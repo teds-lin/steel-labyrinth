@@ -22,7 +22,7 @@
     },
     {
       "rank": 8,
-      "name": "安眠師",
+      "name": "撫夢師",
       "field": [
         "calm"
       ],
@@ -40,7 +40,7 @@
     },
     {
       "rank": 7,
-      "name": "夢醫",
+      "name": "拾憶師",
       "field": [
         "memory"
       ],
@@ -94,7 +94,7 @@
     },
     {
       "rank": 5,
-      "name": "夢旅人",
+      "name": "夢遁者",
       "field": [
         "dreamroad"
       ],

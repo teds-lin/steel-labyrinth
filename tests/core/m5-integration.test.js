@@ -112,7 +112,7 @@ describe('禁聲 silence（戰鬥狀態）', () => {
     hero.status.silence = 2;
     return b;
   };
-  it('禁聲中：消耗靈性的技能不能用（reason silence），不耗靈性的技能與道具照常', () => {
+  it('禁聲中：消耗靈力的技能不能用（reason silence），不耗靈力的技能與道具照常', () => {
     const d = silenceData();
     const c = commands(silenced(d), d);
     const sk = (id) => c.skills.find((s) => s.id === id);
@@ -120,7 +120,7 @@ describe('禁聲 silence（戰鬥狀態）', () => {
     expect(sk('attack').usable).toBe(true);
     expect(c.items.map((i) => i.id)).toContain('zz_bandage');
   });
-  it('禁聲中用消耗靈性的技能 → 丟錯；道具可以用', () => {
+  it('禁聲中用消耗靈力的技能 → 丟錯；道具可以用', () => {
     const d = silenceData();
     const b = silenced(d);
     const enemy = b.units.find((u) => u.side === 'enemy');
@@ -137,7 +137,7 @@ describe('禁聲 silence（戰鬥狀態）', () => {
     const r = applyBattleEffect(b, { type: 'status', status: 'silence', chance: 100, turns: 2 }, enemy.uid, hero.uid, d);
     expect(r.log[0].type).toMatch(/^status/);
   });
-  it('敵人禁聲中：AI 不選消耗靈性的技能', () => {
+  it('敵人禁聲中：AI 不選消耗靈力的技能', () => {
     const d = silenceData();
     const b = startBattle('zz_enc', base(), d, 1);
     const enemy = b.units.find((u) => u.side === 'enemy');

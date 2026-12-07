@@ -346,7 +346,7 @@ export function sanitizeLoadedState(state, data) {
       };
       return { id: m.id, hp: fix(m.hp, max.hp), sp: fix(m.sp, max.sp) };
     });
-    if (clamped) warnings.push(warning('party_clamped', '存檔的隊伍生命或靈性超過上限，已調整為上限'));
+    if (clamped) warnings.push(warning('party_clamped', '存檔的隊伍生命或靈力超過上限，已調整為上限'));
     next = { ...next, party: fixedParty, pending: null };
 
     // v4：結局 id 必須是某一章 endings 裡的 id（例如改名後）；否則清成 null 並警告（不拒絕：結局只影響回報與結局畫面）

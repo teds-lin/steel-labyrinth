@@ -3,7 +3,7 @@ import { intentOf } from './core/battle/engine.js';
 import { graphemes } from './core/name.js';
 
 export const STATUS_NAMES = Object.freeze({ sleep: '睡眠', confuse: '混亂', taunt: '嘲諷', guard: '防禦', bind: '定身', silence: '禁聲', deceived: '誤認', misdirect: '轉向', decoy: '分身', nightmare: '噩夢', stance: '定式' });
-export const STAT_NAMES = Object.freeze({ atk: '攻擊', def: '防禦', spd: '速度', will: '意志', eva: '閃避', hp: '生命', sp: '靈性' });
+export const STAT_NAMES = Object.freeze({ atk: '攻擊', def: '防禦', spd: '速度', will: '意志', eva: '閃避', hp: '生命', sp: '靈力' });
 /** M9 延遲結算的傷害：狀態列的「待結算 N」（N 是還沒結算的合計）；沒有時回 null。 */
 export function delayedPart(u) {
   const list = Array.isArray(u?.delayed) ? u.delayed : [];
@@ -29,8 +29,8 @@ export function statusPages(parts, fits) {
   return pages.length > 1 ? pages : [all]; // 只有一頁（單一狀態就放不下）：沒有下一頁，不加「›」，交給畫面截斷
 }
 
-export const REASON_TEXT = Object.freeze({ sp: '靈性不足', ammo: '子彈不足', no_target: '沒有可選的目標', silence: '禁聲中，無法使用' });
-export const OUTCOME_TITLE = Object.freeze({ victory: '勝利', defeat: '戰敗', lost_control: '失控', fled: '成功逃脫' });
+export const REASON_TEXT = Object.freeze({ sp: '靈力不足', ammo: '子彈不足', no_target: '沒有可選的目標', silence: '禁聲中，無法使用' });
+export const OUTCOME_TITLE = Object.freeze({ victory: '勝利', defeat: '戰敗', lost_control: '崩解', fled: '成功逃脫' });
 
 const findIn = (list, id) => (Array.isArray(list) ? list.find((x) => x && x.id === id) : undefined);
 
@@ -63,10 +63,10 @@ export function shortLabel(label) {
 export const skillName = (data, id) => findIn(data?.skills, id)?.name ?? id ?? '';
 export const itemName = (data, id) => findIn(data?.items, id)?.name ?? id ?? '';
 
-/** 技能消耗的文字：「靈性 4」「子彈 1」，沒有消耗回「不消耗」。 */
+/** 技能消耗的文字：「靈力 4」「子彈 1」，沒有消耗回「不消耗」。 */
 export function costText(cost) {
   const parts = [];
-  if (cost?.sp > 0) parts.push(`靈性 ${cost.sp}`);
+  if (cost?.sp > 0) parts.push(`靈力 ${cost.sp}`);
   if (cost?.ammo > 0) parts.push(`子彈 ${cost.ammo}`);
   return parts.length ? parts.join('・') : '不消耗';
 }
@@ -101,7 +101,7 @@ export function listLayout() {
 
 /** 子選單標題：行動者名字已在上方的提示句（「○○要怎麼做？」），標題不重複。 */
 export function menuTitle(kind, { sp = 0, maxSp = 0 } = {}) {
-  return kind === 'skills' ? `技能　靈性 ${sp}/${maxSp}` : '道具';
+  return kind === 'skills' ? `技能　靈力 ${sp}/${maxSp}` : '道具';
 }
 
 export const TAP_AGAIN_HINT = '點一下使用';
@@ -208,7 +208,7 @@ export function describe(ev, labels, data) {
     case 'crit': return '爆擊！';
     case 'damage': return `${n(ev.target)}受到 ${ev.amount} 點傷害`;
     case 'heal': return `${n(ev.target)}回復了 ${ev.amount} 點生命`;
-    case 'sp': return ev.amount >= 0 ? `${n(ev.target)}回復了 ${ev.amount} 點靈性` : `${n(ev.target)}失去了 ${-ev.amount} 點靈性`;
+    case 'sp': return ev.amount >= 0 ? `${n(ev.target)}回復了 ${ev.amount} 點靈力` : `${n(ev.target)}失去了 ${-ev.amount} 點靈力`;
     case 'buff':
     case 'debuff':
       if (ev.kept) return `${n(ev.target)}的${STAT_NAMES[ev.stat] ?? ev.stat}已經有同等以上的效果`; // M9：整筆擇一，這次沒有改變
@@ -228,7 +228,7 @@ export function describe(ev, labels, data) {
     case 'drop': return `${n(ev.uid)}掉落了${itemName(data, ev.item)}`;
     case 'victory': return '戰鬥勝利！';
     case 'defeat': return '隊伍全滅了……';
-    case 'lost_control': return '崩解到達極限，失去了控制……';
+    case 'lost_control': return '崩解到達極限，失去了自我……';
     case 'fled': return '成功逃脫了！';
     case 'flee_failed': return '逃跑失敗了！';
     default: return null;

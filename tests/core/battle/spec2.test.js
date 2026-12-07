@@ -13,7 +13,7 @@ describe('第 1 條：prepareRetry（重新挑戰＝戰前狀態，全隊回滿�
     lineage: { id: 'trace', rank: 9 }, collapse: 85, ammo: 2, items: { bandage: 1 },
     party: [{ id: 'hero', hp: 5, sp: 0 }, { id: 'ada', hp: 1, sp: 3 }],
   });
-  it('生命、靈性回滿（數值＝deriveStats 的上限）；崩解夾到 60；子彈、道具、旗標照戰前', () => {
+  it('生命、靈力回滿（數值＝deriveStats 的上限）；崩解夾到 60；子彈、道具、旗標照戰前', () => {
     const before = JSON.stringify(pre);
     const s = prepareRetry(pre, data);
     expect(JSON.stringify(pre)).toBe(before); // 不修改輸入

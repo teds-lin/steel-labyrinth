@@ -445,7 +445,7 @@
   },
   {
     "id": "hush_monk",
-    "name": "靜默修士",
+    "name": "啞詠者",
     "sprite": "hush_monk",
     "rank": 7,
     "stats": {
@@ -491,7 +491,7 @@
   },
   {
     "id": "hush_monk_elder",
-    "name": "靜默修士",
+    "name": "啞詠者",
     "sprite": "hush_monk",
     "rank": 7,
     "stats": {

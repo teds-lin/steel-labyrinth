@@ -38,7 +38,7 @@ describe('第 1 條：重新挑戰的那場戰鬥不能逃跑', () => {
 
 describe('第 1 條：重試戰結束時崩解取 max(戰後, 戰前)', () => {
   const ended = (b, outcome, collapse) => ({ ...b, outcome, actor: null, collapse });
-  it('勝利：戰後 60 < 戰前 95 → 寫回 95；生命靈性照戰後的值', () => {
+  it('勝利：戰後 60 < 戰前 95 → 寫回 95；生命靈力照戰後的值', () => {
     const b = startBattle('enc_one', prepareRetry(pre, data), data, 3, retryOpts);
     const res = finishBattle(ended(b, 'victory', 60), prepareRetry(pre, data), data);
     expect(res.state.collapse).toBe(95);

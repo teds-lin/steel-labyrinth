@@ -73,7 +73,7 @@ describe('decideIntent（規則過濾＋加權＋目標）', () => {
     expect(byUid(r.battle, 'e0')).toMatchObject({ intent: { skill: 'attack', target: 'p0' }, revealed: false });
     expect(r.battle.rng).not.toEqual(b.rng);
   });
-  it('付不起靈性的技能先濾掉；全部付不起時忽略消耗', () => {
+  it('付不起靈力的技能先濾掉；全部付不起時忽略消耗', () => {
     const d = structuredClone(data);
     d.enemies[0].ai = [{ skill: 'omen', weight: 100 }, { skill: 'attack', weight: 1 }];
     for (let s = 1; s <= 20; s++) {

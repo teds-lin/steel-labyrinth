@@ -19,13 +19,13 @@ const isHeavy = (data, skillId) => {
 };
 
 export const SMART = Object.freeze({
-  /** 崩解達到這個值：艾妲用鎮魂（不必等到更高，她的靈性夠）。 */
+  /** 崩解達到這個值：艾妲用鎮魂（不必等到更高，她的靈力夠）。 */
   requiemAt: 40,
   /** 崩解達到這個值：用鎮靜香。 */
   incenseAt: 55,
   /** 有人生命低於這個比例：用繃帶。 */
   bandageBelow: 0.4,
-  /** 艾妲在 Boss 戰保留給鎮魂的靈性。 */
+  /** 艾妲在 Boss 戰保留給鎮魂的靈力。 */
   adaReserveSp: 12,
 });
 
@@ -34,11 +34,11 @@ export const SMART = Object.freeze({
  * 1. 崩解高 → 艾妲的鎮魂（崩解 ≥ 40）或鎮靜香（≥ 55，useItems 時）。
  * 2. 有人生命 < 40% 且有繃帶 → 繃帶（useItems 時）。
  * 3. 預兆已揭露「重擊打我」→ 防禦（useOmen 時）。
- * 4. Boss 戰：主角先預兆（Boss 醒著、意圖還沒揭露、迴避增益沒在身上、靈性夠時；useOmen 時），有子彈就開槍；
- *    艾妲對沒睡著的 Boss 催眠（保留鎮魂的靈性）。一般戰不開槍（子彈留給 Boss）、不放催眠。
+ * 4. Boss 戰：主角先預兆（Boss 醒著、意圖還沒揭露、迴避增益沒在身上、靈力夠時；useOmen 時），有子彈就開槍；
+ *    艾妲對沒睡著的 Boss 催眠（保留鎮魂的靈力）。一般戰不開槍（子彈留給 Boss）、不放催眠。
  * 5. 其他：攻擊生命比例最低的敵人。
  * M5（useLineage，預設開）：Boss 戰時老賀伯【查閱】、馬洛在隊友生命低於一半時【嘲諷】、換影者【影縛】Boss。
- * 禁聲中消耗靈性的技能不能用（commands 給 usable false），會自動落到普攻。
+ * 禁聲中消耗靈力的技能不能用（commands 給 usable false），會自動落到普攻。
  */
 export function makeSmartPolicy({ useItems = true, useOmen = true, useHypnosis = true, useLineage = true, focusAdds = false, reserveSp = SMART.adaReserveSp } = {}) {
   return function smartPolicy(battle, cmds, data) {
@@ -93,7 +93,7 @@ export function makeSmartPolicy({ useItems = true, useOmen = true, useHypnosis =
         return { type: 'skill', skill: 'attack', target: t.uid };
       }
       if (skill('shoot')) return { type: 'skill', skill: 'shoot', target: bossUnit.uid };
-      // 換影者：【影縛】定住 Boss（還沒被縛住、靈性留著下一次預兆時）
+      // 換影者：【影縛】定住 Boss（還沒被縛住、靈力留著下一次預兆時）
       if (useLineage && skill('shadow_bind') && !hasStatus(bossUnit, 'bind') && !hasStatus(bossUnit, 'sleep') && actor.sp - 7 >= 4) {
         return { type: 'skill', skill: 'shadow_bind', target: bossUnit.uid };
       }
@@ -143,7 +143,7 @@ export function mashPolicy(battle, cmds) {
 }
 
 /**
- * 催眠單一策略（規格補充 2 後的平衡斷言用）：艾妲只要靈性夠，就對生命上限最高的敵人（Boss）催眠——不管它睡著沒有；
+ * 催眠單一策略（規格補充 2 後的平衡斷言用）：艾妲只要靈力夠，就對生命上限最高的敵人（Boss）催眠——不管它睡著沒有；
  * 其他時候（以及主角）一律普攻生命比例最低的敵人。不用道具、預兆、子彈。睡眠受傷就醒，所以這招不該比合理策略強。
  */
 export function hypnosisPolicy(battle, cmds) {
@@ -156,7 +156,7 @@ export function hypnosisPolicy(battle, cmds) {
 
 // ───────────── M5（第四～七章）的策略 ─────────────
 // 合理策略多一條：Boss 睡著或被影縛時先打小怪（focusAdds）；老賀伯【查閱】、馬洛【嘲諷】、換影者【影縛】（useLineage）。
-// 艾妲只保留一次鎮魂的靈性（6）就催眠（第四章起她的靈性上限較高，有小怪時催眠的價值也較高）。
+// 艾妲只保留一次鎮魂的靈力（6）就催眠（第四章起她的靈力上限較高，有小怪時催眠的價值也較高）。
 const M5 = { focusAdds: true, reserveSp: 6 };
 export const smartM5Policy = makeSmartPolicy(M5);
 export const noItemNoOmenM5Policy = makeSmartPolicy({ ...M5, useItems: false, useOmen: false });

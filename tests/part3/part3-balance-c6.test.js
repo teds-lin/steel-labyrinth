@@ -31,7 +31,7 @@ export function numberProblems(d) {
   const range = (label, v, lo, hi) => { if (!(v >= lo && v <= hi)) out.push(`${label} ${v} 要在 ${lo}～${hi}`); };
   for (const [id, label, b] of [['grey_captain', '隊長', NUM.base], ['grey_captain_h', '_h 的隊長', NUM.h], ['grey_captain_t', '_t 的隊長', NUM.t]]) {
     for (const k of ['hp', 'atk', 'def', 'spd', 'will']) range(`${label} ${k}`, st(id)[k], b[k][0], b[k][1]);
-    if (en(id).rank !== 5) out.push(`${id} 要是守夜者 5`);
+    if (en(id).rank !== 5) out.push(`${id} 要是階 5`);
     for (const s of ['shield_bash', 'suppress', 'unmoving']) if (!(en(id).skills ?? []).includes(s)) out.push(`${id} 要有 ${s}`);
   }
   const w = st('lamp_warden');
@@ -193,7 +193,7 @@ test('第六章 Boss 的定身與隊友的新技能：定身全開、新技能�
   assert.deepEqual(bad, []);
 });
 
-test('灰衣隊長的技能與遭遇（結構斷言）：守夜者 5、_h 少一個手下、_t 數值加強不加人；同時最多 3 個敵人', () => {
+test('灰衣隊長的技能與遭遇（結構斷言）：階 5、_h 少一個手下、_t 數值加強不加人；同時最多 3 個敵人', () => {
   assert.deepEqual(numberProblems(data), []);
   const en = (id) => data.enemies.find((x) => x.id === id);
   const enc = (id) => data.encounters.find((e) => e.id === id);

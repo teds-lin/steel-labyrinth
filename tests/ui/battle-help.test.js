@@ -17,8 +17,8 @@ const SAFE_BOTTOM = 632; // 離畫面底邊至少 8px（手機 Home 指示條）
 describe('按鈕短資訊', () => {
   it('技能：可用只放消耗，不可用接上原因，不含描述', () => {
     const s = { cost: { sp: 4 }, desc: '很長的描述', usable: true };
-    expect(skillSub(s)).toBe('靈性 4');
-    expect(skillSub({ ...s, usable: false, reason: 'sp' })).toBe('靈性 4｜靈性不足');
+    expect(skillSub(s)).toBe('靈力 4');
+    expect(skillSub({ ...s, usable: false, reason: 'sp' })).toBe('靈力 4｜靈力不足');
     expect(skillSub({ ...s, cost: {} })).toBe('不消耗');
     expect(skillSub(s)).toBe(costText(s.cost));
   });
@@ -91,8 +91,8 @@ describe('玩家選單的描述都放得下預留行數', () => {
 });
 
 describe('menuTitle：子選單標題（行動者名字已在上方提示句，不重複）', () => {
-  it('技能：技能　靈性 42/42', () => {
-    expect(menuTitle('skills', { sp: 42, maxSp: 42 })).toBe('技能　靈性 42/42');
+  it('技能：技能　靈力 42/42', () => {
+    expect(menuTitle('skills', { sp: 42, maxSp: 42 })).toBe('技能　靈力 42/42');
   });
   it('道具：道具', () => {
     expect(menuTitle('items')).toBe('道具');
@@ -114,9 +114,9 @@ describe('觸控：第一次點未聚焦的清單項目只聚焦', () => {
     expect(TAP_AGAIN_HINT).toBe('點一下使用');
   });
   it('提示字接在副標後面；沒有副標時只有提示', () => {
-    expect(subWithHint('靈性 4', true)).toBe(`靈性 4｜${TAP_AGAIN_HINT}`);
+    expect(subWithHint('靈力 4', true)).toBe(`靈力 4｜${TAP_AGAIN_HINT}`);
     expect(subWithHint(null, true)).toBe(TAP_AGAIN_HINT);
-    expect(subWithHint('靈性 4', false)).toBe('靈性 4');
+    expect(subWithHint('靈力 4', false)).toBe('靈力 4');
     expect(subWithHint(null, false)).toBe('');
   });
 });

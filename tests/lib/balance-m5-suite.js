@@ -3,7 +3,7 @@
 // ■ 方法同 tests/balance.test.js（B9）：照劇情從新遊戲走到第七章（tests/lib/balance-m5.js 的 runChainM5），每場戰鬥用當下的
 //   戰前狀態打 BALANCE_RUNS 次 × 5 組種子基底，再把最差四分位的戰後狀態接回劇情。每種策略各走一條自己的鏈。
 // ■ 策略（tests/lib/policies.js 的 M5 版）
-//   smart        合理策略：B9 的合理策略＋Boss 睡著或被影縛時先打小怪、有小怪才催眠（艾妲保留一次鎮魂的靈性）、
+//   smart        合理策略：B9 的合理策略＋Boss 睡著或被影縛時先打小怪、有小怪才催眠（艾妲保留一次鎮魂的靈力）、
 //                老賀伯【查閱】、馬洛隊友危險時【嘲諷】、換影者【影縛】。
 //   noItemNoOmen 同上但不用道具、主角不用預兆（自己一條鏈）。
 //   noOmen／noHypnosis 同 smart 但不用預兆／不催眠（Boss 戰前狀態相同、種子相同）。
