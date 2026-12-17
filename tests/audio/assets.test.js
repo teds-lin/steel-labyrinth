@@ -14,7 +14,7 @@ const recipe = JSON.parse(readFileSync(join(ROOT, 'tools', 'audio-recipe.json'),
 const credits = readFileSync(join(ROOT, 'CREDITS.md'), 'utf8');
 
 /** 單一格式的大小上限（位元組）：計畫 §3.2。 */
-const BUDGET = { sfx: 300_000, amb: 1_200_000, bgm: 4_500_000, total: 6_000_000 };
+const BUDGET = { sfx: 300_000, amb: 1_200_000, bgm: 6_500_000, total: 7_500_000 }; // 特別的 Boss 戰與結局畫面多了四首曲子，放寬（原本 bgm 4.5 MB、合計 6 MB）
 
 function walk(dir) {
   return readdirSync(dir).flatMap((n) => {

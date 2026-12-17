@@ -8,6 +8,8 @@
 // - 一次送出最多重新驗證通行證 1 次，之後顯示錯誤並停止（防止裝置時鐘不準等情況下無限重新驗證）。
 // - 今日剩餘句數是 0（通行證回應或上一次 chat）→ 開啟時就鎖住並顯示額度用完。
 // - 夢客回覆的 sig 原樣存進紀錄，送 history 時帶上（buildHistory 只送有 sig 的夢客回覆）。
+// 情境（core/revisit.js）：不傳＝一般模式，夢客定義、送出的章節與旗標照目前的存檔（送出當下讀 session.state）；
+// 結局畫面的通關後交談傳重訪情境，夢客定義、章節、旗標都用情境的，紀錄與送出中的請求和一般模式分開。
 import { WIDTH, HEIGHT, TEST_MODE, COLORS } from '../config.js';
 import { session } from '../session.js';
 import { addText, Button, fitText, addPixelText } from '../ui/widgets.js';
@@ -18,16 +20,17 @@ import { cloud, dream } from '../cloud-client.js';
 import { mountTurnstile } from '../ui/turnstile-panel.js';
 import { TURNSTILE_ACTIONS } from '../cloud/turnstile-config.js';
 import {
-  MAX_INPUT_CHARS, cleanChatInput, charCount, clampInput, buildHistory, scriptedKindFor, cleanReply, DREAM_MSG, chatQuotaView, flagsForDream,
+  MAX_INPUT_CHARS, cleanChatInput, charCount, clampInput, buildHistory, scriptedKindFor, cleanReply, DREAM_MSG, chatQuotaView,
 } from '../cloud/dream.js';
+import { normalizeChatContext, chatGuestState, chatLogKey, chatSendContext } from '../core/revisit.js';
 import { waitText } from '../cloud/sync.js';
 
 const CHAR_MS = 32;
 const LOG = { x: 8, y: 76, w: WIDTH - 16, h: 410 };
 const INPUT_Y = 556;
-/** 對話紀錄只在記憶體（重新整理就沒了）：夢客 id → 訊息陣列。 */
+/** 對話紀錄只在記憶體（重新整理就沒了）：紀錄的鍵（chatLogKey：一般模式是夢客 id，重訪模式另外分開）→ 訊息陣列。 */
 const chatLogs = new Map();
-/** 還在路上的 chat 請求：夢客 id → Promise（結果寫進紀錄後 resolve）。跨 session（離開再重進）共用。 */
+/** 還在路上的 chat 請求：紀錄的鍵 → Promise（結果寫進紀錄後 resolve）。跨 session（離開再重進）共用。 */
 const inflight = new Map();
 /** 開啟聊天的次數：每次開啟一個新的 session 編號。 */
 let sessionSeq = 0;
@@ -47,6 +50,34 @@ export class DreamChatScene extends Phaser.Scene {
   init(data) {
     this.guestId = data?.guest ?? null;
     this.onClose = typeof data?.onClose === 'function' ? data.onClose : null;
+    this.context = normalizeChatContext(data?.context); // null＝一般模式
+    // 傳了情境卻不合法：不退回一般模式（會送錯章節與旗標、接上遊戲中的紀錄），開啟後鎖住不能送出
+    this.contextInvalid = data?.context !== undefined && this.context === null;
+  }
+
+  /** 依情境找夢客定義，接上這個情境與夢客的聊天紀錄。 */
+  bindGuest() {
+    this.guest = guestFor(this.guestId, chatGuestState(this.context, session.state), session.data) ?? { id: this.guestId, name: this.guestId ?? '？', scripted: {} };
+    if (this.contextInvalid) { // 情境不合法：只用這次開啟的空紀錄，不碰任何情境的紀錄
+      this.logKey = null;
+      this.log = [];
+      return;
+    }
+    this.logKey = chatLogKey(this.context, this.guest.id);
+    if (!chatLogs.has(this.logKey)) chatLogs.set(this.logKey, []);
+    this.log = chatLogs.get(this.logKey);
+  }
+
+  /** 同一個情境與夢客上一次開啟時送出、還在路上的請求（沒有回 null）。 */
+  pendingRequest() { return this.logKey === null ? null : inflight.get(this.logKey) ?? null; }
+
+  /** 情境不合法時鎖住（不能送出，狀態列顯示無法連線）。鎖住了回 true。 */
+  lockIfInvalidContext() {
+    if (!this.contextInvalid) return false;
+    this.locked = true;
+    this.setStatus(DREAM_MSG.unavailable);
+    this.refresh();
+    return true;
   }
 
   create() {
@@ -62,9 +93,7 @@ export class DreamChatScene extends Phaser.Scene {
     this.pendingText = null; // 等通行證時暫存的那一句
     this.typing = null;
     this.typingDone = null;
-    this.guest = guestFor(this.guestId, session.state, session.data) ?? { id: this.guestId, name: this.guestId ?? '？', scripted: {} };
-    if (!chatLogs.has(this.guest.id)) chatLogs.set(this.guest.id, []);
-    this.log = chatLogs.get(this.guest.id);
+    this.bindGuest();
 
     this.input.keyboard.disableGlobalCapture(); // 輸入框要能打空白、WASD
     this.events.once('shutdown', () => {
@@ -89,7 +118,7 @@ export class DreamChatScene extends Phaser.Scene {
     }
     this.renderLog();
     // 上一次開啟時送出的請求還在路上：維持鎖定與等待泡泡，結果寫進紀錄後再更新畫面
-    const pending = inflight.get(this.guest.id);
+    const pending = this.pendingRequest();
     if (pending) {
       this.busy = true;
       this.showWaiting(true);
@@ -97,6 +126,7 @@ export class DreamChatScene extends Phaser.Scene {
     }
     this.refresh();
     if (this.quotaUsedUp) this.setStatus(this.quotaView.note);
+    if (this.lockIfInvalidContext()) return; // 不做人機驗證：反正不能送出
     if (!dream.hasPass()) this.startVerify();
   }
 
@@ -411,11 +441,13 @@ export class DreamChatScene extends Phaser.Scene {
    * 結果一律先寫進該夢客的紀錄（即使玩家已經離開畫面），畫面只在同一個 session 才更新。
    */
   async ask(text, { reverified = false } = {}) {
+    if (this.contextInvalid) return;
     const sid = this.sid;
     if (!dream.hasPass()) { this.needPass(text, reverified); return; }
     const guest = this.guest;
     const guestId = guest.id;
     const log = this.log;
+    const key = this.logKey;
     this.busy = true;
     this.setStatus('');
     this.refresh();
@@ -424,15 +456,16 @@ export class DreamChatScene extends Phaser.Scene {
     const sent = idx >= 0 ? log[idx] : null;
     if (sent) delete sent.unsent; // 重送（例如通行證重新驗證後）
     const history = buildHistory(log.slice(0, Math.max(0, idx))); // 這一句之前的紀錄
-    const chapter = typeof session.state?.chapter === 'string' ? session.state.chapter : (session.data?.manifest?.chapters?.[0] ?? 'prologue');
+    // 一般模式：送出當下的 session.state（同原本）；重訪模式：情境的章節與旗標
+    const { chapter, flags } = chatSendContext(this.context, session.state, session.data);
 
     let finish;
     const finished = new Promise((res) => { finish = res; });
-    inflight.set(guestId, finished);
+    inflight.set(key, finished);
     let r;
     let msg = null;
     try {
-      r = await dream.chat({ guest: guestId, chapter, history, input: text, flags: flagsForDream(session.state) });
+      r = await dream.chat({ guest: guestId, chapter, history, input: text, flags });
       // 先寫紀錄（不管畫面還在不在）
       if (r.type === 'reply') {
         msg = { role: 'guest', text: r.text, source: r.source }; // text＝reply 原文（不 trim、不清字元）
@@ -445,7 +478,7 @@ export class DreamChatScene extends Phaser.Scene {
       if (r.type === 'rate_limited' && sent) sent.unsent = true; // 伺服器沒收到：之後的 history 不送這句
       if (r.type === 'unauthorized') cloud.invalidate();
     } finally {
-      if (inflight.get(guestId) === finished) inflight.delete(guestId);
+      if (inflight.get(key) === finished) inflight.delete(key);
       finish();
     }
 
@@ -491,6 +524,7 @@ export class DreamChatScene extends Phaser.Scene {
     const rect = (b) => ({ x: b.x - b.w / 2, y: b.y - b.h / 2, w: b.w, h: b.h, enabled: b.enabled, visible: b.visible });
     return {
       guest: this.guest.id,
+      mode: this.contextInvalid ? 'invalid' : (this.context ? this.context.mode : 'normal'),
       name: this.nameText.text,
       remaining: this.remainText.text,
       messages: this.log.map((m) => ({ role: m.role, text: m.text, source: m.source ?? null, ...(m.unsent ? { unsent: true } : {}) })),

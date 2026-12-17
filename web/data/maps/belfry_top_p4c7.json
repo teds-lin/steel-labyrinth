@@ -1,0 +1,63 @@
+{
+  "id": "belfry_top_p4c7",
+  "name": "舊城鐘樓・鐘下",
+  "amb": "amb_clock",
+  "tiles": [
+    "TTTTTTTTTTTT",
+    "T....BB....T",
+    "T....BB....T",
+    "T..........T",
+    "T..........T",
+    "T..........T",
+    "T..........T",
+    "T..........T",
+    "T..........T",
+    "T..........T",
+    "Td.........T",
+    "TTTTTTTTTTTT"
+  ],
+  "legend": {
+    "T": "tower_wall",
+    "B": "church_bell",
+    ".": "stone_floor",
+    "d": "stairs_down"
+  },
+  "spawns": [
+    {
+      "id": "from_stairs",
+      "x": 2,
+      "y": 10,
+      "dir": "up"
+    }
+  ],
+  "exits": [
+    {
+      "x": 1,
+      "y": 10,
+      "to": "belfry_base_p4c7",
+      "spawn": "from_top"
+    }
+  ],
+  "triggers": [],
+  "objects": [
+    {
+      "id": "obj_p4c7_theo",
+      "x": 4,
+      "y": 2,
+      "sprite": "theo",
+      "solid": true,
+      "look": "dlg_p4c7_theo"
+    },
+    {
+      "id": "obj_p4c7_mirror",
+      "x": 7,
+      "y": 1,
+      "sprite": "blurry_mirror",
+      "solid": true,
+      "look": "dlg_p4c7_belfry",
+      "if": {
+        "not_flag": "p4c7_mirror_seen"
+      }
+    }
+  ]
+}

@@ -1,0 +1,136 @@
+{
+  "id": "breakwater_p4c5",
+  "name": "港口・沉堤（午後退潮）",
+  "bgm": null,
+  "amb": "amb_harbor",
+  "tiles": [
+    "WWWWWWWWWWWWWWWWWWWWWWWWWWWW",
+    "WWWWWWWWWWWWWWWWWWWWWWWWWWWW",
+    "WWfffWWWWWWWWWWWWWWWWWTTTTWW",
+    "WWfffWWWWWWWWWWWWWWWWTTTTTTW",
+    "SSSSSSSSSoSSSSSSSSoSSTTTTTTW",
+    "SSSSSSSSSSSSSSSSSSSSSS_TTTTW",
+    "SSSSSSSSSoSSSSSSSSoSSTTTTTTW",
+    "WWWWWWWWWWWWWWWWWWWssTTTTTTW",
+    "WWWWWWWWWWWWWWWWWWWssWTTTTWW",
+    "WWWWWWWWWWWWWWWWWWWWWWWWWWWW"
+  ],
+  "legend": {
+    "W": "harbor_water",
+    "S": "breakwater_stone",
+    "f": "facade",
+    "o": "gas_lamp",
+    "T": "lighthouse_wall",
+    "_": "threshold",
+    "s": "sea_steps"
+  },
+  "spawns": [
+    {
+      "id": "entry",
+      "x": 1,
+      "y": 5,
+      "dir": "right"
+    },
+    {
+      "id": "from_seabed",
+      "x": 19,
+      "y": 6,
+      "dir": "up"
+    }
+  ],
+  "exits": [
+    {
+      "x": 19,
+      "y": 8,
+      "to": "seabed_p4c5",
+      "spawn": "steps"
+    },
+    {
+      "x": 20,
+      "y": 8,
+      "to": "seabed_p4c5",
+      "spawn": "steps"
+    }
+  ],
+  "triggers": [
+    {
+      "id": "trg_p4c5_home_4",
+      "x": 0,
+      "y": 4,
+      "dialogue": "dlg_p4c5_home"
+    },
+    {
+      "id": "trg_p4c5_home_5",
+      "x": 0,
+      "y": 5,
+      "dialogue": "dlg_p4c5_home"
+    },
+    {
+      "id": "trg_p4c5_home_6",
+      "x": 0,
+      "y": 6,
+      "dialogue": "dlg_p4c5_home"
+    }
+  ],
+  "objects": [
+    {
+      "id": "obj_p4c5_oldman",
+      "x": 2,
+      "y": 6,
+      "sprite": "old_man",
+      "solid": true,
+      "look": "dlg_p4c5_oldman",
+      "if": {
+        "flag": "p4c2_old_man"
+      }
+    },
+    {
+      "id": "obj_p4c5_odile_bw",
+      "x": 5,
+      "y": 4,
+      "sprite": "inspector",
+      "solid": true,
+      "look": "dlg_p4c5_odile"
+    },
+    {
+      "id": "obj_p4c5_steps",
+      "x": 20,
+      "y": 7,
+      "sprite": "drag_marks",
+      "solid": false,
+      "look": "dlg_p4c5_steps"
+    },
+    {
+      "id": "obj_p4c5_mother",
+      "x": 20,
+      "y": 6,
+      "sprite": "young_mother",
+      "solid": true,
+      "look": "dlg_p4c5_mother"
+    },
+    {
+      "id": "obj_p4c5_crowd_1",
+      "x": 12,
+      "y": 4,
+      "sprite": "worker",
+      "solid": true,
+      "look": "dlg_p4c5_crowd"
+    },
+    {
+      "id": "obj_p4c5_crowd_2",
+      "x": 13,
+      "y": 6,
+      "sprite": "queue_person",
+      "solid": true,
+      "look": "dlg_p4c5_crowd"
+    },
+    {
+      "id": "obj_p4c5_crowd_3",
+      "x": 15,
+      "y": 4,
+      "sprite": "grey_worker",
+      "solid": true,
+      "look": "dlg_p4c5_crowd"
+    }
+  ]
+}

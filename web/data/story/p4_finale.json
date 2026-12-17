@@ -1,0 +1,744 @@
+{
+  "id": "p4_finale",
+  "title": "終章　回家",
+  "end_screen": {
+    "title": "終部　潮退之時　完",
+    "credits": [
+      "致謝",
+      "劇本、程式、美術：Claude 與 teds-lin",
+      "謝謝你陪{name}走到潮退的那一夜。",
+      "也謝謝每一位回報問題、陪我們測試的玩家。"
+    ]
+  },
+  "endings": [
+    {
+      "id": "sunk",
+      "title": "沉下去",
+      "if": {
+        "any": [
+          {
+            "flag": "p4c7_took_note"
+          },
+          {
+            "all": [
+              {
+                "promoted_forced": 2
+              },
+              {
+                "promoted_forced": 1
+              }
+            ]
+          }
+        ]
+      },
+      "dialogue": "dlg_p4end_sunk",
+      "bgm": "bgm_end_c"
+    },
+    {
+      "id": "tide_out",
+      "title": "讓潮退去",
+      "if": {
+        "flag": "p4c7_said_home"
+      },
+      "dialogue": "dlg_p4end_tide_out",
+      "bgm": "bgm_end_a"
+    },
+    {
+      "id": "kept_bell",
+      "title": "守著鐘",
+      "dialogue": "dlg_p4end_kept_bell",
+      "bgm": "bgm_end_b"
+    }
+  ],
+  "revisit": {
+    "chapter": "p4_chapter7",
+    "guests": [
+      "three",
+      "nine",
+      "six",
+      "one"
+    ],
+    "omit_flags": [
+      "p4c7_took_note",
+      "p4c7_note_refused",
+      "p4c7_said_home",
+      "p4c7_kept_bell"
+    ],
+    "label": "鐘塔的回憶"
+  },
+  "dialogues": [
+    {
+      "id": "dlg_p4f_opening",
+      "start": "o1",
+      "nodes": [
+        {
+          "id": "o1",
+          "speaker": null,
+          "text": "第十二下的餘音，還在水面上。",
+          "effects": [
+            {
+              "resolve_ending": true
+            }
+          ],
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p4end_tide_out",
+      "start": "a1",
+      "nodes": [
+        {
+          "id": "a1",
+          "speaker": "{name}",
+          "text": "……十、十一、十二。",
+          "next": "a2"
+        },
+        {
+          "id": "a2",
+          "speaker": null,
+          "text": "你沒有再數。",
+          "next": "a3"
+        },
+        {
+          "id": "a3",
+          "speaker": null,
+          "text": "很遠的地方，舊城鐘樓最後一次，把那一響送了下來。",
+          "next": "a4"
+        },
+        {
+          "id": "a4",
+          "speaker": null,
+          "text": "你跟著它開口，像平常說話那樣：「家。」",
+          "next": "a5"
+        },
+        {
+          "id": "a5",
+          "speaker": null,
+          "text": "沒有光，也沒有人應聲。過了一會兒，潮水才開始回來，把那一排黑燈一盞一盞蓋了過去。",
+          "next": "a6"
+        },
+        {
+          "id": "a6",
+          "speaker": null,
+          "text": "回到岸上的時候，街上的窗口一扇一扇點起了燈，照著回家的路。莉娜家的窗口，也亮了。",
+          "next": "a7"
+        },
+        {
+          "id": "a7",
+          "speaker": null,
+          "text": "舊城鐘樓上，西奧把油罐留在樓上，下了樓。",
+          "next": "a8"
+        },
+        {
+          "id": "a8",
+          "speaker": null,
+          "text": "碼頭的老位置上，跟著你們走的那位老人，開了口。",
+          "next": "a9"
+        },
+        {
+          "id": "a9",
+          "speaker": "不開口的老人",
+          "text": "……今天的風，比較暖。",
+          "next": "a10"
+        },
+        {
+          "id": "a10",
+          "speaker": "娜拉",
+          "text": "讓他講。講到你受不了，就是好了。",
+          "next": "a11"
+        },
+        {
+          "id": "a11",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "flag": "p1_end_dawn"
+              },
+              "next": "a11d"
+            }
+          ],
+          "next": "a11n"
+        },
+        {
+          "id": "a11d",
+          "speaker": null,
+          "text": "夜閘邊，工頭一個一個叫名字，每一個都應了。黛西站在花店門口，自己招呼客人。",
+          "next": "a12"
+        },
+        {
+          "id": "a11n",
+          "speaker": null,
+          "text": "第十二戶門口的那個工人，被家人叫了一聲，應了。",
+          "next": "a12"
+        },
+        {
+          "id": "a12",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "flag": "p2_end_silenced"
+              },
+              "next": "a12s"
+            }
+          ],
+          "next": "a13"
+        },
+        {
+          "id": "a12s",
+          "speaker": null,
+          "text": "汽笛那一夜之後，一直沒有開口的那個人，也開口了。",
+          "next": "a13"
+        },
+        {
+          "id": "a13",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "flag": "p1_end_dawn"
+              },
+              "next": "a13d"
+            }
+          ],
+          "next": "a15"
+        },
+        {
+          "id": "a13d",
+          "speaker": "{name}",
+          "text": "（……別讓自己變成，要別人等的那一個。）",
+          "next": "a15"
+        },
+        {
+          "id": "a15",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "flag": "p1_end_dawn"
+              },
+              "next": "a15d"
+            }
+          ],
+          "next": "a15n"
+        },
+        {
+          "id": "a15d",
+          "speaker": null,
+          "text": "馬洛點上門口的白燈，就進了門。老賀伯的報告上，「港邊不開口的人」那一欄，他把上一份報告的「三成」劃掉，寫上「無」，筆沒有卡。",
+          "next": "a16"
+        },
+        {
+          "id": "a15n",
+          "speaker": null,
+          "text": "馬洛點上門口的白燈，就進了門。老賀伯的報告上，「港邊不開口的人」那一欄寫著「無」，筆沒有卡。",
+          "next": "a16"
+        },
+        {
+          "id": "a16",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "flag": "p3p_forgot_lina"
+              },
+              "next": "a16l"
+            }
+          ],
+          "next": "a16n"
+        },
+        {
+          "id": "a16l",
+          "speaker": null,
+          "text": "艾妲回莉娜的信，問你要不要寫一句。你寫下「莉娜」，筆沒有停。",
+          "next": "a17"
+        },
+        {
+          "id": "a16n",
+          "speaker": null,
+          "text": "艾妲回莉娜的信，問你要不要寫一句。你寫了一句問候，寫得很順。",
+          "next": "a17"
+        },
+        {
+          "id": "a17",
+          "speaker": null,
+          "text": "首都那塊名碑，不再認得你了。忘記，停了下來。閣樓的書桌，你把它搬回了窗前——手好像記得，它本來就在那裡。可是那條常走的巷子在哪裡轉彎，你還是想不起來。",
+          "next": "a18"
+        },
+        {
+          "id": "a18",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "flag": "p4_from_inscribed"
+              },
+              "next": "a18i"
+            },
+            {
+              "if": {
+                "flag": "p4_from_own_hand"
+              },
+              "next": "a18o"
+            }
+          ],
+          "next": "a18g"
+        },
+        {
+          "id": "a18i",
+          "speaker": null,
+          "text": "歐德莉念完日記，放回原來的地方。書桌已經換了位置，她看了一眼，沒有問。",
+          "next": "a19"
+        },
+        {
+          "id": "a18o",
+          "speaker": null,
+          "text": "歐德莉的信，這一次多了一行：「老師今天沒有去關窗。」",
+          "next": "a19"
+        },
+        {
+          "id": "a18g",
+          "speaker": null,
+          "text": "歐德莉來了一趟，站在門口說：「老師今天沒有去關窗。」",
+          "next": "a19"
+        },
+        {
+          "id": "a19",
+          "speaker": null,
+          "text": "那之後，鹽沼療養院走廊盡頭那扇窗，一直開著。夜裡，諾森坐在窗前，聽見鐘敲到十二下，就停了。",
+          "next": "a20"
+        },
+        {
+          "id": "a20",
+          "speaker": null,
+          "text": "藥材行裡，伊芙琳又往西奧那邊推了一瓶藥。這一次，他收下了。兩個人都沒有說什麼。",
+          "next": "a21"
+        },
+        {
+          "id": "a21",
+          "speaker": null,
+          "text": "高架線上，六點那班車準時開了過去。",
+          "next": "a22"
+        },
+        {
+          "id": "a22",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "flag": "p4_from_own_hand"
+              },
+              "next": "a22o"
+            }
+          ],
+          "next": "a23"
+        },
+        {
+          "id": "a22o",
+          "speaker": null,
+          "text": "刻刀，放進了路易的木箱。",
+          "next": "a23"
+        },
+        {
+          "id": "a23",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "flag": "p4_from_inscribed"
+              },
+              "next": "a23i"
+            }
+          ],
+          "next": "a23g"
+        },
+        {
+          "id": "a23i",
+          "speaker": null,
+          "text": "鐘塔，不再有下一個夜晚。坐在「一」那張椅子上的人，失去了那個好不容易才回來的地方。",
+          "next": "a24"
+        },
+        {
+          "id": "a23g",
+          "speaker": null,
+          "text": "鐘塔，不再有下一個夜晚。坐在「一」那張椅子上的人，失去了唯一不用交名字的地方。",
+          "next": "a24"
+        },
+        {
+          "id": "a24",
+          "speaker": null,
+          "text": "蜜拉在窗邊數到十二，停下來，等了一下：「今天的鐘，跟我數的一樣。」",
+          "next": "a25"
+        },
+        {
+          "id": "a25",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "flag": "p4_from_inscribed"
+              },
+              "next": "a25i"
+            }
+          ],
+          "next": "a26"
+        },
+        {
+          "id": "a25i",
+          "speaker": null,
+          "text": "燈律院的公文越來越少。最後一張，蓋著長老的印，只有一行：「另行通知。」",
+          "next": "a26"
+        },
+        {
+          "id": "a26",
+          "speaker": null,
+          "text": "那天夜裡，你做了一個普通的夢。",
+          "next": "a27"
+        },
+        {
+          "id": "a27",
+          "speaker": null,
+          "text": "艾妲敲門。這一次，門開了。",
+          "effects": [
+            {
+              "chapter_end": "p4_finale"
+            }
+          ],
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p4end_kept_bell",
+      "start": "b1",
+      "nodes": [
+        {
+          "id": "b1",
+          "speaker": "{name}",
+          "text": "第十三下。",
+          "next": "b2"
+        },
+        {
+          "id": "b2",
+          "speaker": null,
+          "text": "回岸上的路上，只有你們在說話。",
+          "next": "b3"
+        },
+        {
+          "id": "b3",
+          "speaker": null,
+          "text": "天亮的時候，潮水回到了舊水線。",
+          "next": "b4"
+        },
+        {
+          "id": "b4",
+          "speaker": null,
+          "text": "最深處那一排黑燈，沒有人再去添水。過了幾個霧夜，就再也不像燈了。",
+          "next": "b5"
+        },
+        {
+          "id": "b5",
+          "speaker": null,
+          "text": "那天晚上，你在日記裡寫下今天記得的事。比昨天，又少了一行。",
+          "next": "b6"
+        },
+        {
+          "id": "b6",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "flag": "p4_route_b"
+              },
+              "next": "b6r"
+            }
+          ],
+          "next": "b7"
+        },
+        {
+          "id": "b6r",
+          "speaker": "{name}",
+          "text": "（你知道會這樣。是你自己選的。）",
+          "next": "b7"
+        },
+        {
+          "id": "b7",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "flag": "p4_from_inscribed"
+              },
+              "next": "b7i"
+            },
+            {
+              "if": {
+                "flag": "p4_from_own_hand"
+              },
+              "next": "b7o"
+            }
+          ],
+          "next": "b7g"
+        },
+        {
+          "id": "b7i",
+          "speaker": null,
+          "text": "歐德莉來念日記。她先看了看你今天寫了幾行，才開始念。",
+          "next": "b8"
+        },
+        {
+          "id": "b7o",
+          "speaker": null,
+          "text": "歐德莉的信上寫著：「老師今天把窗關上了。」",
+          "next": "b8"
+        },
+        {
+          "id": "b7g",
+          "speaker": null,
+          "text": "歐德莉來了一趟，站在門口說：「老師今天把窗關上了。」",
+          "next": "b8"
+        },
+        {
+          "id": "b8",
+          "speaker": null,
+          "text": "港邊，又有人在一個霧夜之後不開口了。艾妲進了他的夢，醒來只說：「……只有潮聲。」",
+          "next": "b9"
+        },
+        {
+          "id": "b9",
+          "speaker": null,
+          "text": "老賀伯的報告上，「港邊不開口的人」那一欄，又多了一個名字。",
+          "next": "b10"
+        },
+        {
+          "id": "b10",
+          "speaker": null,
+          "text": "西奧每天晚上照樣爬上舊城鐘樓上油。娜拉替那口鐘換了一個磨損的齒輪：「油歸他，齒輪歸我。」",
+          "next": "b11"
+        },
+        {
+          "id": "b11",
+          "speaker": null,
+          "text": "霧夜，馬洛照樣點上門口的白燈，在門口站了一會兒，才進門。",
+          "next": "b12"
+        },
+        {
+          "id": "b12",
+          "speaker": null,
+          "text": "鹽沼，瓦倫照樣去關窗。諾森照樣把它打開，回到床上，望著港口。",
+          "next": "b13"
+        },
+        {
+          "id": "b13",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "flag": "p4_from_inscribed"
+              },
+              "next": "b13i"
+            }
+          ],
+          "next": "b14"
+        },
+        {
+          "id": "b13i",
+          "speaker": null,
+          "text": "燈律院的公文，照樣一個禮拜來兩次。",
+          "next": "b14"
+        },
+        {
+          "id": "b14",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "flag": "p4_from_inscribed"
+              },
+              "next": "b14i"
+            }
+          ],
+          "next": "b14g"
+        },
+        {
+          "id": "b14i",
+          "speaker": null,
+          "text": "夜裡，鐘塔照常。九點把藥材一樣一樣擺上桌，沒有說話。六點把帽簷壓低，一點把歪掉的椅子扶正。",
+          "next": "b15"
+        },
+        {
+          "id": "b14g",
+          "speaker": null,
+          "text": "夜裡，鐘塔照常。九點把藥材擺上桌：「老規矩。今天想換點什麼？」六點把帽簷壓低，一點把歪掉的椅子扶正。",
+          "next": "b15"
+        },
+        {
+          "id": "b15",
+          "speaker": null,
+          "text": "下一次有字回到岸上，潮還會退。",
+          "next": "b16"
+        },
+        {
+          "id": "b16",
+          "speaker": null,
+          "text": "很遠的海上，那盞船燈，還在水裡亮著。",
+          "effects": [
+            {
+              "chapter_end": "p4_finale"
+            }
+          ],
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p4end_sunk",
+      "start": "c1",
+      "nodes": [
+        {
+          "id": "c1",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "all": [
+                  {
+                    "promoted_forced": 2
+                  },
+                  {
+                    "promoted_forced": 1
+                  }
+                ]
+              },
+              "next": "c1f"
+            }
+          ],
+          "next": "c1n"
+        },
+        {
+          "id": "c1f",
+          "speaker": null,
+          "text": "你聽不見回聲。",
+          "next": "c2"
+        },
+        {
+          "id": "c1n",
+          "speaker": null,
+          "text": "缺口那一拍，你沒有等回聲。",
+          "next": "c2"
+        },
+        {
+          "id": "c2",
+          "speaker": null,
+          "text": "你自己開口了。聲音落進水裡，沒有回來——港底多了一張嘴。它念到缺口就停住，念不出來。",
+          "next": "c3"
+        },
+        {
+          "id": "c3",
+          "speaker": null,
+          "text": "那一夜，城裡很安靜，沒有人被叫走。下一個起霧的夜裡，呼喚又照舊回來了。",
+          "next": "c4"
+        },
+        {
+          "id": "c4",
+          "speaker": null,
+          "text": "當夜，隊友帶著你回到岸上。一路上，說話的只剩隊友。",
+          "next": "c5"
+        },
+        {
+          "id": "c5",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "flag": "p4_from_own_hand"
+              },
+              "next": "c5o"
+            }
+          ],
+          "next": "c5g"
+        },
+        {
+          "id": "c5o",
+          "speaker": null,
+          "text": "天亮以後，鐘照樣響了。西奧爬上鐘樓，對著鐘說：「……鐘還在走。」",
+          "next": "c6"
+        },
+        {
+          "id": "c5g",
+          "speaker": null,
+          "text": "天亮以後，鐘照樣響了。西奧照樣爬上鐘樓上油。",
+          "next": "c6"
+        },
+        {
+          "id": "c6",
+          "speaker": null,
+          "text": "鹽沼，瓦倫去關窗，關到一半停住了。窗邊，諾森望著港底，望著那張多出來的嘴。",
+          "next": "c7"
+        },
+        {
+          "id": "c7",
+          "speaker": null,
+          "text": "老賀伯寫報告，第一行一向是「全員歸隊」。這一份，他寫了很久，那一行沒有寫。下午，娜拉照樣爬梯子擦招牌，他在底下扶著，沒有唸她別晃。",
+          "next": "c8"
+        },
+        {
+          "id": "c8",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "flag": "p4_from_inscribed"
+              },
+              "next": "c8i"
+            },
+            {
+              "if": {
+                "flag": "p4_from_own_hand"
+              },
+              "next": "c8o"
+            }
+          ],
+          "next": "c8g"
+        },
+        {
+          "id": "c8i",
+          "speaker": null,
+          "text": "長老的公文照樣寄來。那個禮拜，歐德莉還是來了，站在閣樓門外，沒有進去。",
+          "next": "c9"
+        },
+        {
+          "id": "c8o",
+          "speaker": null,
+          "text": "那個月，沒有首都郵戳的信。",
+          "next": "c9"
+        },
+        {
+          "id": "c8g",
+          "speaker": null,
+          "text": "那個禮拜，歐德莉沒有來。",
+          "next": "c9"
+        },
+        {
+          "id": "c9",
+          "speaker": null,
+          "text": "之後的某一夜。台階下的路燈旁站著一個男人。他好像已經在那裡等了很久。",
+          "next": "c10"
+        },
+        {
+          "id": "c10",
+          "speaker": null,
+          "text": "這一次，沒有人走下台階。",
+          "effects": [
+            {
+              "chapter_end": "p4_finale"
+            }
+          ],
+          "next": "END"
+        }
+      ]
+    }
+  ]
+}

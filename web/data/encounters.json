@@ -1663,5 +1663,419 @@
     },
     "on_lose": "retry",
     "bgm": "bgm_boss"
+  },
+  {
+    "id": "enc_p4p_dock",
+    "enemies": [
+      "stranded_eel",
+      "stranded_eel"
+    ],
+    "bg": "dock",
+    "can_flee": true,
+    "on_win": {
+      "effects": [
+        {
+          "set_flag": "p4p_dock_done"
+        }
+      ],
+      "dialogue": "dlg_p4p_after_dock"
+    },
+    "on_lose": "retry"
+  },
+  {
+    "id": "enc_p4c1_stairs",
+    "enemies": [
+      "remnant_chanter",
+      "remnant_chanter"
+    ],
+    "bg": "lighthouse",
+    "can_flee": true,
+    "on_win": {
+      "effects": [
+        {
+          "set_flag": "p4c1_stairs_done"
+        }
+      ],
+      "dialogue": "dlg_p4c1_after_stairs"
+    },
+    "on_lose": "retry"
+  },
+  {
+    "id": "enc_p4c1_boss",
+    "enemies": [
+      "lamp_setter",
+      "remnant_chanter"
+    ],
+    "bg": "lighthouse_top",
+    "can_flee": false,
+    "on_win": {
+      "effects": [
+        {
+          "set_flag": "p4c1_boss_done"
+        }
+      ],
+      "dialogue": "dlg_p4c1_boss_after"
+    },
+    "on_lose": "retry",
+    "bgm": "bgm_boss"
+  },
+  {
+    "id": "enc_p4c1_boss_h",
+    "enemies": [
+      "lamp_setter_h"
+    ],
+    "bg": "lighthouse_top",
+    "can_flee": false,
+    "on_win": {
+      "effects": [
+        {
+          "set_flag": "p4c1_boss_done"
+        }
+      ],
+      "dialogue": "dlg_p4c1_boss_after"
+    },
+    "on_lose": "retry",
+    "bgm": "bgm_boss"
+  },
+  {
+    "id": "enc_p4c1_boss_t",
+    "enemies": [
+      "lamp_setter_t"
+    ],
+    "bg": "lighthouse_top",
+    "can_flee": false,
+    "on_win": {
+      "effects": [
+        {
+          "set_flag": "p4c1_boss_done"
+        }
+      ],
+      "dialogue": "dlg_p4c1_boss_after"
+    },
+    "on_lose": "retry",
+    "bgm": "bgm_boss"
+  },
+  {
+    "id": "enc_p4c2_street",
+    "enemies": [
+      "remnant_chanter",
+      "stranded_eel_weak",
+      "stranded_eel_weak"
+    ],
+    "bg": "breakwater",
+    "can_flee": true,
+    "on_win": {
+      "effects": [
+        {
+          "set_flag": "p4c2_street_done"
+        }
+      ],
+      "dialogue": "dlg_p4c2_after_street"
+    },
+    "on_lose": "retry"
+  },
+  {
+    "id": "enc_p4c2_street_b",
+    "enemies": [
+      "remnant_chanter",
+      "stranded_eel_weak",
+      "stranded_eel_weak"
+    ],
+    "bg": "breakwater",
+    "can_flee": false,
+    "on_win": {
+      "effects": [
+        {
+          "set_flag": "p4c2_street_done"
+        }
+      ],
+      "dialogue": "dlg_p4c2_after_street"
+    },
+    "on_lose": "retry",
+    "bgm": "bgm_boss"
+  },
+  {
+    "id": "enc_p4c2_b_boss",
+    "enemies": [
+      "lamp_setter",
+      "remnant_chanter"
+    ],
+    "bg": "breakwater",
+    "can_flee": false,
+    "on_win": {
+      "effects": [
+        {
+          "set_flag": "p4c2_b_boss_done"
+        }
+      ],
+      "dialogue": "dlg_p4c2_b_boss_after"
+    },
+    "on_lose": "retry",
+    "bgm": "bgm_boss"
+  },
+  {
+    "id": "enc_p4c2_b_boss_h",
+    "enemies": [
+      "lamp_setter_h"
+    ],
+    "bg": "breakwater",
+    "can_flee": false,
+    "on_win": {
+      "effects": [
+        {
+          "set_flag": "p4c2_b_boss_done"
+        }
+      ],
+      "dialogue": "dlg_p4c2_b_boss_after"
+    },
+    "on_lose": "retry",
+    "bgm": "bgm_boss"
+  },
+  {
+    "id": "enc_p4c3_causeway",
+    "enemies": [
+      "marsh_wisp_p4",
+      "marsh_wisp_p4"
+    ],
+    "bg": "salt_marsh",
+    "can_flee": true,
+    "on_win": {
+      "effects": [
+        {
+          "set_flag": "p4c3_causeway_done"
+        }
+      ],
+      "dialogue": "dlg_p4c3_after_causeway"
+    },
+    "on_lose": "retry"
+  },
+  {
+    "id": "enc_p4c4_flats",
+    "enemies": [
+      "remnant_chanter_weak",
+      "remnant_chanter_weak",
+      "stranded_eel_weak"
+    ],
+    "bg": "breakwater",
+    "can_flee": true,
+    "on_win": {
+      "effects": [
+        {
+          "set_flag": "p4c4_flats_done"
+        }
+      ],
+      "dialogue": "dlg_p4c4_after_flats"
+    },
+    "on_lose": "retry"
+  },
+  {
+    "id": "enc_p4c4_boss",
+    "enemies": [
+      "blacklamp_keeper",
+      "remnant_chanter",
+      "remnant_chanter"
+    ],
+    "bg": "breakwater",
+    "can_flee": false,
+    "on_win": {
+      "effects": [
+        {
+          "set_flag": "p4c4_boss_done"
+        }
+      ],
+      "dialogue": "dlg_p4c4_after"
+    },
+    "on_lose": "retry",
+    "bgm": "bgm_boss"
+  },
+  {
+    "id": "enc_p4c4_boss_h",
+    "enemies": [
+      "blacklamp_keeper_h",
+      "remnant_chanter"
+    ],
+    "bg": "breakwater",
+    "can_flee": false,
+    "on_win": {
+      "effects": [
+        {
+          "set_flag": "p4c4_boss_done"
+        }
+      ],
+      "dialogue": "dlg_p4c4_after"
+    },
+    "on_lose": "retry",
+    "bgm": "bgm_boss"
+  },
+  {
+    "id": "enc_p4c4_boss_t",
+    "enemies": [
+      "blacklamp_keeper_t",
+      "remnant_chanter"
+    ],
+    "bg": "breakwater",
+    "can_flee": false,
+    "on_win": {
+      "effects": [
+        {
+          "set_flag": "p4c4_boss_done"
+        }
+      ],
+      "dialogue": "dlg_p4c4_after"
+    },
+    "on_lose": "retry",
+    "bgm": "bgm_boss"
+  },
+  {
+    "id": "enc_p4c5_seabed",
+    "enemies": [
+      "stranded_eel_weak",
+      "stranded_eel_weak",
+      "remnant_chanter"
+    ],
+    "bg": "breakwater",
+    "can_flee": true,
+    "on_win": {
+      "effects": [
+        {
+          "set_flag": "p4c5_seabed_done"
+        }
+      ],
+      "dialogue": "dlg_p4c5_after_seabed"
+    },
+    "on_lose": "retry"
+  },
+  {
+    "id": "enc_p4c6_city",
+    "enemies": [
+      "remnant_chanter_weak",
+      "remnant_chanter_weak",
+      "stranded_eel_weak"
+    ],
+    "bg": "breakwater",
+    "can_flee": true,
+    "on_win": {
+      "effects": [
+        {
+          "set_flag": "p4c6_city_done"
+        }
+      ],
+      "dialogue": "dlg_p4c6_after_city"
+    },
+    "on_lose": "retry"
+  },
+  {
+    "id": "enc_p4c6_boss",
+    "enemies": [
+      "tide_priest_p4",
+      "remnant_chanter"
+    ],
+    "bg": "lighthouse_top",
+    "can_flee": false,
+    "on_win": {
+      "effects": [
+        {
+          "set_flag": "p4c6_boss_done"
+        }
+      ],
+      "dialogue": "dlg_p4c6_after"
+    },
+    "on_lose": "retry",
+    "bgm": "bgm_boss"
+  },
+  {
+    "id": "enc_p4c6_boss_h",
+    "enemies": [
+      "tide_priest_p4_h"
+    ],
+    "bg": "lighthouse_top",
+    "can_flee": false,
+    "on_win": {
+      "effects": [
+        {
+          "set_flag": "p4c6_boss_done"
+        }
+      ],
+      "dialogue": "dlg_p4c6_after"
+    },
+    "on_lose": "retry",
+    "bgm": "bgm_boss"
+  },
+  {
+    "id": "enc_p4c6_boss_t",
+    "enemies": [
+      "tide_priest_p4_t"
+    ],
+    "bg": "lighthouse_top",
+    "can_flee": false,
+    "on_win": {
+      "effects": [
+        {
+          "set_flag": "p4c6_boss_done"
+        }
+      ],
+      "dialogue": "dlg_p4c6_after"
+    },
+    "on_lose": "retry",
+    "bgm": "bgm_boss"
+  },
+  {
+    "id": "enc_p4c7_trial",
+    "enemies": [
+      "remnant_chanter",
+      "remnant_chanter",
+      "stranded_eel"
+    ],
+    "bg": "seabed_deep",
+    "can_flee": false,
+    "on_win": {
+      "effects": [
+        {
+          "set_flag": "p4c7_trial_done"
+        }
+      ],
+      "dialogue": "dlg_p4c7_after_trial"
+    },
+    "on_lose": "retry",
+    "bgm": "bgm_boss"
+  },
+  {
+    "id": "enc_p4c7_final",
+    "bgm": "bgm_boss2",
+    "enemies": [
+      "chorus_misplaced"
+    ],
+    "bg": "seabed_deep",
+    "can_flee": false,
+    "on_win": {
+      "dialogue": "dlg_p4c7_final_after"
+    },
+    "on_lose": "retry"
+  },
+  {
+    "id": "enc_p4c7_final_h",
+    "bgm": "bgm_boss2",
+    "enemies": [
+      "chorus_misplaced_h"
+    ],
+    "bg": "seabed_deep",
+    "can_flee": false,
+    "on_win": {
+      "dialogue": "dlg_p4c7_final_after"
+    },
+    "on_lose": "retry"
+  },
+  {
+    "id": "enc_p4c7_final_waned",
+    "bgm": "bgm_boss2",
+    "enemies": [
+      "chorus_waned"
+    ],
+    "bg": "seabed_deep",
+    "can_flee": false,
+    "on_win": {
+      "dialogue": "dlg_p4c7_final_after"
+    },
+    "on_lose": "retry"
   }
 ]

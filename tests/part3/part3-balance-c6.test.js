@@ -28,12 +28,27 @@ export function numberProblems(d) {
   const out = [];
   const en = (id) => d.enemies.find((x) => x.id === id) ?? {};
   const st = (id) => en(id).stats ?? {};
+  const skill = (id) => (Array.isArray(d.skills) ? d.skills.find((x) => x.id === id) : d.skills?.[id]);
   const range = (label, v, lo, hi) => { if (!(v >= lo && v <= hi)) out.push(`${label} ${v} 要在 ${lo}～${hi}`); };
   for (const [id, label, b] of [['grey_captain', '隊長', NUM.base], ['grey_captain_h', '_h 的隊長', NUM.h], ['grey_captain_t', '_t 的隊長', NUM.t]]) {
     for (const k of ['hp', 'atk', 'def', 'spd', 'will']) range(`${label} ${k}`, st(id)[k], b[k][0], b[k][1]);
     if (en(id).rank !== 5) out.push(`${id} 要是階 5`);
-    for (const s of ['shield_bash', 'suppress', 'unmoving']) if (!(en(id).skills ?? []).includes(s)) out.push(`${id} 要有 ${s}`);
+    for (const s of ['shield_bash', 'suppress', 'unmoving_foe']) if (!(en(id).skills ?? []).includes(s)) out.push(`${id} 要有 ${s}`);
+
+    for (const r of [...(en(id).ai ?? []), ...(en(id).phases ?? []).flatMap((p) => p.add_ai ?? [])]) {
+      if ((skill(r.skill)?.cost?.sp ?? 0) > 0) out.push(`${id} 的 AI 規則 ${r.skill} 耗靈力 ${skill(r.skill).cost.sp}（隊長沒有靈力，永遠用不到）`);
+    }
   }
+
+  const uf = skill('unmoving_foe');
+  if (!uf) out.push('沒有 unmoving_foe');
+  else {
+    if (uf.name !== '不動' || uf.target !== 'self') out.push(`unmoving_foe 要是自己用的「不動」（${uf.name}／${uf.target}）`);
+    if (uf.cost !== undefined) out.push(`unmoving_foe 不可以有 cost（${JSON.stringify(uf.cost)}）`);
+    if ((uf.effects ?? []).length !== 1 || uf.effects[0].type !== 'buff' || uf.effects[0].stat !== 'def') out.push(`unmoving_foe 只能有防禦增益（${JSON.stringify(uf.effects)}）`);
+  }
+  const mu = skill('unmoving');
+  if (mu?.cost?.sp !== 5 || !(mu.effects ?? []).some((e) => e.status === 'taunt')) out.push('馬洛的 unmoving 要照舊（靈力 5、有嘲諷）');
   const w = st('lamp_warden');
   if (w.hp !== 60 || w.atk !== 12) out.push(`lamp_warden 的數值要是 hp 60、atk 12，實際 ${w.hp}／${w.atk}`);
   return out;
@@ -41,7 +56,7 @@ export function numberProblems(d) {
 const NUM = {
   base: { hp: [250, 270], atk: [9, 10], def: [11, 13], spd: [8, 8], will: [18, 26] },
   h: { hp: [230, 250], atk: [7, 8], def: [10, 12], spd: [8, 8], will: [46, 52] },
-  t: { hp: [290, 310], atk: [11, 12], def: [12, 14], spd: [9, 9], will: [54, 60] },
+  t: { hp: [290, 300], atk: [10, 10], def: [12, 14], spd: [9, 9], will: [54, 60] },
 };
 
 let out; let data; let states; let res; let engine;
@@ -214,7 +229,10 @@ for (const [label, mutate, re] of [
   ['_t 的隊長意志壓到 30', (d) => { d.enemies.find((x) => x.id === 'grey_captain_t').stats.will = 30; }, /_t 的隊長 will 30/],
   ['_h 的隊長 hp 加到 330', (d) => { d.enemies.find((x) => x.id === 'grey_captain_h').stats.hp = 330; }, /_h 的隊長 hp 330/],
   ['_h 的隊長意志壓回 22（老賀伯【定格】會讓 Boss 被定住超過 70%）', (d) => { d.enemies.find((x) => x.id === 'grey_captain_h').stats.will = 22; }, /_h 的隊長 will 22/],
-  ['隊長拿掉【不動】', (d) => { const e = d.enemies.find((x) => x.id === 'grey_captain'); e.skills = e.skills.filter((s) => s !== 'unmoving'); }, /要有 unmoving/],
+  ['隊長拿掉【不動】', (d) => { const e = d.enemies.find((x) => x.id === 'grey_captain'); e.skills = e.skills.filter((s) => s !== 'unmoving_foe'); }, /要有 unmoving_foe/],
+  ['unmoving_foe 加回靈力 5', (d) => { (Array.isArray(d.skills) ? d.skills.find((x) => x.id === 'unmoving_foe') : d.skills.unmoving_foe).cost = { sp: 5 }; }, /AI 規則 unmoving_foe 耗靈力 5/],
+  ['_t 的隊長第二階段改回馬洛的 unmoving', (d) => { d.enemies.find((x) => x.id === 'grey_captain_t').phases[0].add_ai[0].skill = 'unmoving'; }, /grey_captain_t 的 AI 規則 unmoving 耗靈力 5/],
+  ['unmoving_foe 加回嘲諷', (d) => { (Array.isArray(d.skills) ? d.skills.find((x) => x.id === 'unmoving_foe') : d.skills.unmoving_foe).effects.push({ type: 'status', status: 'taunt', chance: 100, turns: 2 }); }, /只能有防禦增益/],
 ]) {
   test(`破壞實驗（第六章平衡）：${label} → 數值的上下限擋得下`, () => {
     const d = structuredClone(data);

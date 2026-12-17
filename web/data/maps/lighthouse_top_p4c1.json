@@ -1,0 +1,184 @@
+{
+  "id": "lighthouse_top_p4c1",
+  "name": "舊燈塔・燈室",
+  "bgm": null,
+  "amb": "amb_wind",
+  "tiles": [
+    "###wwwwww###",
+    "##........##",
+    "#..........#",
+    "w..........w",
+    "w....LL....w",
+    "w....LL....w",
+    "w..........w",
+    "#..........#",
+    "#..........#",
+    "##........##",
+    "###..^^..###",
+    "############"
+  ],
+  "legend": {
+    "#": "lighthouse_wall",
+    "w": "window",
+    ".": "lighthouse_floor",
+    "L": "lamp_lens",
+    "^": "spiral_stair"
+  },
+  "spawns": [
+    {
+      "id": "from_stairs",
+      "x": 5,
+      "y": 9,
+      "dir": "up"
+    }
+  ],
+  "exits": [
+    {
+      "x": 5,
+      "y": 10,
+      "to": "lighthouse_p4c1",
+      "spawn": "from_top"
+    },
+    {
+      "x": 6,
+      "y": 10,
+      "to": "lighthouse_p4c1",
+      "spawn": "from_top"
+    }
+  ],
+  "triggers": [
+    {
+      "id": "trg_p4c1_boss_1",
+      "x": 1,
+      "y": 7,
+      "dialogue": "dlg_p4c1_boss_start",
+      "if": {
+        "not_flag": "p4c1_boss_done"
+      }
+    },
+    {
+      "id": "trg_p4c1_boss_2",
+      "x": 2,
+      "y": 7,
+      "dialogue": "dlg_p4c1_boss_start",
+      "if": {
+        "not_flag": "p4c1_boss_done"
+      }
+    },
+    {
+      "id": "trg_p4c1_boss_3",
+      "x": 3,
+      "y": 7,
+      "dialogue": "dlg_p4c1_boss_start",
+      "if": {
+        "not_flag": "p4c1_boss_done"
+      }
+    },
+    {
+      "id": "trg_p4c1_boss_4",
+      "x": 4,
+      "y": 7,
+      "dialogue": "dlg_p4c1_boss_start",
+      "if": {
+        "not_flag": "p4c1_boss_done"
+      }
+    },
+    {
+      "id": "trg_p4c1_boss_5",
+      "x": 5,
+      "y": 7,
+      "dialogue": "dlg_p4c1_boss_start",
+      "if": {
+        "not_flag": "p4c1_boss_done"
+      }
+    },
+    {
+      "id": "trg_p4c1_boss_6",
+      "x": 6,
+      "y": 7,
+      "dialogue": "dlg_p4c1_boss_start",
+      "if": {
+        "not_flag": "p4c1_boss_done"
+      }
+    },
+    {
+      "id": "trg_p4c1_boss_7",
+      "x": 7,
+      "y": 7,
+      "dialogue": "dlg_p4c1_boss_start",
+      "if": {
+        "not_flag": "p4c1_boss_done"
+      }
+    },
+    {
+      "id": "trg_p4c1_boss_8",
+      "x": 8,
+      "y": 7,
+      "dialogue": "dlg_p4c1_boss_start",
+      "if": {
+        "not_flag": "p4c1_boss_done"
+      }
+    },
+    {
+      "id": "trg_p4c1_boss_9",
+      "x": 9,
+      "y": 7,
+      "dialogue": "dlg_p4c1_boss_start",
+      "if": {
+        "not_flag": "p4c1_boss_done"
+      }
+    },
+    {
+      "id": "trg_p4c1_boss_10",
+      "x": 10,
+      "y": 7,
+      "dialogue": "dlg_p4c1_boss_start",
+      "if": {
+        "not_flag": "p4c1_boss_done"
+      }
+    }
+  ],
+  "objects": [
+    {
+      "id": "obj_p4c1_old_lamp",
+      "x": 9,
+      "y": 2,
+      "sprite": "old_lamp",
+      "solid": true,
+      "look": "dlg_p4c1_old_lamp"
+    },
+    {
+      "id": "obj_p4c1_black_lamp",
+      "x": 10,
+      "y": 3,
+      "sprite": "black_lamp",
+      "solid": true,
+      "look": "dlg_p4c1_boss_start",
+      "if": {
+        "not_flag": "p4c1_boss_done"
+      }
+    },
+    {
+      "id": "obj_p4c1_lamp_setter",
+      "x": 9,
+      "y": 3,
+      "sprite": "lamp_setter",
+      "solid": true,
+      "look": "dlg_p4c1_boss_start",
+      "if": {
+        "not_flag": "p4c1_boss_done"
+      }
+    },
+    {
+      "id": "obj_p4c1_black_lamp_down",
+      "x": 10,
+      "y": 3,
+      "sprite": "black_lamp_spilt",
+      "solid": true,
+      "look": "dlg_p4c1_black_lamp",
+      "if": {
+        "flag": "p4c1_boss_done"
+      }
+    }
+  ]
+}

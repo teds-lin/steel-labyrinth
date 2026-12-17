@@ -11,8 +11,8 @@
 import { createRng, chance, nextInt } from '../rng.js';
 import { applyEffects as applyGameEffects } from '../effects.js';
 import { CT_THRESHOLD, nextActor, previewOrder } from './turnorder.js';
-import { applyEffectMut, hitChance, ONCE_PER_ACTION, defeat, checkPhases, NIGHTMARE_PCT, NIGHTMARE_CAP } from './effects.js';
-import { decideIntentMut, targetsFor, chooseTarget, redirectTarget } from './ai.js';
+import { applyEffectMut, hitChance, ONCE_PER_ACTION, defeat, checkPhases, settleDelayed, NIGHTMARE_PCT, NIGHTMARE_CAP } from './effects.js';
+import { decideIntentMut, targetsFor, chooseTarget, redirectTarget, wakeIntentMut } from './ai.js';
 import { makePartyUnit, makeEnemyUnit } from './units.js';
 import { findIn, skillDef, enemyDef, unitOf, hasStatus, hpRatio, UNTIL_ACTION } from './statcalc.js';
 import { deriveStats } from '../stats.js';
@@ -68,27 +68,6 @@ function checkEnd(draft, log) {
   return true;
 }
 
-/**
- * M9 延遲結算的傷害：u 輪到時每筆回合數 −1，歸 0 的依序扣血（不看防禦、防禦中、閃避；不會叫醒睡眠）。
- * 敵人比照噩夢：沒倒時照常進入階段；打倒時先觸發 on_kill 階段再倒下（倒下會清掉還沒結算的部分）。
- */
-function settleDelayed(draft, u, data, log) {
-  if (!Array.isArray(u.delayed) || u.delayed.length === 0) return;
-  const entries = u.delayed.map((d) => ({ ...d, turns: d.turns - 1 }));
-  u.delayed = entries.filter((d) => d.turns > 0);
-  for (const d of entries.filter((x) => x.turns <= 0)) {
-    u.hp = Math.max(0, u.hp - d.amount);
-    log.push({ type: 'delayed_hit', uid: u.uid, source: d.source, amount: d.amount, hp: u.hp });
-    if (u.hp === 0) {
-      if (u.side === 'enemy') checkPhases(draft, u, data, log, { onKill: true });
-      defeat(draft, u, data, log);
-      return;
-    }
-    if (u.side === 'enemy') checkPhases(draft, u, data, log);
-  }
-  if (u.delayed.length === 0) delete u.delayed;
-}
-
 /** 推進到下一位「醒著」的行動者；睡眠中的人輪到時跳過（sleep_skip）並減少回合。 */
 function proceed(draft, log, data) {
   draft.actor = null;
@@ -100,6 +79,8 @@ function proceed(draft, log, data) {
     const asleep = hasStatus(u, 'sleep');
     const bound = hasStatus(u, 'bind'); // 定身：跳過行動（受傷不解除，回合數照樣減少）
     const nightmare = hasStatus(u, 'nightmare'); // 和睡眠一樣，在回合數遞減之前判斷
+    // 下一步被睡眠取消的敵人：遞減前的禁聲、混亂留給醒來重新決定用（和睡眠在同一次遞減一起過期的照樣算）
+    const before = u.intentCancelled === true ? { silenced: hasStatus(u, 'silence'), confused: hasStatus(u, 'confuse') } : null;
     tickDurations(u, log);
     settleDelayed(draft, u, data, log); // M9：延遲結算的傷害（睡眠、定身被跳過的回合也算）
     if (!u.alive) continue;
@@ -116,6 +97,8 @@ function proceed(draft, log, data) {
           defeat(draft, u, data, log);
         } else if (u.side === 'enemy') checkPhases(draft, u, data, log);
       }
+      // 睡眠在這次遞減到期、下一步被取消過的敵人：醒來重新決定（噩夢、延遲傷害與階段之後；沒有被取消過的不做事）
+      if (u.intentCancelled === true) wakeIntentMut(draft, u, data, log, before ?? {});
       u.ct -= CT_THRESHOLD;
       continue;
     }
@@ -386,7 +369,8 @@ export function advanceEnemy(battle, data) {
 }
 
 /**
- * 被預兆揭露過的敵人意圖：{ skill, target[, skill_name] }（給 data 時附技能名稱）；沒揭露或已行動回 null。
+ * 被預兆揭露過的敵人意圖：{ skill, target[, skill_name] }（給 data 時附技能名稱）；沒揭露、已行動，
+ * 或下一步被睡眠取消（cancel_intent）還沒醒時回 null。
  */
 export function intentOf(battle, enemyUid, data) {
   const u = unitOf(battle, enemyUid);

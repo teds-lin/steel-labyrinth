@@ -36,6 +36,10 @@
 | `bgm/bgm_dream.ogg`、`bgm/bgm_dream.m4a` | 鐘塔之夢、夢客交談（原曲 156 秒是同一段重複兩次，取一段） | 4 Music Box Tracks（musicbox3_sad_tune.ogg） | Aureolus_Omicron | CC0 1.0 | https://opengameart.org/content/4-music-box-tracks |
 | `bgm/bgm_battle.ogg`、`bgm/bgm_battle.m4a` | 一般戰鬥（A 段約 40 秒，原曲重複兩次但不是逐取樣相同：第 8 秒起相關最高（約 0.85），循環長度為實測的 1763967 個取樣點，線性淡化） | Battle Theme（Battle.mp3） | Wolfgang_ | CC0 1.0 | https://opengameart.org/content/battle-theme-0 |
 | `bgm/bgm_boss.ogg`、`bgm/bgm_boss.m4a` | Boss 戰（原曲 108 秒的後半段與前半段在第 18 秒後相同，取 54 秒） | Determined Pursuit (epic orchestra loop)（determined_pursuit_loop.wav） | Emma_MA | CC0 1.0 | https://opengameart.org/content/determined-pursuit-epic-orchestra-loop |
+| `bgm/bgm_boss2.ogg`、`bgm/bgm_boss2.m4a` | 特別的 Boss 戰（整首循環，尾段 2 秒等功率淡回開頭） | Fall of Nightmares [Epic, Orchestral]（Fall of Nightmares [orchestral]_mastered.wav） | nene | CC0 1.0 | https://opengameart.org/content/fall-of-nightmares-orchestral |
+| `bgm/bgm_end_a.ogg`、`bgm/bgm_end_a.m4a` | 結局畫面（之一；作者的無縫循環版，整首） | Snowfall（Snowfall (Looped ver.)_0.ogg） | Kistol | CC0 1.0 | https://opengameart.org/content/snowfall |
+| `bgm/bgm_end_b.ogg`、`bgm/bgm_end_b.m4a` | 結局畫面（之二；整首循環，尾段 2 秒等功率淡回開頭） | Together（together.wav） | hothxcc | CC0 1.0 | https://opengameart.org/content/together |
+| `bgm/bgm_end_c.ogg`、`bgm/bgm_end_c.m4a` | 結局畫面（之三；整首循環，尾段 2 秒等功率淡回開頭） | Esther（Esther_0.ogg） | Kistol | CC0 1.0 | https://opengameart.org/content/esther |
 | `amb/amb_rain.ogg`、`amb/amb_rain.m4a` | 雨聲（隔窗版由執行期低通濾波產生） | Rain (loopable)（1.ogg） | Ylmir | CC0 1.0 | https://opengameart.org/content/rain-loopable |
 | `amb/amb_machine.ogg`、`amb/amb_machine.m4a` | 公司、練習室、倉庫的機械聲 | Steam boiler sound loop（generator_loop.wav） | bart | CC0 1.0 | https://opengameart.org/content/steam-boiler-sound-loop |
 | `amb/amb_harbor.ogg`、`amb/amb_harbor.m4a` | 碼頭、沉堤、燈塔的浪聲 | Sea and river wave sounds（VistulaShort_0.mp3） | RandomMind | CC0 1.0 | https://opengameart.org/content/sea-and-river-wave-sounds |
@@ -65,6 +69,10 @@
 | jaggedstone-dungeon | Loopable Dungeon Ambience | JaggedStone | CC0 1.0 | https://opengameart.org/content/loopable-dungeon-ambience | https://opengameart.org/sites/default/files/dungeon_ambient_1_0.ogg | `df491823e4877371c34dbda4e9321cd83a4a14fa7573cee0ebca1ae423b70e6e` |
 | sketchman-wind | wind whoosh loop | SketchMan3 | CC0 1.0 | https://opengameart.org/content/wind-whoosh-loop | https://opengameart.org/sites/default/files/wind%20woosh%20loop.ogg | `0cfdbd3f21ed449689a9024264edf267d0037a6495813a7010827672ec191dac` |
 | bart-ticking-clock | Ticking clock. | bart | CC0 1.0 | https://opengameart.org/content/ticking-clock | https://opengameart.org/sites/default/files/ticking_clock.wav | `dc4dc1bf2c4bbeee5fd0841a87610ed19d851a92abc973ce0f5ff3caec40d537` |
+| nene-fall-of-nightmares | Fall of Nightmares [Epic, Orchestral] | nene | CC0 1.0 | https://opengameart.org/content/fall-of-nightmares-orchestral | https://opengameart.org/sites/default/files/Fall%20of%20Nightmares%20%5Borchestral%5D_mastered.wav | `08495161ba55bb5ae0bed21ee5205b671373d09ffce3bc19417b8c023856f962` |
+| kistol-snowfall | Snowfall | Kistol | CC0 1.0 | https://opengameart.org/content/snowfall | https://opengameart.org/sites/default/files/Snowfall%20%28Looped%20ver.%29_0.ogg | `803113b1ee1c9b9ee638b1b1ffd9553fa973759595c12c452bd9090bb58e4651` |
+| hothxcc-together | Together | hothxcc | CC0 1.0 | https://opengameart.org/content/together | https://opengameart.org/sites/default/files/together.wav | `3074835a3393eb7e990cab0fb24f5e6c0bde145fc05a4c2f1561c2614ddf5f13` |
+| kistol-esther | Esther | Kistol | CC0 1.0 | https://opengameart.org/content/esther | https://opengameart.org/sites/default/files/Esther_0.ogg | `0b80e8c6b7e1622bdddd9a55dd106cfa3cf8ed6eaf7dafccd764351a8f4ede7d` |
 
 ## 音色庫（MIDI 渲染用）
 

@@ -1,0 +1,393 @@
+{
+  "id": "last_ship",
+  "name": "最後一艘船・船尾",
+  "bgm": null,
+  "amb": "amb_wind",
+  "tiles": [
+    "~~~~~~~~~~~~~~~~",
+    "PP~~~~~~~~~~~~~~",
+    "PP~RRRRRRRR~~~~~",
+    "PP~Rdddddddd~~~~",
+    "PP~Rddddddddd~~~",
+    "PPddddddddddd~~~",
+    "PP~Rddddddddd~~~",
+    "PP~Rdddddddd~~~~",
+    "PP~RRRRRRRR~~~~~",
+    "~~~~~~~~~~~~~~~~"
+  ],
+  "legend": {
+    "~": "harbor_water",
+    "P": "pier",
+    "R": "railing",
+    "d": "ship_deck"
+  },
+  "spawns": [
+    {
+      "id": "stern",
+      "x": 4,
+      "y": 5,
+      "dir": "right"
+    }
+  ],
+  "exits": [
+    {
+      "x": 0,
+      "y": 5,
+      "to": "sunken_dock",
+      "spawn": "from_ship"
+    }
+  ],
+  "triggers": [
+    {
+      "id": "trg_p4c5_stern_3",
+      "x": 5,
+      "y": 3,
+      "dialogue": "dlg_p4c5_vision",
+      "if": {
+        "not_flag": "p4c5_sentence_read"
+      }
+    },
+    {
+      "id": "trg_p4c5_stern_4",
+      "x": 5,
+      "y": 4,
+      "dialogue": "dlg_p4c5_vision",
+      "if": {
+        "not_flag": "p4c5_sentence_read"
+      }
+    },
+    {
+      "id": "trg_p4c5_stern_5",
+      "x": 5,
+      "y": 5,
+      "dialogue": "dlg_p4c5_vision",
+      "if": {
+        "not_flag": "p4c5_sentence_read"
+      }
+    },
+    {
+      "id": "trg_p4c5_stern_6",
+      "x": 5,
+      "y": 6,
+      "dialogue": "dlg_p4c5_vision",
+      "if": {
+        "not_flag": "p4c5_sentence_read"
+      }
+    },
+    {
+      "id": "trg_p4c5_stern_7",
+      "x": 5,
+      "y": 7,
+      "dialogue": "dlg_p4c5_vision",
+      "if": {
+        "not_flag": "p4c5_sentence_read"
+      }
+    }
+  ],
+  "objects": [
+    {
+      "id": "obj_p4c5_hook_0_1",
+      "x": 0,
+      "y": 1,
+      "sprite": "empty_hook",
+      "solid": true,
+      "if": {
+        "not_flag": "p4c5_vision"
+      }
+    },
+    {
+      "id": "obj_p4c5_hook_1_1",
+      "x": 1,
+      "y": 1,
+      "sprite": "empty_hook",
+      "solid": true,
+      "if": {
+        "not_flag": "p4c5_vision"
+      }
+    },
+    {
+      "id": "obj_p4c5_hook_0_2",
+      "x": 0,
+      "y": 2,
+      "sprite": "empty_hook",
+      "solid": true,
+      "if": {
+        "not_flag": "p4c5_vision"
+      }
+    },
+    {
+      "id": "obj_p4c5_hook_1_2",
+      "x": 1,
+      "y": 2,
+      "sprite": "empty_hook",
+      "solid": true,
+      "if": {
+        "not_flag": "p4c5_vision"
+      }
+    },
+    {
+      "id": "obj_p4c5_hook_0_3",
+      "x": 0,
+      "y": 3,
+      "sprite": "empty_hook",
+      "solid": true,
+      "if": {
+        "not_flag": "p4c5_vision"
+      }
+    },
+    {
+      "id": "obj_p4c5_hook_1_3",
+      "x": 1,
+      "y": 3,
+      "sprite": "empty_hook",
+      "solid": true,
+      "if": {
+        "not_flag": "p4c5_vision"
+      }
+    },
+    {
+      "id": "obj_p4c5_hook_0_4",
+      "x": 0,
+      "y": 4,
+      "sprite": "empty_hook",
+      "solid": true,
+      "if": {
+        "not_flag": "p4c5_vision"
+      }
+    },
+    {
+      "id": "obj_p4c5_hook_1_4",
+      "x": 1,
+      "y": 4,
+      "sprite": "empty_hook",
+      "solid": true,
+      "if": {
+        "not_flag": "p4c5_vision"
+      }
+    },
+    {
+      "id": "obj_p4c5_hook_0_6",
+      "x": 0,
+      "y": 6,
+      "sprite": "empty_hook",
+      "solid": true,
+      "if": {
+        "not_flag": "p4c5_vision"
+      }
+    },
+    {
+      "id": "obj_p4c5_hook_1_6",
+      "x": 1,
+      "y": 6,
+      "sprite": "empty_hook",
+      "solid": true,
+      "if": {
+        "not_flag": "p4c5_vision"
+      }
+    },
+    {
+      "id": "obj_p4c5_hook_0_7",
+      "x": 0,
+      "y": 7,
+      "sprite": "empty_hook",
+      "solid": true,
+      "if": {
+        "not_flag": "p4c5_vision"
+      }
+    },
+    {
+      "id": "obj_p4c5_hook_1_7",
+      "x": 1,
+      "y": 7,
+      "sprite": "empty_hook",
+      "solid": true,
+      "if": {
+        "not_flag": "p4c5_vision"
+      }
+    },
+    {
+      "id": "obj_p4c5_hook_0_8",
+      "x": 0,
+      "y": 8,
+      "sprite": "empty_hook",
+      "solid": true,
+      "if": {
+        "not_flag": "p4c5_vision"
+      }
+    },
+    {
+      "id": "obj_p4c5_hook_1_8",
+      "x": 1,
+      "y": 8,
+      "sprite": "empty_hook",
+      "solid": true,
+      "if": {
+        "not_flag": "p4c5_vision"
+      }
+    },
+    {
+      "id": "obj_p4c5_hung_0_1",
+      "x": 0,
+      "y": 1,
+      "sprite": "hung_lamp",
+      "solid": true,
+      "if": {
+        "flag": "p4c5_vision"
+      }
+    },
+    {
+      "id": "obj_p4c5_hung_1_1",
+      "x": 1,
+      "y": 1,
+      "sprite": "hung_lamp",
+      "solid": true,
+      "if": {
+        "flag": "p4c5_vision"
+      }
+    },
+    {
+      "id": "obj_p4c5_hung_0_2",
+      "x": 0,
+      "y": 2,
+      "sprite": "hung_lamp",
+      "solid": true,
+      "if": {
+        "flag": "p4c5_vision"
+      }
+    },
+    {
+      "id": "obj_p4c5_hung_1_2",
+      "x": 1,
+      "y": 2,
+      "sprite": "hung_lamp",
+      "solid": true,
+      "if": {
+        "flag": "p4c5_vision"
+      }
+    },
+    {
+      "id": "obj_p4c5_hung_0_3",
+      "x": 0,
+      "y": 3,
+      "sprite": "hung_lamp",
+      "solid": true,
+      "if": {
+        "flag": "p4c5_vision"
+      }
+    },
+    {
+      "id": "obj_p4c5_hung_1_3",
+      "x": 1,
+      "y": 3,
+      "sprite": "hung_lamp",
+      "solid": true,
+      "if": {
+        "flag": "p4c5_vision"
+      }
+    },
+    {
+      "id": "obj_p4c5_hung_0_4",
+      "x": 0,
+      "y": 4,
+      "sprite": "hung_lamp",
+      "solid": true,
+      "if": {
+        "flag": "p4c5_vision"
+      }
+    },
+    {
+      "id": "obj_p4c5_hung_1_4",
+      "x": 1,
+      "y": 4,
+      "sprite": "hung_lamp",
+      "solid": true,
+      "if": {
+        "flag": "p4c5_vision"
+      }
+    },
+    {
+      "id": "obj_p4c5_hung_0_6",
+      "x": 0,
+      "y": 6,
+      "sprite": "hung_lamp",
+      "solid": true,
+      "if": {
+        "flag": "p4c5_vision"
+      }
+    },
+    {
+      "id": "obj_p4c5_hung_1_6",
+      "x": 1,
+      "y": 6,
+      "sprite": "hung_lamp",
+      "solid": true,
+      "if": {
+        "flag": "p4c5_vision"
+      }
+    },
+    {
+      "id": "obj_p4c5_hung_0_7",
+      "x": 0,
+      "y": 7,
+      "sprite": "hung_lamp",
+      "solid": true,
+      "if": {
+        "flag": "p4c5_vision"
+      }
+    },
+    {
+      "id": "obj_p4c5_hung_1_7",
+      "x": 1,
+      "y": 7,
+      "sprite": "hung_lamp",
+      "solid": true,
+      "if": {
+        "flag": "p4c5_vision"
+      }
+    },
+    {
+      "id": "obj_p4c5_hung_0_8",
+      "x": 0,
+      "y": 8,
+      "sprite": "hung_lamp",
+      "solid": true,
+      "if": {
+        "flag": "p4c5_vision"
+      }
+    },
+    {
+      "id": "obj_p4c5_hung_1_8",
+      "x": 1,
+      "y": 8,
+      "sprite": "hung_lamp",
+      "solid": true,
+      "if": {
+        "flag": "p4c5_vision"
+      }
+    },
+    {
+      "id": "obj_p4c5_stove",
+      "x": 9,
+      "y": 3,
+      "sprite": "shed_stove",
+      "solid": true,
+      "look": "dlg_p4c5_stove"
+    },
+    {
+      "id": "obj_p4c5_oldman_ship",
+      "x": 7,
+      "y": 7,
+      "sprite": "old_man",
+      "solid": true,
+      "look": "dlg_p4c5_oldman_ship"
+    },
+    {
+      "id": "obj_p4c5_odile_ship",
+      "x": 8,
+      "y": 4,
+      "sprite": "inspector",
+      "solid": true,
+      "look": "dlg_p4c5_odile_ship"
+    }
+  ]
+}

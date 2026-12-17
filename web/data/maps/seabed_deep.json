@@ -1,0 +1,490 @@
+{
+  "id": "seabed_deep",
+  "name": "港底最深處",
+  "bgm": null,
+  "amb": "amb_harbor",
+  "tiles": [
+    "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW",
+    "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW",
+    "WWhhhhhhhhWWWWWWWWWWWWWWWWWWWWWWWW",
+    "WmmmmmmmBmmWWmmmWWmmmWmmmmmmmWWMMW",
+    "WmmmmmmmBmmWmmmmmmmmmmmmmmmmmmmMMW",
+    "WmmmmmmmBmmWmmmmmmmmmmmmmmmmmmmMMW",
+    "WmmmmmmmBmmWmmmmmmmmmmmmmmmmmmmMMW",
+    "smmmmmmmmmmmmmmmmmmmmmmmmmmmmmmMMW",
+    "WmmmmmmmBmmWmmmmmmmmmmmmmmmmmmmMMW",
+    "WmmmmmmmBmmWWmWWmmmmmmmmmmmmmmmMMW",
+    "WtttttttBmmWWWWWW==BBBBBBBBBBBBMML",
+    "WWWWWWWWBmmWWWWWW==WWWWWWWWWWWWWWW",
+    "WWWWWWWWWWWWWWWWW==WWWWWWWWWWWWWWW",
+    "WWWWWWWWWWWWWWWWW==WWWWWWWWWWWWWWW",
+    "WWWWWWWWWWWWWWWWW==WWWWWWWWWWWWWWW",
+    "WWWWWWWWWWWWWWWWW==WWWWWWWWWWWWWWW"
+  ],
+  "legend": {
+    "W": "harbor_water",
+    "m": "tidal_mud",
+    "s": "sea_steps",
+    "h": "lamp_hook",
+    "t": "tide_stone",
+    "B": "black_lamp",
+    "=": "breakwater_stone",
+    "M": "mouth_shoal",
+    "L": "ship_light"
+  },
+  "spawns": [
+    {
+      "id": "from_breakwater",
+      "x": 1,
+      "y": 7,
+      "dir": "right"
+    },
+    {
+      "id": "steps_back",
+      "x": 2,
+      "y": 7,
+      "dir": "left"
+    },
+    {
+      "id": "final",
+      "x": 24,
+      "y": 7,
+      "dir": "right"
+    }
+  ],
+  "exits": [
+    {
+      "x": 0,
+      "y": 7,
+      "to": "breakwater_p4c7",
+      "spawn": "steps"
+    }
+  ],
+  "triggers": [
+    {
+      "id": "trg_p4c7_note_3",
+      "x": 19,
+      "y": 3,
+      "dialogue": "dlg_p4c7_note",
+      "if": {
+        "all": [
+          {
+            "flag": "p4c7_trial_done"
+          },
+          {
+            "not": {
+              "any": [
+                {
+                  "flag": "p4c7_took_note"
+                },
+                {
+                  "flag": "p4c7_note_refused"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "trg_p4c7_note_4",
+      "x": 19,
+      "y": 4,
+      "dialogue": "dlg_p4c7_note",
+      "if": {
+        "all": [
+          {
+            "flag": "p4c7_trial_done"
+          },
+          {
+            "not": {
+              "any": [
+                {
+                  "flag": "p4c7_took_note"
+                },
+                {
+                  "flag": "p4c7_note_refused"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "trg_p4c7_note_5",
+      "x": 19,
+      "y": 5,
+      "dialogue": "dlg_p4c7_note",
+      "if": {
+        "all": [
+          {
+            "flag": "p4c7_trial_done"
+          },
+          {
+            "not": {
+              "any": [
+                {
+                  "flag": "p4c7_took_note"
+                },
+                {
+                  "flag": "p4c7_note_refused"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "trg_p4c7_note_6",
+      "x": 19,
+      "y": 6,
+      "dialogue": "dlg_p4c7_note",
+      "if": {
+        "all": [
+          {
+            "flag": "p4c7_trial_done"
+          },
+          {
+            "not": {
+              "any": [
+                {
+                  "flag": "p4c7_took_note"
+                },
+                {
+                  "flag": "p4c7_note_refused"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "trg_p4c7_note_7",
+      "x": 19,
+      "y": 7,
+      "dialogue": "dlg_p4c7_note",
+      "if": {
+        "all": [
+          {
+            "flag": "p4c7_trial_done"
+          },
+          {
+            "not": {
+              "any": [
+                {
+                  "flag": "p4c7_took_note"
+                },
+                {
+                  "flag": "p4c7_note_refused"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "trg_p4c7_note_8",
+      "x": 19,
+      "y": 8,
+      "dialogue": "dlg_p4c7_note",
+      "if": {
+        "all": [
+          {
+            "flag": "p4c7_trial_done"
+          },
+          {
+            "not": {
+              "any": [
+                {
+                  "flag": "p4c7_took_note"
+                },
+                {
+                  "flag": "p4c7_note_refused"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "trg_p4c7_note_9",
+      "x": 19,
+      "y": 9,
+      "dialogue": "dlg_p4c7_note",
+      "if": {
+        "all": [
+          {
+            "flag": "p4c7_trial_done"
+          },
+          {
+            "not": {
+              "any": [
+                {
+                  "flag": "p4c7_took_note"
+                },
+                {
+                  "flag": "p4c7_note_refused"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "trg_p4c7_final_3",
+      "x": 22,
+      "y": 3,
+      "dialogue": "dlg_p4c7_final_start",
+      "if": {
+        "all": [
+          {
+            "any": [
+              {
+                "flag": "p4c7_took_note"
+              },
+              {
+                "flag": "p4c7_note_refused"
+              }
+            ]
+          },
+          {
+            "not_flag": "p4c7_final_done"
+          }
+        ]
+      }
+    },
+    {
+      "id": "trg_p4c7_final_4",
+      "x": 22,
+      "y": 4,
+      "dialogue": "dlg_p4c7_final_start",
+      "if": {
+        "all": [
+          {
+            "any": [
+              {
+                "flag": "p4c7_took_note"
+              },
+              {
+                "flag": "p4c7_note_refused"
+              }
+            ]
+          },
+          {
+            "not_flag": "p4c7_final_done"
+          }
+        ]
+      }
+    },
+    {
+      "id": "trg_p4c7_final_5",
+      "x": 22,
+      "y": 5,
+      "dialogue": "dlg_p4c7_final_start",
+      "if": {
+        "all": [
+          {
+            "any": [
+              {
+                "flag": "p4c7_took_note"
+              },
+              {
+                "flag": "p4c7_note_refused"
+              }
+            ]
+          },
+          {
+            "not_flag": "p4c7_final_done"
+          }
+        ]
+      }
+    },
+    {
+      "id": "trg_p4c7_final_6",
+      "x": 22,
+      "y": 6,
+      "dialogue": "dlg_p4c7_final_start",
+      "if": {
+        "all": [
+          {
+            "any": [
+              {
+                "flag": "p4c7_took_note"
+              },
+              {
+                "flag": "p4c7_note_refused"
+              }
+            ]
+          },
+          {
+            "not_flag": "p4c7_final_done"
+          }
+        ]
+      }
+    },
+    {
+      "id": "trg_p4c7_final_7",
+      "x": 22,
+      "y": 7,
+      "dialogue": "dlg_p4c7_final_start",
+      "if": {
+        "all": [
+          {
+            "any": [
+              {
+                "flag": "p4c7_took_note"
+              },
+              {
+                "flag": "p4c7_note_refused"
+              }
+            ]
+          },
+          {
+            "not_flag": "p4c7_final_done"
+          }
+        ]
+      }
+    },
+    {
+      "id": "trg_p4c7_final_8",
+      "x": 22,
+      "y": 8,
+      "dialogue": "dlg_p4c7_final_start",
+      "if": {
+        "all": [
+          {
+            "any": [
+              {
+                "flag": "p4c7_took_note"
+              },
+              {
+                "flag": "p4c7_note_refused"
+              }
+            ]
+          },
+          {
+            "not_flag": "p4c7_final_done"
+          }
+        ]
+      }
+    },
+    {
+      "id": "trg_p4c7_final_9",
+      "x": 22,
+      "y": 9,
+      "dialogue": "dlg_p4c7_final_start",
+      "if": {
+        "all": [
+          {
+            "any": [
+              {
+                "flag": "p4c7_took_note"
+              },
+              {
+                "flag": "p4c7_note_refused"
+              }
+            ]
+          },
+          {
+            "not_flag": "p4c7_final_done"
+          }
+        ]
+      }
+    }
+  ],
+  "objects": [
+    {
+      "id": "obj_p4c7_hooks_far",
+      "x": 5,
+      "y": 3,
+      "sprite": "empty_hook",
+      "solid": true,
+      "look": "dlg_p4c7_hooks_far"
+    },
+    {
+      "id": "obj_p4c7_old_stones",
+      "x": 4,
+      "y": 9,
+      "sprite": "salt_stone",
+      "solid": true,
+      "look": "dlg_p4c7_old_stones"
+    },
+    {
+      "id": "obj_p4c7_trial",
+      "x": 11,
+      "y": 7,
+      "sprite": "remnant_chanter",
+      "solid": true,
+      "look": "dlg_p4c7_trial",
+      "if": {
+        "not_flag": "p4c7_trial_done"
+      }
+    },
+    {
+      "id": "obj_p4c7_rest",
+      "x": 13,
+      "y": 5,
+      "sprite": "wrecked_boat",
+      "solid": true,
+      "look": "dlg_p4c7_rest"
+    },
+    {
+      "id": "obj_p4c7_nossen",
+      "x": 18,
+      "y": 10,
+      "sprite": "nossen_coat",
+      "solid": true,
+      "look": "dlg_p4c7_note",
+      "if": {
+        "not": {
+          "any": [
+            {
+              "flag": "p4c7_took_note"
+            },
+            {
+              "flag": "p4c7_note_refused"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "obj_p4c7_lured_1",
+      "x": 27,
+      "y": 9,
+      "sprite": "lured_one",
+      "solid": true,
+      "look": "dlg_p4c7_lured"
+    },
+    {
+      "id": "obj_p4c7_lured_2",
+      "x": 28,
+      "y": 9,
+      "sprite": "lured_one",
+      "solid": true,
+      "look": "dlg_p4c7_lured"
+    },
+    {
+      "id": "obj_p4c7_lured_3",
+      "x": 29,
+      "y": 9,
+      "sprite": "lured_one",
+      "solid": true,
+      "look": "dlg_p4c7_lured"
+    },
+    {
+      "id": "obj_p4c7_lured_4",
+      "x": 27,
+      "y": 8,
+      "sprite": "lured_one",
+      "solid": true,
+      "look": "dlg_p4c7_lured"
+    }
+  ]
+}

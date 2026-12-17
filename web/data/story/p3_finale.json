@@ -3,7 +3,22 @@
   "title": "終章　銘名之後",
   "end_screen": {
     "title": "第三部　銘名之夜　完",
-    "subtitle": "終部　製作中",
+    "subtitle": "終部　潮退之時",
+    "continue": {
+      "map": "office_p4",
+      "spawn": "default",
+      "dialogue": "dlg_p4p_opening",
+      "alt": [
+        {
+          "if": {
+            "ending": "nameless"
+          },
+          "map": "attic_p4p",
+          "spawn": "bed",
+          "dialogue": "dlg_p4p_opening"
+        }
+      ]
+    },
     "credits": [
       "致謝",
       "劇本、程式、美術：Claude 與 teds-lin",

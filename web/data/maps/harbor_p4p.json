@@ -1,0 +1,141 @@
+{
+  "id": "harbor_p4p",
+  "name": "卡斯特維爾・碼頭區（聽不見浪的霧夜）",
+  "bgm": null,
+  "amb": "amb_wind",
+  "tiles": [
+    "WWWWmmWWWWWWWWWWWWWW",
+    "WWWWPPWWWWWWWWWWWPWW",
+    "PPPPPPPbPP%%PPPPWPWW",
+    "PHHPPPPPPP%%PPHHPPPP",
+    ",HH,,,o,,,%%,,HH,,o,",
+    ",,,,,,,,,,~~,,,,,,,,",
+    "==========~~========",
+    ",,,,,,,,,,~~,,,,,,,,",
+    ",,,cc,,,,,%%,,,,,cc,",
+    "##_##,,o,,%%,,,,,,,,",
+    "#...#,,,,,%%,,,,,,,,",
+    "#...#,,cc,%%,o,,,,,,",
+    "#####,,,,,%%DDDDD_DD",
+    "%%%%%%%%%%%%DDDDD_DD"
+  ],
+  "legend": {
+    "W": "harbor_water",
+    "P": "pier",
+    "b": "bollard",
+    "H": "crane",
+    ",": "cobblestone",
+    "o": "gas_lamp",
+    "%": "fog",
+    "~": "mist",
+    "=": "rail_track",
+    "c": "crate",
+    "#": "facade",
+    ".": "floor",
+    "_": "threshold",
+    "D": "warehouse_wall",
+    "m": "tidal_mud"
+  },
+  "spawns": [
+    {
+      "id": "entry",
+      "x": 1,
+      "y": 6,
+      "dir": "right"
+    },
+    {
+      "id": "dawn",
+      "x": 4,
+      "y": 3,
+      "dir": "up"
+    }
+  ],
+  "exits": [],
+  "triggers": [
+    {
+      "id": "trg_p4p_end_4",
+      "x": 4,
+      "y": 1,
+      "dialogue": "dlg_p4p_end",
+      "if": {
+        "not_flag": "p4p_r3"
+      }
+    },
+    {
+      "id": "trg_p4p_end_5",
+      "x": 5,
+      "y": 1,
+      "dialogue": "dlg_p4p_end",
+      "if": {
+        "not_flag": "p4p_r3"
+      }
+    },
+    {
+      "id": "trg_p4p_dock_4",
+      "x": 4,
+      "y": 2,
+      "dialogue": "dlg_p4p_dock",
+      "if": {
+        "all": [
+          {
+            "flag": "p4p_r3"
+          },
+          {
+            "not_flag": "p4p_dock_done"
+          }
+        ]
+      }
+    },
+    {
+      "id": "trg_p4p_dock_5",
+      "x": 5,
+      "y": 2,
+      "dialogue": "dlg_p4p_dock",
+      "if": {
+        "all": [
+          {
+            "flag": "p4p_r3"
+          },
+          {
+            "not_flag": "p4p_dock_done"
+          }
+        ]
+      }
+    }
+  ],
+  "objects": [
+    {
+      "id": "obj_p4p_lina",
+      "x": 6,
+      "y": 7,
+      "sprite": "lina",
+      "solid": true,
+      "look": "dlg_p4p_lina",
+      "if": {
+        "not_flag": "p4p_dock_done"
+      }
+    },
+    {
+      "id": "obj_p4p_owen",
+      "x": 5,
+      "y": 8,
+      "sprite": "owen",
+      "solid": true,
+      "look": "dlg_p4p_owen",
+      "if": {
+        "not_flag": "p4p_dock_done"
+      }
+    },
+    {
+      "id": "obj_p4p_fisher",
+      "x": 4,
+      "y": 4,
+      "sprite": "fisherman",
+      "solid": true,
+      "look": "dlg_p4p_fisher",
+      "if": {
+        "not_flag": "p4p_night"
+      }
+    }
+  ]
+}

@@ -202,6 +202,76 @@
         "resonance": 13,
         "forced_collapse": 45
       }
+    },
+    {
+      "rank": 2,
+      "name": "長夜",
+      "field": [],
+      "skills": [
+        "no_wake"
+      ],
+      "stats": {
+        "hp": 10,
+        "sp": 10,
+        "will": 5
+      },
+      "potion": {
+        "materials": [
+          {
+            "item": "black_lamp_dregs",
+            "count": 1
+          },
+          {
+            "item": "drowned_doorplate",
+            "count": 1
+          },
+          {
+            "item": "waterline_salt",
+            "count": 1
+          },
+          {
+            "item": "soaked_blanket",
+            "count": 1
+          }
+        ],
+        "resonance": 16,
+        "forced_collapse": 40
+      }
+    },
+    {
+      "rank": 1,
+      "name": "永眠",
+      "field": [],
+      "skills": [
+        "last_dream"
+      ],
+      "stats": {
+        "hp": 12,
+        "sp": 12,
+        "will": 5
+      },
+      "potion": {
+        "materials": [
+          {
+            "item": "hook_rust",
+            "count": 1
+          },
+          {
+            "item": "beacon_chip",
+            "count": 1
+          },
+          {
+            "item": "unfinished_oath",
+            "count": 1
+          },
+          {
+            "item": "cradle_ribbon",
+            "count": 1
+          }
+        ],
+        "resonance": 13,
+        "forced_collapse": 45
+      }
     }
   ],
   "show_resonance": true,

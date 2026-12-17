@@ -1,0 +1,46 @@
+{
+  "id": "seabed_deep_f",
+  "name": "港底最深處",
+  "bgm": null,
+  "amb": "amb_harbor",
+  "tiles": [
+    "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW",
+    "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW",
+    "WWhhhhhhhhWWWWWWWWWWWWWWWWWWWWWWWW",
+    "WmmmmmmmBmmWWmmmWWmmmWmmmmmmmWWMMW",
+    "WmmmmmmmBmmWmmmmmmmmmmmmmmmmmmmMMW",
+    "WmmmmmmmBmmWmmmmmmmmmmmmmmmmmmmMMW",
+    "WmmmmmmmBmmWmmmmmmmmmmmmmmmmmmmMMW",
+    "smmmmmmmmmmmmmmmmmmmmmmmmmmmmmmMMW",
+    "WmmmmmmmBmmWmmmmmmmmmmmmmmmmmmmMMW",
+    "WmmmmmmmBmmWWmWWmmmmmmmmmmmmmmmMMW",
+    "WtttttttBmmWWWWWW==BBBBBBBBBBBBMML",
+    "WWWWWWWWBmmWWWWWW==WWWWWWWWWWWWWWW",
+    "WWWWWWWWWWWWWWWWW==WWWWWWWWWWWWWWW",
+    "WWWWWWWWWWWWWWWWW==WWWWWWWWWWWWWWW",
+    "WWWWWWWWWWWWWWWWW==WWWWWWWWWWWWWWW",
+    "WWWWWWWWWWWWWWWWW==WWWWWWWWWWWWWWW"
+  ],
+  "legend": {
+    "W": "harbor_water",
+    "m": "tidal_mud",
+    "s": "sea_steps",
+    "h": "lamp_hook",
+    "t": "tide_stone",
+    "B": "black_lamp",
+    "=": "breakwater_stone",
+    "M": "mouth_shoal",
+    "L": "ship_light"
+  },
+  "spawns": [
+    {
+      "id": "center",
+      "x": 17,
+      "y": 8,
+      "dir": "right"
+    }
+  ],
+  "exits": [],
+  "triggers": [],
+  "objects": []
+}

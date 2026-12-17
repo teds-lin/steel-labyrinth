@@ -64,10 +64,10 @@ describe('正式資料的聲音配置（計畫 §1.2／§1.3）', () => {
       else expect(Object.hasOwn(m, 'amb'), `${m.id} 沒有決定環境音`).toBe(true);
     }
   });
-  it('計畫刻意不放背景音樂的場景（碼頭、倉庫、禮拜堂、地下水道、燈塔）明確寫 bgm: null；家、街區、公司用預設的城市曲', () => {
-    const quiet = /^(dock|dock_ch6|harbor_night|breakwater|warehouse|chapel_.+|sewer_.+|lighthouse|lighthouse_top)$/;
+  it('刻意不放背景音樂的場景（下面的清單）明確寫 bgm: null；其他現實地圖用預設的城市曲', () => {
+    const quiet = /^(dock|dock_ch6|harbor_night|breakwater|warehouse|chapel_.+|sewer_.+|lighthouse|lighthouse_top|belfry_base_p4p|harbor_p4p|seabed_p4c5|sunken_dock|sunken_city_p4c6|seabed_deep|seabed_deep_f|old_waterline|last_ship|old_beacon|sunken_street|breakwater_p4c[12457]|lighthouse_p4c1|lighthouse_top_p4c1|harbor_p4c6)$/;
     const real = load().maps.filter((m) => m.dream !== true);
-    expect(real.filter((m) => quiet.test(m.id)).length).toBe(15);
+    expect(real.filter((m) => quiet.test(m.id)).length).toBe(34);
     for (const m of real) {
       if (quiet.test(m.id)) expect(m.bgm, m.id).toBeNull();
       else expect(Object.hasOwn(m, 'bgm'), `${m.id} 應該用預設的城市曲`).toBe(false);
@@ -76,7 +76,9 @@ describe('正式資料的聲音配置（計畫 §1.2／§1.3）', () => {
   it('不能逃跑的戰鬥（練習戰除外）都用 Boss 曲；其他戰鬥用預設', () => {
     for (const e of load().encounters) {
       const boss = e.can_flee === false && e.id !== 'enc_sparring';
-      expect(e.bgm, e.id).toBe(boss ? 'bgm_boss' : undefined);
+      // 特別的 Boss 戰可以用 bgm_boss2
+      if (boss) expect(['bgm_boss', 'bgm_boss2'], e.id).toContain(e.bgm);
+      else expect(e.bgm, e.id).toBeUndefined();
     }
   });
 });

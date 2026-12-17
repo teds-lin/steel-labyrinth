@@ -1,0 +1,93 @@
+{
+  "id": "lighthouse_p4c1",
+  "name": "舊燈塔・塔身",
+  "bgm": null,
+  "amb": "amb_harbor",
+  "tiles": [
+    "##############",
+    "####..^^..####",
+    "###........###",
+    "##..........##",
+    "#............#",
+    "#............#",
+    "#IIIIII.IIIII#",
+    "#............#",
+    "#............#",
+    "#............#",
+    "##..........##",
+    "###........###",
+    "####.._...####",
+    "##############"
+  ],
+  "legend": {
+    "#": "lighthouse_wall",
+    ".": "lighthouse_floor",
+    "I": "iron_rail",
+    "^": "spiral_stair",
+    "_": "threshold"
+  },
+  "spawns": [
+    {
+      "id": "from_breakwater",
+      "x": 6,
+      "y": 11,
+      "dir": "up"
+    },
+    {
+      "id": "from_top",
+      "x": 6,
+      "y": 2,
+      "dir": "down"
+    }
+  ],
+  "exits": [
+    {
+      "x": 6,
+      "y": 12,
+      "to": "breakwater_p4c1",
+      "spawn": "from_lighthouse"
+    },
+    {
+      "x": 6,
+      "y": 1,
+      "to": "lighthouse_top_p4c1",
+      "spawn": "from_stairs"
+    },
+    {
+      "x": 7,
+      "y": 1,
+      "to": "lighthouse_top_p4c1",
+      "spawn": "from_stairs"
+    }
+  ],
+  "triggers": [],
+  "objects": [
+    {
+      "id": "obj_p4c1_storage",
+      "x": 1,
+      "y": 8,
+      "sprite": "supply_box",
+      "solid": true,
+      "look": "dlg_p4c1_storage"
+    },
+    {
+      "id": "obj_p4c1_stairs_fight",
+      "x": 7,
+      "y": 6,
+      "sprite": "remnant_chanter",
+      "solid": true,
+      "look": "dlg_p4c1_stairs_fight",
+      "if": {
+        "not_flag": "p4c1_stairs_done"
+      }
+    },
+    {
+      "id": "obj_p4c1_rest",
+      "x": 3,
+      "y": 4,
+      "sprite": "landing_bench",
+      "solid": true,
+      "look": "dlg_p4c1_rest"
+    }
+  ]
+}

@@ -52,6 +52,19 @@
       "field_labels": {
         "preserve": "保存"
       }
+    },
+    {
+      "rank": 6,
+      "name": "收藏家",
+      "field": [],
+      "skills": [
+        "exhibit"
+      ],
+      "stats": {
+        "hp": 6,
+        "sp": 6,
+        "will": 3
+      }
     }
   ]
 }

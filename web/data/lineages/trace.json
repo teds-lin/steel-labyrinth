@@ -249,6 +249,83 @@
       "field_labels": {
         "maze": "改道"
       }
+    },
+    {
+      "rank": 2,
+      "name": "溯源人",
+      "field": [
+        "truename"
+      ],
+      "skills": [
+        "seal_name"
+      ],
+      "stats": {
+        "hp": 12,
+        "sp": 8,
+        "atk": 1,
+        "will": 4
+      },
+      "potion": {
+        "materials": [
+          {
+            "item": "black_lamp_dregs",
+            "count": 1
+          },
+          {
+            "item": "drowned_doorplate",
+            "count": 1
+          },
+          {
+            "item": "waterline_salt",
+            "count": 1
+          },
+          {
+            "item": "worn_nameplate",
+            "count": 1
+          }
+        ],
+        "resonance": 16,
+        "forced_collapse": 40
+      },
+      "field_labels": {
+        "truename": "真名"
+      }
+    },
+    {
+      "rank": 1,
+      "name": "萬象之鏡",
+      "field": [],
+      "skills": [
+        "mirror_back"
+      ],
+      "stats": {
+        "hp": 14,
+        "sp": 8,
+        "spd": 1,
+        "will": 5
+      },
+      "potion": {
+        "materials": [
+          {
+            "item": "hook_rust",
+            "count": 1
+          },
+          {
+            "item": "beacon_chip",
+            "count": 1
+          },
+          {
+            "item": "unfinished_oath",
+            "count": 1
+          },
+          {
+            "item": "stern_splinter",
+            "count": 1
+          }
+        ],
+        "resonance": 13,
+        "forced_collapse": 45
+      }
     }
   ],
   "weave_at": [

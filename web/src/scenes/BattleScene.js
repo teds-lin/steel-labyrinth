@@ -15,6 +15,7 @@ import {
   startBattle, currentActor, isPlayerTurn, commands, act, advanceEnemy, turnOrder, finishBattle, intentOf,
 } from '../core/battle/engine.js';
 import { UNTIL_ACTION } from '../core/battle/statcalc.js';
+import { standingParty } from '../core/battle/units.js';
 import { battleSpriteKey, battleSpriteSize, bgKey, spriteKey, BG_H } from '../textures.js';
 import {
   unitLabels, shortLabel, formatIntent, revealedIntent, describe, costText, reasonText, rewardLines, STATUS_NAMES, STAT_NAMES, OUTCOME_TITLE, statusPages, STATUS_PAGE_MS, delayedPart,
@@ -80,7 +81,7 @@ export class BattleScene extends Phaser.Scene {
     this.allLog = [];
     this.message = '';
     this.cursor = null;
-    // 被預兆揭露的意圖：uid → 意圖（施放當下由 intent_revealed 事件寫入，該敵人行動或倒下時移除）
+    // 被預兆揭露的意圖：uid → 意圖（intent_revealed／intent_changed 寫入，帶 sleeping 的 intent_revealed 不寫入；該敵人行動、倒下、或 status 事件帶 intent_cancelled 時移除）
     this.revealed = new Map();
     // E2E 用的歷程：畫面出現過的訊息、敵人頭上出現過的意圖、提示
     this.msgHistory = [];
@@ -561,6 +562,7 @@ export class BattleScene extends Phaser.Scene {
         await this.wait(300);
         return;
       case 'status':
+        if (ev.intent_cancelled) this.revealed.delete(ev.target); // 睡著的當下取消了下一步：頭上的意圖立刻拿掉（醒來重新決定時由 intent_changed 再顯示）
         this.floatText(ev.target, STATUS_NAMES[ev.status] ?? ev.status, '#b4c8e0', 15);
         this.setMessage(msg);
         this.refreshAll();
@@ -587,6 +589,7 @@ export class BattleScene extends Phaser.Scene {
         await this.wait(320);
         return;
       case 'status_no_effect':
+      case 'status_immune': // 敵人的狀態回合上限 0
         this.floatText(ev.target, '無效', '#d0d4d8', 15);
         this.setMessage(msg);
         await this.wait(320);
@@ -598,6 +601,7 @@ export class BattleScene extends Phaser.Scene {
         await this.wait(300);
         return;
       case 'cure_none':
+      case 'delayed_none':
         this.setMessage(msg);
         await this.wait(300);
         return;
@@ -612,6 +616,7 @@ export class BattleScene extends Phaser.Scene {
         return;
       }
       case 'nightmare':
+      case 'delayed_settled': // 一次全部結算的延遲傷害：同到期
       case 'delayed_hit': { // M9 延遲結算的傷害到期：和噩夢一樣不經過 damage 事件，要自己更新生命
         const d = this.disp[ev.uid];
         if (d) d.hp = ev.hp;
@@ -625,7 +630,20 @@ export class BattleScene extends Phaser.Scene {
       case 'expire':
         this.refreshAll();
         return;
+      case 'intent_changed':
+        // 敵人重新決定了下一步（中禁聲、被取消下一步的睡眠醒來）：揭露過的才更新頭上的意圖與訊息列（沒揭露時玩家本來就看不到）
+        if (!ev.revealed) return;
+        this.revealed.set(ev.uid, { uid: ev.uid, skill: ev.skill, skill_name: ev.skill_name, target: ev.intent_target ?? null, target_name: ev.intent_target_name ?? null });
+        this.setMessage(msg);
+        this.refreshAll();
+        await this.wait(360);
+        return;
       case 'intent_revealed':
+        if (ev.sleeping) { // 下一步被睡眠取消、還沒醒：只有訊息列（醒來重新決定時由 intent_changed 顯示在頭上）
+          this.setMessage(msg);
+          await this.wait(520);
+          return;
+        }
         // 施放當下就顯示（訊息列＋敵人頭上），不依賴之後再查詢 core
         this.revealed.set(ev.target, revealedIntent(ev));
         this.setMessage(msg);
@@ -672,7 +690,8 @@ export class BattleScene extends Phaser.Scene {
       case 'phase':
         if (ev.dialogue) {
           this.refreshAll();
-          await this.dialogue.play(ev.dialogue);
+          // 條件只算播到這一句時還站著的隊員（this.downed 隨 defeated 事件累加）；戰後寫回照 session.state.party
+          await this.dialogue.play(ev.dialogue, { party: standingParty(session.state.party, this.downed) });
         }
         return;
       case 'defeated': {

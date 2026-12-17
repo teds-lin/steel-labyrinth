@@ -200,6 +200,78 @@
         "resonance": 13,
         "forced_collapse": 45
       }
+    },
+    {
+      "rank": 2,
+      "name": "必然",
+      "field": [],
+      "skills": [
+        "certainty"
+      ],
+      "stats": {
+        "hp": 12,
+        "sp": 6,
+        "atk": 3,
+        "will": 2
+      },
+      "potion": {
+        "materials": [
+          {
+            "item": "black_lamp_dregs",
+            "count": 1
+          },
+          {
+            "item": "drowned_doorplate",
+            "count": 1
+          },
+          {
+            "item": "waterline_salt",
+            "count": 1
+          },
+          {
+            "item": "tide_knot_cord",
+            "count": 1
+          }
+        ],
+        "resonance": 16,
+        "forced_collapse": 40
+      }
+    },
+    {
+      "rank": 1,
+      "name": "終式",
+      "field": [],
+      "skills": [
+        "settle_ledger"
+      ],
+      "stats": {
+        "hp": 14,
+        "sp": 8,
+        "atk": 3,
+        "spd": 1
+      },
+      "potion": {
+        "materials": [
+          {
+            "item": "hook_rust",
+            "count": 1
+          },
+          {
+            "item": "beacon_chip",
+            "count": 1
+          },
+          {
+            "item": "unfinished_oath",
+            "count": 1
+          },
+          {
+            "item": "stopped_tide_gauge",
+            "count": 1
+          }
+        ],
+        "resonance": 13,
+        "forced_collapse": 45
+      }
     }
   ],
   "weave_at": [

@@ -70,14 +70,17 @@ test.describe('跨部：第二部終章 → 第三部', () => {
     expect(P2F.end_screen.subtitle).toBe('第三部　銘名之夜');
   });
 
-  test('標題「新遊戲」→ 子選單有兩個其他起點 →「從第三部開始」→ 取名 → 第三部序章', async ({ page }) => {
+  test('標題「新遊戲」→ 子選單列出全部其他起點 →「從第三部開始」→ 取名 → 第三部序章', async ({ page }) => {
     const g = game(page);
     await page.goto(TEST_URL);
     await g.waitScene('Title', 15_000);
     await g.sleep(300);
     await g.key('Enter');
     await page.waitForFunction(() => (window.__SL.title()?.items ?? []).some((it) => it.label === '從頭開始'));
-    expect((await page.evaluate(() => window.__SL.title().items)).map((it) => it.label)).toEqual(['從頭開始', '從第二部開始', '從第三部開始', '返回']);
+    // 其他起點依開放的部數增加：從資料讀，第二、三部的起點一定在
+    const labels = ['從頭開始', ...readData('manifest.json').alt_starts.map((a) => a.label), '返回'];
+    expect(labels).toEqual(expect.arrayContaining(['從第二部開始', '從第三部開始']));
+    expect((await page.evaluate(() => window.__SL.title().items)).map((it) => it.label)).toEqual(labels);
     await focusTitleItem(g, page, '從第三部開始');
     await g.key('Enter');
     await g.waitScene('Name');
@@ -89,7 +92,7 @@ test.describe('跨部：第二部終章 → 第三部', () => {
     expect(s.flags.p3_new_game).toBe(true);
   });
 
-  test('newGame 輔助函式（toName）在三個起點時照樣走「從頭開始」', async ({ page }) => {
+  test('newGame 輔助函式（toName）在有其他起點時照樣走「從頭開始」', async ({ page }) => {
     const g = game(page);
     await page.goto(TEST_URL);
     await g.newGame('艾琳');

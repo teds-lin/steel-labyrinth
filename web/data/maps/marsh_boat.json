@@ -1,0 +1,70 @@
+{
+  "id": "marsh_boat",
+  "name": "渡船・往鹽沼",
+  "on_enter": "dlg_p4c3_boat",
+  "amb": "amb_harbor",
+  "tiles": [
+    "~~~~~~~~~~~~~~~~",
+    "~~RRRRRRRRRRR~~~",
+    "~R...........R~~",
+    "~R............R~",
+    "~R............R~",
+    "~R...........R~~",
+    "~~RRRRRRRRRRR~~~",
+    "~~~~~~~~~~~~~~~~"
+  ],
+  "legend": {
+    "~": "harbor_water",
+    "R": "railing",
+    ".": "pier"
+  },
+  "spawns": [
+    {
+      "id": "deck",
+      "x": 5,
+      "y": 4,
+      "dir": "right"
+    }
+  ],
+  "exits": [],
+  "triggers": [
+    {
+      "id": "trg_p4c3_land_3",
+      "x": 13,
+      "y": 3,
+      "dialogue": "dlg_p4c3_land"
+    },
+    {
+      "id": "trg_p4c3_land_4",
+      "x": 13,
+      "y": 4,
+      "dialogue": "dlg_p4c3_land"
+    }
+  ],
+  "objects": [
+    {
+      "id": "obj_p4c3_ferryman_boat",
+      "x": 2,
+      "y": 4,
+      "sprite": "ferryman",
+      "solid": true,
+      "look": "dlg_p4c3_ferryman_boat"
+    },
+    {
+      "id": "obj_p4c3_theo_boat",
+      "x": 2,
+      "y": 2,
+      "sprite": "theo",
+      "solid": true,
+      "look": "dlg_p4c3_theo_boat"
+    },
+    {
+      "id": "obj_p4c3_odile_boat",
+      "x": 8,
+      "y": 2,
+      "sprite": "inspector",
+      "solid": true,
+      "look": "dlg_p4c3_odile_boat"
+    }
+  ]
+}

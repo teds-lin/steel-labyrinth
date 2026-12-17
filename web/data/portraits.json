@@ -279,5 +279,77 @@
     "speakers": [
       "老書記"
     ]
+  },
+  {
+    "id": "fisherman",
+    "speakers": [
+      "漁夫"
+    ]
+  },
+  {
+    "id": "clockmaker",
+    "speakers": [
+      "老鐘匠"
+    ]
+  },
+  {
+    "id": "lamp_setter",
+    "speakers": [
+      "立燈的人"
+    ]
+  },
+  {
+    "id": "lamplighter",
+    "speakers": [
+      "點燈員"
+    ]
+  },
+  {
+    "id": "lamplighter_apprentice",
+    "speakers": [
+      "點燈員的學徒"
+    ]
+  },
+  {
+    "id": "dike_warden",
+    "speakers": [
+      "巡堤員"
+    ]
+  },
+  {
+    "id": "young_chanter",
+    "speakers": [
+      "年輕的吟唱者"
+    ]
+  },
+  {
+    "id": "blacklamp_keeper",
+    "speakers": [
+      "看守黑燈的人"
+    ]
+  },
+  {
+    "id": "young_docker",
+    "speakers": [
+      "年輕的碼頭工"
+    ]
+  },
+  {
+    "id": "old_chanter",
+    "speakers": [
+      "老吟唱者"
+    ]
+  },
+  {
+    "id": "tide_priest_p4",
+    "speakers": [
+      "潮汐祭司 伊格納"
+    ]
+  },
+  {
+    "id": "old_man",
+    "speakers": [
+      "不開口的老人"
+    ]
   }
 ]

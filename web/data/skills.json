@@ -1606,6 +1606,20 @@
     ]
   },
   {
+    "id": "unmoving_foe",
+    "name": "不動",
+    "desc": "站穩腳步，大幅提升防禦。",
+    "target": "self",
+    "effects": [
+      {
+        "type": "buff",
+        "stat": "def",
+        "pct": 60,
+        "turns": 3
+      }
+    ]
+  },
+  {
     "id": "astray",
     "name": "迷途",
     "desc": "讓敵人全體迷失方向，動作變慢，也可能打錯人。",
@@ -1877,6 +1891,696 @@
         "type": "buff",
         "stat": "def",
         "pct": 25,
+        "turns": 2
+      }
+    ]
+  },
+  {
+    "id": "mud_coil",
+    "name": "纏泥",
+    "desc": "帶著泥的身子纏上來，腳底一沉，動作都慢了。",
+    "target": "enemy",
+    "cost": {
+      "sp": 1
+    },
+    "effects": [
+      {
+        "type": "damage",
+        "power": 90
+      },
+      {
+        "type": "debuff",
+        "stat": "spd",
+        "pct": 20,
+        "turns": 2
+      }
+    ]
+  },
+  {
+    "id": "chorus_p4",
+    "name": "齊聲",
+    "desc": "嘴裡無聲地哼著什麼。聽見的同伴，下手會變得更重。",
+    "cost": {
+      "sp": 1
+    },
+    "target": "ally_all",
+    "effects": [
+      {
+        "type": "buff",
+        "stat": "atk",
+        "pct": 30,
+        "turns": 2
+      }
+    ]
+  },
+  {
+    "id": "hush_touch",
+    "name": "禁聲",
+    "desc": "一根手指按在嘴唇上。張開嘴，卻一點聲音也發不出來。",
+    "cost": {
+      "sp": 1
+    },
+    "target": "enemy",
+    "effects": [
+      {
+        "type": "status",
+        "status": "silence",
+        "chance": 75,
+        "turns": 2
+      }
+    ]
+  },
+  {
+    "id": "hush_touch_h",
+    "name": "禁聲",
+    "desc": "一根手指按在嘴唇上。張開嘴，卻一點聲音也發不出來。",
+    "cost": {
+      "sp": 1
+    },
+    "target": "enemy",
+    "effects": [
+      {
+        "type": "status",
+        "status": "silence",
+        "chance": 45,
+        "turns": 2
+      }
+    ]
+  },
+  {
+    "id": "sink_hand",
+    "name": "沉手",
+    "desc": "手掌往下一壓，像有一股冷水壓在肩上，腳步一下子變得好重。",
+    "cost": {
+      "sp": 1
+    },
+    "target": "enemy",
+    "effects": [
+      {
+        "type": "damage",
+        "power": 115
+      },
+      {
+        "type": "debuff",
+        "stat": "spd",
+        "pct": 25,
+        "turns": 2
+      }
+    ]
+  },
+  {
+    "id": "turn_away",
+    "name": "轉向",
+    "desc": "他慢慢轉過身去。喊他的聲音、打過去的手，都像落在很遠的地方。",
+    "cost": {
+      "sp": 1
+    },
+    "target": "self",
+    "effects": [
+      {
+        "type": "buff",
+        "stat": "will",
+        "pct": 50,
+        "turns": 3
+      },
+      {
+        "type": "buff",
+        "stat": "def",
+        "pct": 30,
+        "turns": 3
+      }
+    ]
+  },
+  {
+    "id": "marsh_chill_p4",
+    "name": "濕冷",
+    "desc": "濕透的霧貼上來，冷得手腳都慢了。",
+    "target": "enemy",
+    "cost": {
+      "sp": 1
+    },
+    "effects": [
+      {
+        "type": "damage",
+        "power": 90
+      },
+      {
+        "type": "debuff",
+        "stat": "spd",
+        "pct": 20,
+        "turns": 2
+      }
+    ]
+  },
+  {
+    "id": "seal_name",
+    "name": "封名",
+    "desc": "叫出一名敵人的名字，讓它一時用不出拿手的招式。",
+    "target": "enemy",
+    "cost": {
+      "sp": 8
+    },
+    "effects": [
+      {
+        "type": "status",
+        "status": "silence",
+        "chance": 100,
+        "turns": 2
+      }
+    ]
+  },
+  {
+    "id": "no_wake",
+    "name": "不醒",
+    "desc": "讓一名敵人長長地睡下去。受到攻擊會醒來。",
+    "target": "enemy",
+    "cost": {
+      "sp": 8
+    },
+    "effects": [
+      {
+        "type": "status",
+        "status": "sleep",
+        "chance": 100,
+        "turns": 3,
+        "cancel_intent": true
+      }
+    ]
+  },
+  {
+    "id": "certainty",
+    "name": "必然",
+    "desc": "替一名隊友看見結果，下一擊會落在它該落的地方，傷害大幅提高。",
+    "target": "ally",
+    "cost": {
+      "sp": 6
+    },
+    "effects": [
+      {
+        "type": "buff",
+        "stat": "atk",
+        "pct": 80,
+        "turns": 2
+      }
+    ]
+  },
+  {
+    "id": "pour_water",
+    "name": "添水",
+    "desc": "長竿挑起黑燈的燈罩，添一勺黑水。黑袍的人跟著穩了下來，傷也輕了一些。",
+    "target": "ally_all",
+    "cost": {
+      "sp": 1
+    },
+    "effects": [
+      {
+        "type": "buff",
+        "stat": "def",
+        "pct": 20,
+        "turns": 3
+      },
+      {
+        "type": "heal",
+        "pct": 4
+      }
+    ]
+  },
+  {
+    "id": "pole_strike",
+    "name": "竿擊",
+    "desc": "長竿橫掃過來，竿頭的鐵爪擦過腳邊，腳步一下子慢了。",
+    "target": "enemy",
+    "cost": {
+      "sp": 1
+    },
+    "effects": [
+      {
+        "type": "damage",
+        "power": 110
+      },
+      {
+        "type": "debuff",
+        "stat": "spd",
+        "pct": 20,
+        "turns": 2
+      }
+    ]
+  },
+  {
+    "id": "fill_full_1",
+    "name": "添滿",
+    "desc": "又往黑燈裡添了一勺黑水。黑燈滿一分，他握竿的手就重一分。",
+    "target": "self",
+    "cost": {
+      "sp": 1
+    },
+    "effects": [
+      {
+        "type": "buff",
+        "stat": "atk",
+        "pct": 15,
+        "turns": 3
+      }
+    ]
+  },
+  {
+    "id": "fill_full_2",
+    "name": "添滿",
+    "desc": "黑燈裡的黑水快滿了。他握竿的手越來越重，腳下也越站越穩。",
+    "target": "self",
+    "cost": {
+      "sp": 1
+    },
+    "effects": [
+      {
+        "type": "buff",
+        "stat": "atk",
+        "pct": 30,
+        "turns": 3
+      },
+      {
+        "type": "buff",
+        "stat": "def",
+        "pct": 15,
+        "turns": 3
+      }
+    ]
+  },
+  {
+    "id": "fill_full_3",
+    "name": "添滿",
+    "desc": "黑燈添滿了。他整個人像那盞黑燈一樣，沉沉地壓過來。",
+    "target": "self",
+    "cost": {
+      "sp": 1
+    },
+    "effects": [
+      {
+        "type": "buff",
+        "stat": "atk",
+        "pct": 45,
+        "turns": 3
+      },
+      {
+        "type": "buff",
+        "stat": "def",
+        "pct": 20,
+        "turns": 3
+      }
+    ]
+  },
+  {
+    "id": "unfallen",
+    "name": "不倒",
+    "desc": "咬牙站穩，回復一些生命，防禦大幅提高。",
+    "target": "self",
+    "cost": {
+      "sp": 8
+    },
+    "effects": [
+      {
+        "type": "heal",
+        "pct": 30
+      },
+      {
+        "type": "buff",
+        "stat": "def",
+        "pct": 50,
+        "turns": 3
+      }
+    ]
+  },
+  {
+    "id": "exhibit",
+    "name": "展示",
+    "desc": "取出一件封存的東西，用它的力量打擊一名敵人，並讓它慢下來。",
+    "target": "enemy",
+    "cost": {
+      "sp": 8
+    },
+    "effects": [
+      {
+        "type": "damage",
+        "power": 130
+      },
+      {
+        "type": "debuff",
+        "stat": "spd",
+        "pct": 25,
+        "turns": 3
+      }
+    ]
+  },
+  {
+    "id": "drone_call",
+    "name": "召喚機兵",
+    "desc": "放出一具機兵衝向敵人全體，趁機把敵人的注意力引到自己身上，也站得更穩。",
+    "target": "enemy_all",
+    "cost": {
+      "sp": 10
+    },
+    "effects": [
+      {
+        "type": "damage",
+        "power": 60
+      },
+      {
+        "type": "status",
+        "status": "taunt",
+        "chance": 100,
+        "turns": 2,
+        "on": "self"
+      },
+      {
+        "type": "buff",
+        "stat": "def",
+        "pct": 40,
+        "turns": 3,
+        "on": "self"
+      }
+    ]
+  },
+  {
+    "id": "high_tide_p4_1",
+    "name": "漲潮",
+    "desc": "燈台底下的潮水漲了一點。他握著黑燈的手，跟著穩了一分。",
+    "target": "self",
+    "cost": {
+      "sp": 1
+    },
+    "effects": [
+      {
+        "type": "buff",
+        "stat": "atk",
+        "pct": 10,
+        "turns": 3
+      },
+      {
+        "type": "buff",
+        "stat": "def",
+        "pct": 5,
+        "turns": 3
+      }
+    ]
+  },
+  {
+    "id": "high_tide_p4_2",
+    "name": "漲潮",
+    "desc": "潮水一回合一回合漲上來。他站得越來越穩，下手也越來越重。",
+    "target": "self",
+    "cost": {
+      "sp": 1
+    },
+    "effects": [
+      {
+        "type": "buff",
+        "stat": "atk",
+        "pct": 20,
+        "turns": 3
+      },
+      {
+        "type": "buff",
+        "stat": "def",
+        "pct": 10,
+        "turns": 3
+      }
+    ]
+  },
+  {
+    "id": "high_tide_p4_3",
+    "name": "漲潮",
+    "desc": "潮水漲滿了石階。他站在空燈座旁，像整片海都壓在他背後。",
+    "target": "self",
+    "cost": {
+      "sp": 1
+    },
+    "effects": [
+      {
+        "type": "buff",
+        "stat": "atk",
+        "pct": 30,
+        "turns": 3
+      },
+      {
+        "type": "buff",
+        "stat": "def",
+        "pct": 15,
+        "turns": 3
+      }
+    ]
+  },
+  {
+    "id": "black_water_p4",
+    "name": "黑水",
+    "desc": "他把黑燈一傾，冰冷的黑水潑向每一個人。沾到的地方沉沉的，手抬不太起來。",
+    "target": "enemy_all",
+    "cost": {
+      "sp": 1
+    },
+    "effects": [
+      {
+        "type": "damage",
+        "power": 40
+      },
+      {
+        "type": "debuff",
+        "stat": "atk",
+        "pct": 15,
+        "turns": 2
+      }
+    ]
+  },
+  {
+    "id": "raise_lamp_p4",
+    "name": "舉燈",
+    "desc": "他把黑燈高高舉起，像在替誰照路。底下穿黑袍的人看見了，循著它走上燈台。",
+    "target": "self",
+    "cost": {
+      "sp": 1
+    },
+    "effects": [
+      {
+        "type": "summon",
+        "enemy": "remnant_chanter",
+        "max": 1
+      }
+    ]
+  },
+  {
+    "id": "backwash",
+    "name": "回頭浪",
+    "desc": "退下去的潮水猛地捲了回來，整片壓向一個人。他借著那股浪，腳步快了起來。",
+    "target": "enemy",
+    "cost": {
+      "sp": 1
+    },
+    "effects": [
+      {
+        "type": "damage",
+        "power": 130
+      },
+      {
+        "type": "buff",
+        "stat": "spd",
+        "pct": 20,
+        "turns": 3,
+        "on": "self"
+      }
+    ]
+  },
+  {
+    "id": "mirror_back",
+    "name": "映照",
+    "desc": "把朝你來的力量照回去：重重打擊一名敵人，並讓它的攻擊變弱。",
+    "target": "enemy",
+    "cost": {
+      "sp": 12
+    },
+    "effects": [
+      {
+        "type": "damage",
+        "power": 220
+      },
+      {
+        "type": "debuff",
+        "stat": "atk",
+        "pct": 30,
+        "turns": 2
+      }
+    ]
+  },
+  {
+    "id": "last_dream",
+    "name": "終夢",
+    "desc": "讓敵人全體陷進一場安靜的夢，自己也回復一些生命。",
+    "target": "enemy_all",
+    "cost": {
+      "sp": 16
+    },
+    "effects": [
+      {
+        "type": "status",
+        "status": "sleep",
+        "chance": 60,
+        "turns": 2
+      },
+      {
+        "type": "heal",
+        "pct": 25,
+        "on": "self"
+      }
+    ]
+  },
+  {
+    "id": "settle_ledger",
+    "name": "結清",
+    "desc": "把記下的帳一次算清，重重打擊一名敵人。",
+    "target": "enemy",
+    "cost": {
+      "sp": 10
+    },
+    "effects": [
+      {
+        "type": "settle_delayed"
+      },
+      {
+        "type": "damage",
+        "fixed": 40
+      }
+    ]
+  },
+  {
+    "id": "give_up_p4",
+    "name": "別撐了",
+    "desc": "……水邊有一句話，聽起來像「別撐了」。聽見的人，心裡一鬆。",
+    "target": "enemy_all",
+    "cost": {
+      "sp": 1
+    },
+    "effects": [
+      {
+        "type": "debuff",
+        "stat": "will",
+        "pct": 30,
+        "turns": 3
+      }
+    ]
+  },
+  {
+    "id": "unlit_lamp",
+    "name": "不點的燈",
+    "desc": "背後的黑燈閃了一下。一個人回過頭，認錯了身邊的人。",
+    "target": "enemy",
+    "cost": {
+      "sp": 1
+    },
+    "effects": [
+      {
+        "type": "status",
+        "status": "confuse",
+        "chance": 100,
+        "turns": 2
+      }
+    ]
+  },
+  {
+    "id": "come_back_p4",
+    "name": "回來",
+    "desc": "很多張嘴一起動了。聽起來，像在叫人回來。",
+    "target": "enemy_all",
+    "cost": {
+      "sp": 1
+    },
+    "effects": [
+      {
+        "type": "damage",
+        "power": 100
+      },
+      {
+        "type": "collapse",
+        "amount": 2
+      }
+    ]
+  },
+  {
+    "id": "gap_beat",
+    "name": "缺口",
+    "desc": "念到這裡，停住了。……什麼也沒有傳下來。",
+    "target": "self",
+    "cost": {
+      "sp": 1
+    },
+    "effects": [
+      {
+        "type": "debuff",
+        "stat": "def",
+        "pct": 60,
+        "turns": 1
+      }
+    ]
+  },
+  {
+    "id": "pull_to_end",
+    "name": "往句尾拉",
+    "desc": "一個字被往句尾拉長，沉沉地掛在一個人身上，晚一點才落下來。",
+    "target": "enemy",
+    "cost": {
+      "sp": 1
+    },
+    "effects": [
+      {
+        "type": "delayed_damage",
+        "power": 180,
+        "turns": 2
+      }
+    ]
+  },
+  {
+    "id": "tide_sound",
+    "name": "潮聲",
+    "desc": "水邊的潮聲一陣一陣大了起來。",
+    "target": "self",
+    "cost": {
+      "sp": 1
+    },
+    "effects": [
+      {
+        "type": "summon",
+        "enemy": "lured_one",
+        "max": 1
+      }
+    ]
+  },
+  {
+    "id": "block_way",
+    "name": "擋路",
+    "desc": "站到你們和水之間，一步也不讓。",
+    "target": "self",
+    "cost": {
+      "sp": 1
+    },
+    "effects": [
+      {
+        "type": "buff",
+        "stat": "def",
+        "pct": 50,
+        "turns": 3
+      }
+    ]
+  },
+  {
+    "id": "pull_to_water",
+    "name": "往水邊拉",
+    "desc": "拉住一個人的袖子，往水邊拉。不用力，卻怎麼也放不開。",
+    "target": "enemy",
+    "cost": {
+      "sp": 1
+    },
+    "effects": [
+      {
+        "type": "debuff",
+        "stat": "spd",
+        "pct": 20,
         "turns": 2
       }
     ]

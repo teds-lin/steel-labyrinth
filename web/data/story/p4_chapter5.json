@@ -1,0 +1,4854 @@
+{
+  "id": "p4_chapter5",
+  "title": "第五章　說話的人",
+  "end_screen": {
+    "title": "第五章　完",
+    "subtitle": "第六章　岸上的燈",
+    "continue": {
+      "map": "office_p4c6",
+      "spawn": "door",
+      "dialogue": "dlg_p4c6_opening"
+    }
+  },
+  "guests": [
+    {
+      "id": "three",
+      "name": "三點",
+      "sprite": "guest_three",
+      "scripted": {
+        "greeting": [
+          "……十二點。坐吧。",
+          "……嗯。坐。",
+          "坐吧。慢慢說。"
+        ],
+        "fallback": [
+          "我沒聽清楚。你再說一次？",
+          "齒輪卡了一下。再說一次吧。",
+          "嗯……換個方式說說看。"
+        ],
+        "quota": [
+          "夢境變得模糊了，今天先聊到這裡吧。",
+          "發條快鬆了。今天就聊到這裡。",
+          "鐘面的光撐不住了。下次再說，十二點。"
+        ],
+        "filtered": [
+          "……換個話題吧。",
+          "指針轉到別處了。我們聊點別的。",
+          "錶面上還有別的刻度。說點別的吧。"
+        ],
+        "not_open": [
+          "（啟用雲端存檔後，可以和夢客自由交談。）",
+          "三點看著你，像在等你先開口。（啟用雲端存檔後，可以自由交談。）",
+          "（夢境還沒有接上。啟用雲端存檔後，就能和三點自由交談。）"
+        ]
+      }
+    },
+    {
+      "id": "nine",
+      "name": "九點",
+      "sprite": "guest_nine",
+      "scripted": {
+        "greeting": [
+          "十二點！來來來，坐。",
+          "來啦？坐，先喘口氣。",
+          "喲，十二點。今晚也來啦。"
+        ],
+        "fallback": [
+          "咦？霧把你的話吹散了，再說一次嘛。",
+          "我剛剛在理藥材，沒聽到。再說一次？",
+          "鐘聲太吵了！等它敲完再說。"
+        ],
+        "quota": [
+          "夢境變得模糊了，今天先聊到這裡吧。",
+          "今晚先到這裡囉。下次再來！",
+          "我的嘴巴今天就到這裡。回來再聊，十二點！"
+        ],
+        "filtered": [
+          "來來，換個話題。最近外頭還好嗎？",
+          "這個先擱一邊，我們談點別的。",
+          "哎，這話題沒意思。換一個？"
+        ],
+        "not_open": [
+          "（啟用雲端存檔後，可以和夢客自由交談。）",
+          "九點朝你比了個手勢，可是你一個字也聽不見。（啟用雲端存檔後，可以自由交談。）",
+          "（夢境還沒有接上。啟用雲端存檔後，就能和九點自由交談。）"
+        ]
+      },
+      "trades": [
+        {
+          "id": "nine_p4_incense",
+          "label": "港底的貝殼×2 → 鎮靜香×1",
+          "give": [
+            {
+              "item": "mud_shell",
+              "count": 2
+            }
+          ],
+          "get": [
+            {
+              "item": "sedative_incense",
+              "count": 1
+            }
+          ],
+          "if": {
+            "flag": "p4c1_started"
+          },
+          "once": false
+        },
+        {
+          "id": "nine_p4_ammo",
+          "label": "港底的貝殼×3 → 子彈袋×1",
+          "give": [
+            {
+              "item": "mud_shell",
+              "count": 3
+            }
+          ],
+          "get": [
+            {
+              "item": "ammo_pouch",
+              "count": 1
+            }
+          ],
+          "if": {
+            "flag": "p4c1_started"
+          },
+          "once": false
+        },
+        {
+          "id": "nine_p4_tonic",
+          "label": "一小瓶黑水×1 → 提神藥水×1",
+          "give": [
+            {
+              "item": "black_water_vial",
+              "count": 1
+            }
+          ],
+          "get": [
+            {
+              "item": "tonic",
+              "count": 1
+            }
+          ],
+          "if": {
+            "flag": "p4c1_started"
+          },
+          "once": false
+        },
+        {
+          "id": "nine_p4_salts",
+          "label": "一小瓶黑水×2 → 洗墨鹽×1",
+          "give": [
+            {
+              "item": "black_water_vial",
+              "count": 2
+            }
+          ],
+          "get": [
+            {
+              "item": "clear_ink_salts",
+              "count": 1
+            }
+          ],
+          "if": {
+            "flag": "p4c1_started"
+          },
+          "once": false
+        },
+        {
+          "id": "nine_p4_salt",
+          "label": "鹽沼的鹽×1 → 提神藥水×1",
+          "give": [
+            {
+              "item": "marsh_salt",
+              "count": 1
+            }
+          ],
+          "get": [
+            {
+              "item": "tonic",
+              "count": 1
+            }
+          ],
+          "if": {
+            "flag": "p4c3_started"
+          },
+          "once": false
+        },
+        {
+          "id": "nine_p4_bandage",
+          "label": "港底的貝殼×2 → 繃帶×1",
+          "give": [
+            {
+              "item": "mud_shell",
+              "count": 2
+            }
+          ],
+          "get": [
+            {
+              "item": "bandage",
+              "count": 1
+            }
+          ],
+          "if": {
+            "flag": "p4c4_started"
+          },
+          "once": false
+        }
+      ]
+    },
+    {
+      "id": "six",
+      "name": "六點",
+      "sprite": "guest_six",
+      "scripted": {
+        "greeting": [
+          "……又見面了。最近睡得很好。",
+          "鐘聲準時。你也準時。",
+          "坐。別誤點。"
+        ],
+        "fallback": [
+          "風太大，沒聽清楚。你再說一次？",
+          "……剛剛那句，我漏聽了。",
+          "這條線雜音太多。再說一次。"
+        ],
+        "quota": [
+          "夢境變得模糊了，今天先聊到這裡吧。",
+          "收工的時間到了。下一班再說。",
+          "……我累了。下次再聊。"
+        ],
+        "filtered": [
+          "……這條線，換一班車聊。",
+          "想不太起來。說點別的。",
+          "算了，換個話題。"
+        ],
+        "not_open": [
+          "（啟用雲端存檔後，可以和夢客自由交談。）",
+          "六點看著你，像在等一班車進站。（啟用雲端存檔後，可以自由交談。）",
+          "（夢境還沒有接上。啟用雲端存檔後，就能和六點自由交談。）"
+        ]
+      }
+    },
+    {
+      "id": "one",
+      "name": "一點",
+      "sprite": "guest_one",
+      "scripted": {
+        "greeting": [
+          "……晚安。我還不太習慣這裡呢。",
+          "……今晚的霧，有點冷，對吧？",
+          "啊，你來了。我……也是剛到。"
+        ],
+        "fallback": [
+          "……我沒聽清楚。可以再說一次嗎？",
+          "……剛才走神了。你說到哪裡了？",
+          "等一下，我想一下……你剛才是說？"
+        ],
+        "quota": [
+          "夢境變得模糊了，今天先聊到這裡吧。",
+          "……我好像要醒了。下次再說，好嗎？",
+          "霧又變濃了。……我們改天再聊。"
+        ],
+        "filtered": [
+          "……霧好像變濃了。聊點別的，好嗎？",
+          "嗯……我們聊點別的，好嗎？",
+          "……啊，鐘好像要響了。換個話題吧。"
+        ],
+        "not_open": [
+          "（啟用雲端存檔後，可以和夢客自由交談。）",
+          "坐在「一」那張椅子上的客人朝你點點頭，嘴唇動了動，你卻一個字也聽不見。（啟用雲端存檔後，可以自由交談。）",
+          "（夢境還沒有接上。啟用雲端存檔後，就能和坐在「一」那張椅子上的客人自由交談。）"
+        ]
+      }
+    }
+  ],
+  "dialogues": [
+    {
+      "id": "dlg_p4c5_opening",
+      "start": "o1",
+      "nodes": [
+        {
+          "id": "o1",
+          "speaker": null,
+          "text": "這幾天的潮，一天比一天退得遠。",
+          "effects": [
+            {
+              "set_flag": "p4c5_started"
+            },
+            {
+              "heal_party": true
+            }
+          ],
+          "next": "o2"
+        },
+        {
+          "id": "o2",
+          "speaker": null,
+          "text": "從沉堤上，已經看得見港底更深的地方：一整片泡過水的屋頂。",
+          "next": "o3"
+        },
+        {
+          "id": "o3",
+          "speaker": null,
+          "text": "那是一座沉沒的城。",
+          "next": "o4"
+        },
+        {
+          "id": "o4",
+          "speaker": null,
+          "text": "早上，歐德莉來了。她要和你們一起下去。",
+          "branches": [
+            {
+              "if": {
+                "flag": "p4_from_inscribed"
+              },
+              "next": "o5i"
+            }
+          ],
+          "next": "o5g"
+        },
+        {
+          "id": "o5i",
+          "speaker": "歐德莉",
+          "text": "燈律院要我在場。……公事。",
+          "next": "o6"
+        },
+        {
+          "id": "o5g",
+          "speaker": "歐德莉",
+          "text": "我想自己去看。……老師的鐘面，畫的是什麼。",
+          "next": "o6"
+        },
+        {
+          "id": "o6",
+          "speaker": null,
+          "text": "你把牆上的拓本取下來，捲好，帶在身上。",
+          "next": "o7"
+        },
+        {
+          "id": "o7",
+          "speaker": "{name}",
+          "text": "（出門以前，先看一下值班表。）",
+          "effects": [
+            {
+              "goto": {
+                "map": "office_p4c5",
+                "spawn": "door",
+                "dialogue": "dlg_p4c5_roster"
+              }
+            }
+          ],
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p4c5_roster",
+      "start": "r0",
+      "nodes": [
+        {
+          "id": "r0",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "flag": "p4_route_b"
+              },
+              "next": "askb"
+            }
+          ],
+          "next": "ask"
+        },
+        {
+          "id": "ask",
+          "speaker": null,
+          "text": "牆上的值班表。要帶哪兩個人出門？",
+          "choices": [
+            {
+              "text": "艾妲和馬洛",
+              "next": "set",
+              "effects": [
+                {
+                  "set_party": [
+                    "ada",
+                    "marlo"
+                  ]
+                },
+                {
+                  "set_flag": "p4_roster_set"
+                }
+              ]
+            },
+            {
+              "text": "艾妲和老賀伯",
+              "next": "set",
+              "effects": [
+                {
+                  "set_party": [
+                    "ada",
+                    "herb"
+                  ]
+                },
+                {
+                  "set_flag": "p4_roster_set"
+                }
+              ]
+            },
+            {
+              "text": "艾妲和娜拉",
+              "next": "set",
+              "effects": [
+                {
+                  "set_party": [
+                    "ada",
+                    "nara"
+                  ]
+                },
+                {
+                  "set_flag": "p4_roster_set"
+                }
+              ]
+            },
+            {
+              "text": "艾妲和西奧",
+              "next": "set",
+              "effects": [
+                {
+                  "set_party": [
+                    "ada",
+                    "theo"
+                  ]
+                },
+                {
+                  "set_flag": "p4_roster_set"
+                }
+              ]
+            },
+            {
+              "text": "馬洛和老賀伯",
+              "next": "set",
+              "effects": [
+                {
+                  "set_party": [
+                    "marlo",
+                    "herb"
+                  ]
+                },
+                {
+                  "set_flag": "p4_roster_set"
+                }
+              ]
+            },
+            {
+              "text": "馬洛和娜拉",
+              "next": "set",
+              "effects": [
+                {
+                  "set_party": [
+                    "marlo",
+                    "nara"
+                  ]
+                },
+                {
+                  "set_flag": "p4_roster_set"
+                }
+              ]
+            },
+            {
+              "text": "馬洛和西奧",
+              "next": "set",
+              "effects": [
+                {
+                  "set_party": [
+                    "marlo",
+                    "theo"
+                  ]
+                },
+                {
+                  "set_flag": "p4_roster_set"
+                }
+              ]
+            },
+            {
+              "text": "老賀伯和娜拉",
+              "next": "set",
+              "effects": [
+                {
+                  "set_party": [
+                    "herb",
+                    "nara"
+                  ]
+                },
+                {
+                  "set_flag": "p4_roster_set"
+                }
+              ]
+            },
+            {
+              "text": "老賀伯和西奧",
+              "next": "set",
+              "effects": [
+                {
+                  "set_party": [
+                    "herb",
+                    "theo"
+                  ]
+                },
+                {
+                  "set_flag": "p4_roster_set"
+                }
+              ]
+            },
+            {
+              "text": "娜拉和西奧",
+              "next": "set",
+              "effects": [
+                {
+                  "set_party": [
+                    "nara",
+                    "theo"
+                  ]
+                },
+                {
+                  "set_flag": "p4_roster_set"
+                }
+              ]
+            },
+            {
+              "text": "再想想",
+              "next": "END"
+            }
+          ]
+        },
+        {
+          "id": "askb",
+          "speaker": null,
+          "text": "牆上的值班表。要帶哪兩個人出門？",
+          "choices": [
+            {
+              "text": "艾妲和馬洛",
+              "next": "set",
+              "effects": [
+                {
+                  "set_party": [
+                    "ada",
+                    "marlo"
+                  ]
+                },
+                {
+                  "set_flag": "p4_roster_set"
+                }
+              ]
+            },
+            {
+              "text": "艾妲和老賀伯",
+              "next": "set",
+              "effects": [
+                {
+                  "set_party": [
+                    "ada",
+                    "herb"
+                  ]
+                },
+                {
+                  "set_flag": "p4_roster_set"
+                }
+              ]
+            },
+            {
+              "text": "艾妲和娜拉",
+              "next": "set",
+              "effects": [
+                {
+                  "set_party": [
+                    "ada",
+                    "nara"
+                  ]
+                },
+                {
+                  "set_flag": "p4_roster_set"
+                }
+              ]
+            },
+            {
+              "text": "艾妲和西奧",
+              "next": "set",
+              "effects": [
+                {
+                  "set_party": [
+                    "ada",
+                    "theo"
+                  ]
+                },
+                {
+                  "set_flag": "p4_roster_set"
+                }
+              ]
+            },
+            {
+              "text": "馬洛和老賀伯",
+              "next": "set",
+              "effects": [
+                {
+                  "set_party": [
+                    "marlo",
+                    "herb"
+                  ]
+                },
+                {
+                  "set_flag": "p4_roster_set"
+                }
+              ]
+            },
+            {
+              "text": "馬洛和娜拉",
+              "next": "set",
+              "effects": [
+                {
+                  "set_party": [
+                    "marlo",
+                    "nara"
+                  ]
+                },
+                {
+                  "set_flag": "p4_roster_set"
+                }
+              ]
+            },
+            {
+              "text": "馬洛和西奧",
+              "next": "set",
+              "effects": [
+                {
+                  "set_party": [
+                    "marlo",
+                    "theo"
+                  ]
+                },
+                {
+                  "set_flag": "p4_roster_set"
+                }
+              ]
+            },
+            {
+              "text": "老賀伯和娜拉",
+              "next": "set",
+              "effects": [
+                {
+                  "set_party": [
+                    "herb",
+                    "nara"
+                  ]
+                },
+                {
+                  "set_flag": "p4_roster_set"
+                }
+              ]
+            },
+            {
+              "text": "老賀伯和西奧",
+              "next": "set",
+              "effects": [
+                {
+                  "set_party": [
+                    "herb",
+                    "theo"
+                  ]
+                },
+                {
+                  "set_flag": "p4_roster_set"
+                }
+              ]
+            },
+            {
+              "text": "娜拉和西奧",
+              "next": "set",
+              "effects": [
+                {
+                  "set_party": [
+                    "nara",
+                    "theo"
+                  ]
+                },
+                {
+                  "set_flag": "p4_roster_set"
+                }
+              ]
+            },
+            {
+              "text": "再想想",
+              "next": "END"
+            }
+          ]
+        },
+        {
+          "id": "set",
+          "speaker": null,
+          "text": "名字寫上去了。",
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p4c5_ada_office",
+      "start": "a1",
+      "nodes": [
+        {
+          "id": "a1",
+          "speaker": null,
+          "text": "艾妲坐在桌邊，翻著回報。",
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p4c5_marlo_office",
+      "start": "m1",
+      "nodes": [
+        {
+          "id": "m1",
+          "speaker": null,
+          "text": "馬洛靠在窗邊，看著港口的方向。",
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p4c5_herb_office",
+      "start": "h1",
+      "nodes": [
+        {
+          "id": "h1",
+          "speaker": null,
+          "text": "老賀伯攤著潮汐表，一格一格往下看。",
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p4c5_nara_office",
+      "start": "n1",
+      "nodes": [
+        {
+          "id": "n1",
+          "speaker": null,
+          "text": "娜拉蹲在工作檯前，替提燈換燈芯。",
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p4c5_theo_office",
+      "start": "t0",
+      "nodes": [
+        {
+          "id": "t0",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "flag": "p3_side_tower"
+              },
+              "next": "t"
+            }
+          ],
+          "next": "c"
+        },
+        {
+          "id": "t",
+          "speaker": "西奧",
+          "text": "……鐘樓的油，今早上過了。",
+          "next": "END"
+        },
+        {
+          "id": "c",
+          "speaker": null,
+          "text": "西奧靠在窗邊，看著舊城鐘樓的方向。",
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p4c5_odile_office",
+      "start": "o1",
+      "nodes": [
+        {
+          "id": "o1",
+          "speaker": null,
+          "text": "歐德莉站在門邊，大衣沒有脫，等著你們。",
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p4c5_crayon",
+      "start": "c1",
+      "nodes": [
+        {
+          "id": "c1",
+          "speaker": null,
+          "text": "蜜拉寄來的蠟筆畫：一個圓，分成十三格。",
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p4c5_rubbing",
+      "start": "r0",
+      "nodes": [
+        {
+          "id": "r0",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "lineage": "trace"
+              },
+              "next": "rt"
+            },
+            {
+              "if": {
+                "lineage": "dream"
+              },
+              "next": "rd"
+            },
+            {
+              "if": {
+                "lineage": "abacus"
+              },
+              "next": "ra"
+            }
+          ],
+          "next": "rs"
+        },
+        {
+          "id": "rt",
+          "speaker": null,
+          "text": "十二格裡的小記號，你一格一格看過去。每一個，都是一張嘴的形狀。",
+          "next": "rs"
+        },
+        {
+          "id": "rd",
+          "speaker": null,
+          "text": "看著那些小記號，像隔著牆聽人說夢話：有記號的那十二格，每一格都是一點聲音。",
+          "next": "rs"
+        },
+        {
+          "id": "ra",
+          "speaker": null,
+          "text": "你把十三格當成一張表，從第一格排到第十三格，一格一格對著位置看。",
+          "next": "rs"
+        },
+        {
+          "id": "rs",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "flag": "p4c5_night"
+              },
+              "next": "s2"
+            }
+          ],
+          "next": "s1"
+        },
+        {
+          "id": "s1",
+          "speaker": null,
+          "text": "別等＿＿，＿燈點＿，大＿先回＿",
+          "next": "END"
+        },
+        {
+          "id": "s2",
+          "speaker": null,
+          "text": "別等我了，〔把〕燈點〔上〕，大〔家〕先回＿",
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p4c5_door",
+      "start": "d0",
+      "nodes": [
+        {
+          "id": "d0",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "flag": "p4c5_night"
+              },
+              "next": "dn"
+            }
+          ],
+          "next": "d1"
+        },
+        {
+          "id": "dn",
+          "speaker": "{name}",
+          "text": "（夜深了。今晚，只剩沙發。）",
+          "next": "END"
+        },
+        {
+          "id": "d1",
+          "speaker": null,
+          "text": "要出發去沉堤嗎？",
+          "choices": [
+            {
+              "text": "出發",
+              "next": "go"
+            },
+            {
+              "text": "再等一下",
+              "next": "END"
+            }
+          ]
+        },
+        {
+          "id": "go",
+          "speaker": null,
+          "text": "午後，你們和歐德莉出了門，往沉堤走。",
+          "effects": [
+            {
+              "goto": {
+                "map": "breakwater_p4c5",
+                "spawn": "entry",
+                "dialogue": "dlg_p4c5_breakwater_arrive"
+              }
+            }
+          ],
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p4c5_sofa",
+      "start": "s0",
+      "nodes": [
+        {
+          "id": "s0",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "flag": "p4c5_night"
+              },
+              "next": "s1"
+            }
+          ],
+          "next": "sd"
+        },
+        {
+          "id": "sd",
+          "speaker": "{name}",
+          "text": "（還不是睡覺的時候。）",
+          "next": "END"
+        },
+        {
+          "id": "s1",
+          "speaker": null,
+          "text": "沙發上，有人替你擱了一條毯子。",
+          "effects": [
+            {
+              "clear_flag": "p4_dream_rested"
+            }
+          ],
+          "choices": [
+            {
+              "text": "（閉上眼睛）",
+              "next": "s2"
+            },
+            {
+              "text": "（再等一下）",
+              "next": "END"
+            }
+          ]
+        },
+        {
+          "id": "s2",
+          "speaker": null,
+          "text": "你在沙發上閉上眼睛。",
+          "effects": [
+            {
+              "enter_dream": {
+                "map": "clocktower_p4c5",
+                "spawn": "center"
+              }
+            }
+          ],
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p4c5_breakwater_arrive",
+      "start": "a1",
+      "nodes": [
+        {
+          "id": "a1",
+          "speaker": null,
+          "text": "午後，退潮。",
+          "next": "a2"
+        },
+        {
+          "id": "a2",
+          "speaker": null,
+          "text": "堤腳的石階底下，泥地一路露到很遠。舊水線那一排石頭再過去，水還在往下退。",
+          "next": "a3"
+        },
+        {
+          "id": "a3",
+          "speaker": null,
+          "text": "碼頭的老位置上，坐著那個不開口的老人。",
+          "next": "a4"
+        },
+        {
+          "id": "a4",
+          "speaker": null,
+          "text": "他看見你們往石階那邊走，慢慢站了起來，跟在後面。",
+          "next": "a5"
+        },
+        {
+          "id": "a5",
+          "speaker": null,
+          "text": "碼頭上站了不少人，都往港底那一片屋頂看。",
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p4c5_steps",
+      "start": "s",
+      "nodes": [
+        {
+          "id": "s",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "all": [
+                  {
+                    "lineage": "trace"
+                  },
+                  {
+                    "flag": "p4c5_r1"
+                  }
+                ]
+              },
+              "next": "s_x"
+            },
+            {
+              "if": {
+                "all": [
+                  {
+                    "lineage": "abacus"
+                  },
+                  {
+                    "flag": "p4c5_r1"
+                  }
+                ]
+              },
+              "next": "s_x"
+            },
+            {
+              "if": {
+                "lineage": "trace"
+              },
+              "next": "s_q"
+            },
+            {
+              "if": {
+                "lineage": "abacus"
+              },
+              "next": "s_q"
+            }
+          ],
+          "next": "s_o"
+        },
+        {
+          "id": "s_o",
+          "speaker": null,
+          "text": "堤腳的石階，一階一階往下，通到泥地。",
+          "next": "END"
+        },
+        {
+          "id": "s_q",
+          "speaker": null,
+          "text": "堤腳的石階，一階一階往下，通到泥地。石階上，有幾串沒乾的腳印。",
+          "choices": [
+            {
+              "text": "（按住石階）",
+              "next": "s_t0",
+              "if": {
+                "all": [
+                  {
+                    "lineage": "trace"
+                  },
+                  {
+                    "not_flag": "p4c5_r1"
+                  }
+                ]
+              }
+            },
+            {
+              "text": "（從堤上數過去）",
+              "next": "s_a0",
+              "if": {
+                "all": [
+                  {
+                    "lineage": "abacus"
+                  },
+                  {
+                    "not_flag": "p4c5_r1"
+                  }
+                ]
+              }
+            },
+            {
+              "text": "（先不要）",
+              "next": "END"
+            }
+          ]
+        },
+        {
+          "id": "s_t0",
+          "speaker": null,
+          "text": "你按住堤腳的石階。【回溯】——",
+          "next": "s_t1"
+        },
+        {
+          "id": "s_t1",
+          "speaker": null,
+          "text": "那一排人被帶回岸上以後，又起了霧。",
+          "next": "s_t2"
+        },
+        {
+          "id": "s_t2",
+          "speaker": null,
+          "text": "霧夜裡，又有新的濕腳印，一階一階往下走。",
+          "next": "s_t3"
+        },
+        {
+          "id": "s_t3",
+          "speaker": "{name}",
+          "text": "（被帶回來的人之外，還是有人被引了下去。）",
+          "effects": [
+            {
+              "resonance": "clue_found"
+            },
+            {
+              "set_flag": "p4c5_r1"
+            }
+          ],
+          "next": "END"
+        },
+        {
+          "id": "s_a0",
+          "speaker": null,
+          "text": "你從堤上數過去。舊水線外那一排黑燈再過去，又往外排了好幾盞。",
+          "next": "s_a1"
+        },
+        {
+          "id": "s_a1",
+          "speaker": null,
+          "text": "間距，和以前一樣。",
+          "next": "s_a2"
+        },
+        {
+          "id": "s_a2",
+          "speaker": null,
+          "text": "石階上的濕腳印，往下的，又多了幾串。",
+          "next": "s_a3"
+        },
+        {
+          "id": "s_a3",
+          "speaker": "{name}",
+          "text": "（那一排人被帶回來以後，霧夜裡，還是有人被引下去。黑燈，又往外排了。）",
+          "effects": [
+            {
+              "resonance": "pattern_solved"
+            },
+            {
+              "set_flag": "p4c5_r1"
+            }
+          ],
+          "next": "END"
+        },
+        {
+          "id": "s_x",
+          "speaker": null,
+          "text": "石階上的腳印，已經乾了。",
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p4c5_mother",
+      "start": "m",
+      "nodes": [
+        {
+          "id": "m",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "all": [
+                  {
+                    "lineage": "dream"
+                  },
+                  {
+                    "flag": "p4c5_r1"
+                  }
+                ]
+              },
+              "next": "m_x"
+            },
+            {
+              "if": {
+                "lineage": "dream"
+              },
+              "next": "m_q"
+            }
+          ],
+          "next": "m_o"
+        },
+        {
+          "id": "m_o",
+          "speaker": null,
+          "text": "一個抱著孩子的母親站在堤邊，一直望著港底。",
+          "next": "END"
+        },
+        {
+          "id": "m_q",
+          "speaker": null,
+          "text": "一個抱著孩子的母親站在堤邊，一直望著港底。",
+          "choices": [
+            {
+              "text": "（走到她旁邊）",
+              "next": "m_d0",
+              "if": {
+                "all": [
+                  {
+                    "lineage": "dream"
+                  },
+                  {
+                    "not_flag": "p4c5_r1"
+                  }
+                ]
+              }
+            },
+            {
+              "text": "（先不要）",
+              "next": "END"
+            }
+          ]
+        },
+        {
+          "id": "m_d0",
+          "speaker": null,
+          "text": "你走到她旁邊，讓那種很深的安靜，慢慢漫過去。",
+          "next": "m_d1"
+        },
+        {
+          "id": "m_d1",
+          "speaker": "抱著孩子的母親",
+          "text": "昨晚隔壁的又下去了。……那邊的燈，一天比一天多。",
+          "next": "m_d2"
+        },
+        {
+          "id": "m_d2",
+          "speaker": null,
+          "text": "她把孩子抱緊了一點。那一排人帶回來以後，霧夜裡，還是有人往下走。",
+          "effects": [
+            {
+              "resonance": "fear_soothed"
+            },
+            {
+              "set_flag": "p4c5_r1"
+            }
+          ],
+          "next": "END"
+        },
+        {
+          "id": "m_x",
+          "speaker": null,
+          "text": "母親抱著孩子，還站在堤邊。",
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p4c5_oldman",
+      "start": "o1",
+      "nodes": [
+        {
+          "id": "o1",
+          "speaker": null,
+          "text": "不開口的老人坐在碼頭的老位置，望著港底。",
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p4c5_odile",
+      "start": "o1",
+      "nodes": [
+        {
+          "id": "o1",
+          "speaker": null,
+          "text": "歐德莉把大衣的領子立起來，看著港底。",
+          "next": "o2"
+        },
+        {
+          "id": "o2",
+          "speaker": "歐德莉",
+          "text": "……從這裡就看得見了。那一整片屋頂。",
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p4c5_crowd",
+      "start": "c1",
+      "nodes": [
+        {
+          "id": "c1",
+          "speaker": null,
+          "text": "碼頭上的人站在堤邊，望著港底那一片屋頂，誰也沒有往下走。",
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p4c5_seabed_arrive",
+      "start": "a0",
+      "nodes": [
+        {
+          "id": "a0",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "flag": "p4c5_seabed_done"
+              },
+              "next": "END"
+            }
+          ],
+          "next": "a1"
+        },
+        {
+          "id": "a1",
+          "speaker": null,
+          "text": "你們走下港底。",
+          "next": "a2"
+        },
+        {
+          "id": "a2",
+          "speaker": null,
+          "text": "經過舊水線。最外面那塊石頭上，一圈一圈的鹽還在。刮掉的那一道，又結了薄薄的一層。",
+          "next": "a3"
+        },
+        {
+          "id": "a3",
+          "speaker": null,
+          "text": "再往外，是那一排黑燈。沒有人添水，黑水乾了一半。",
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p4c5_salt_stone",
+      "start": "s1",
+      "nodes": [
+        {
+          "id": "s1",
+          "speaker": null,
+          "text": "舊水線最外面那塊石頭。一圈一圈的鹽還在。刮掉的那一道，又結了薄薄的一層。",
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p4c5_lamps",
+      "start": "l",
+      "nodes": [
+        {
+          "id": "l",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "all": [
+                  {
+                    "lineage": "trace"
+                  },
+                  {
+                    "flag": "p4c5_r2"
+                  }
+                ]
+              },
+              "next": "l_x"
+            },
+            {
+              "if": {
+                "all": [
+                  {
+                    "lineage": "abacus"
+                  },
+                  {
+                    "flag": "p4c5_r2"
+                  }
+                ]
+              },
+              "next": "l_x"
+            },
+            {
+              "if": {
+                "lineage": "trace"
+              },
+              "next": "l_q"
+            },
+            {
+              "if": {
+                "lineage": "abacus"
+              },
+              "next": "l_q"
+            }
+          ],
+          "next": "l_o"
+        },
+        {
+          "id": "l_o",
+          "speaker": null,
+          "text": "舊水線外的那一排黑燈。燈罩上積著泥，黑水乾了一半。",
+          "next": "END"
+        },
+        {
+          "id": "l_q",
+          "speaker": null,
+          "text": "舊水線外的那一排黑燈。燈罩上積著泥，黑水乾了一半。",
+          "choices": [
+            {
+              "text": "（按住一盞黑燈）",
+              "next": "l_t0",
+              "if": {
+                "all": [
+                  {
+                    "lineage": "trace"
+                  },
+                  {
+                    "not_flag": "p4c5_r2"
+                  }
+                ]
+              }
+            },
+            {
+              "text": "（量一量間距）",
+              "next": "l_a0",
+              "if": {
+                "all": [
+                  {
+                    "lineage": "abacus"
+                  },
+                  {
+                    "not_flag": "p4c5_r2"
+                  }
+                ]
+              }
+            },
+            {
+              "text": "（先不要）",
+              "next": "END"
+            }
+          ]
+        },
+        {
+          "id": "l_t0",
+          "speaker": null,
+          "text": "你按住一盞黑燈的燈罩。【回溯】——",
+          "next": "l_t1"
+        },
+        {
+          "id": "l_t1",
+          "speaker": null,
+          "text": "看守的人被帶走以後，再也沒有人來掀燈罩。黑水一天一天乾下去。",
+          "next": "l_t2"
+        },
+        {
+          "id": "l_t2",
+          "speaker": null,
+          "text": "可是再往外，新的黑燈一盞接一盞，照一樣的距離，往沉沒的城那邊排過去。",
+          "effects": [
+            {
+              "resonance": "clue_found"
+            },
+            {
+              "set_flag": "p4c5_r2"
+            }
+          ],
+          "next": "END"
+        },
+        {
+          "id": "l_a0",
+          "speaker": null,
+          "text": "你量黑燈和黑燈之間的距離。",
+          "next": "l_a1"
+        },
+        {
+          "id": "l_a1",
+          "speaker": null,
+          "text": "從這一排往外，新的黑燈照一模一樣的距離，一路排過去。往沉沒的城那邊。",
+          "effects": [
+            {
+              "resonance": "pattern_solved"
+            },
+            {
+              "set_flag": "p4c5_r2"
+            }
+          ],
+          "next": "END"
+        },
+        {
+          "id": "l_x",
+          "speaker": null,
+          "text": "那一排黑燈，沒有人添水。",
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p4c5_oldman_lamps",
+      "start": "o",
+      "nodes": [
+        {
+          "id": "o",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "all": [
+                  {
+                    "lineage": "dream"
+                  },
+                  {
+                    "flag": "p4c5_r2"
+                  }
+                ]
+              },
+              "next": "o_x"
+            },
+            {
+              "if": {
+                "lineage": "dream"
+              },
+              "next": "o_q"
+            }
+          ],
+          "next": "o_o"
+        },
+        {
+          "id": "o_o",
+          "speaker": null,
+          "text": "不開口的老人站在一盞黑燈旁邊，望著更遠的地方。",
+          "next": "END"
+        },
+        {
+          "id": "o_q",
+          "speaker": null,
+          "text": "不開口的老人站在一盞黑燈旁邊，腳步停了。",
+          "choices": [
+            {
+              "text": "（走到老人旁邊）",
+              "next": "o_d0",
+              "if": {
+                "all": [
+                  {
+                    "lineage": "dream"
+                  },
+                  {
+                    "not_flag": "p4c5_r2"
+                  }
+                ]
+              }
+            },
+            {
+              "text": "（先不要）",
+              "next": "END"
+            }
+          ]
+        },
+        {
+          "id": "o_d0",
+          "speaker": null,
+          "text": "老人走到黑燈旁邊，就站不住了。他沒有開口，只是一直發抖。",
+          "next": "o_d1"
+        },
+        {
+          "id": "o_d1",
+          "speaker": null,
+          "text": "你扶住他的手臂，讓那種很深的安靜，慢慢漫過去。",
+          "next": "o_d2"
+        },
+        {
+          "id": "o_d2",
+          "speaker": null,
+          "text": "他慢慢平靜下來。他望著的方向，新的黑燈照一樣的距離，一路排向沉沒的城。",
+          "next": "o_d3"
+        },
+        {
+          "id": "o_d3",
+          "speaker": null,
+          "text": "他又跟著你們，往前走。",
+          "effects": [
+            {
+              "resonance": "fear_soothed"
+            },
+            {
+              "set_flag": "p4c5_r2"
+            }
+          ],
+          "next": "END"
+        },
+        {
+          "id": "o_x",
+          "speaker": null,
+          "text": "老人跟在你們後面，往前走。",
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p4c5_odile_sb",
+      "start": "o1",
+      "nodes": [
+        {
+          "id": "o1",
+          "speaker": null,
+          "text": "歐德莉跟在老人後面，走得很慢，每一步都看著腳下的泥。",
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p4c5_seabed_fight",
+      "start": "f1",
+      "nodes": [
+        {
+          "id": "f1",
+          "speaker": null,
+          "text": "再過去，泥地軟得陷腳。往沉沒的城，只有一條硬地。",
+          "next": "f2"
+        },
+        {
+          "id": "f2",
+          "speaker": null,
+          "text": "一個穿黑袍的人守在硬地上。",
+          "next": "f3"
+        },
+        {
+          "id": "f3",
+          "speaker": null,
+          "text": "泥裡的霧鰻被驚動了。",
+          "effects": [
+            {
+              "battle": "enc_p4c5_seabed"
+            }
+          ],
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p4c5_after_seabed",
+      "start": "a1",
+      "nodes": [
+        {
+          "id": "a1",
+          "speaker": null,
+          "text": "穿黑袍的人倒在泥裡，昏了過去。",
+          "next": "a2"
+        },
+        {
+          "id": "a2",
+          "speaker": null,
+          "text": "往沉沒的城的硬地，空了出來。",
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p4c5_hooks",
+      "start": "h0",
+      "nodes": [
+        {
+          "id": "h0",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "flag": "p4c5_r3"
+              },
+              "next": "END"
+            }
+          ],
+          "next": "h1"
+        },
+        {
+          "id": "h1",
+          "speaker": null,
+          "text": "泡過水的碼頭。一根一根木樁上，釘著鐵鉤。",
+          "next": "h2"
+        },
+        {
+          "id": "h2",
+          "speaker": null,
+          "text": "幾百個。全部朝著海，全都空著。",
+          "next": "hs"
+        },
+        {
+          "id": "hs",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "in_party": "ada"
+              },
+              "next": "hs_ada"
+            },
+            {
+              "if": {
+                "in_party": "nara"
+              },
+              "next": "hs_nara"
+            },
+            {
+              "if": {
+                "in_party": "marlo"
+              },
+              "next": "hs_marlo"
+            },
+            {
+              "if": {
+                "in_party": "herb"
+              },
+              "next": "hs_herb"
+            },
+            {
+              "if": {
+                "all": [
+                  {
+                    "in_party": "theo"
+                  },
+                  {
+                    "flag": "p3_side_tower"
+                  }
+                ]
+              },
+              "next": "hs_theo"
+            }
+          ],
+          "next": "hs_f"
+        },
+        {
+          "id": "hs_ada",
+          "speaker": "艾妲",
+          "text": "……他們在等船。",
+          "next": "h3"
+        },
+        {
+          "id": "hs_nara",
+          "speaker": "娜拉",
+          "text": "……他們在等船。",
+          "next": "h3"
+        },
+        {
+          "id": "hs_marlo",
+          "speaker": "馬洛",
+          "text": "……他們在等船。",
+          "next": "h3"
+        },
+        {
+          "id": "hs_herb",
+          "speaker": "老賀伯",
+          "text": "……他們在等船。",
+          "next": "h3"
+        },
+        {
+          "id": "hs_theo",
+          "speaker": "西奧",
+          "text": "……他們在等船。",
+          "next": "h3"
+        },
+        {
+          "id": "hs_f",
+          "speaker": "歐德莉",
+          "text": "……他們在等船。",
+          "next": "h3"
+        },
+        {
+          "id": "h3",
+          "speaker": null,
+          "text": "更遠的泥地上，黑燈照著同樣的間距，一路排向碼頭盡頭那艘斜躺的船。",
+          "next": "h4"
+        },
+        {
+          "id": "h4",
+          "speaker": null,
+          "text": "只是沒有火。最後一段，還沒排到。",
+          "branches": [
+            {
+              "if": {
+                "in_party": "herb"
+              },
+              "next": "hh1"
+            }
+          ],
+          "next": "ho1"
+        },
+        {
+          "id": "hh1",
+          "speaker": "老賀伯",
+          "text": "那個人說，「等的人，在那邊」。",
+          "next": "hh2"
+        },
+        {
+          "id": "hh2",
+          "speaker": "老賀伯",
+          "text": "……他們以為等的人在海裡，所以把燈朝著海，一路排過去。燈排到哪裡，哪裡就是岸。",
+          "next": "r0"
+        },
+        {
+          "id": "ho1",
+          "speaker": "歐德莉",
+          "text": "你們說過，那個立黑燈的人說，「等的人，在那邊」。",
+          "next": "ho2"
+        },
+        {
+          "id": "ho2",
+          "speaker": "歐德莉",
+          "text": "……他們以為等的人在海裡，所以把燈朝著海，一路排過去。燈排到哪裡，哪裡就是岸。",
+          "next": "r0"
+        },
+        {
+          "id": "r0",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "lineage": "trace"
+              },
+              "next": "rt0"
+            },
+            {
+              "if": {
+                "lineage": "dream"
+              },
+              "next": "rd0"
+            },
+            {
+              "if": {
+                "lineage": "abacus"
+              },
+              "next": "ra0"
+            }
+          ],
+          "next": "g1"
+        },
+        {
+          "id": "rt0",
+          "speaker": null,
+          "text": "你握住一個燈鉤。【回溯】——",
+          "next": "rt1"
+        },
+        {
+          "id": "rt1",
+          "speaker": null,
+          "text": "很多很多個傍晚。有人提著燈走到這裡，把燈掛上去，面朝海站著。",
+          "next": "rt2"
+        },
+        {
+          "id": "rt2",
+          "speaker": null,
+          "text": "你只看得到手，和燈。",
+          "effects": [
+            {
+              "resonance": "clue_found"
+            },
+            {
+              "set_flag": "p4c5_r3"
+            }
+          ],
+          "next": "g1"
+        },
+        {
+          "id": "rd0",
+          "speaker": null,
+          "text": "歐德莉站在一排燈鉤前，一動也不動。",
+          "next": "rd1"
+        },
+        {
+          "id": "rd1",
+          "speaker": null,
+          "text": "你走到她旁邊，讓那種很深的安靜，慢慢漫過去。",
+          "next": "rd2"
+        },
+        {
+          "id": "rd2",
+          "speaker": "歐德莉",
+          "text": "這麼多空鉤子……像一整座城，都在等一個不會回來的人。",
+          "next": "rd3"
+        },
+        {
+          "id": "rd3",
+          "speaker": null,
+          "text": "她慢慢平靜下來，伸手比了比最近的那一個。",
+          "next": "rd4"
+        },
+        {
+          "id": "rd4",
+          "speaker": "歐德莉",
+          "text": "……每一個，都一樣高。",
+          "effects": [
+            {
+              "resonance": "fear_soothed"
+            },
+            {
+              "set_flag": "p4c5_r3"
+            }
+          ],
+          "next": "g1"
+        },
+        {
+          "id": "ra0",
+          "speaker": null,
+          "text": "你量鉤子的高度。每一個，都在一個人伸手剛好掛得上燈的高度。",
+          "next": "ra1"
+        },
+        {
+          "id": "ra1",
+          "speaker": null,
+          "text": "鉤子和鉤子之間的距離，也都一樣。",
+          "effects": [
+            {
+              "resonance": "pattern_solved"
+            },
+            {
+              "set_flag": "p4c5_r3"
+            }
+          ],
+          "next": "g1"
+        },
+        {
+          "id": "g1",
+          "speaker": null,
+          "text": "幾百個空燈鉤，全都朝著海，每一個都在伸手就掛得上燈的高度。",
+          "next": "g2"
+        },
+        {
+          "id": "g2",
+          "speaker": null,
+          "text": "以前，這裡的人提著燈，在這裡等船。",
+          "next": "g3"
+        },
+        {
+          "id": "g3",
+          "speaker": null,
+          "text": "一個燈鉤鏽斷了，掛在木樁上。你從上面刮下一撮鏽。（得到了燈鉤的鏽。）",
+          "effects": [
+            {
+              "give_item": "hook_rust"
+            },
+            {
+              "set_flag": "p4c5_got_rust"
+            }
+          ],
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p4c5_far_lamps",
+      "start": "f",
+      "nodes": [
+        {
+          "id": "f",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "all": [
+                  {
+                    "lineage": "trace"
+                  },
+                  {
+                    "flag": "p4c5_r4"
+                  }
+                ]
+              },
+              "next": "f_x"
+            },
+            {
+              "if": {
+                "all": [
+                  {
+                    "lineage": "abacus"
+                  },
+                  {
+                    "flag": "p4c5_r4"
+                  }
+                ]
+              },
+              "next": "f_x"
+            },
+            {
+              "if": {
+                "lineage": "trace"
+              },
+              "next": "f_q"
+            },
+            {
+              "if": {
+                "lineage": "abacus"
+              },
+              "next": "f_q"
+            }
+          ],
+          "next": "f_o"
+        },
+        {
+          "id": "f_o",
+          "speaker": null,
+          "text": "遠處的泥地上，黑燈一盞一盞往船那邊排過去。最後一段，還空著。",
+          "next": "END"
+        },
+        {
+          "id": "f_q",
+          "speaker": null,
+          "text": "遠處的泥地上，黑燈一盞一盞往船那邊排過去。最後一段，還空著。",
+          "choices": [
+            {
+              "text": "（看看泥上的拖痕）",
+              "next": "f_t0",
+              "if": {
+                "all": [
+                  {
+                    "lineage": "trace"
+                  },
+                  {
+                    "not_flag": "p4c5_r4"
+                  }
+                ]
+              }
+            },
+            {
+              "text": "（算一算還差多遠）",
+              "next": "f_a0",
+              "if": {
+                "all": [
+                  {
+                    "lineage": "abacus"
+                  },
+                  {
+                    "not_flag": "p4c5_r4"
+                  }
+                ]
+              }
+            },
+            {
+              "text": "（先不要）",
+              "next": "END"
+            }
+          ]
+        },
+        {
+          "id": "f_t0",
+          "speaker": null,
+          "text": "你蹲下來，按住泥地上一道長長的拖痕。【回溯】——",
+          "next": "f_t1"
+        },
+        {
+          "id": "f_t1",
+          "speaker": null,
+          "text": "黑袍的人兩個兩個扛著黑燈，趁每一次最低潮，往船那邊多走幾步。",
+          "next": "f_t2"
+        },
+        {
+          "id": "f_t2",
+          "speaker": "{name}",
+          "text": "（他們要把燈排到船前。最後那一段在深水邊，還沒到。）",
+          "effects": [
+            {
+              "resonance": "clue_found"
+            },
+            {
+              "set_flag": "p4c5_r4"
+            }
+          ],
+          "next": "END"
+        },
+        {
+          "id": "f_a0",
+          "speaker": null,
+          "text": "你照黑燈的間距和今天的潮位算。",
+          "next": "f_a1"
+        },
+        {
+          "id": "f_a1",
+          "speaker": null,
+          "text": "再排一排，就到船前。",
+          "next": "f_a2"
+        },
+        {
+          "id": "f_a2",
+          "speaker": null,
+          "text": "可是最後那一段在深水邊，要退得比今天更遠，才放得下去。",
+          "effects": [
+            {
+              "resonance": "pattern_solved"
+            },
+            {
+              "set_flag": "p4c5_r4"
+            }
+          ],
+          "next": "END"
+        },
+        {
+          "id": "f_x",
+          "speaker": null,
+          "text": "黑燈往船那邊排過去。最後一段，還空著。",
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p4c5_young_chanter",
+      "start": "y",
+      "nodes": [
+        {
+          "id": "y",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "all": [
+                  {
+                    "lineage": "dream"
+                  },
+                  {
+                    "flag": "p4c5_r4"
+                  }
+                ]
+              },
+              "next": "y_x"
+            },
+            {
+              "if": {
+                "lineage": "dream"
+              },
+              "next": "y_q"
+            }
+          ],
+          "next": "y_o"
+        },
+        {
+          "id": "y_o",
+          "speaker": null,
+          "text": "碼頭盡頭，蹲著一個穿黑袍的年輕人，一直看著深水邊。",
+          "next": "END"
+        },
+        {
+          "id": "y_q",
+          "speaker": null,
+          "text": "碼頭盡頭，蹲著一個穿黑袍的年輕人，一直看著深水邊。",
+          "choices": [
+            {
+              "text": "（在他旁邊蹲下）",
+              "next": "y_d0",
+              "if": {
+                "all": [
+                  {
+                    "lineage": "dream"
+                  },
+                  {
+                    "not_flag": "p4c5_r4"
+                  }
+                ]
+              }
+            },
+            {
+              "text": "（先不要）",
+              "next": "END"
+            }
+          ]
+        },
+        {
+          "id": "y_d0",
+          "speaker": null,
+          "text": "碼頭盡頭，蹲著一個年輕的吟唱者。黑袍太大，袖子捲了好幾圈。他在發抖。",
+          "next": "y_d1"
+        },
+        {
+          "id": "y_d1",
+          "speaker": null,
+          "text": "你在他旁邊蹲下，讓那種很深的安靜，慢慢漫過去。",
+          "next": "y_d2"
+        },
+        {
+          "id": "y_d2",
+          "speaker": "年輕的吟唱者",
+          "text": "祭司說，燈排到船前，那裡就是岸了。……等的人，就能回來。",
+          "next": "y_d3"
+        },
+        {
+          "id": "y_d3",
+          "speaker": null,
+          "text": "他看著深水邊。最後那一段，還沒排到。",
+          "effects": [
+            {
+              "resonance": "fear_soothed"
+            },
+            {
+              "set_flag": "p4c5_r4"
+            }
+          ],
+          "next": "END"
+        },
+        {
+          "id": "y_x",
+          "speaker": null,
+          "text": "年輕的吟唱者還蹲在那裡，看著深水邊。",
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p4c5_oldman_dock",
+      "start": "o1",
+      "nodes": [
+        {
+          "id": "o1",
+          "speaker": null,
+          "text": "不開口的老人站在燈鉤之間，望著碼頭盡頭那艘船。",
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p4c5_odile_dock",
+      "start": "o1",
+      "nodes": [
+        {
+          "id": "o1",
+          "speaker": null,
+          "text": "歐德莉沿著一排燈鉤慢慢走，每經過一個，就看一眼。",
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p4c5_vision",
+      "start": "v0",
+      "nodes": [
+        {
+          "id": "v0",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "flag": "p4c5_r5"
+              },
+              "next": "go"
+            }
+          ],
+          "next": "v1"
+        },
+        {
+          "id": "v1",
+          "speaker": null,
+          "text": "船身斜躺在港底往深處落下去的坡上。船尾在上，靠著碼頭的盡頭；船頭朝海，沒進了深水裡。",
+          "next": "v2"
+        },
+        {
+          "id": "v2",
+          "speaker": null,
+          "text": "很深的水裡，船頭那一端，有一盞燈亮著。",
+          "next": "v3"
+        },
+        {
+          "id": "v3",
+          "speaker": null,
+          "text": "是這艘船的船燈。",
+          "branches": [
+            {
+              "if": {
+                "lineage": "trace"
+              },
+              "next": "vt0"
+            },
+            {
+              "if": {
+                "lineage": "dream"
+              },
+              "next": "vd0"
+            },
+            {
+              "if": {
+                "lineage": "abacus"
+              },
+              "next": "va0"
+            }
+          ],
+          "next": "c0"
+        },
+        {
+          "id": "vt0",
+          "speaker": null,
+          "text": "你握住船尾的欄杆。【回溯】——",
+          "next": "vt1"
+        },
+        {
+          "id": "vt1",
+          "speaker": null,
+          "text": "一隻手握著它，握了很久。另一隻手，把燈舉了起來，對著碼頭。",
+          "effects": [
+            {
+              "resonance": "clue_found"
+            },
+            {
+              "set_flag": "p4c5_r5"
+            }
+          ],
+          "next": "c0"
+        },
+        {
+          "id": "vd0",
+          "speaker": null,
+          "text": "不開口的老人靠著船殼坐下，打起盹來。",
+          "next": "vd1"
+        },
+        {
+          "id": "vd1",
+          "speaker": null,
+          "text": "你在他旁邊蹲下，走進他的夢。",
+          "next": "vd2"
+        },
+        {
+          "id": "vd2",
+          "speaker": null,
+          "text": "夢裡，是那一夜。",
+          "effects": [
+            {
+              "resonance": "dream_mended"
+            },
+            {
+              "set_flag": "p4c5_r5"
+            }
+          ],
+          "next": "c0"
+        },
+        {
+          "id": "va0",
+          "speaker": null,
+          "text": "船身的傾斜、甲板上一層一層的水痕、船尾那只停住的潮汐錶。",
+          "next": "va1"
+        },
+        {
+          "id": "va1",
+          "speaker": null,
+          "text": "你算出船沉下去的那一刻，把那一刻的每一個位置，一個一個排回去。",
+          "effects": [
+            {
+              "resonance": "pattern_solved"
+            },
+            {
+              "set_flag": "p4c5_r5"
+            }
+          ],
+          "next": "c0"
+        },
+        {
+          "id": "c0",
+          "speaker": null,
+          "text": "船尾站著一個人。袖子捲起來，圍著一條舊圍裙，手上舉著一盞提燈。",
+          "effects": [
+            {
+              "set_flag": "p4c5_vision"
+            }
+          ],
+          "next": "c1"
+        },
+        {
+          "id": "c1",
+          "speaker": null,
+          "text": "他是船上煮飯的人。",
+          "next": "c2"
+        },
+        {
+          "id": "c2",
+          "speaker": null,
+          "text": "他舉著燈，對著碼頭喊。",
+          "next": "c3"
+        },
+        {
+          "id": "c3",
+          "speaker": null,
+          "text": "碼頭上，每一個燈鉤都掛著燈。燈下，站滿了人。",
+          "next": "c4"
+        },
+        {
+          "id": "c4",
+          "speaker": null,
+          "text": "沒有聲音。只看得到嘴在動。",
+          "next": "c5"
+        },
+        {
+          "id": "c5",
+          "speaker": null,
+          "text": "那一張嘴，一個形狀一個形狀地動——和拓本格子裡的記號，一模一樣。",
+          "next": "c6"
+        },
+        {
+          "id": "c6",
+          "speaker": null,
+          "text": "喊到第十二格，停了。",
+          "next": "c7"
+        },
+        {
+          "id": "c7",
+          "speaker": null,
+          "text": "燈全部熄了。",
+          "effects": [
+            {
+              "clear_flag": "p4c5_vision"
+            }
+          ],
+          "branches": [
+            {
+              "if": {
+                "lineage": "trace"
+              },
+              "next": "kt"
+            },
+            {
+              "if": {
+                "not": {
+                  "any": [
+                    {
+                      "lineage": "trace"
+                    },
+                    {
+                      "lineage": "abacus"
+                    }
+                  ]
+                }
+              },
+              "next": "kd"
+            },
+            {
+              "if": {
+                "not": {
+                  "any": [
+                    {
+                      "lineage": "trace"
+                    },
+                    {
+                      "lineage": "dream"
+                    }
+                  ]
+                }
+              },
+              "next": "ka"
+            }
+          ],
+          "next": "go"
+        },
+        {
+          "id": "kt",
+          "speaker": null,
+          "text": "你鬆開欄杆。欄杆上剝下來一片木屑，木紋裡還留著指頭的形狀。（得到了船尾欄杆的木屑。）",
+          "effects": [
+            {
+              "give_item": "stern_splinter"
+            }
+          ],
+          "next": "go"
+        },
+        {
+          "id": "kd",
+          "speaker": null,
+          "text": "老人醒了。他慢慢走到艙口，從一隻空搖籃上解下一截緞帶，塞到你手裡。他沒有開口。（得到了搖籃的緞帶。）",
+          "effects": [
+            {
+              "give_item": "cradle_ribbon"
+            }
+          ],
+          "next": "go"
+        },
+        {
+          "id": "ka",
+          "speaker": null,
+          "text": "你把船尾那只潮汐錶取了下來。指針，停在那一刻。（得到了停住的潮汐錶。）",
+          "effects": [
+            {
+              "give_item": "stopped_tide_gauge"
+            }
+          ],
+          "next": "go"
+        },
+        {
+          "id": "go",
+          "speaker": null,
+          "effects": [
+            {
+              "goto": {
+                "map": "last_ship",
+                "spawn": "stern",
+                "dialogue": "dlg_p4c5_sentence"
+              }
+            }
+          ],
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p4c5_sentence",
+      "start": "s1",
+      "nodes": [
+        {
+          "id": "s1",
+          "speaker": null,
+          "text": "你把拓本攤在船尾的木板上。",
+          "next": "s2"
+        },
+        {
+          "id": "s2",
+          "speaker": null,
+          "text": "剛才那張嘴，一個形狀一個形狀，和格子裡的記號對得上。空著的第三、第四格，也在裡面。",
+          "next": "q3"
+        },
+        {
+          "id": "q3",
+          "speaker": null,
+          "text": "第三格的嘴形：嘴唇先抿住，再輕輕張開，像在說自己。",
+          "choices": [
+            {
+              "text": "「我」",
+              "next": "k3"
+            },
+            {
+              "text": "「你」",
+              "next": "x3"
+            },
+            {
+              "text": "「他」",
+              "next": "x3"
+            }
+          ]
+        },
+        {
+          "id": "x3",
+          "speaker": null,
+          "text": "嘴形對不上。",
+          "next": "q3"
+        },
+        {
+          "id": "k3",
+          "speaker": null,
+          "text": "你在第三格寫上「我」。",
+          "effects": [
+            {
+              "set_flag": "p4c5_w3"
+            }
+          ],
+          "next": "q4"
+        },
+        {
+          "id": "q4",
+          "speaker": null,
+          "text": "第四格：嘴巴輕輕一張就收住，像一句話說到這裡，先停一下。",
+          "choices": [
+            {
+              "text": "「了」",
+              "next": "k4"
+            },
+            {
+              "text": "「吧」",
+              "next": "x4"
+            },
+            {
+              "text": "「的」",
+              "next": "x4"
+            }
+          ]
+        },
+        {
+          "id": "x4",
+          "speaker": null,
+          "text": "嘴形對不上。",
+          "next": "q4"
+        },
+        {
+          "id": "k4",
+          "speaker": null,
+          "text": "你在第四格寫上「了」。",
+          "effects": [
+            {
+              "set_flag": "p4c5_w4"
+            }
+          ],
+          "next": "s3"
+        },
+        {
+          "id": "s3",
+          "speaker": null,
+          "text": "第五、第八、第十格的字，也在那張嘴裡。可是你只用很淡的筆，描了上去。",
+          "next": "s4"
+        },
+        {
+          "id": "s4",
+          "speaker": null,
+          "text": "拓本上的字，第一次接成一行。",
+          "next": "rd"
+        },
+        {
+          "id": "rd",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "in_party": "ada"
+              },
+              "next": "rd_ada"
+            },
+            {
+              "if": {
+                "in_party": "nara"
+              },
+              "next": "rd_nara"
+            },
+            {
+              "if": {
+                "in_party": "marlo"
+              },
+              "next": "rd_marlo"
+            },
+            {
+              "if": {
+                "in_party": "herb"
+              },
+              "next": "rd_herb"
+            },
+            {
+              "if": {
+                "all": [
+                  {
+                    "in_party": "theo"
+                  },
+                  {
+                    "flag": "p3_side_tower"
+                  }
+                ]
+              },
+              "next": "rd_theo"
+            }
+          ],
+          "next": "rd_f"
+        },
+        {
+          "id": "rd_ada",
+          "speaker": null,
+          "text": "艾妲照著拓本，用平常說話的語氣，念了出來。",
+          "next": "rd_adas"
+        },
+        {
+          "id": "rd_adas",
+          "speaker": "艾妲",
+          "text": "別等我了，把燈點上，大家先回……",
+          "next": "s5"
+        },
+        {
+          "id": "rd_nara",
+          "speaker": null,
+          "text": "娜拉照著拓本，用平常說話的語氣，念了出來。",
+          "next": "rd_naras"
+        },
+        {
+          "id": "rd_naras",
+          "speaker": "娜拉",
+          "text": "別等我了，把燈點上，大家先回……",
+          "next": "s5"
+        },
+        {
+          "id": "rd_marlo",
+          "speaker": null,
+          "text": "馬洛照著拓本，用平常說話的語氣，念了出來。",
+          "next": "rd_marlos"
+        },
+        {
+          "id": "rd_marlos",
+          "speaker": "馬洛",
+          "text": "別等我了，把燈點上，大家先回……",
+          "next": "s5"
+        },
+        {
+          "id": "rd_herb",
+          "speaker": null,
+          "text": "老賀伯照著拓本，用平常說話的語氣，念了出來。",
+          "next": "rd_herbs"
+        },
+        {
+          "id": "rd_herbs",
+          "speaker": "老賀伯",
+          "text": "別等我了，把燈點上，大家先回……",
+          "next": "s5"
+        },
+        {
+          "id": "rd_theo",
+          "speaker": null,
+          "text": "西奧照著拓本，用平常說話的語氣，念了出來。",
+          "next": "rd_theos"
+        },
+        {
+          "id": "rd_theos",
+          "speaker": "西奧",
+          "text": "別等我了，把燈點上，大家先回……",
+          "next": "s5"
+        },
+        {
+          "id": "rd_f",
+          "speaker": null,
+          "text": "歐德莉照著拓本，用平常說話的語氣，念了出來。",
+          "next": "rd_fs"
+        },
+        {
+          "id": "rd_fs",
+          "speaker": "歐德莉",
+          "text": "別等我了，把燈點上，大家先回……",
+          "next": "s5"
+        },
+        {
+          "id": "s5",
+          "speaker": null,
+          "text": "第十三格，空著。",
+          "next": "o1"
+        },
+        {
+          "id": "o1",
+          "speaker": "歐德莉",
+          "text": "老師每天把那一格塗黑，又擦掉。……擦掉之後，底下是空的。",
+          "next": "o2"
+        },
+        {
+          "id": "o2",
+          "speaker": "歐德莉",
+          "text": "那一格，從來沒有人說過。",
+          "next": "o3"
+        },
+        {
+          "id": "o3",
+          "speaker": null,
+          "text": "她指著拓本上瓦倫自己的記號。",
+          "next": "o4"
+        },
+        {
+          "id": "o4",
+          "speaker": "歐德莉",
+          "text": "第五、第六、第八、第十格，老師的記號畫得最淡。",
+          "next": "o5"
+        },
+        {
+          "id": "o5",
+          "speaker": null,
+          "text": "她再指著第六格。那一格，你們早就寫上了，是深的。",
+          "next": "o6"
+        },
+        {
+          "id": "o6",
+          "speaker": "歐德莉",
+          "text": "……老師想起來的，就是這個字。",
+          "branches": [
+            {
+              "if": {
+                "in_party": "herb"
+              },
+              "next": "hh1"
+            }
+          ],
+          "next": "ho1"
+        },
+        {
+          "id": "hh1",
+          "speaker": "老賀伯",
+          "text": "銘名之夜那個早上，瓦倫放下了炭筆。……港底那盞燈，大概就是那時候亮的。",
+          "next": "hh2"
+        },
+        {
+          "id": "hh2",
+          "speaker": "老賀伯",
+          "text": "燈亮了，水就往燈那邊退。……呼喚沒有變強，是海在動。",
+          "next": "go"
+        },
+        {
+          "id": "ho1",
+          "speaker": "歐德莉",
+          "text": "銘名之夜那個早上，老師放下了炭筆。……港底那盞燈，大概就是那時候亮的。",
+          "next": "ho2"
+        },
+        {
+          "id": "ho2",
+          "speaker": "歐德莉",
+          "text": "燈亮了，水就往燈那邊退。……呼喚沒有變強，是海在動。",
+          "next": "go"
+        },
+        {
+          "id": "go",
+          "speaker": null,
+          "effects": [
+            {
+              "set_flag": "p4c5_sentence_read"
+            },
+            {
+              "goto": {
+                "map": "last_ship",
+                "spawn": "stern",
+                "dialogue": "dlg_p4c5_old_words"
+              }
+            }
+          ],
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p4c5_old_words",
+      "start": "w0",
+      "nodes": [
+        {
+          "id": "w0",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "not_flag": "p4_new_game"
+              },
+              "next": "w1"
+            }
+          ],
+          "next": "w1n"
+        },
+        {
+          "id": "w1",
+          "speaker": null,
+          "text": "你想起燈塔下的那一夜。",
+          "next": "w2"
+        },
+        {
+          "id": "w2",
+          "speaker": null,
+          "text": "「它的表面浮著好多閉著的嘴，一張一張，全都朝著燈塔。」",
+          "next": "w3"
+        },
+        {
+          "id": "w3",
+          "speaker": null,
+          "text": "「你聽得見。」「那就聽我。」",
+          "next": "w4"
+        },
+        {
+          "id": "w1n",
+          "speaker": null,
+          "text": "燈塔下的海面，浮起過一樣東西，上面全是閉著的嘴。",
+          "next": "w4"
+        },
+        {
+          "id": "w4",
+          "speaker": null,
+          "text": "一張一張嘴，每一張只會一個字。",
+          "next": "r7"
+        },
+        {
+          "id": "r7",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "flag": "p4c5_r7"
+              },
+              "next": "c0"
+            },
+            {
+              "if": {
+                "lineage": "trace"
+              },
+              "next": "r7_t0"
+            },
+            {
+              "if": {
+                "lineage": "dream"
+              },
+              "next": "r7_d0"
+            },
+            {
+              "if": {
+                "lineage": "abacus"
+              },
+              "next": "r7_a0"
+            }
+          ],
+          "next": "c0"
+        },
+        {
+          "id": "r7_t0",
+          "speaker": "{name}",
+          "text": "（霧夜裡聽見的「回來」，是誰說的？）",
+          "choices": [
+            {
+              "text": "海裡的那些嘴",
+              "next": "r7_tw0"
+            },
+            {
+              "text": "聽的人自己的腦子",
+              "next": "r7_tok"
+            },
+            {
+              "text": "燈塔上那個祭司",
+              "next": "r7_tw2"
+            }
+          ]
+        },
+        {
+          "id": "r7_tw0",
+          "speaker": "{name}",
+          "text": "（每一張嘴，只會一個字。湊不成「回來」。……再想想。）",
+          "effects": [
+            {
+              "set_flag": "p4c5_deduce_wrong"
+            }
+          ],
+          "next": "r7_t0"
+        },
+        {
+          "id": "r7_tw2",
+          "speaker": "{name}",
+          "text": "（他自己，也只是聽見的人。……再想想。）",
+          "effects": [
+            {
+              "set_flag": "p4c5_deduce_wrong"
+            }
+          ],
+          "next": "r7_t0"
+        },
+        {
+          "id": "r7_tok",
+          "speaker": "{name}",
+          "text": "（那些嘴一遍一遍，念到第十二格，就從頭再來。「……大家先回」——是聽的人自己，把它翻成了「回來」。）",
+          "branches": [
+            {
+              "if": {
+                "not_flag": "p4c5_deduce_wrong"
+              },
+              "next": "r7_tr"
+            }
+          ],
+          "next": "r7_tx"
+        },
+        {
+          "id": "r7_tr",
+          "speaker": null,
+          "text": "（推理正確。腦中那條線，喀的一聲接上了。）",
+          "effects": [
+            {
+              "resonance": "deduction_correct"
+            },
+            {
+              "set_flag": "p4c5_r7"
+            }
+          ],
+          "next": "c0"
+        },
+        {
+          "id": "r7_tx",
+          "speaker": null,
+          "effects": [
+            {
+              "set_flag": "p4c5_r7"
+            }
+          ],
+          "next": "c0"
+        },
+        {
+          "id": "r7_d0",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "in_party": "ada"
+              },
+              "next": "r7_dp_ada"
+            },
+            {
+              "if": {
+                "in_party": "nara"
+              },
+              "next": "r7_dp_nara"
+            },
+            {
+              "if": {
+                "in_party": "marlo"
+              },
+              "next": "r7_dp_marlo"
+            },
+            {
+              "if": {
+                "in_party": "herb"
+              },
+              "next": "r7_dp_herb"
+            }
+          ],
+          "next": "r7_dp_f"
+        },
+        {
+          "id": "r7_dp_ada",
+          "speaker": null,
+          "text": "艾妲的手一直在抖。",
+          "next": "r7_dq_ada"
+        },
+        {
+          "id": "r7_dq_ada",
+          "speaker": null,
+          "text": "你握住艾妲的手，讓那種很深的安靜，慢慢漫過去。",
+          "next": "r7_dr_ada"
+        },
+        {
+          "id": "r7_dr_ada",
+          "speaker": "艾妲",
+          "text": "……原來那不是在叫我們。",
+          "next": "r7_dz"
+        },
+        {
+          "id": "r7_dp_nara",
+          "speaker": null,
+          "text": "娜拉的手一直在抖。",
+          "next": "r7_dq_nara"
+        },
+        {
+          "id": "r7_dq_nara",
+          "speaker": null,
+          "text": "你握住娜拉的手，讓那種很深的安靜，慢慢漫過去。",
+          "next": "r7_dr_nara"
+        },
+        {
+          "id": "r7_dr_nara",
+          "speaker": "娜拉",
+          "text": "……原來那不是在叫我們。",
+          "next": "r7_dz"
+        },
+        {
+          "id": "r7_dp_marlo",
+          "speaker": null,
+          "text": "馬洛一直擋在大家前面，像要替誰擋住那些嘴。",
+          "next": "r7_dq_marlo"
+        },
+        {
+          "id": "r7_dq_marlo",
+          "speaker": null,
+          "text": "你走到馬洛身邊，讓那種很深的安靜，慢慢漫過去。",
+          "next": "r7_dr_marlo"
+        },
+        {
+          "id": "r7_dr_marlo",
+          "speaker": "馬洛",
+          "text": "……原來那不是在叫我們。",
+          "next": "r7_dz"
+        },
+        {
+          "id": "r7_dp_herb",
+          "speaker": null,
+          "text": "老賀伯站在那裡，很久沒有動。",
+          "next": "r7_dq_herb"
+        },
+        {
+          "id": "r7_dq_herb",
+          "speaker": null,
+          "text": "你走到老賀伯身邊，讓那種很深的安靜，慢慢漫過去。",
+          "next": "r7_dr_herb"
+        },
+        {
+          "id": "r7_dr_herb",
+          "speaker": "老賀伯",
+          "text": "……原來那不是在叫我們。",
+          "next": "r7_dz"
+        },
+        {
+          "id": "r7_dp_f",
+          "speaker": null,
+          "text": "歐德莉的手一直在抖。",
+          "next": "r7_dq_f"
+        },
+        {
+          "id": "r7_dq_f",
+          "speaker": null,
+          "text": "你握住歐德莉的手，讓那種很深的安靜，慢慢漫過去。",
+          "next": "r7_dr_f"
+        },
+        {
+          "id": "r7_dr_f",
+          "speaker": "歐德莉",
+          "text": "……原來那不是在叫我們。",
+          "next": "r7_dz"
+        },
+        {
+          "id": "r7_dz",
+          "speaker": null,
+          "text": "沒有人在叫誰。那只是一句話，一遍一遍。",
+          "effects": [
+            {
+              "resonance": "fear_soothed"
+            },
+            {
+              "set_flag": "p4c5_r7"
+            }
+          ],
+          "next": "c0"
+        },
+        {
+          "id": "r7_a0",
+          "speaker": null,
+          "text": "你數。很多張嘴，只有十二個位置。",
+          "next": "r7_a1"
+        },
+        {
+          "id": "r7_a1",
+          "speaker": null,
+          "text": "每一張嘴，在自己的位置上，重複同一個字。念到缺口，就從頭再來。",
+          "next": "r7_a2"
+        },
+        {
+          "id": "r7_a2",
+          "speaker": null,
+          "text": "一遍，一遍。聽起來，就是「回來」。",
+          "effects": [
+            {
+              "resonance": "pattern_solved"
+            },
+            {
+              "set_flag": "p4c5_r7"
+            }
+          ],
+          "next": "c0"
+        },
+        {
+          "id": "c0",
+          "speaker": null,
+          "text": "那是聽的人自己的腦子，翻出來的話。",
+          "next": "cs"
+        },
+        {
+          "id": "cs",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "in_party": "ada"
+              },
+              "next": "cs_ada"
+            },
+            {
+              "if": {
+                "in_party": "nara"
+              },
+              "next": "cs_nara"
+            },
+            {
+              "if": {
+                "in_party": "marlo"
+              },
+              "next": "cs_marlo"
+            },
+            {
+              "if": {
+                "in_party": "herb"
+              },
+              "next": "cs_herb"
+            }
+          ],
+          "next": "cs_f"
+        },
+        {
+          "id": "cs_ada",
+          "speaker": "艾妲",
+          "text": "……是合唱。很多張嘴，一起念同一句。",
+          "next": "c1"
+        },
+        {
+          "id": "cs_nara",
+          "speaker": "娜拉",
+          "text": "……是合唱。很多張嘴，一起念同一句。",
+          "next": "c1"
+        },
+        {
+          "id": "cs_marlo",
+          "speaker": "馬洛",
+          "text": "……是合唱。很多張嘴，一起念同一句。",
+          "next": "c1"
+        },
+        {
+          "id": "cs_herb",
+          "speaker": "老賀伯",
+          "text": "……是合唱。很多張嘴，一起念同一句。",
+          "next": "c1"
+        },
+        {
+          "id": "cs_f",
+          "speaker": "歐德莉",
+          "text": "……是合唱。很多張嘴，一起念同一句。",
+          "next": "c1"
+        },
+        {
+          "id": "c1",
+          "speaker": null,
+          "text": "燈塔上那個祭司說過：「讓城市安靜下來，是慈悲。」……他聽見的，也是這一句話——只是聽歪了。",
+          "branches": [
+            {
+              "if": {
+                "flag": "p4_route_b"
+              },
+              "next": "b1"
+            }
+          ],
+          "next": "e0"
+        },
+        {
+          "id": "b1",
+          "speaker": "{name}",
+          "text": "（你聽到的，從來不是「回來」。）",
+          "next": "e0"
+        },
+        {
+          "id": "e0",
+          "speaker": null,
+          "text": "一個普通的人，喊的是一句普通的話。",
+          "branches": [
+            {
+              "if": {
+                "flag": "p1_end_lamp_kept"
+              },
+              "next": "e1"
+            }
+          ],
+          "next": "e2"
+        },
+        {
+          "id": "e1",
+          "speaker": "{name}",
+          "text": "（晚上，大家都回家了。辦公室的燈，留了一盞。）",
+          "next": "e2"
+        },
+        {
+          "id": "e2",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "not_flag": "p4_new_game"
+              },
+              "next": "e3"
+            }
+          ],
+          "next": "e4"
+        },
+        {
+          "id": "e3",
+          "speaker": "{name}",
+          "text": "（門口的掛鉤上掛著你的大衣。馬洛說了，今天所有人都先回家。）",
+          "next": "e4"
+        },
+        {
+          "id": "e4",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "flag": "p3c3_warden_left"
+              },
+              "next": "e5"
+            }
+          ],
+          "next": "e6"
+        },
+        {
+          "id": "e5",
+          "speaker": "{name}",
+          "text": "（首都舊水道的岔路口，那個每天傍晚在那裡點燈的人。）",
+          "next": "e6"
+        },
+        {
+          "id": "e6",
+          "speaker": null,
+          "text": "這一年裡，也有一個沒能回來的人，最後想說的只是：「替我跟我娘說……」",
+          "next": "e7"
+        },
+        {
+          "id": "e7",
+          "speaker": null,
+          "text": "沒有人說話。",
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p4c5_stove",
+      "start": "s",
+      "nodes": [
+        {
+          "id": "s",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "all": [
+                  {
+                    "lineage": "trace"
+                  },
+                  {
+                    "flag": "p4c5_r6"
+                  }
+                ]
+              },
+              "next": "s_x"
+            },
+            {
+              "if": {
+                "all": [
+                  {
+                    "lineage": "abacus"
+                  },
+                  {
+                    "flag": "p4c5_r6"
+                  }
+                ]
+              },
+              "next": "s_x"
+            },
+            {
+              "if": {
+                "lineage": "trace"
+              },
+              "next": "s_q"
+            },
+            {
+              "if": {
+                "lineage": "abacus"
+              },
+              "next": "s_q"
+            }
+          ],
+          "next": "s_o"
+        },
+        {
+          "id": "s_o",
+          "speaker": null,
+          "text": "船尾底下，有一座小小的爐灶。爐邊掛著一口鍋，旁邊疊著一落碗。",
+          "next": "END"
+        },
+        {
+          "id": "s_q",
+          "speaker": null,
+          "text": "船尾底下，有一座小小的爐灶。爐邊掛著一口鍋，旁邊疊著一落碗。",
+          "choices": [
+            {
+              "text": "（握住爐邊的鍋）",
+              "next": "s_t0",
+              "if": {
+                "all": [
+                  {
+                    "lineage": "trace"
+                  },
+                  {
+                    "not_flag": "p4c5_r6"
+                  }
+                ]
+              }
+            },
+            {
+              "text": "（數一數爐邊的碗）",
+              "next": "s_a0",
+              "if": {
+                "all": [
+                  {
+                    "lineage": "abacus"
+                  },
+                  {
+                    "not_flag": "p4c5_r6"
+                  }
+                ]
+              }
+            },
+            {
+              "text": "（先不要）",
+              "next": "END"
+            }
+          ]
+        },
+        {
+          "id": "s_t0",
+          "speaker": null,
+          "text": "你握住掛在爐邊的鍋。【回溯】——",
+          "next": "s_t1"
+        },
+        {
+          "id": "s_t1",
+          "speaker": null,
+          "text": "那一夜。鍋裡的東西還沒煮好。",
+          "next": "s_t2"
+        },
+        {
+          "id": "s_t2",
+          "speaker": null,
+          "text": "有人把爐火壓小，走上了船尾。",
+          "effects": [
+            {
+              "resonance": "clue_found"
+            },
+            {
+              "set_flag": "p4c5_r6"
+            }
+          ],
+          "next": "END"
+        },
+        {
+          "id": "s_a0",
+          "speaker": null,
+          "text": "爐邊疊著一落碗。你一個一個數。",
+          "next": "s_a1"
+        },
+        {
+          "id": "s_a1",
+          "speaker": null,
+          "text": "剛好夠船上的人，每人一個。",
+          "next": "s_a2"
+        },
+        {
+          "id": "s_a2",
+          "speaker": "{name}",
+          "text": "（那一夜，他還在替船上的人煮飯。）",
+          "effects": [
+            {
+              "resonance": "pattern_solved"
+            },
+            {
+              "set_flag": "p4c5_r6"
+            }
+          ],
+          "next": "END"
+        },
+        {
+          "id": "s_x",
+          "speaker": null,
+          "text": "船尾的爐灶。鍋還掛在爐邊。",
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p4c5_oldman_ship",
+      "start": "o",
+      "nodes": [
+        {
+          "id": "o",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "all": [
+                  {
+                    "lineage": "dream"
+                  },
+                  {
+                    "flag": "p4c5_r6"
+                  }
+                ]
+              },
+              "next": "o_x"
+            },
+            {
+              "if": {
+                "lineage": "dream"
+              },
+              "next": "o_q"
+            }
+          ],
+          "next": "o_o"
+        },
+        {
+          "id": "o_o",
+          "speaker": null,
+          "text": "不開口的老人站在船邊，一直看著船尾。",
+          "next": "END"
+        },
+        {
+          "id": "o_q",
+          "speaker": null,
+          "text": "不開口的老人站在船邊，一直看著船尾。",
+          "choices": [
+            {
+              "text": "（走到老人旁邊）",
+              "next": "o_d0",
+              "if": {
+                "all": [
+                  {
+                    "lineage": "dream"
+                  },
+                  {
+                    "not_flag": "p4c5_r6"
+                  }
+                ]
+              }
+            },
+            {
+              "text": "（先不要）",
+              "next": "END"
+            }
+          ]
+        },
+        {
+          "id": "o_d0",
+          "speaker": null,
+          "text": "老人看完那一幕，就一直站在船邊，不肯走。他沒有開口。",
+          "next": "o_d1"
+        },
+        {
+          "id": "o_d1",
+          "speaker": null,
+          "text": "你走到他旁邊，讓那種很深的安靜，慢慢漫過去。",
+          "next": "o_d2"
+        },
+        {
+          "id": "o_d2",
+          "speaker": null,
+          "text": "他慢慢轉過身，看了一眼船尾的爐灶。爐上的鍋還架著。那一夜，那個人還在替船上的人煮飯。",
+          "next": "o_d3"
+        },
+        {
+          "id": "o_d3",
+          "speaker": null,
+          "text": "老人跟著你們，往回走。",
+          "effects": [
+            {
+              "resonance": "fear_soothed"
+            },
+            {
+              "set_flag": "p4c5_r6"
+            }
+          ],
+          "next": "END"
+        },
+        {
+          "id": "o_x",
+          "speaker": null,
+          "text": "老人站在船邊，等著和你們一起往回走。",
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p4c5_odile_ship",
+      "start": "o1",
+      "nodes": [
+        {
+          "id": "o1",
+          "speaker": null,
+          "text": "歐德莉站在船尾，看著碼頭那一排空燈鉤。",
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p4c5_lamp_hang",
+      "start": "h0",
+      "nodes": [
+        {
+          "id": "h0",
+          "speaker": null,
+          "text": "回程，你們又走過那一排空燈鉤。",
+          "next": "l"
+        },
+        {
+          "id": "l",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "in_party": "nara"
+              },
+              "next": "l_nara"
+            },
+            {
+              "if": {
+                "in_party": "marlo"
+              },
+              "next": "l_marlo"
+            },
+            {
+              "if": {
+                "in_party": "ada"
+              },
+              "next": "l_ada"
+            },
+            {
+              "if": {
+                "in_party": "herb"
+              },
+              "next": "l_herb"
+            },
+            {
+              "if": {
+                "in_party": "theo"
+              },
+              "next": "l_theo"
+            }
+          ],
+          "next": "l_n"
+        },
+        {
+          "id": "l_nara",
+          "speaker": null,
+          "text": "娜拉在一個空燈鉤前停了下來，把自己的提燈掛了上去。",
+          "next": "l2"
+        },
+        {
+          "id": "l_marlo",
+          "speaker": null,
+          "text": "馬洛在一個空燈鉤前停了下來，把自己的提燈掛了上去。",
+          "next": "l2"
+        },
+        {
+          "id": "l_ada",
+          "speaker": null,
+          "text": "艾妲在一個空燈鉤前停了下來，把自己的提燈掛了上去。",
+          "next": "l2"
+        },
+        {
+          "id": "l_herb",
+          "speaker": null,
+          "text": "老賀伯在一個空燈鉤前停了下來，把自己的提燈掛了上去。",
+          "next": "l2"
+        },
+        {
+          "id": "l_theo",
+          "speaker": null,
+          "text": "西奧在一個空燈鉤前停了下來，把自己的提燈掛了上去。",
+          "next": "l2"
+        },
+        {
+          "id": "l_n",
+          "speaker": null,
+          "text": "走在前面的人在一個空燈鉤前停了下來，把自己的提燈掛了上去。",
+          "next": "l2"
+        },
+        {
+          "id": "l2",
+          "speaker": null,
+          "text": "高度，剛剛好。",
+          "next": "l3"
+        },
+        {
+          "id": "l3",
+          "speaker": null,
+          "text": "沒有人接話。",
+          "next": "l4"
+        },
+        {
+          "id": "l4",
+          "speaker": null,
+          "text": "看了一會兒，燈又被取了下來。提燈的人跟上了隊伍。",
+          "effects": [
+            {
+              "set_flag": "p4c5_lamp_hung"
+            }
+          ],
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p4c5_dock_blocked",
+      "start": "b0",
+      "nodes": [
+        {
+          "id": "b0",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "not_flag": "p4c5_r3"
+              },
+              "next": "bn"
+            },
+            {
+              "if": {
+                "all": [
+                  {
+                    "flag": "p4c5_w3"
+                  },
+                  {
+                    "flag": "p4c5_w4"
+                  },
+                  {
+                    "flag": "p4c5_r7"
+                  }
+                ]
+              },
+              "next": "l"
+            }
+          ],
+          "next": "bx"
+        },
+        {
+          "id": "bn",
+          "speaker": "{name}",
+          "text": "（港底的路，還沒走完。）",
+          "next": "END"
+        },
+        {
+          "id": "bx",
+          "speaker": "{name}",
+          "text": "（船尾那邊，還有事沒做完。）",
+          "next": "END"
+        },
+        {
+          "id": "l",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "in_party": "nara"
+              },
+              "next": "l_nara"
+            },
+            {
+              "if": {
+                "in_party": "marlo"
+              },
+              "next": "l_marlo"
+            },
+            {
+              "if": {
+                "in_party": "ada"
+              },
+              "next": "l_ada"
+            },
+            {
+              "if": {
+                "in_party": "herb"
+              },
+              "next": "l_herb"
+            },
+            {
+              "if": {
+                "in_party": "theo"
+              },
+              "next": "l_theo"
+            }
+          ],
+          "next": "l_n"
+        },
+        {
+          "id": "l_nara",
+          "speaker": null,
+          "text": "娜拉在一個空燈鉤前停了下來，把自己的提燈掛了上去。",
+          "next": "l2"
+        },
+        {
+          "id": "l_marlo",
+          "speaker": null,
+          "text": "馬洛在一個空燈鉤前停了下來，把自己的提燈掛了上去。",
+          "next": "l2"
+        },
+        {
+          "id": "l_ada",
+          "speaker": null,
+          "text": "艾妲在一個空燈鉤前停了下來，把自己的提燈掛了上去。",
+          "next": "l2"
+        },
+        {
+          "id": "l_herb",
+          "speaker": null,
+          "text": "老賀伯在一個空燈鉤前停了下來，把自己的提燈掛了上去。",
+          "next": "l2"
+        },
+        {
+          "id": "l_theo",
+          "speaker": null,
+          "text": "西奧在一個空燈鉤前停了下來，把自己的提燈掛了上去。",
+          "next": "l2"
+        },
+        {
+          "id": "l_n",
+          "speaker": null,
+          "text": "走在前面的人在一個空燈鉤前停了下來，把自己的提燈掛了上去。",
+          "next": "l2"
+        },
+        {
+          "id": "l2",
+          "speaker": null,
+          "text": "高度，剛剛好。",
+          "next": "l3"
+        },
+        {
+          "id": "l3",
+          "speaker": null,
+          "text": "沒有人接話。",
+          "next": "l4"
+        },
+        {
+          "id": "l4",
+          "speaker": null,
+          "text": "看了一會兒，燈又被取了下來。提燈的人跟上了隊伍。",
+          "effects": [
+            {
+              "set_flag": "p4c5_lamp_hung"
+            }
+          ],
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p4c5_home",
+      "start": "h0",
+      "nodes": [
+        {
+          "id": "h0",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "flag": "p4c5_lamp_hung"
+              },
+              "next": "h1"
+            }
+          ],
+          "next": "x"
+        },
+        {
+          "id": "x",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "in_party": "ada"
+              },
+              "next": "x_ada"
+            },
+            {
+              "if": {
+                "in_party": "marlo"
+              },
+              "next": "x_marlo"
+            },
+            {
+              "if": {
+                "in_party": "herb"
+              },
+              "next": "x_herb"
+            },
+            {
+              "if": {
+                "in_party": "nara"
+              },
+              "next": "x_nara"
+            }
+          ],
+          "next": "x_n"
+        },
+        {
+          "id": "x_ada",
+          "speaker": "艾妲",
+          "text": "港底的路，還沒走完。",
+          "next": "END"
+        },
+        {
+          "id": "x_marlo",
+          "speaker": "馬洛",
+          "text": "港底的路，還沒走完。",
+          "next": "END"
+        },
+        {
+          "id": "x_herb",
+          "speaker": "老賀伯",
+          "text": "港底的路，還沒走完。",
+          "next": "END"
+        },
+        {
+          "id": "x_nara",
+          "speaker": "娜拉",
+          "text": "港底的路，還沒走完。",
+          "next": "END"
+        },
+        {
+          "id": "x_n",
+          "speaker": "{name}",
+          "text": "（港底的路，還沒走完。）",
+          "next": "END"
+        },
+        {
+          "id": "h1",
+          "speaker": "{name}",
+          "text": "（今天的事辦完了。要回去了嗎？）",
+          "choices": [
+            {
+              "text": "回去",
+              "next": "h2"
+            },
+            {
+              "text": "再待一會兒",
+              "next": "END"
+            }
+          ]
+        },
+        {
+          "id": "h2",
+          "speaker": null,
+          "text": "天快黑了。你們和歐德莉沿著沉堤，走回辦公室。",
+          "effects": [
+            {
+              "goto": {
+                "map": "office_p4c5",
+                "spawn": "door",
+                "dialogue": "dlg_p4c5_night"
+              }
+            }
+          ],
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p4c5_night",
+      "start": "n1",
+      "nodes": [
+        {
+          "id": "n1",
+          "speaker": null,
+          "text": "回到辦公室，天已經黑了。歐德莉也跟著回來了。",
+          "next": "n2"
+        },
+        {
+          "id": "n2",
+          "speaker": null,
+          "text": "你們把船上的事，說了一遍。",
+          "next": "n3"
+        },
+        {
+          "id": "n3",
+          "speaker": null,
+          "text": "回來的路上，那個老人在碼頭的老位置，坐了下來。",
+          "next": "n4"
+        },
+        {
+          "id": "n4",
+          "speaker": null,
+          "text": "艾妲把拓本釘回牆上。",
+          "effects": [
+            {
+              "set_flag": "p4c5_night"
+            }
+          ],
+          "next": "n5"
+        },
+        {
+          "id": "n5",
+          "speaker": null,
+          "text": "老賀伯看著拓本，很久沒有說話。",
+          "next": "n6"
+        },
+        {
+          "id": "n6",
+          "speaker": "老賀伯",
+          "text": "要是鐘停了，沒有回聲，岸上聽得見的人，聲音會一個一個被借走。",
+          "next": "n7"
+        },
+        {
+          "id": "n7",
+          "speaker": "老賀伯",
+          "text": "那句話念到缺口，總會接到沒有回聲的人那裡。……那時候，城會再沉一次。",
+          "next": "n8"
+        },
+        {
+          "id": "n8",
+          "speaker": "老賀伯",
+          "text": "停上一年，岸上聽得見的人就借光了。",
+          "next": "n9"
+        },
+        {
+          "id": "n9",
+          "speaker": "老賀伯",
+          "text": "城沉了以後，岸上已經沒有提著燈等船的人了，呼喚找不到人收。後來這裡又有了城，港邊又有人點燈。創立者趕在一年之內，把鐘樓做成了鏡子。",
+          "next": "n10"
+        },
+        {
+          "id": "n10",
+          "speaker": null,
+          "text": "歐德莉聽完，沒有說話。",
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p4c5_odile_night",
+      "start": "o0",
+      "nodes": [
+        {
+          "id": "o0",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "flag": "p4c5_r8"
+              },
+              "next": "x"
+            }
+          ],
+          "next": "o1"
+        },
+        {
+          "id": "o1",
+          "speaker": null,
+          "text": "歐德莉坐在窗邊，一直沒有走。",
+          "choices": [
+            {
+              "text": "（看著她）",
+              "next": "r8_t0",
+              "if": {
+                "all": [
+                  {
+                    "lineage": "trace"
+                  },
+                  {
+                    "not_flag": "p4c5_r8"
+                  }
+                ]
+              }
+            },
+            {
+              "text": "（在她旁邊坐下）",
+              "next": "r8_d0",
+              "if": {
+                "all": [
+                  {
+                    "lineage": "dream"
+                  },
+                  {
+                    "not_flag": "p4c5_r8"
+                  }
+                ]
+              }
+            },
+            {
+              "text": "（看看她的日程簿）",
+              "next": "r8_a0",
+              "if": {
+                "all": [
+                  {
+                    "lineage": "abacus"
+                  },
+                  {
+                    "not_flag": "p4c5_r8"
+                  }
+                ]
+              }
+            },
+            {
+              "text": "（先不要）",
+              "next": "END"
+            }
+          ]
+        },
+        {
+          "id": "r8_t0",
+          "speaker": "歐德莉",
+          "text": "我沒事。",
+          "next": "r8_t1"
+        },
+        {
+          "id": "r8_t1",
+          "speaker": null,
+          "text": "她說得很平。可是她的眼睛，一直停在拓本的第十三格上。",
+          "next": "r8_t2"
+        },
+        {
+          "id": "r8_t2",
+          "speaker": "{name}",
+          "text": "（她不是沒事。她一直在想，老師知道了，會怎麼樣。）",
+          "next": "r8_t3"
+        },
+        {
+          "id": "r8_t3",
+          "speaker": "歐德莉",
+          "text": "……明天，我自己去鹽沼。船上的事，我想自己說給老師聽。",
+          "effects": [
+            {
+              "resonance": "lie_exposed"
+            },
+            {
+              "set_flag": "p4c5_r8"
+            }
+          ],
+          "next": "x"
+        },
+        {
+          "id": "r8_d0",
+          "speaker": null,
+          "text": "你在她旁邊坐下，讓那種很深的安靜，慢慢漫過去。",
+          "next": "r8_d1"
+        },
+        {
+          "id": "r8_d1",
+          "speaker": "歐德莉",
+          "text": "……我怕老師聽了，會難過。",
+          "next": "r8_d2"
+        },
+        {
+          "id": "r8_d2",
+          "speaker": "歐德莉",
+          "text": "可是不說，我更怕。",
+          "next": "r8_d3"
+        },
+        {
+          "id": "r8_d3",
+          "speaker": "歐德莉",
+          "text": "明天，我自己去鹽沼。",
+          "effects": [
+            {
+              "resonance": "fear_soothed"
+            },
+            {
+              "set_flag": "p4c5_r8"
+            }
+          ],
+          "next": "x"
+        },
+        {
+          "id": "r8_a0",
+          "speaker": null,
+          "text": "她攤開的日程簿上，每個禮拜去鹽沼的那一天，都圈著。",
+          "next": "r8_a1"
+        },
+        {
+          "id": "r8_a1",
+          "speaker": null,
+          "text": "明天那一格，墨水還是新的。她剛剛才圈上。",
+          "next": "r8_a2"
+        },
+        {
+          "id": "r8_a2",
+          "speaker": "{name}",
+          "text": "（明天，她要自己去鹽沼，把船上的事告訴老師。）",
+          "effects": [
+            {
+              "resonance": "pattern_solved"
+            },
+            {
+              "set_flag": "p4c5_r8"
+            }
+          ],
+          "next": "x"
+        },
+        {
+          "id": "x",
+          "speaker": null,
+          "text": "歐德莉坐在窗邊，看著港口的方向。",
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p4c5_dream_arrive",
+      "start": "a1",
+      "nodes": [
+        {
+          "id": "a1",
+          "speaker": null,
+          "text": "鐘塔。客人們照常坐在各自的椅子上。",
+          "next": "a2"
+        },
+        {
+          "id": "a2",
+          "speaker": null,
+          "text": "你把船上的事，還有那一句話，說給大家聽。",
+          "branches": [
+            {
+              "if": {
+                "flag": "p4_from_inscribed"
+              },
+              "next": "a3i"
+            }
+          ],
+          "next": "a3"
+        },
+        {
+          "id": "a3",
+          "speaker": "九點",
+          "text": "……一句沒說完的話？",
+          "next": "a4"
+        },
+        {
+          "id": "a3i",
+          "speaker": null,
+          "text": "九點擺藥材的手停了一下，沒有說話。",
+          "next": "a4"
+        },
+        {
+          "id": "a4",
+          "speaker": "三點",
+          "text": "話說完了，呼喚就停了。",
+          "next": "a5"
+        },
+        {
+          "id": "a5",
+          "speaker": "三點",
+          "text": "呼喚停了，鏡子就用不著了。",
+          "next": "a6"
+        },
+        {
+          "id": "a6",
+          "speaker": "三點",
+          "text": "用不著的鏡子，夢裡的這一面……也不會再有下一個夜晚。",
+          "next": "a7"
+        },
+        {
+          "id": "a7",
+          "speaker": null,
+          "text": "九點把剩下的藥材擺上桌。擺到一半，停住了。",
+          "branches": [
+            {
+              "if": {
+                "flag": "p4_from_inscribed"
+              },
+              "next": "a10"
+            }
+          ],
+          "next": "a8"
+        },
+        {
+          "id": "a8",
+          "speaker": "九點",
+          "text": "那這裡……",
+          "next": "a8b"
+        },
+        {
+          "id": "a8b",
+          "speaker": null,
+          "text": "她沒有說下去。",
+          "next": "a9"
+        },
+        {
+          "id": "a9",
+          "speaker": "九點",
+          "text": "……反正我也沒那麼常來。",
+          "next": "a10"
+        },
+        {
+          "id": "a10",
+          "speaker": "六點",
+          "text": "終點站，總是要到的。……只是沒想過，是這一站。",
+          "next": "a11"
+        },
+        {
+          "id": "a11",
+          "speaker": "一點",
+          "text": "……這裡，也會沒有嗎？",
+          "next": "a12"
+        },
+        {
+          "id": "a12",
+          "speaker": "三點",
+          "text": "……現在還在。",
+          "branches": [
+            {
+              "if": {
+                "flag": "p4_route_b"
+              },
+              "next": "b1"
+            }
+          ],
+          "next": "z"
+        },
+        {
+          "id": "b1",
+          "speaker": null,
+          "text": "十二點的椅子上，照舊積著一層薄薄的霧。客人說話的時候，沒有人看那張椅子。",
+          "next": "z"
+        },
+        {
+          "id": "z",
+          "speaker": null,
+          "effects": [
+            {
+              "set_flag": "p4c5_cost_told"
+            }
+          ],
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p4c5_three_look",
+      "start": "t1",
+      "nodes": [
+        {
+          "id": "t1",
+          "speaker": "三點",
+          "text": "……坐吧。",
+          "next": "ask"
+        },
+        {
+          "id": "ask",
+          "speaker": null,
+          "text": "要和三點說什麼？",
+          "choices": [
+            {
+              "text": "自由交談",
+              "next": "chat",
+              "effects": [
+                {
+                  "open_chat": "three"
+                }
+              ]
+            },
+            {
+              "text": "（順著三點的話算下去）",
+              "next": "r9a0",
+              "if": {
+                "all": [
+                  {
+                    "lineage": "abacus"
+                  },
+                  {
+                    "not_flag": "p4c5_r9"
+                  }
+                ]
+              }
+            },
+            {
+              "text": "沒事",
+              "next": "bye"
+            }
+          ]
+        },
+        {
+          "id": "chat",
+          "speaker": "三點",
+          "text": "說吧。我聽著。",
+          "next": "END"
+        },
+        {
+          "id": "bye",
+          "speaker": "三點",
+          "text": "嗯。",
+          "next": "END"
+        },
+        {
+          "id": "r9a0",
+          "speaker": null,
+          "text": "你順著三點的話，一步一步算下去。",
+          "next": "r9a1"
+        },
+        {
+          "id": "r9a1",
+          "speaker": null,
+          "text": "話說完，呼喚停。呼喚停，鏡子用不著。鏡子停了，夢裡這一面，就跟著停。",
+          "next": "r9a2"
+        },
+        {
+          "id": "r9a2",
+          "speaker": null,
+          "text": "（話說完了，鐘塔就不會再有下一個夜晚。）",
+          "effects": [
+            {
+              "resonance": "pattern_solved"
+            },
+            {
+              "set_flag": "p4c5_r9"
+            }
+          ],
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p4c5_nine_look",
+      "start": "n0",
+      "nodes": [
+        {
+          "id": "n0",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "flag": "p4_from_inscribed"
+              },
+              "next": "ni"
+            }
+          ],
+          "next": "n1"
+        },
+        {
+          "id": "ni",
+          "speaker": null,
+          "text": "九點把藥材一樣一樣擺上桌，沒有說話。",
+          "choices": [
+            {
+              "text": "交換",
+              "next": "tradei",
+              "effects": [
+                {
+                  "open_trade": "nine"
+                }
+              ]
+            },
+            {
+              "text": "（看著九點的手）",
+              "next": "r9t0",
+              "if": {
+                "all": [
+                  {
+                    "lineage": "trace"
+                  },
+                  {
+                    "not_flag": "p4c5_r9"
+                  }
+                ]
+              }
+            },
+            {
+              "text": "沒事",
+              "next": "END"
+            }
+          ]
+        },
+        {
+          "id": "tradei",
+          "speaker": null,
+          "text": "九點把能換的東西，一樣一樣擺到你面前。",
+          "next": "END"
+        },
+        {
+          "id": "n1",
+          "speaker": "九點",
+          "text": "來啦？坐，先喘口氣。",
+          "next": "ask"
+        },
+        {
+          "id": "ask",
+          "speaker": null,
+          "text": "要和九點說什麼？",
+          "choices": [
+            {
+              "text": "自由交談",
+              "next": "chat",
+              "effects": [
+                {
+                  "open_chat": "nine"
+                }
+              ]
+            },
+            {
+              "text": "交換",
+              "next": "trade",
+              "effects": [
+                {
+                  "open_trade": "nine"
+                }
+              ]
+            },
+            {
+              "text": "（看著九點的手）",
+              "next": "r9t0",
+              "if": {
+                "all": [
+                  {
+                    "lineage": "trace"
+                  },
+                  {
+                    "not_flag": "p4c5_r9"
+                  }
+                ]
+              }
+            },
+            {
+              "text": "沒事",
+              "next": "bye"
+            }
+          ]
+        },
+        {
+          "id": "chat",
+          "speaker": "九點",
+          "text": "聊什麼都行。",
+          "next": "END"
+        },
+        {
+          "id": "trade",
+          "speaker": "九點",
+          "text": "看看吧。都划算。",
+          "next": "END"
+        },
+        {
+          "id": "bye",
+          "speaker": "九點",
+          "text": "慢走！",
+          "next": "END"
+        },
+        {
+          "id": "r9t0",
+          "speaker": null,
+          "text": "你看著九點的手。擺藥材擺到一半，停住的那一下。",
+          "next": "r9t1"
+        },
+        {
+          "id": "r9t1",
+          "speaker": null,
+          "text": "那不是累。手指底下，是怕。",
+          "next": "r9t2"
+        },
+        {
+          "id": "r9t2",
+          "speaker": null,
+          "text": "（話說完了，鐘塔就不會再有下一個夜晚。她怕的，是這個。）",
+          "effects": [
+            {
+              "resonance": "lie_exposed"
+            },
+            {
+              "set_flag": "p4c5_r9"
+            }
+          ],
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p4c5_six_look",
+      "start": "s1",
+      "nodes": [
+        {
+          "id": "s1",
+          "speaker": "六點",
+          "text": "坐。別誤點。",
+          "next": "ask"
+        },
+        {
+          "id": "ask",
+          "speaker": null,
+          "text": "要和六點說什麼？",
+          "choices": [
+            {
+              "text": "自由交談",
+              "next": "chat",
+              "effects": [
+                {
+                  "open_chat": "six"
+                }
+              ]
+            },
+            {
+              "text": "沒事",
+              "next": "bye"
+            }
+          ]
+        },
+        {
+          "id": "chat",
+          "speaker": "六點",
+          "text": "你說，我聽。",
+          "next": "END"
+        },
+        {
+          "id": "bye",
+          "speaker": "六點",
+          "text": "別誤點。",
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p4c5_one_look",
+      "start": "o1",
+      "nodes": [
+        {
+          "id": "o1",
+          "speaker": "一點",
+          "text": "……晚安。",
+          "next": "ask"
+        },
+        {
+          "id": "ask",
+          "speaker": null,
+          "text": "要和他說什麼？",
+          "choices": [
+            {
+              "text": "自由交談",
+              "next": "chat",
+              "effects": [
+                {
+                  "open_chat": "one"
+                }
+              ]
+            },
+            {
+              "text": "（在一點旁邊坐下）",
+              "next": "r9d0",
+              "if": {
+                "all": [
+                  {
+                    "lineage": "dream"
+                  },
+                  {
+                    "not_flag": "p4c5_r9"
+                  }
+                ]
+              }
+            },
+            {
+              "text": "沒事",
+              "next": "END"
+            }
+          ]
+        },
+        {
+          "id": "chat",
+          "speaker": "一點",
+          "text": "……嗯。你慢慢說，我在聽。",
+          "next": "END"
+        },
+        {
+          "id": "r9d0",
+          "speaker": null,
+          "text": "一點一直在發抖。",
+          "next": "r9d1"
+        },
+        {
+          "id": "r9d1",
+          "speaker": null,
+          "text": "你在他旁邊坐下，讓那種很深的安靜，慢慢漫過去。",
+          "next": "r9d2"
+        },
+        {
+          "id": "r9d2",
+          "speaker": "一點",
+          "text": "……話說完了，這裡，就不會再有下一個夜晚了。……對吧？",
+          "next": "r9d3"
+        },
+        {
+          "id": "r9d3",
+          "speaker": null,
+          "text": "他說完，就不再發抖了。",
+          "effects": [
+            {
+              "resonance": "fear_soothed"
+            },
+            {
+              "set_flag": "p4c5_r9"
+            }
+          ],
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p4c5_chair_twelve",
+      "start": "c0",
+      "nodes": [
+        {
+          "id": "c0",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "flag": "p4_dream_rested"
+              },
+              "next": "again"
+            }
+          ],
+          "next": "c1"
+        },
+        {
+          "id": "c1",
+          "speaker": null,
+          "text": "你在刻著「十二」的椅子上坐下。霧輕輕裹住肩膀，腦中的雜音慢慢退去。",
+          "effects": [
+            {
+              "heal_party": true
+            },
+            {
+              "collapse": -10
+            },
+            {
+              "set_flag": "p4_dream_rested"
+            }
+          ],
+          "next": "c2"
+        },
+        {
+          "id": "c2",
+          "speaker": null,
+          "text": "（全隊的生命與靈力回滿了，崩解下降了。每次入夢可以在這裡休息一次。）",
+          "next": "END"
+        },
+        {
+          "id": "again",
+          "speaker": null,
+          "text": "這一趟夢，已經歇夠了。",
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p4c5_tower_door",
+      "start": "g1",
+      "nodes": [
+        {
+          "id": "g1",
+          "speaker": null,
+          "text": "南邊的門虛掩著。",
+          "next": "gask"
+        },
+        {
+          "id": "gask",
+          "speaker": null,
+          "text": "要醒來嗎？",
+          "choices": [
+            {
+              "text": "醒來",
+              "next": "g2"
+            },
+            {
+              "text": "再待一會兒",
+              "next": "stay"
+            }
+          ]
+        },
+        {
+          "id": "g2",
+          "speaker": null,
+          "text": "你推開門。鐘聲在背後響了一下，光把你整個吞了進去。",
+          "effects": [
+            {
+              "wake": {
+                "dialogue": "dlg_p4c5_wake"
+              }
+            }
+          ],
+          "next": "END"
+        },
+        {
+          "id": "stay",
+          "speaker": null,
+          "text": "你把手從門把上移開。",
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p4c5_wake",
+      "start": "k1",
+      "nodes": [
+        {
+          "id": "k1",
+          "speaker": null,
+          "text": "天亮了。",
+          "next": "k2"
+        },
+        {
+          "id": "k2",
+          "speaker": null,
+          "text": "歐德莉站在門口，大衣已經扣好了。",
+          "next": "k3"
+        },
+        {
+          "id": "k3",
+          "speaker": "歐德莉",
+          "text": "我去鹽沼。……船上的事，我想自己告訴老師。",
+          "effects": [
+            {
+              "goto": {
+                "map": "office_p4c5",
+                "spawn": "door",
+                "dialogue": "dlg_p4c5_corridor"
+              }
+            }
+          ],
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p4c5_corridor",
+      "start": "c1",
+      "nodes": [
+        {
+          "id": "c1",
+          "speaker": null,
+          "text": "那天下午，鹽沼療養院。",
+          "next": "c2"
+        },
+        {
+          "id": "c2",
+          "speaker": null,
+          "text": "走廊盡頭那扇窗下的長椅上，歐德莉陪瓦倫坐著，把船上的事，一件一件說給他聽。",
+          "next": "c3"
+        },
+        {
+          "id": "c3",
+          "speaker": null,
+          "text": "一句沒說完的話。老師畫得最淡的那幾格。「回來」，是聽的人自己翻出來的。",
+          "next": "c4"
+        },
+        {
+          "id": "c4",
+          "speaker": null,
+          "text": "還有昨晚老賀伯說的：鐘要是停上一年，城會再沉一次。",
+          "next": "c5"
+        },
+        {
+          "id": "c5",
+          "speaker": null,
+          "text": "瓦倫沒有說話，只是聽著。",
+          "next": "c6"
+        },
+        {
+          "id": "c6",
+          "speaker": null,
+          "text": "說到第十三格，她停了一下。",
+          "next": "c7"
+        },
+        {
+          "id": "c7",
+          "speaker": null,
+          "text": "走廊的另一頭，有一扇門開著一條縫。",
+          "next": "c8"
+        },
+        {
+          "id": "c8",
+          "speaker": null,
+          "text": "門後，窗玻璃上那根一直在劃的手指，停住了。",
+          "next": "c9"
+        },
+        {
+          "id": "c9",
+          "speaker": null,
+          "text": "過了很久，才又動起來。",
+          "effects": [
+            {
+              "chapter_end": "p4_chapter5"
+            }
+          ],
+          "next": "END"
+        }
+      ]
+    }
+  ]
+}

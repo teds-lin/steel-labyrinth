@@ -1,0 +1,142 @@
+{
+  "id": "marsh_ferry_p4c1",
+  "name": "鹽沼・石堤與渡口（退潮）",
+  "amb": "amb_harbor",
+  "tiles": [
+    "~~~~~~~~~~~~~~~~~~~~~~~~##~~~~~~~~",
+    "..,..~~~~~~~~~~~~~~~~~~~##~~~~~~~~",
+    ".....~~~~~~~~~~~~~~~~~~~##~~~~~~~~",
+    ".....~~~g~~~~~g~~~~~g~~~##~~~~~~~~",
+    ".....===================+#~~~~~~~~",
+    ".,...~~~g~~~~~g~~~~~g~~=##~~~~~~~~",
+    "..pp.~~~~~~~~~~~~~~~~~~==#~~~~~~~~",
+    "..pp~~~~~~~~~~~~~~~~~~~~==========",
+    "..pp~~~~~~~~~~~~~~~~~~~~~~~~~~~~~=",
+    "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~=",
+    "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~m",
+    "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~"
+  ],
+  "legend": {
+    "~": "harbor_water",
+    ".": "stone_floor",
+    ",": "mist",
+    "p": "pier",
+    "=": "breakwater_stone",
+    "g": "gas_lamp",
+    "+": "front_door",
+    "#": "wall",
+    "m": "tidal_mud"
+  },
+  "spawns": [
+    {
+      "id": "shore",
+      "x": 2,
+      "y": 3,
+      "dir": "right"
+    },
+    {
+      "id": "gate",
+      "x": 23,
+      "y": 4,
+      "dir": "left"
+    },
+    {
+      "id": "outer",
+      "x": 25,
+      "y": 7,
+      "dir": "right"
+    }
+  ],
+  "exits": [
+    {
+      "x": 24,
+      "y": 4,
+      "to": "sanatorium_hall_p4c1",
+      "spawn": "entry"
+    }
+  ],
+  "triggers": [
+    {
+      "id": "trg_p4c1_b_home_1",
+      "x": 0,
+      "y": 1,
+      "dialogue": "dlg_p4c1_b_home"
+    },
+    {
+      "id": "trg_p4c1_b_home_2",
+      "x": 0,
+      "y": 2,
+      "dialogue": "dlg_p4c1_b_home"
+    },
+    {
+      "id": "trg_p4c1_b_home_3",
+      "x": 0,
+      "y": 3,
+      "dialogue": "dlg_p4c1_b_home"
+    },
+    {
+      "id": "trg_p4c1_b_home_4",
+      "x": 0,
+      "y": 4,
+      "dialogue": "dlg_p4c1_b_home"
+    },
+    {
+      "id": "trg_p4c1_b_home_5",
+      "x": 0,
+      "y": 5,
+      "dialogue": "dlg_p4c1_b_home"
+    },
+    {
+      "id": "trg_p4c1_b_home_6",
+      "x": 0,
+      "y": 6,
+      "dialogue": "dlg_p4c1_b_home"
+    },
+    {
+      "id": "trg_p4c1_b_home_7",
+      "x": 0,
+      "y": 7,
+      "dialogue": "dlg_p4c1_b_home"
+    },
+    {
+      "id": "trg_p4c1_b_home_8",
+      "x": 0,
+      "y": 8,
+      "dialogue": "dlg_p4c1_b_home"
+    }
+  ],
+  "objects": [
+    {
+      "id": "obj_p4c1_b_ferryman",
+      "x": 4,
+      "y": 5,
+      "sprite": "ferryman",
+      "solid": true,
+      "look": "dlg_p4c1_b_ferryman"
+    },
+    {
+      "id": "obj_p4c1_b_rope",
+      "x": 4,
+      "y": 3,
+      "sprite": "tide_post",
+      "solid": true,
+      "look": "dlg_p4c1_b_rope"
+    },
+    {
+      "id": "obj_p4c1_b_odile_ferry",
+      "x": 2,
+      "y": 5,
+      "sprite": "inspector",
+      "solid": true,
+      "look": "dlg_p4c1_b_odile_ferry"
+    },
+    {
+      "id": "obj_p4c1_b_outer",
+      "x": 24,
+      "y": 6,
+      "sprite": "iron_grille",
+      "solid": true,
+      "look": "dlg_p4c1_b_outer"
+    }
+  ]
+}

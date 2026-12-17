@@ -260,16 +260,23 @@ describe('序章內容：用真實資料模擬遊玩', () => {
   /**
    * M5：推理題答錯會回到同一題再選（第四章起），永遠選同一個錯的選項會繞不出來。
    * 同一段對話裡同一個選項節點再次出現時，改選下一個還沒選過的選項（玩家答錯後會換答案）。
+   * 全部都選過時（好幾個節點都能回到開頭，例如每一步都能放棄的儀式），改選被選過最少次的（同樣少就照上面的順序），
+   * 每個選項輪流選到，出口一定會被走到。
    */
   const loopSafe = (picker) => {
     const tried = new Map();
     return (cur) => {
       const key = `${cur.node ?? cur.id ?? ''}|${cur.text}|${cur.choices.map((c) => c.text).join('|')}`;
-      const used = tried.get(key) ?? new Set();
-      tried.set(key, used);
-      let i = picker(cur);
-      for (let k = 0; used.has(i) && k < cur.choices.length; k++) i = (i + 1) % cur.choices.length;
-      used.add(i);
+      const count = tried.get(key) ?? new Map();
+      tried.set(key, count);
+      const n = cur.choices.length;
+      const start = picker(cur);
+      let i = start;
+      for (let k = 1; k < n; k++) {
+        const j = (start + k) % n;
+        if ((count.get(j) ?? 0) < (count.get(i) ?? 0)) i = j;
+      }
+      count.set(i, (count.get(i) ?? 0) + 1);
       return i;
     };
   };

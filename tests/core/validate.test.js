@@ -298,6 +298,36 @@ describe('補檢查（M1 審查）', () => {
     b = fixture(); delete b.story[0].end_screen; expectError(b, /story\/prologue\.json.*end_screen/);
     b = fixture(); b.story[0].end_screen.subtitle = 3; expectError(b, /end_screen\.subtitle/);
   });
+  describe('end_screen.subtitle：沒有 continue 的可以不寫；有寫就必須是非空字串', () => {
+    const CONT = { map: 'attic', spawn: 'default' };
+    const subErrs = (es) => { const b = fixture(); b.story[0].end_screen = es; return validateBundle(b).filter((e) => e.includes('subtitle')); };
+    it('沒有 continue、不寫 subtitle → 整份零錯誤', () => {
+      const b = fixture(); b.story[0].end_screen = { title: '序章　完' };
+      expect(validateBundle(b)).toEqual([]);
+    });
+    it('對照：有 continue、不寫 subtitle → 錯誤', () => {
+      expect(subErrs({ title: '序章　完', continue: CONT })).toEqual(['story/prologue.json：end_screen.subtitle 必須是非空字串（有 continue 的章節結束畫面一定要寫）']);
+    });
+    it('對照：有 continue、寫了 subtitle → 零錯誤', () => {
+      const b = fixture(); b.story[0].end_screen = { title: '序章　完', subtitle: '待續', continue: CONT };
+      expect(validateBundle(b)).toEqual([]);
+    });
+    it('寫了空字串、null、非字串 → 錯誤（有沒有 continue 都一樣）', () => {
+      const msg = ['story/prologue.json：end_screen.subtitle 必須是非空字串'];
+      for (const v of ['', null, 3, ['待續']]) {
+        expect(subErrs({ title: '序章　完', subtitle: v })).toEqual(msg);
+        expect(subErrs({ title: '序章　完', subtitle: v, continue: CONT })).toEqual(msg);
+      }
+    });
+    it('缺少整個 end_screen：訊息寫明 subtitle 在沒有 continue 時可以省略', () => {
+      const b = fixture(); delete b.story[0].end_screen;
+      expect(validateBundle(b)).toContain('story/prologue.json：缺少 end_screen（{ title, subtitle }；subtitle 在沒有 continue 時可以省略）');
+    });
+    it('title 照舊必填（沒有 continue 也一樣）', () => {
+      const b = fixture(); b.story[0].end_screen = { subtitle: '待續' };
+      expectError(b, /story\/prologue\.json：end_screen\.title 必須是非空字串/);
+    });
+  });
   it('manifest.start.echo_charges 若存在必須是 0～99 整數', () => {
     for (const v of [-1, 100, 1.5, '3', null]) {
       const b = fixture(); b.manifest.start.echo_charges = v; expectError(b, /echo_charges/);

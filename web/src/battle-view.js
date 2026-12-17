@@ -201,9 +201,12 @@ export function describe(ev, labels, data) {
     case 'delayed_set': return `${n(ev.target)}身上記下了 ${ev.amount} 點待結算的傷害（${ev.turns} 回合後）`;
     case 'delayed_full': return `${n(ev.target)}身上的待結算已經滿了`;
     case 'delayed_hit': return `${n(ev.uid)}的待結算到期，受到 ${ev.amount} 點傷害`;
+    case 'delayed_settled': return `${n(ev.uid)}的待結算全部結算，受到 ${ev.amount} 點傷害`;
+    case 'delayed_none': return `${n(ev.target)}身上沒有待結算`;
     case 'cure': return `${n(ev.target)}的${STATUS_NAMES[ev.status] ?? ev.status}解除了`;
     case 'cure_none': return `${n(ev.target)}沒有${STATUS_NAMES[ev.status] ?? ev.status}`;
-    case 'status_no_effect': return `對${n(ev.target)}沒有效果`;
+    case 'status_no_effect':
+    case 'status_immune': return `對${n(ev.target)}沒有效果`; // status_immune：敵人的狀態回合上限 0
     case 'miss': return `${n(ev.target)}閃開了！`;
     case 'crit': return '爆擊！';
     case 'damage': return `${n(ev.target)}受到 ${ev.amount} 點傷害`;
@@ -219,7 +222,10 @@ export function describe(ev, labels, data) {
       if (ev.status === 'stance') return `${n(ev.target)}擺出了定式`;
       return `${n(ev.target)}陷入${STATUS_NAMES[ev.status] ?? ev.status}`;
     case 'status_resisted': return `${n(ev.target)}抵抗了${STATUS_NAMES[ev.status] ?? ev.status}`;
-    case 'intent_revealed': return `看穿了${n(ev.target)}的${formatIntent(revealedIntent(ev), data, labels)}`;
+    case 'intent_revealed': // sleeping：下一步被睡眠取消、還沒醒（醒來重新決定時才看得到）
+      return ev.sleeping ? `${n(ev.target)}睡著了，看不出下一步` : `看穿了${n(ev.target)}的${formatIntent(revealedIntent(ev), data, labels)}`;
+    case 'intent_changed': // 敵人重新決定了下一步（中禁聲、被取消下一步的睡眠醒來）：揭露過才顯示（玩家本來就看不到沒揭露的意圖）
+      return ev.revealed ? `${n(ev.uid)}改變了${formatIntent({ uid: ev.uid, skill: ev.skill, skill_name: ev.skill_name, target: ev.intent_target, target_name: ev.intent_target_name }, data, labels)}` : null;
     case 'collapse': return ev.amount >= 0 ? `崩解上升了 ${ev.amount}` : `崩解下降了 ${-ev.amount}`;
     case 'summon': return summonText(n(ev.uid), findIn(data?.enemies, ev.enemy));
     case 'summon_failed': return '但是什麼也沒有出現';

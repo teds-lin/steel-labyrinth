@@ -59,6 +59,7 @@ export function collectStrings(bundle) {
     }
     // M5：結局名稱
     for (const e of arr(story.endings)) add(file, `endings.${e?.id}.title`, e?.title);
+    add(file, 'revisit.label', story.revisit?.label); // 通關後交談：結局畫面的按鈕文字
     for (const dlg of arr(story.dialogues)) {
       for (const node of arr(dlg.nodes)) {
         const base = `${dlg.id}.${node.id}`;

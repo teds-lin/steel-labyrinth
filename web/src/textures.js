@@ -523,6 +523,142 @@ const TILE_PAINTERS = {
     }
     px(ctx, '#bfe0e8', 10, 10, 4, 4); px(ctx, '#f4f1e8', 11, 11, 2, 2); // 冷冷的燈心
   },
+  // ---- 第四部 ----
+  // ---- 序章（p4_prologue） ----
+  tidal_mud: (ctx, c, r) => { // 退潮後露出來的港底泥：濕亮的拖痕、積水的小窪、碎貝殼
+    px(ctx, c, 0, 0, S, S);
+    noise(ctx, c, r, 70, 0.2);
+    for (let i = 0; i < 4; i++) { // 水退時拖出來的淺紋
+      const y = 2 + Math.floor(r() * 20);
+      px(ctx, shade(c, -0.25), Math.floor(r() * 10), y, 8 + Math.floor(r() * 8), 1);
+      px(ctx, shade(c, 0.18), Math.floor(r() * 12), y + 1, 5 + Math.floor(r() * 6), 1);
+    }
+    for (let i = 0; i < 2; i++) { // 積水的小窪，映著霧的冷光
+      const x = 2 + Math.floor(r() * 15);
+      const y = 3 + Math.floor(r() * 16);
+      px(ctx, shade(c, -0.35), x, y, 6, 3);
+      px(ctx, rgba('#8aa4b0', 0.45), x + 1, y + 1, 4, 1);
+    }
+    for (let i = 0; i < 3; i++) px(ctx, '#d9c99a', 1 + Math.floor(r() * 22), 1 + Math.floor(r() * 22), 1, 1); // 碎貝殼
+  },
+  // ---- 第二章（p4_chapter2） ----
+  lamp_stand: (ctx, c, r) => { // 門口空著的燈台：石板地上一根鐵柱，頂上一個空的燈籠框，泡過水、長著鏽
+    TILE_PAINTERS.cobblestone(ctx, '#565c66', r);
+    px(ctx, rgba('#22343a', 0.35), 0, 18, 24, 6); // 水退後留下的濕痕
+    px(ctx, shade(c, -0.3), 7, 19, 10, 4); // 石座
+    px(ctx, shade(c, 0.12), 7, 19, 10, 1);
+    px(ctx, shade(c, -0.15), 11, 7, 3, 12); // 鐵柱
+    px(ctx, shade(c, 0.2), 11, 7, 1, 12);
+    px(ctx, shade(c, -0.35), 8, 1, 9, 1); // 燈籠框（空的）
+    px(ctx, shade(c, -0.35), 8, 1, 1, 6);
+    px(ctx, shade(c, -0.35), 16, 1, 1, 6);
+    px(ctx, shade(c, -0.35), 8, 6, 9, 1);
+    px(ctx, rgba('#8aa4b0', 0.18), 9, 2, 7, 4); // 框裡什麼都沒有，只映著一點霧光
+    for (let i = 0; i < 4; i++) px(ctx, '#7a5636', 11 + Math.floor(r() * 3), 8 + Math.floor(r() * 10), 1, 1); // 鏽
+  },
+  black_lamp: (ctx, c, r) => { // 泥地上的黑燈：鐵框的燈插在泥裡，沒有火，燈罩裡是黑水（底色同泥地）
+    px(ctx, c, 0, 0, 24, 24);
+    noise(ctx, c, r, 60, 0.2);
+    px(ctx, shade(c, -0.3), 4, 20, 16, 3); // 插進泥裡的地方積著水
+    px(ctx, rgba('#8aa4b0', 0.3), 6, 21, 6, 1);
+    px(ctx, '#2a2e38', 11, 13, 2, 8); // 燈柱
+    px(ctx, '#2a2e38', 7, 3, 10, 10); // 燈罩的鐵框
+    px(ctx, '#0c1418', 8, 4, 8, 8); // 黑水
+    px(ctx, rgba('#3f6066', 0.6), 9, 5, 2, 3); // 黑水上的一點反光（沒有火）
+    px(ctx, '#15171c', 9, 1, 6, 2); // 燈蓋
+  },
+  sea_steps: (ctx, c, r) => { // 沉堤堤腳露出來的舊石階：一階一階往下，邊緣磨圓了，濕的、長著海草
+    px(ctx, shade(c, -0.4), 0, 0, 24, 24);
+    for (let i = 0; i < 4; i++) {
+      const y = i * 6;
+      px(ctx, shade(c, (r() - 0.5) * 0.15 - i * 0.06), 1, y + 1, 22, 5); // 每一階越往下越暗
+      px(ctx, shade(c, 0.18 - i * 0.05), 1, y + 1, 22, 1); // 階緣
+      px(ctx, rgba('#22343a', 0.4), 1, y + 5, 22, 1); // 階下的陰影
+    }
+    for (let i = 0; i < 5; i++) px(ctx, '#3f6066', 1 + Math.floor(r() * 20), 2 + Math.floor(r() * 20), 2, 1); // 海草
+    px(ctx, rgba('#8aa4b0', 0.35), 2, 19, 20, 4); // 最下面一階還泡在水裡
+  },
+  // ---- 第四章（p4_chapter4） ----
+  tide_stone: (ctx, c, r) => { // 泥地上一塊很舊的低方石：邊角磨圓，石面結著一圈一圈白白的鹽，石腳積著水（底色同泥地）
+    px(ctx, '#4b4236', 0, 0, 24, 24); // 泥地
+    noise(ctx, '#4b4236', r, 50, 0.2);
+    px(ctx, rgba('#22343a', 0.45), 2, 19, 20, 3); // 石腳的積水
+    px(ctx, rgba('#8aa4b0', 0.3), 4, 20, 7, 1);
+    px(ctx, shade(c, -0.35), 3, 6, 18, 14); // 石塊的陰影面
+    px(ctx, c, 4, 5, 16, 13); // 石面
+    px(ctx, shade(c, 0.15), 4, 5, 16, 1); // 上緣
+    px(ctx, shade(c, -0.2), 4, 17, 16, 1);
+    for (let i = 0; i < 3; i++) { // 一圈一圈的鹽線
+      const y = 8 + i * 3 + Math.floor(r() * 2);
+      px(ctx, '#e8e2d4', 5 + Math.floor(r() * 2), y, 13 - Math.floor(r() * 3), 1);
+    }
+    for (let i = 0; i < 4; i++) px(ctx, '#3f6066', 4 + Math.floor(r() * 16), 15 + Math.floor(r() * 3), 2, 1); // 石腳的海草
+  },
+  // ---- 第五章（p4_chapter5） ----
+  lamp_hook: (ctx, c, r) => { // 碼頭邊泡過水的木樁，樁頭往外伸出一支空的鐵燈鉤，鉤口朝上（底下是碼頭的木板）
+    TILE_PAINTERS.pier(ctx, '#6b5840', r);
+    px(ctx, rgba('#22343a', 0.3), 0, 0, 24, 24); // 泡過水，整片發暗
+    px(ctx, 'rgba(0,0,0,0.35)', 8, 19, 9, 3); // 木樁的影子
+    px(ctx, shade(c, -0.2), 9, 4, 6, 17); // 木樁
+    px(ctx, shade(c, 0.15), 9, 4, 1, 17); // 受光的邊
+    px(ctx, shade(c, -0.4), 9, 4, 6, 1); // 樁頭
+    px(ctx, '#2a2e38', 15, 6, 5, 1); // 燈鉤：從樁頭往外伸
+    px(ctx, '#2a2e38', 19, 3, 1, 4); // 往上彎
+    px(ctx, '#2a2e38', 18, 3, 1, 1); // 燈鉤的尖端
+    for (let i = 0; i < 3; i++) px(ctx, '#7a5636', 15 + Math.floor(r() * 5), 6, 1, 1); // 鏽
+    for (let i = 0; i < 3; i++) px(ctx, '#3f6066', 9 + Math.floor(r() * 5), 15 + Math.floor(r() * 5), 2, 1); // 樁腳的海草
+  },
+  ship_deck: (ctx, c, r) => { // 斜躺的船的甲板：泡過水、發黑的木板，板縫積著水，往低的那一邊（右）更暗
+    planks(ctx, shade(c, -0.1), r, 1);
+    px(ctx, rgba('#22343a', 0.25), 0, 0, 24, 24); // 泡過水發黑
+    for (let i = 0; i < 4; i++) px(ctx, rgba('#8aa4b0', 0.35), 10 + Math.floor(r() * 6), i * 6 + 5, 8 + Math.floor(r() * 6), 1); // 板縫裡往低處流的積水
+    px(ctx, 'rgba(0,0,0,0.18)', 16, 0, 8, 24); // 往低處那一邊比較暗
+    for (let i = 0; i < 3; i++) px(ctx, '#3f6066', Math.floor(r() * 22), Math.floor(r() * 22), 2, 1); // 海草
+  },
+  // ---- 第六章（p4_chapter6） ----
+  beacon_stone: (ctx, c, r) => { // 老燈台的石牆：很大、很舊的方石大小不一地疊著，縫裡結著白白的鹽，牆腳長著海草
+    px(ctx, shade(c, -0.42), 0, 0, 24, 24); // 石縫
+    for (const [x, y, w, h] of [[0, 0, 11, 8], [11, 0, 13, 8], [0, 8, 7, 8], [7, 8, 10, 8], [17, 8, 7, 8], [0, 16, 13, 8], [13, 16, 11, 8]]) {
+      px(ctx, shade(c, (r() - 0.5) * 0.2), x + 1, y + 1, w - 1, h - 1);
+      px(ctx, shade(c, 0.14), x + 1, y + 1, w - 1, 1); // 上緣
+    }
+    for (let i = 0; i < 4; i++) px(ctx, '#e8e2d4', Math.floor(r() * 22), r() < 0.5 ? 8 : 16, 2, 1); // 縫裡結的鹽
+    for (let i = 0; i < 3; i++) px(ctx, '#3f6066', Math.floor(r() * 22), 19 + Math.floor(r() * 4), 2, 1); // 牆腳的海草
+  },
+  // ---- 第七章（p4_chapter7） ----
+  mouth_shoal: (ctx, c, r) => { // 水邊的嘴：泥和深水之間的淺灘，水面浮著一張一張半開半閉的嘴（只有嘴唇，沒有臉、沒有牙齒）
+    TILE_PAINTERS.harbor_water(ctx, '#2f4250', r); // 深水
+    px(ctx, rgba('#4b4236', 0.55), 0, 0, 24, 6); // 靠泥的那一邊，水很淺
+    for (let i = 0; i < 3; i++) px(ctx, rgba('#8aa4b0', 0.3), Math.floor(r() * 16), 7 + i * 6 + Math.floor(r() * 2), 6 + Math.floor(r() * 5), 1); // 水紋
+    const mouths = [[2 + Math.floor(r() * 5), 3 + Math.floor(r() * 3), r() < 0.5], [11 + Math.floor(r() * 5), 12 + Math.floor(r() * 4), r() < 0.5]];
+    for (const [x, y, open] of mouths) {
+      if (open) { // 半開的嘴：上唇、嘴裡的暗、下唇
+        px(ctx, '#8a3b2e', x + 1, y, 5, 1);
+        px(ctx, '#c86a7a', x, y + 1, 7, 1);
+        px(ctx, '#0c1418', x + 1, y + 2, 5, 2);
+        px(ctx, '#c86a7a', x, y + 4, 7, 1);
+        px(ctx, '#8a3b2e', x + 1, y + 5, 5, 1);
+      } else { // 閉著的嘴：兩片唇抿成一條線
+        px(ctx, '#c86a7a', x + 1, y + 1, 5, 1);
+        px(ctx, '#15171c', x, y + 2, 7, 1);
+        px(ctx, '#c86a7a', x + 1, y + 3, 5, 1);
+      }
+      px(ctx, rgba('#8aa4b0', 0.4), x - 1, y + 6, 9, 1); // 嘴底下的一圈水紋
+    }
+  },
+  ship_light: (ctx, c, r) => { // 船燈：深水裡斜著的船頭，短桅上掛著一盞點著的小燈，燈罩裡一團暖黃的火（底色同深水）
+    TILE_PAINTERS.harbor_water(ctx, c, r);
+    px(ctx, '#141a20', 2, 15, 20, 5); // 斜著沒進水裡的船頭
+    px(ctx, '#141a20', 6, 11, 14, 4);
+    px(ctx, '#1d242c', 12, 7, 8, 4);
+    px(ctx, '#1d242c', 18, 1, 2, 10); // 短桅
+    px(ctx, rgba('#ffd870', 0.12), 10, 0, 12, 11); // 燈光（地形本身另有 glow）
+    px(ctx, '#2a2e38', 12, 2, 6, 7); // 燈罩的鐵框
+    px(ctx, '#ffd870', 13, 3, 4, 5); // 火
+    px(ctx, '#fff0cc', 14, 4, 2, 2);
+    px(ctx, rgba('#ffd870', 0.35), 4, 20, 14, 1); // 水面上的倒影
+    px(ctx, rgba('#ffd870', 0.2), 7, 22, 8, 1);
+  },
 };
 
 function paintTile(ctx, tile) {
@@ -1227,6 +1363,90 @@ const ICONS = {
   sold_one: [ // 賣掉名字的人：一般市民（舊的褐外套、淺色襯衫），眼神空空的（眼睛是沒有焦點的灰色，不是別人的黑點），兩隻手垂著、一直黑到手腕，襯衫上蹭到一塊墨
     '............', '....hhhh....', '...hhhhhh...', '...hpppph...', '...pSppSp...', '...pppppp...',
     '..mmyyyymm..', '.mmmyyyjmmm.', '.mmmyyjymmm.', '.jmmyyyymmj.', '.jCCCCCCCCj.', '...kk..kk...'],
+  // ---- 第四部 ----
+  // ---- 序章（p4_prologue） ----
+  stranded_eel: [ // 擱淺霧鰻：半透明的長魚趴在泥上，身上一塊一塊乾掉的泥殼（以 fog_eel 為底）
+    '............', '............', '............', '........UUU.', '.......UqUkU', '..UU...UqqUU',
+    '.UqqU..UqU..', 'UqmUqUUmUq..', 'U...UqUUU...', '.qmm.UUmqq..', 'mqqmmqmmqmqm', '.mMmmqmMmmm.'],
+  fisherman: [ // 漁夫：藍色毛線帽、灰白的鬍子、深青綠色的油布雨衣
+    '............', '....uuuu....', '...uuuuuu...', '...pkppkp...', '...pssssp...', '..nnnssnnn..',
+    '.nnnnnnnnnn.', '.pnnnnnnnnp.', '..nnnnnnnn..', '..CCCCCCCC..', '..CCC..CCC..', '..kkk..kkk..'],
+  clockmaker: [ // 老鐘匠：稀疏的白髮、右眼夾著黃銅放大鏡、灰背心、皮圍裙
+    '............', '....wwww....', '...wppppw...', '...pkppkB...', '...pppppp...', '..ggwqqwgg..',
+    '.gggqqqqggg.', '.pggqqqqggp.', '..ggqqqqgg..', '..KKqqqqKK..', '..KKK..KKK..', '...kk..kk...'],
+  // ---- 第一、二章（p4_chapter1、p4_chapter2） ----
+  lamp_setter: [ // 立燈的人：瘦，深褐色的頭髮往後梳，下半張臉罩著鑄成閉著的嘴的鐵口罩，黑袍，手指被染黑
+    '....hhhh....', '...hhhhhh...', '...hpppph...', '...pkppkp...', '...SSSSSS...', '...SSkkSS...',
+    '..KKSSSSKK..', '.KKKKKKKKKK.', 'kKKKKkKKKKKk', '.KKKKkKKKKK.', '.KKKKKKKKKK.', '..kkk..kkk..'],
+  remnant_chanter: [ // 殘部吟唱者：亂翹的深褐色頭髮、黑袍、不戴口罩，嘴微微張著
+    '....hhhh....', '...hhhhhh...', '...hpppph...', '...pkppkp...', '...ppkkpp...', '..KKGppGKK..',
+    '.KKKKGGKKKK.', '.pKKKKKKKKp.', '..KKKKKKKK..', '..KKKKKKKK..', '..KKKKKKKK..', '...kk..kk...'],
+  lamplighter: [ // 點燈員：灰色制服與大盤帽（沒有徽章），手上一根比人還高的點燈長竿，竿頭一截黃銅的引火嘴
+    '...gggggg..B', '..gggggggg.m', '...hpppph..m', '...pkppkp..m', '...pppppp..m', '..gggwwggg.m',
+    '.ggggggggggm', '.pggggggggpm', '..gggggggg.m', '..GGGGGGGG.m', '...GG..GG..m', '...kk..kk..m'],
+  dike_warden: [ // 港務局的老巡堤員：深藍的工作帽、灰白的頭髮、灰外套，手上一根有刻度的量水竿
+    'y..CCCCCC...', 'y.CCCCCCCC..', 'k..lppppl...', 'y..pkppkp...', 'y..pppppp...', 'k.SSSwwSSS..',
+    'ySSSSSSSSSS.', 'ypSSSSSSSSp.', 'k.SSSSSSSS..', 'y.CCCCCCCC..', 'y..CC..CC...', 'k..kk..kk...'],
+  young_chanter: [ // 年輕的吟唱者：十幾歲，個子小，黑袍太大，袖子捲了好幾圈，袍擺拖在地上
+    '............', '....hhhh....', '...hhhhhh...', '...hpppph...', '...pkppkp...', '...pppppp...',
+    '.KKKKGGKKKK.', 'KKKKKKKKKKKK', 'GpKKKKKKKKpG', '.KKKKKKKKKK.', 'KKKKKKKKKKKK', 'KKKKKKKKKKKK'],
+  black_lamp: [ // 黑燈：鐵框的燈，沒有火，燈罩裡裝滿黑水
+    '.....kk.....', '....kKKk....', '...KKKKKK...', '...KjjjjK...', '...KjNNjK...', '...KjjjjK...',
+    '...KjjjjK...', '...KKKKKK...', '.....KK.....', '.....KK.....', '....KKKK....', '...kkkkkk...'],
+  black_lamp_spilt: [ // 打翻的黑燈：倒在地上，黑水流了一地
+    '............', '............', '............', '............', '..KKKKKK....', '.KKjjjjKKk..',
+    '.KKjjNjKKKKk', '..KKKKKKjj..', '...jjjjjjjj.', '..jjjjjjjjjj', '...jjjjjjj..', '............'],
+  old_lamp: [ // 舊燈：比燈塔還老的黃銅燈，很久沒點過，玻璃蒙著灰
+    '.....BB.....', '....BqqB....', '...BBBBBB...', '...BllllB...', '...BfllfB...', '...BffffB...',
+    '...BllllB...', '...BBBBBB...', '....qBBq....', '.....BB.....', '...qBBBBq...', '..qqqqqqqq..'],
+  door_plate: [ // 泡過水的門牌：釘在木板上的琺瑯牌，字泡糊了，底下掛著海草
+    '............', '............', '.MMMMMMMMMM.', '.MUUUUUUUUM.', '.MUkUkkUkUM.', '.MUUUUUUUUM.',
+    '.MUkkUkUUUM.', '.MUUUUUUUUM.', '.MMMMMMMMMM.', '..n..n...n..', '..n.....n...', '............'],
+  tide_post: [ // 潮位樁：刻著水位的木樁，腰上綁著一圈繩子，底下長著海草
+    '....mmmm....', '....mwmm....', '....mmmm....', '....mwwm....', '...yyyyyy...', '....mmmm....',
+    '....mwmm....', '....mmmm....', '....nmmn....', '....nnmn....', '...NNNNNN...', '..NNNNNNNN..'],
+  // ---- 第三、四章（p4_chapter3、p4_chapter4） ----
+  blacklamp_keeper: [ // 看守黑燈的人：六十多歲、駝背、稀疏的灰髮；黑袍底下露出深藍的舊外套；手上一根很長的木竿，竿頭一支鐵爪，竿上釘著一塊磨平的銅名牌；手指被染黑
+    '.........S.S', '.........SSS', '...llll...m.', '..lppppl..m.', '..pkppkp..m.', '..CppppC..B.',
+    '.KKKCCKKK.B.', 'KKKKCCKKKKk.', 'kKKKKKKKKKm.', '.KKKKKKKKKm.', '.KKKKKKKKKm.', '..kk..kk..m.'],
+  lured_one: [ // 黑燈旁的人：一般的鎮民，肩上披著一條濕透的深色毯子（往下滴水），眼睛半閉
+    '............', '....hhhh....', '...hhhhhh...', '...hpppph...', '...pKppKp...', '...pppppp...',
+    '..nnnnnnnn..', '.nnUnnnnUnn.', '.pnnnnnnnnp.', '..mmnnnnmm..', '..MMMMMMMM..', '...kk.Ukk...'],
+  young_docker: [ // 年輕的碼頭工：二十出頭、亂翹的深褐色頭髮、藍色的碼頭工作衫，小腿陷在泥裡
+    '............', '....hhhh....', '...hhhhhh...', '...hpppph...', '...pkppkp...', '...pppppp...',
+    '..bbbwwbbb..', '.bbbbbbbbbb.', '.pbbbbbbbbp.', '..CCCCCCCC..', 'mmCCmmmmCCmm', 'MmmmMmmmmMmm'],
+  wrecked_boat: [ // 翻倒的舊船：倒扣在泥上的木船殼，船底破了一個洞，邊上掛著海草
+    '............', '............', '............', '.....mm.....', '...mmMMmm...', '.mmMmkkmMmm.',
+    'mMmmmMmmmmMm', 'MMMMMMMMMMMM', 'kkMkkkkkkMkk', '.nk......kn.', '..n......n..', '............'],
+  salt_stone: [ // 最外面那塊大石頭：比一般的石頭大的灰石，石面結著一圈一圈白白的鹽，底下泡著水
+    '............', '............', '...GGGGGG...', '..GgggggggG.', '.GxxxxxxxxxG', '.GgggggggggG',
+    'GxxxxxxxxxxG', 'GgggggggggGG', 'GxxxxxxxxxxG', 'GGGGGGGGGGGG', 'NnNNnNNNnNNn', '............'],
+  // ---- 第五、六章（p4_chapter5、p4_chapter6） ----
+  empty_hook: [ // 空燈鉤：泡過水的木樁，樁頭往外伸出一支空的鐵燈鉤，鉤口朝上，樁腳長著海草
+    '............', '.........K..', '.........K..', '...MMMKKKK..', '...mMm......', '...mMm......',
+    '...mMm......', '...mMm......', '...mMm......', '...mMm......', '..nmMmn.....', '..MMMMMM....'],
+  hung_lamp: [ // 掛上燈的燈鉤：同一根木樁與燈鉤，鉤上掛著一盞點著的鐵框小提燈，燈罩裡一團暖黃的火
+    '............', '.........K..', '.........K..', '...MMMKKKK..', '...mMm...K..', '...mMm..KKK.',
+    '...mMm.KYYYK', '...mMm.KzozK', '...mMm.KoOoK', '...mMm.KYYYK', '..nmMmn.KKK.', '..MMMMMM....'],
+  beacon_seat: [ // 空著的舊燈座：灰石墩上一圈黃銅的舊燈架，架上什麼都沒有
+    '............', '..B......B..', '..B......B..', '..BB....BB..', '...BBBBBB...', '....qBBq....',
+    '...GGGGGG...', '..GllllllG..', '..GggggggG..', '.GGGGGGGGGG.', '.GggggggggG.', 'GGGGGGGGGGGG'],
+  soup_woman: [ // 賣熱湯的婦人：五十多歲，深紅的頭巾、褐色的衣服、白圍裙
+    '............', '....rrrr....', '...rrrrrr...', '..rpkppkpr..', '..rppppppr..', '...mmwwmm...',
+    '..mmmwwmmm..', '.pmmwwwwmmp.', '..mmwwwwmm..', '..mmwwwwmm..', '..mmmmmmmm..', '...kk..kk...'],
+  old_chanter: [ // 老吟唱者：七十多歲的老婦人，稀疏的白髮挽成小髻，舊黑袍
+    '.....ll.....', '....llll....', '...llllll...', '..lpkppkpl..', '...pppppp...', '..KKKppKKK..',
+    '.KKKKKKKKKK.', '.pKKKKKKKKp.', '..KKKKKKKK..', '..KKKKKKKK..', '.KKKKKKKKKK.', '..kkk..kkk..'],
+  tide_priest_p4: [ // 終部的伊格納：比第一部更瘦，黑色長髮、黑袍（沒有藤壺），手背一道疤，腰間一截舊提把，手上提著一盞新的黑燈（鐵框、黑水）
+    '...KKKKKK...', '..KKKKKKKK..', '..KKppppKK..', '..KpkppkpK..', '..KpprrppK..', '..KKKppKKK..',
+    '..KKKKKKKS..', '.KKKKKKKKSjS', 'pdKKmmKKKSjS', '..KKKmKKKKS.', '..KgKKKgKK..', '..gKgKKgKg..'],
+  // ---- 第七章（p4_chapter7） ----
+  nossen_coat: [ // 穿療養院外套的白髮老人：白髮梳得整齊、白鬍子，洗得發白的米色舊外套，底下是淺色的病人服（以 robed_elder 的頭、old_patient 的外套為底）
+    '....wwww....', '...wwwwww...', '...wppppw...', '...pkppkp...', '...pwwwwp...', '..yyyvvyyy..',
+    '.yyyyvvyyyy.', '.pyyyvvyyyp.', '..yyyvvyyy..', '..yyyyyyyy..', '..vvvvvvvv..', '...kk..kk...'],
+  chorus_misplaced: [ // 水邊浮起來的很多張嘴：一張疊一張、大小不一；張開的嘴裡一片暗，閉著的兩片唇抿成一條暗線，有的抿得只剩唇色；只有嘴唇，沒有眼睛、鼻子、牙齒，也沒有身體，嘴和嘴之間是空的；底下一排水紋
+    '.......rRr..', '......rrrrr.', '.rrrrr.rRr..', 'rRRRRRr.....', 'rkjjjkr.....', 'rRRRRRr.....',
+    '.rrrrr.rRRr.', '..rRr.rkkkkr', '.rrrrr.rRRr.', '..rRr.......', '.nnNn..nnNn.', 'NnnnnnnnnnnN'],
 };
 ICONS.hero_right = ICONS.hero_left.map((row) => [...row].reverse().join(''));
 /** 主角在戰鬥與選單中的立繪（characters.json 的 sprite「hero」）。 */
@@ -1309,6 +1529,23 @@ const BATTLE_ICONS = {
     '...KKKKKKKKKKKKKKKKKKp..', '..KKKnKKKKKKKKKKKKnKK.B.', '..KKKKKKKKKKKKKKKKKKKBBB', '.pKKKKnKKKKKKKKKKnKKKBjB',
     '..KKKKKKKKKKKKKKKKKKKBjB', '..KKKnKKKKKKKKKKKnKKKBBB', '..KKKKKKKKKKKKKKKKKKK.n.', '.KKKKnKKKKKKKKKKKKnKKK..',
     '.KgKKKKKgKKKKKKgKKKKgK..', 'KglKKgKKKlgKKKgKKlgKKK..', 'gnglgnKglgnKgnglKgnlgn..', '.n.nn.n..n.nn..n.n.nn...'],
+  // ---- 第四部 ----
+  // ---- 第六章（p4_chapter6） ----
+  tide_priest_p4: [ // 終部的伊格納（以第一部 tide_priest 的立繪為底）：身形收窄、黑袍上的藤壺拿掉，手背一道紅疤，腰間一截舊提把，提著鐵框的黑燈（黑水往下滴）
+    '.........KKKKKK.........', '.......KKKKKKKKKK.......', '......KKKKKKKKKKKK......', '......KKKppppppKKK......',
+    '......KKppppppppKK......', '......KKpkkppkkpKK......', '......KKppppppppKK......', '......KKpppddpppKK......',
+    '.......KKppppppKK.......', '.....KKKKKKKKKKKKKK.....', '.....KKKKKKKKKKKKKKK....', '....KKKKKKKKKKKKKKKKK...',
+    '....KKKKKKKKKKKKKKKKKp..', '...KKKKKKKKKKKKKKKKKK.S.', '...KKKKKKKKKKKKKKKKKKSSS', 'pdKKKKKKKmmKKKKKKKKKKSjS',
+    '...KKKKKKKmKKKKKKKKKKSjS', '...KKKKKKKKKKKKKKKKKKSSS', '...KKKKKKKKKKKKKKKKKK.j.', '..KKKKKKKKKKKKKKKKKKKK..',
+    '..gKKKKKgKKKKKKgKKKKgK..', '.glKKgKKKlgKKKgKKlgKKK..', '.KglgKKglgKKgKglKgKlgK..', '.K.KK.K..K.KK..K.K.KK...'],
+  // ---- 第七章（p4_chapter7） ----
+  chorus_misplaced: [ // 水邊浮起來的很多張嘴：大大小小一張疊一張往上浮；張開的嘴裡一片暗，閉著的抿成一條暗線，有的抿得只剩唇色；只有嘴唇，沒有眼睛、鼻子、牙齒，也沒有身體或連成一塊的皮肉（不是一個大東西身上長著嘴），嘴和嘴之間是空的；最下面是水面與水紋
+    '........................', '..............rRRr......', '.............rrrrrr.....', '...rrrrrrrr...rRRr......',
+    '..rRRRRRRRRr............', '..rkjjjjjjkr.rRRRRr.....', '..rkjjjjjjkrrkkkkkkr....', '..rRRRRRRRRr.rRRRRr.....',
+    '...rrrrrrrrrrrrr........', '..rRRRr..rRRRRRRr.......', '.rkkkkkr.rkjjjjkr.rRRr..', '..rRRRr..rRRRRRRrrkkkkr.',
+    '..........rrrrrr..rRRr..', '...rRRRr................', '..rkkkkkr.rrrrr...rRr...', '...rRRRr.rRRRRRr.rrrrr..',
+    '.........rkjjjkr..rRr...', '....rRRr.rRRRRRr........', '...rrrrrr.rrrrr.........', '....rRRr................',
+    '..U......U.....U....U...', '.nnn..nnnUnn..nnUnn.nnn.', 'nnNnnnnNnnnnnNnnnnNnnnNn', 'NNNNNNNNNNNNNNNNNNNNNNNN'],
 };
 BATTLE_ICONS.tide_omen = omenRows();
 BATTLE_ICONS.tide_omen_waned = remap(BATTLE_ICONS.tide_omen, OMEN_WANED);
@@ -1357,7 +1594,7 @@ export const bgKey = (id) => `bg:${id}`;
 export const BG_W = 360;
 export const BG_H = 250;
 /** 戰鬥立繪的放大倍率：Boss 畫得比較大。 */
-const BATTLE_SCALE = { silent_hauler: 7, matilda: 8, oswald: 8, tide_priest: 8, tide_omen: 10, tide_omen_waned: 10 };
+const BATTLE_SCALE = { silent_hauler: 7, matilda: 8, oswald: 8, tide_priest: 8, tide_omen: 10, tide_omen_waned: 10, tide_priest_p4: 8, chorus_misplaced: 10 };
 const DEFAULT_BATTLE_SCALE = 5;
 export const battleSpriteSize = (name) => 12 * (BATTLE_SCALE[name] ?? DEFAULT_BATTLE_SCALE);
 
@@ -1789,6 +2026,35 @@ const BG_PAINTERS = {
     // 碑腳下的墨漬
     for (let i = 0; i < 5; i++) px(ctx, 'rgba(12,20,24,0.55)', 150 + Math.floor(rand() * 60), 158 + Math.floor(rand() * 16), 3 + Math.floor(rand() * 4), 2);
     bgFog(ctx, rand, 120, 240, 6, 0.08);
+  },
+  // ---- 第四部 ----
+  // ---- 第七章（p4_chapter7） ----
+  seabed_deep: (ctx, rand) => { // 港底最深處的夜：退到最遠的泥地，一排沒有火的黑燈從左前方往右後方排到深水邊，深水裡斜著一艘船的船頭，船頭一盞暖黃的小燈
+    bgGradient(ctx, '#0a0e15', '#1e2832', 150); // 夜空，靠水的地方透一點灰
+    px(ctx, '#16222a', 0, 112, BG_W, 28); // 遠處的深水
+    for (let i = 0; i < 30; i++) px(ctx, 'rgba(138,164,176,0.22)', Math.floor(rand() * BG_W), 114 + Math.floor(rand() * 24), 6 + Math.floor(rand() * 10), 1); // 深水上的微光
+    ctx.fillStyle = '#141a20'; // 船頭：斜斜沒進右邊的深水裡
+    ctx.beginPath(); ctx.moveTo(266, 134); ctx.lineTo(352, 134); ctx.lineTo(342, 98); ctx.lineTo(300, 112); ctx.fill();
+    px(ctx, '#1d242c', 337, 58, 3, 42); // 船頭的短桅
+    const g = ctx.createRadialGradient(339, 90, 0, 339, 90, 34); // 船燈的光
+    g.addColorStop(0, 'rgba(255,216,112,0.55)');
+    g.addColorStop(1, 'rgba(255,216,112,0)');
+    ctx.fillStyle = g;
+    ctx.fillRect(305, 56, 68, 68);
+    px(ctx, '#2a2e38', 335, 84, 9, 11); // 燈罩的鐵框
+    px(ctx, '#ffd870', 337, 86, 5, 7); // 火
+    px(ctx, '#fff0cc', 338, 88, 3, 3);
+    for (let i = 0; i < 6; i++) px(ctx, 'rgba(255,216,112,0.25)', 326 + Math.floor(rand() * 20), 136 + i * 3, 10 + Math.floor(rand() * 10), 1); // 水面上的倒影
+    px(ctx, '#3d352b', 0, 138, BG_W, 112); // 退到最遠的泥地
+    for (let i = 0; i < 70; i++) px(ctx, shade('#4b4236', (rand() - 0.5) * 0.4), Math.floor(rand() * BG_W), 140 + Math.floor(rand() * 110), 10 + Math.floor(rand() * 26), 2); // 水退時拖出來的淺紋
+    for (let i = 0; i < 10; i++) px(ctx, 'rgba(138,164,176,0.3)', Math.floor(rand() * BG_W), 150 + Math.floor(rand() * 90), 12 + Math.floor(rand() * 18), 2); // 積水的小窪
+    for (let i = 0; i < 9; i++) { // 一排黑燈：從左前方往右後方，越遠越小，一直排到深水邊（沒有火，燈罩裡是黑水）
+      const t = i / 8; const x = Math.round(30 + t * 250); const base = Math.round(236 - t * 96); const s = 1 - t * 0.7;
+      px(ctx, '#15171c', x, Math.round(base - 40 * s), Math.max(1, Math.round(3 * s)), Math.round(40 * s)); // 燈柱
+      px(ctx, '#2a2e38', Math.round(x - 8 * s), Math.round(base - 62 * s), Math.round(18 * s), Math.round(22 * s)); // 燈罩的鐵框
+      px(ctx, '#0c1418', Math.round(x - 6 * s), Math.round(base - 60 * s), Math.round(14 * s), Math.round(18 * s)); // 黑水
+    }
+    bgFog(ctx, rand, 100, 230, 24, 0.2);
   },
 };
 

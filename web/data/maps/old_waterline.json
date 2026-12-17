@@ -1,0 +1,350 @@
+{
+  "id": "old_waterline",
+  "name": "港底・舊水線外",
+  "bgm": null,
+  "amb": "amb_harbor",
+  "tiles": [
+    "WWWWWWWWWWWWWWWWWWWWWWWWWWWW",
+    "WWWWWWWWWWWWWWWWWWWWWWmmmmmW",
+    "WmmmmmmmmmWWWWWWWWWWWWmmmmBW",
+    "WmmmmmmmmmWWWWWWWWWWWWmmmmBW",
+    "sSSSSSSSSSSWWWmWWWWWmWmmmmBW",
+    "sSSSSSSSSSSSSSSSSSSSSSmmmmBW",
+    "sSSttttttSSWWWWWmWWWWWmmmmBW",
+    "WmmmmmmmmmWWWWWWWWWWWWmmmmBW",
+    "WmmmmmmmmmWWWWWWWWWWWWmmmmmW",
+    "WWWWWWWWWWWWWWWWWWWWWWWWWWWW"
+  ],
+  "legend": {
+    "W": "harbor_water",
+    "S": "breakwater_stone",
+    "s": "sea_steps",
+    "m": "tidal_mud",
+    "t": "tide_stone",
+    "B": "black_lamp"
+  },
+  "spawns": [
+    {
+      "id": "steps",
+      "x": 1,
+      "y": 5,
+      "dir": "right"
+    },
+    {
+      "id": "stone",
+      "x": 9,
+      "y": 6,
+      "dir": "right"
+    }
+  ],
+  "exits": [
+    {
+      "x": 0,
+      "y": 4,
+      "to": "breakwater_p4c4",
+      "spawn": "from_seabed",
+      "requires": {
+        "any": [
+          {
+            "not_flag": "p4c4_boss_done"
+          },
+          {
+            "flag": "p4c4_vowed"
+          }
+        ]
+      },
+      "blocked": "dlg_p4c4_wave_blocked"
+    },
+    {
+      "x": 0,
+      "y": 5,
+      "to": "breakwater_p4c4",
+      "spawn": "from_seabed",
+      "requires": {
+        "any": [
+          {
+            "not_flag": "p4c4_boss_done"
+          },
+          {
+            "flag": "p4c4_vowed"
+          }
+        ]
+      },
+      "blocked": "dlg_p4c4_wave_blocked"
+    },
+    {
+      "x": 0,
+      "y": 6,
+      "to": "breakwater_p4c4",
+      "spawn": "from_seabed",
+      "requires": {
+        "any": [
+          {
+            "not_flag": "p4c4_boss_done"
+          },
+          {
+            "flag": "p4c4_vowed"
+          }
+        ]
+      },
+      "blocked": "dlg_p4c4_wave_blocked"
+    }
+  ],
+  "triggers": [
+    {
+      "id": "trg_p4c4_boss_5",
+      "x": 21,
+      "y": 5,
+      "dialogue": "dlg_p4c4_boss_start",
+      "if": {
+        "not_flag": "p4c4_boss_done"
+      }
+    },
+    {
+      "id": "trg_p4c4_vow_4",
+      "x": 10,
+      "y": 4,
+      "dialogue": "dlg_p4c4_vow",
+      "if": {
+        "all": [
+          {
+            "flag": "p4c4_w7"
+          },
+          {
+            "flag": "p4c4_w9"
+          },
+          {
+            "not_flag": "p4c4_vowed"
+          }
+        ]
+      }
+    },
+    {
+      "id": "trg_p4c4_vow_5",
+      "x": 10,
+      "y": 5,
+      "dialogue": "dlg_p4c4_vow",
+      "if": {
+        "all": [
+          {
+            "flag": "p4c4_w7"
+          },
+          {
+            "flag": "p4c4_w9"
+          },
+          {
+            "not_flag": "p4c4_vowed"
+          }
+        ]
+      }
+    }
+  ],
+  "objects": [
+    {
+      "id": "obj_p4c4_dike_warden",
+      "x": 5,
+      "y": 7,
+      "sprite": "dike_warden",
+      "solid": true,
+      "look": "dlg_p4c4_dike_warden"
+    },
+    {
+      "id": "obj_p4c4_last_stone",
+      "x": 10,
+      "y": 6,
+      "sprite": "salt_stone",
+      "solid": true,
+      "look": "dlg_p4c4_last_stone"
+    },
+    {
+      "id": "obj_p4c4_flats_fight",
+      "x": 12,
+      "y": 5,
+      "sprite": "remnant_chanter",
+      "solid": true,
+      "look": "dlg_p4c4_flats_fight",
+      "if": {
+        "not_flag": "p4c4_flats_done"
+      }
+    },
+    {
+      "id": "obj_p4c4_wreck",
+      "x": 14,
+      "y": 4,
+      "sprite": "wrecked_boat",
+      "solid": true,
+      "look": "dlg_p4c4_wreck"
+    },
+    {
+      "id": "obj_p4c4_dockworker",
+      "x": 16,
+      "y": 6,
+      "sprite": "young_docker",
+      "solid": true,
+      "look": "dlg_p4c4_dockworker",
+      "if": {
+        "any": [
+          {
+            "not_flag": "p4c4_r3"
+          },
+          {
+            "not": {
+              "lineage": "dream"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "obj_p4c4_rest",
+      "x": 20,
+      "y": 4,
+      "sprite": "wrecked_boat",
+      "solid": true,
+      "look": "dlg_p4c4_rest"
+    },
+    {
+      "id": "obj_p4c4_keeper",
+      "x": 23,
+      "y": 5,
+      "sprite": "blacklamp_keeper",
+      "solid": true,
+      "look": "dlg_p4c4_boss_start",
+      "if": {
+        "not_flag": "p4c4_boss_done"
+      }
+    },
+    {
+      "id": "obj_p4c4_lured_1",
+      "x": 25,
+      "y": 2,
+      "sprite": "lured_one",
+      "solid": true,
+      "look": "dlg_p4c4_lured",
+      "if": {
+        "not_flag": "p4c4_row_woke"
+      }
+    },
+    {
+      "id": "obj_p4c4_lured_2",
+      "x": 25,
+      "y": 3,
+      "sprite": "lured_one",
+      "solid": true,
+      "look": "dlg_p4c4_lured",
+      "if": {
+        "not_flag": "p4c4_row_woke"
+      }
+    },
+    {
+      "id": "obj_p4c4_lured_3",
+      "x": 25,
+      "y": 4,
+      "sprite": "lured_one",
+      "solid": true,
+      "look": "dlg_p4c4_lured",
+      "if": {
+        "not_flag": "p4c4_row_woke"
+      }
+    },
+    {
+      "id": "obj_p4c4_lured_4",
+      "x": 25,
+      "y": 5,
+      "sprite": "lured_one",
+      "solid": true,
+      "look": "dlg_p4c4_lured",
+      "if": {
+        "not_flag": "p4c4_row_woke"
+      }
+    },
+    {
+      "id": "obj_p4c4_lured_5",
+      "x": 25,
+      "y": 6,
+      "sprite": "lured_one",
+      "solid": true,
+      "look": "dlg_p4c4_lured",
+      "if": {
+        "not_flag": "p4c4_row_woke"
+      }
+    },
+    {
+      "id": "obj_p4c4_lured_6",
+      "x": 25,
+      "y": 7,
+      "sprite": "lured_one",
+      "solid": true,
+      "look": "dlg_p4c4_lured",
+      "if": {
+        "not_flag": "p4c4_row_woke"
+      }
+    },
+    {
+      "id": "obj_p4c4_woke_1",
+      "x": 2,
+      "y": 2,
+      "sprite": "lured_one",
+      "solid": true,
+      "look": "dlg_p4c4_woke",
+      "if": {
+        "flag": "p4c4_row_woke"
+      }
+    },
+    {
+      "id": "obj_p4c4_woke_2",
+      "x": 3,
+      "y": 2,
+      "sprite": "lured_one",
+      "solid": true,
+      "look": "dlg_p4c4_woke",
+      "if": {
+        "flag": "p4c4_row_woke"
+      }
+    },
+    {
+      "id": "obj_p4c4_woke_3",
+      "x": 4,
+      "y": 2,
+      "sprite": "lured_one",
+      "solid": true,
+      "look": "dlg_p4c4_woke",
+      "if": {
+        "flag": "p4c4_row_woke"
+      }
+    },
+    {
+      "id": "obj_p4c4_woke_4",
+      "x": 5,
+      "y": 2,
+      "sprite": "lured_one",
+      "solid": true,
+      "look": "dlg_p4c4_woke",
+      "if": {
+        "flag": "p4c4_row_woke"
+      }
+    },
+    {
+      "id": "obj_p4c4_woke_5",
+      "x": 6,
+      "y": 2,
+      "sprite": "lured_one",
+      "solid": true,
+      "look": "dlg_p4c4_woke",
+      "if": {
+        "flag": "p4c4_row_woke"
+      }
+    },
+    {
+      "id": "obj_p4c4_woke_6",
+      "x": 7,
+      "y": 2,
+      "sprite": "lured_one",
+      "solid": true,
+      "look": "dlg_p4c4_woke",
+      "if": {
+        "flag": "p4c4_row_woke"
+      }
+    }
+  ]
+}

@@ -70,8 +70,11 @@ export class DialogueBox {
     this.catcher.setVisible(v);
   }
 
-  /** 播放對話（id，或執行時產生的對話物件，例如「入夢」選項）；回傳 Promise，對話結束時 resolve。 */
-  play(dialogueId) {
+  /**
+   * 播放對話（id，或執行時產生的對話物件，例如「入夢」選項）；回傳 Promise，對話結束時 resolve。
+   * opts.party：只在求值條件時用的隊伍，原樣交給 startDialogue（戰鬥中只算還站著的隊員）。
+   */
+  play(dialogueId, opts = {}) {
     return new Promise((resolve) => {
       const dlg = dialogueId !== null && typeof dialogueId === 'object' ? dialogueId : session.dialogueById(dialogueId);
       if (!dlg) {
@@ -81,7 +84,7 @@ export class DialogueBox {
       }
       let runner;
       try {
-        runner = startDialogue(dlg, session.state, session.data);
+        runner = startDialogue(dlg, session.state, session.data, { party: opts?.party });
       } catch (e) {
         console.error(e);
         this.scene.toast('對話資料有問題，已略過');

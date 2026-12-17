@@ -1,0 +1,93 @@
+{
+  "id": "sanatorium_ward_p4c3",
+  "name": "鹽沼療養院・病房走廊",
+  "on_enter": "dlg_p4c3_windows",
+  "amb": "amb_wind",
+  "tiles": [
+    "##w###w###w###w###w###",
+    "#B..#B..#B..#B..#B...#",
+    "#...#...#...#...#....#",
+    "#...#...#...#...#....#",
+    "##.###.###.###.###.###",
+    "+....................#",
+    "#....................#",
+    "###w####w####w####w###"
+  ],
+  "legend": {
+    "#": "wall",
+    "w": "window",
+    ".": "floor",
+    "B": "bed",
+    "+": "front_door"
+  },
+  "spawns": [
+    {
+      "id": "hall",
+      "x": 1,
+      "y": 5,
+      "dir": "right"
+    }
+  ],
+  "exits": [
+    {
+      "x": 0,
+      "y": 5,
+      "to": "sanatorium_hall_p4c3",
+      "spawn": "ward"
+    }
+  ],
+  "triggers": [],
+  "objects": [
+    {
+      "id": "obj_p4c3_valen",
+      "x": 18,
+      "y": 2,
+      "sprite": "old_patient",
+      "solid": true,
+      "look": "dlg_p4c3_valen"
+    },
+    {
+      "id": "obj_p4c3_ward_window",
+      "x": 8,
+      "y": 6,
+      "sprite": "window_sill",
+      "solid": true,
+      "look": "dlg_p4c3_ward_window"
+    },
+    {
+      "id": "obj_p4c3_nossen",
+      "x": 3,
+      "y": 1,
+      "sprite": "robed_elder",
+      "solid": true,
+      "look": "dlg_p4c3_nossen"
+    },
+    {
+      "id": "obj_p4c3_glass",
+      "x": 2,
+      "y": 1,
+      "sprite": "window_sill",
+      "solid": true,
+      "look": "dlg_p4c3_glass"
+    },
+    {
+      "id": "obj_p4c3_odile_ward",
+      "x": 1,
+      "y": 6,
+      "sprite": "inspector",
+      "solid": true,
+      "look": "dlg_p4c3_page",
+      "if": {
+        "not_flag": "p4c3_nossen_pointed"
+      }
+    },
+    {
+      "id": "obj_p4c3_theo_ward",
+      "x": 3,
+      "y": 5,
+      "sprite": "theo",
+      "solid": true,
+      "look": "dlg_p4c3_theo_ward"
+    }
+  ]
+}

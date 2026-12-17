@@ -75,6 +75,19 @@
         "def": 3,
         "will": 2
       }
+    },
+    {
+      "rank": 4,
+      "name": "不倒者",
+      "field": [],
+      "skills": [
+        "unfallen"
+      ],
+      "stats": {
+        "hp": 16,
+        "def": 3,
+        "will": 2
+      }
     }
   ]
 }

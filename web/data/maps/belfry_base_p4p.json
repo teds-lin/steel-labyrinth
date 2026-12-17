@@ -1,0 +1,62 @@
+{
+  "id": "belfry_base_p4p",
+  "name": "舊城鐘樓底下（霧夜）",
+  "bgm": null,
+  "amb": "amb_wind",
+  "tiles": [
+    "TTTTTTTTTTTTTT",
+    "TTTTT++TTT+TTT",
+    "..............",
+    "..............",
+    "..g........g..",
+    "..............",
+    "..............",
+    "..............",
+    "..............",
+    "..............",
+    "..............",
+    "WWWWWWWWWWWWWW"
+  ],
+  "legend": {
+    "T": "tower_wall",
+    "+": "front_door",
+    ".": "cobblestone",
+    "g": "gas_lamp",
+    "W": "warehouse_wall"
+  },
+  "spawns": [
+    {
+      "id": "entry",
+      "x": 6,
+      "y": 9,
+      "dir": "up"
+    }
+  ],
+  "exits": [],
+  "triggers": [],
+  "objects": [
+    {
+      "id": "obj_p4p_b_clockmaker",
+      "x": 11,
+      "y": 8,
+      "sprite": "clockmaker",
+      "solid": true,
+      "look": "dlg_p4p_b_clockmaker"
+    },
+    {
+      "id": "obj_p4p_b_stall",
+      "x": 12,
+      "y": 8,
+      "sprite": "cart",
+      "solid": true
+    },
+    {
+      "id": "obj_p4p_b_belfry",
+      "x": 6,
+      "y": 1,
+      "sprite": "tower_door",
+      "solid": true,
+      "look": "dlg_p4p_b_belfry"
+    }
+  ]
+}

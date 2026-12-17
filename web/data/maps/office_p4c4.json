@@ -1,0 +1,157 @@
+{
+  "id": "office_p4c4",
+  "name": "白燈保全公司・辦公室",
+  "amb": "amb_machine",
+  "tiles": [
+    "##ww###L###ww#",
+    "#KKK.......CC#",
+    "#............#",
+    "#.DD....s....#",
+    "#.DD....t....#",
+    "#.......ss...#",
+    "#............#",
+    "#===.........#",
+    "#...........v#",
+    "######+#######"
+  ],
+  "legend": {
+    "#": "wall",
+    "w": "window",
+    "L": "wall_lamp",
+    "K": "bookshelf",
+    ".": "floor",
+    "C": "medicine_cabinet",
+    "D": "desk",
+    "s": "sofa",
+    "t": "tea_table",
+    "=": "counter",
+    "v": "stairs_down",
+    "+": "front_door"
+  },
+  "spawns": [
+    {
+      "id": "default",
+      "x": 6,
+      "y": 6,
+      "dir": "up"
+    },
+    {
+      "id": "door",
+      "x": 6,
+      "y": 8,
+      "dir": "up"
+    }
+  ],
+  "exits": [],
+  "triggers": [],
+  "objects": [
+    {
+      "id": "obj_p4c4_rubbing",
+      "x": 6,
+      "y": 1,
+      "sprite": "clock_drawing",
+      "solid": true,
+      "look": "dlg_p4c4_rubbing"
+    },
+    {
+      "id": "obj_p4c4_crayon",
+      "x": 7,
+      "y": 1,
+      "sprite": "clock_drawing",
+      "solid": true,
+      "look": "dlg_p4c4_crayon",
+      "if": {
+        "not_flag": "p4_route_b"
+      }
+    },
+    {
+      "id": "obj_p4c4_roster",
+      "x": 5,
+      "y": 1,
+      "sprite": "roster_board",
+      "solid": true,
+      "look": "dlg_p4c4_roster"
+    },
+    {
+      "id": "obj_p4c4_ada",
+      "x": 10,
+      "y": 6,
+      "sprite": "ada",
+      "solid": true,
+      "look": "dlg_p4c4_ada_office",
+      "if": {
+        "not": {
+          "in_party": "ada"
+        }
+      }
+    },
+    {
+      "id": "obj_p4c4_marlo",
+      "x": 4,
+      "y": 4,
+      "sprite": "marlo",
+      "solid": true,
+      "look": "dlg_p4c4_marlo_office",
+      "if": {
+        "not": {
+          "in_party": "marlo"
+        }
+      }
+    },
+    {
+      "id": "obj_p4c4_herb",
+      "x": 2,
+      "y": 8,
+      "sprite": "herb",
+      "solid": true,
+      "look": "dlg_p4c4_herb_office",
+      "if": {
+        "not": {
+          "in_party": "herb"
+        }
+      }
+    },
+    {
+      "id": "obj_p4c4_nara",
+      "x": 10,
+      "y": 7,
+      "sprite": "nara",
+      "solid": true,
+      "look": "dlg_p4c4_nara_office",
+      "if": {
+        "not": {
+          "in_party": "nara"
+        }
+      }
+    },
+    {
+      "id": "obj_p4c4_theo",
+      "x": 11,
+      "y": 3,
+      "sprite": "theo",
+      "solid": true,
+      "look": "dlg_p4c4_theo_office",
+      "if": {
+        "not": {
+          "in_party": "theo"
+        }
+      }
+    },
+    {
+      "id": "obj_p4c4_sofa",
+      "x": 9,
+      "y": 3,
+      "sprite": "sofa_bed",
+      "solid": true,
+      "look": "dlg_p4c4_sofa"
+    },
+    {
+      "id": "obj_p4c4_door",
+      "x": 6,
+      "y": 9,
+      "sprite": "office_door",
+      "solid": true,
+      "look": "dlg_p4c4_door"
+    }
+  ]
+}

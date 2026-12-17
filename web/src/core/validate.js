@@ -9,9 +9,12 @@ import { ECHO_TAG } from './echo.js';
 import { STAT_KEYS, HERO_ID, MAX_PARTY } from './stats.js';
 import { checkBattleEffect } from './battle/effects.js';
 import { checkBattleCondition } from './battle/ai.js';
+import { BATTLE_STATUSES, UNTIL_ACTION } from './battle/statcalc.js';
 import { newGameAt } from './chapter.js';
 import { sanitizeLoadedState, serialize, deserialize } from './save.js';
 import { partyOverflow } from './party-flow.js';
+import { guestFor } from './dream.js';
+import { MAX_REVISIT_GUESTS } from './revisit.js';
 
 const END = 'END';
 const isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
@@ -567,9 +570,13 @@ function checkBattleEffectList(list, target, where, field, ctx) {
     for (const m of errs) errors.push(`${where}：${m}`);
     if (errs.length) return;
     if (e.type === 'summon' && !ctx.enemies.has(e.enemy)) errors.push(`${where}：${field}[${i}] summon 引用不存在的敵人「${e.enemy}」`);
-    if (e.type === 'reveal_intent' && (e.on === 'self' || !['enemy', 'enemy_all'].includes(target))) {
-      errors.push(`${where}：${field}[${i}] reveal_intent 只能用在以敵人為目標（enemy／enemy_all）的技能`);
-    }
+    // reveal_intent、睡眠的 cancel_intent 作用在目標敵人的下一步：寫成 on: "self" 或用在不是以敵人為目標的技能上，當成寫錯
+    const onEnemyIntent = (name, verb) => {
+      if (e.on === 'self') errors.push(`${where}：${field}[${i}] ${name} 不能寫 on: "self"（${verb}的是目標敵人的下一步）`);
+      else if (!['enemy', 'enemy_all'].includes(target)) errors.push(`${where}：${field}[${i}] ${name} 只能用在以敵人為目標（enemy／enemy_all）的技能`);
+    };
+    if (e.type === 'reveal_intent') onEnemyIntent('reveal_intent', '看穿');
+    if (e.type === 'status' && Object.hasOwn(e, 'cancel_intent')) onEnemyIntent('cancel_intent', '取消');
   });
 }
 
@@ -691,6 +698,7 @@ function checkEnemy(en, ctx) {
   if (!Number.isInteger(en.rank)) errors.push(`${where}：rank 必須是整數`);
   checkStatBlock(en.stats, `${where} 的 stats`, errors);
   checkSkillList(en.skills, where, ctx);
+  checkStatusTurnsMax(en.status_turns_max, where, errors);
   if (!Array.isArray(en.ai) || en.ai.length === 0) {
     errors.push(`${where}：ai 必須是至少一條規則的陣列`);
   } else {
@@ -723,6 +731,17 @@ function checkEnemy(en, ctx) {
       if (!isStr(d.item) || !ctx.items.has(d.item)) errors.push(`${dw}：item 引用不存在的道具「${q(d.item)}」`);
       if (!isNum(d.chance) || d.chance <= 0 || d.chance > 100) errors.push(`${dw}：chance 必須是 0（不含）～100 的數字`);
     });
+  }
+}
+
+/** 敵人的狀態回合上限（選填）：{ 狀態: 0～9 的整數 }；誤認、轉向持續到下一次行動結束，只能寫 0。 */
+function checkStatusTurnsMax(cap, where, errors) {
+  if (cap === undefined) return;
+  if (!isObj(cap)) { errors.push(`${where}：status_turns_max 必須是物件（狀態 → 回合上限）`); return; }
+  for (const [k, v] of Object.entries(cap)) {
+    if (!BATTLE_STATUSES.includes(k)) errors.push(`${where}：status_turns_max 不認得的狀態「${k}」`);
+    else if (!Number.isInteger(v) || v < 0 || v > 9) errors.push(`${where}：status_turns_max.${k} 必須是 0～9 的整數，實際為 ${JSON.stringify(v)}`);
+    else if (UNTIL_ACTION.includes(k) && v !== 0) errors.push(`${where}：status_turns_max.${k} 只能是 0（這種狀態持續到下一次行動結束，不照回合計算）`);
   }
 }
 
@@ -818,11 +837,15 @@ function checkStoryMeta(story, errors, ctx) {
   const W = `story/${story.id}.json`;
   if (!isStr(story.title)) errors.push(`${W}：title 必須是非空字串`);
   if (!isObj(story.end_screen)) {
-    errors.push(`${W}：缺少 end_screen（{ title, subtitle }）`);
+    errors.push(`${W}：缺少 end_screen（{ title, subtitle }；subtitle 在沒有 continue 時可以省略）`);
     return;
   }
-  for (const k of ['title', 'subtitle']) {
-    if (!isStr(story.end_screen[k])) errors.push(`${W}：end_screen.${k} 必須是非空字串`);
+  if (!isStr(story.end_screen.title)) errors.push(`${W}：end_screen.title 必須是非空字串`);
+  // subtitle：有寫就必須是非空字串；沒有 continue 的結束畫面可以不寫（畫面當成空字串）
+  if (Object.hasOwn(story.end_screen, 'subtitle')) {
+    if (!isStr(story.end_screen.subtitle)) errors.push(`${W}：end_screen.subtitle 必須是非空字串`);
+  } else if (story.end_screen.continue !== undefined) {
+    errors.push(`${W}：end_screen.subtitle 必須是非空字串（有 continue 的章節結束畫面一定要寫）`);
   }
   if (story.end_screen.continue !== undefined) {
     const { alt, ...cont } = isObj(story.end_screen.continue) ? story.end_screen.continue : { bad: story.end_screen.continue };
@@ -845,6 +868,65 @@ function checkStoryMeta(story, errors, ctx) {
     errors.push(`${W}：end_screen.credits 必須是至少一行的字串陣列（每行非空）`);
   }
   if (story.endings !== undefined) checkEndings(story, W, ctx);
+  if (story.revisit !== undefined) checkRevisit(story, W, ctx);
+}
+
+// ---------- 通關後交談（revisit） ----------
+
+const REVISIT_KEYS = ['chapter', 'guests', 'omit_flags', 'label'];
+
+/** 資料裡會被設成 true 的旗標名稱：所有效果的 set_flag、鎖的 flag（解鎖時設）、其他起點預設存檔的旗標。 */
+function scanSetFlags(bundle) {
+  const out = new Set();
+  const walk = (v) => {
+    if (Array.isArray(v)) { v.forEach(walk); return; }
+    if (!isObj(v)) return;
+    if (isStr(v.set_flag)) out.add(v.set_flag);
+    if (isObj(v.lock) && isStr(v.lock.flag)) out.add(v.lock.flag);
+    for (const x of Object.values(v)) walk(x);
+  };
+  walk([bundle?.story, bundle?.items, bundle?.encounters, bundle?.maps]);
+  for (const a of arr(bundle?.manifest?.alt_starts)) for (const k of Object.keys(isObj(a?.state?.flags) ? a.state.flags : {})) out.add(k);
+  return out;
+}
+
+/**
+ * 有結局的章節的 revisit：{ chapter, guests, omit_flags?, label }（DATA-FORMAT「通關後交談」）。
+ * chapter 在 manifest.chapters 裡、在這一章之前；guests 非空、不重複，每一位在 chapter 照 guestFor 的規則找得到；
+ * omit_flags 的每個名稱在資料裡被設過（打錯字）；label 是非空字串；只能放在有 endings 的章節。
+ */
+function checkRevisit(story, W, ctx) {
+  const { errors } = ctx;
+  const rv = story.revisit;
+  if (!isObj(rv)) { errors.push(`${W}：revisit 必須是物件（{ chapter, guests, omit_flags?, label }）`); return; }
+  const rw = `${W} revisit`;
+  for (const k of extraKeys(rv, REVISIT_KEYS)) errors.push(`${rw}：不認得的欄位「${k}」`);
+  if (!(Array.isArray(story.endings) && story.endings.length > 0)) errors.push(`${W}：revisit 只能放在有 endings 的章節`);
+  const chapters = arr(ctx.bundle?.manifest?.chapters);
+  let chapterOk = false;
+  if (!isStr(rv.chapter)) errors.push(`${rw}：revisit.chapter 必須是章節 id（字串）`);
+  else if (!chapters.includes(rv.chapter)) errors.push(`${rw}：revisit.chapter「${rv.chapter}」不在 manifest.chapters 裡`);
+  else if (!(chapters.indexOf(rv.chapter) < chapters.indexOf(story.id))) errors.push(`${rw}：revisit.chapter「${rv.chapter}」必須在這一章之前（manifest.chapters 的順序）`);
+  else chapterOk = true;
+  if (!Array.isArray(rv.guests) || rv.guests.length === 0) errors.push(`${rw}：revisit.guests 必須是非空的陣列（夢客 id）`);
+  else {
+    if (rv.guests.length > MAX_REVISIT_GUESTS) errors.push(`${rw}：revisit.guests 最多 ${MAX_REVISIT_GUESTS} 位（實際 ${rv.guests.length} 位）：結局畫面的清單放不下`);
+    const seen = new Set();
+    rv.guests.forEach((g, i) => {
+      if (!isStr(g)) { errors.push(`${rw}：revisit.guests[${i}] 必須是夢客 id（字串）`); return; }
+      if (seen.has(g)) { errors.push(`${rw}：revisit.guests 的「${g}」重複`); return; }
+      seen.add(g);
+      if (chapterOk && !guestFor(g, { chapter: rv.chapter }, ctx.bundle)) errors.push(`${rw}：revisit.guests 的「${g}」在「${rv.chapter}」找不到（照夢客定義的規則從該章往前找）`);
+    });
+  }
+  if (rv.omit_flags !== undefined) {
+    if (!Array.isArray(rv.omit_flags) || !rv.omit_flags.every(isStr)) errors.push(`${rw}：revisit.omit_flags 必須是旗標名稱（字串）的陣列`);
+    else {
+      ctx.setFlagNames ??= scanSetFlags(ctx.bundle);
+      for (const f of rv.omit_flags) if (!ctx.setFlagNames.has(f)) errors.push(`${rw}：revisit.omit_flags 的「${f}」在資料裡從來沒有被設過（打錯字？）`);
+    }
+  }
+  if (!(typeof rv.label === 'string' && rv.label.trim() !== '')) errors.push(`${rw}：revisit.label 必須是非空字串（結局畫面上顯示的文字）`);
 }
 
 // ---------- 結局（M5） ----------

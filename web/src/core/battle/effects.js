@@ -3,9 +3,9 @@
 // 未知的 type 或欄位型別錯誤一律丟錯。
 import { nextFloat, chance } from '../rng.js';
 import { HERO_ID } from '../stats.js';
-import { effectiveStat, hpRatio, hasStatus, BATTLE_STATUSES, MOD_STATS, enemyDef, unitOf } from './statcalc.js';
+import { effectiveStat, hpRatio, hasStatus, BATTLE_STATUSES, MOD_STATS, UNTIL_ACTION, enemyDef, unitOf, findIn } from './statcalc.js';
 import { makeEnemyUnit } from './units.js';
-import { decideIntentMut, redirectIntentMut, restoreIntentTarget } from './ai.js';
+import { decideIntentMut, redirectIntentMut, restoreIntentTarget, recheckIntentMut, cancelIntentMut, wakeIntentMut } from './ai.js';
 
 export { BATTLE_STATUSES, MOD_STATS };
 export const CRIT_CHANCE = 5;
@@ -46,13 +46,16 @@ const SPEC = Object.freeze(Object.assign(Object.create(null), {
   sp: { amount: [true, nonZeroInt] },
   buff: { stat: [true, (v) => MOD_STATS.includes(v)], pct: [false, posNum], amount: [false, posInt], turns: [true, posInt] },
   debuff: { stat: [true, (v) => MOD_STATS.includes(v)], pct: [false, posNum], amount: [false, posInt], turns: [true, posInt] },
-  status: { status: [true, (v) => BATTLE_STATUSES.includes(v)], chance: [false, (v) => isNum(v) && v > 0 && v <= 100], turns: [true, posInt] },
+  // cancel_intent（只用在 sleep）：施加睡眠時取消目標敵人已決定的下一步，醒來時重新決定（DATA-FORMAT「戰鬥機制（續）」）
+  status: { status: [true, (v) => BATTLE_STATUSES.includes(v)], chance: [false, (v) => isNum(v) && v > 0 && v <= 100], turns: [true, posInt], cancel_intent: [false, (v) => v === true] },
   cure: { status: [true, (v) => BATTLE_STATUSES.includes(v)] }, // M8：解除指定狀態（例如解除禁聲的道具）
   reveal_intent: {},
   collapse: { amount: [true, nonZeroInt] },
   summon: { enemy: [true, (v) => typeof v === 'string' && v !== ''], max: [true, posInt] },
   // M9 延遲結算的傷害：施放時算好數值，目標之後輪到時結算（DATA-FORMAT「戰鬥機制（M9）」）
   delayed_damage: { power: [true, (v) => isNum(v) && v >= 1 && v <= 300], turns: [true, (v) => Number.isInteger(v) && v >= 1 && v <= DELAYED_TURNS_MAX] },
+  // 目標身上所有待結算的延遲傷害立刻依序結算（DATA-FORMAT「戰鬥機制（續）」）
+  settle_delayed: {},
 }));
 
 /** 靜態檢查一個效果積木，回傳錯誤字串陣列。 */
@@ -66,13 +69,18 @@ export function checkBattleEffect(e, path = 'effect') {
     if (k === 'type') continue;
     if (k === 'on') { if (v !== 'self') errs.push(`${path}：on 只能是 "self"`); continue; }
     if (!Object.hasOwn(spec, k)) { errs.push(`${path}：${type} 不認得的欄位「${k}」`); continue; }
-    if (!spec[k][1](v)) errs.push(`${path}：${type}.${k} 的值不合法：${JSON.stringify(v)}`);
+    if (spec[k][1](v)) continue;
+    if (k === 'cancel_intent') errs.push(`${path}：${type}.cancel_intent 只能寫 true，不需要時整個欄位拿掉`);
+    else errs.push(`${path}：${type}.${k} 的值不合法：${JSON.stringify(v)}`);
   }
   for (const [k, [required]] of Object.entries(spec)) if (required && !Object.hasOwn(e, k)) errs.push(`${path}：${type} 缺少 ${k}`);
   if (type === 'damage') {
     const hasP = Object.hasOwn(e, 'power');
     const hasF = Object.hasOwn(e, 'fixed');
     if (hasP === hasF) errs.push(`${path}：damage 必須剛好有 power 或 fixed 其中之一`);
+  }
+  if (type === 'status' && Object.hasOwn(e, 'cancel_intent') && e.status !== 'sleep') {
+    errs.push(`${path}：status 的 cancel_intent 只能用在 sleep（施加睡眠時取消目標已決定的下一步）`);
   }
   if ((type === 'heal' || type === 'buff' || type === 'debuff') && Object.hasOwn(e, 'pct') === Object.hasOwn(e, 'amount')) {
     errs.push(`${path}：${type} 必須剛好有 pct 或 amount 其中之一`);
@@ -153,11 +161,61 @@ export function defeat(draft, unit, data, log) {
   unit.mods = {};
   unit.intent = null;
   unit.revealed = false;
+  delete unit.intentCancelled; // 睡眠取消的下一步：倒下就沒有要醒來重新決定的事
   delete unit.delayed; // M9：還沒結算的延遲傷害一併清掉
   // M9：敵人的 defeat_text（取代「X倒下了」）跟著事件帶出去，畫面不必再查回敵人 id
   const dt = unit.side === 'enemy' && Array.isArray(data?.enemies) ? data.enemies.find((x) => isObj(x) && x.id === unit.id)?.defeat_text : undefined;
   log.push({ type: 'defeated', uid: unit.uid, ...(typeof dt === 'string' && dt.trim() ? { defeat_text: dt } : {}) });
   if (unit.side === 'enemy') rollDrops(draft, unit, data, log);
+}
+
+/**
+ * M9 延遲結算的傷害：u 輪到時每筆回合數 −1，歸 0 的依序扣血（不看防禦、防禦中、閃避；不會叫醒睡眠）。
+ * 敵人比照噩夢：沒倒時照常進入階段；打倒時先觸發 on_kill 階段再倒下（倒下會清掉還沒結算的部分）。
+ * now：一次全部結算（settle_delayed 積木）——不扣回合數、全部依記下的順序結算，事件是 delayed_settled；
+ *   打倒時同樣先觸發 on_kill 階段再倒下，剩下的不再結算。沒有待結算時不做事（delayed_none 由積木送出）。
+ */
+export function settleDelayed(draft, u, data, log, { now = false } = {}) {
+  if (now) {
+    if (!Array.isArray(u.delayed) || u.delayed.length === 0) return;
+    const pending = u.delayed;
+    delete u.delayed;
+    for (const d of pending) {
+      u.hp = Math.max(0, u.hp - d.amount);
+      log.push({ type: 'delayed_settled', uid: u.uid, source: d.source, amount: d.amount, hp: u.hp });
+      if (u.hp === 0) {
+        if (u.side === 'enemy') checkPhases(draft, u, data, log, { onKill: true });
+        defeat(draft, u, data, log);
+        return;
+      }
+      if (u.side === 'enemy') checkPhases(draft, u, data, log);
+    }
+    return;
+  }
+  if (!Array.isArray(u.delayed) || u.delayed.length === 0) return;
+  const entries = u.delayed.map((d) => ({ ...d, turns: d.turns - 1 }));
+  u.delayed = entries.filter((d) => d.turns > 0);
+  for (const d of entries.filter((x) => x.turns <= 0)) {
+    u.hp = Math.max(0, u.hp - d.amount);
+    log.push({ type: 'delayed_hit', uid: u.uid, source: d.source, amount: d.amount, hp: u.hp });
+    if (u.hp === 0) {
+      if (u.side === 'enemy') checkPhases(draft, u, data, log, { onKill: true });
+      defeat(draft, u, data, log);
+      return;
+    }
+    if (u.side === 'enemy') checkPhases(draft, u, data, log);
+  }
+  if (u.delayed.length === 0) delete u.delayed;
+}
+
+/**
+ * 敵人資料的 status_turns_max：敵對陣營施加的狀態回合數上限（0＝不會中）。沒有限制時回 undefined。
+ * 敵人自己或同陣營施加的、我方角色身上的都不受限制。
+ */
+function statusCap(data, source, target, status) {
+  if (target.side !== 'enemy' || source.side === target.side) return undefined;
+  const cap = findIn(data?.enemies, target.id)?.status_turns_max;
+  return isObj(cap) && Number.isInteger(cap[status]) ? cap[status] : undefined;
 }
 
 /**
@@ -211,6 +269,8 @@ export function applyEffectMut(draft, effect, sourceUid, targetUid, data, log, o
         log.push({ type: 'wake', uid: target.uid });
       }
       if (target.side === 'enemy') checkPhases(draft, target, data, log);
+      // 下一步被睡眠取消的敵人受傷醒來：階段的規則加入之後才重新決定（沒有被取消過的不做事）
+      if (target.intentCancelled === true) wakeIntentMut(draft, target, data, log);
       return;
     }
     case 'delayed_damage': {
@@ -266,6 +326,12 @@ export function applyEffectMut(draft, effect, sourceUid, targetUid, data, log, o
       return;
     }
     case 'status': {
+      // 敵人的狀態回合上限 0：不會中（不擲骰；排在噩夢的判斷之前，事件只有一個）
+      const cap = statusCap(data, source, target, effect.status);
+      if (cap === 0) {
+        log.push({ type: 'status_immune', source: source.uid, target: target.uid, status: effect.status });
+        return;
+      }
       // M8 噩夢：只對睡著的目標有效，而且睡著時必定生效（「先催眠再噩夢」只擲一次骰）
       if (effect.status === 'nightmare' && !hasStatus(target, 'sleep')) {
         log.push({ type: 'status_no_effect', source: source.uid, target: target.uid, status: effect.status });
@@ -279,11 +345,16 @@ export function applyEffectMut(draft, effect, sourceUid, targetUid, data, log, o
         return;
       }
       const refresh = effect.status === 'stance' && hasStatus(target, 'stance'); // 定式寫在攻擊技能上，每次都會重上：只更新回合數，不再送事件
-      const turns = Math.max(Number.isInteger(target.status[effect.status]) ? target.status[effect.status] : 0, effect.turns); // M9：重上同一種狀態時回合取較長
+      // 回合上限只砍這次的回合數（誤認、轉向不照回合計算，只看是不是 0）；身上已經有更長的同一種狀態時照舊取較長
+      const fresh = cap !== undefined && !UNTIL_ACTION.includes(effect.status) ? Math.min(effect.turns, cap) : effect.turns;
+      const turns = Math.max(Number.isInteger(target.status[effect.status]) ? target.status[effect.status] : 0, fresh); // M9：重上同一種狀態時回合取較長
       target.status[effect.status] = turns;
       if (refresh) return;
-      log.push({ type: 'status', source: source.uid, target: target.uid, status: effect.status, turns });
+      // 睡著的當下取消已決定的下一步，醒來重新決定（不擲亂數、不送別的事件；status 事件帶 intent_cancelled，畫面當下拿掉頭上的下一步）
+      const cancelled = effect.status === 'sleep' && effect.cancel_intent === true && cancelIntentMut(draft, target);
+      log.push({ type: 'status', source: source.uid, target: target.uid, status: effect.status, turns, ...(cancelled ? { intent_cancelled: true } : {}) });
       if (effect.status === 'deceived' || effect.status === 'misdirect') redirectIntentMut(draft, target, data, log);
+      else if (effect.status === 'silence' && target.side === 'enemy') recheckIntentMut(draft, target, data, log); // 禁聲上身：耗靈力的意圖重新決定
       return;
     }
     case 'cure': {
@@ -295,10 +366,32 @@ export function applyEffectMut(draft, effect, sourceUid, targetUid, data, log, o
       log.push({ type: 'cure', source: source.uid, target: target.uid, status: effect.status });
       // 解除敵人的誤認、轉向：意圖的目標改回一般選法（不擲骰）
       if ((effect.status === 'deceived' || effect.status === 'misdirect') && target.side === 'enemy' && target.intent) restoreIntentTarget(draft, target, data);
+      // 解除睡眠：下一步被取消過的敵人照醒來重新決定
+      if (effect.status === 'sleep' && target.intentCancelled === true) wakeIntentMut(draft, target, data, log);
+      return;
+    }
+    case 'settle_delayed': {
+      if (!Array.isArray(target.delayed) || target.delayed.length === 0) {
+        log.push({ type: 'delayed_none', source: source.uid, target: target.uid });
+        return;
+      }
+      settleDelayed(draft, target, data, log, { now: true });
       return;
     }
     case 'reveal_intent': {
-      if (target.side !== 'enemy' || !target.intent) return;
+      if (target.side !== 'enemy') return;
+      if (!target.intent) {
+        // 下一步被睡眠取消、還沒醒：沒有東西可顯示，送帶 sleeping: true 的 intent_revealed（畫面「X睡著了，看不出下一步」）；
+        // 記下揭露，醒來重新決定時照樣揭露（intent_changed 帶 revealed: true）
+        if (target.intentCancelled === true) {
+          target.revealed = true;
+          log.push({
+            type: 'intent_revealed', source: source.uid, target: target.uid, target_name: target.name, sleeping: true,
+            skill: null, skill_name: null, intent_target: null, intent_target_name: null,
+          });
+        }
+        return;
+      }
       target.revealed = true;
       // 畫面當下就要顯示「誰要對誰用什麼」，所以名稱一併帶上，不必之後再查。
       const it = target.intent.target ? unitOf(draft, target.intent.target) : null;

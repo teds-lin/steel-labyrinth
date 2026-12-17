@@ -419,3 +419,8 @@ Cron 單次寫入 ≤ 450 × 32＝14,400 列（2026-11-29 起改為實測 10,359
 - 每日最壞寫入：Cron 項目由「實測一次清理 `PURGE_BATCH` 個最壞情況玩家」改成上限「`PURGE_ROW_BUDGET`＋章數」，每多一章只增加章節統計 1 列。目前共 27 章：Cron 9,027 列（實測最壞情況一次清理 9,006 列），每日上限 83,636 → **74,186 列**；推算再加 9 章為 **74,195 列**。兩者都低於 95,000 列（`tests/worker/cron-cost.test.js` 斷言；同一個測試另外實測再加 9 章、27 章時一次清理的寫入都不超過「預算＋章數」）。過期限流紀錄的清理和以前一樣另計在每日上限的「限流紀錄清理」，不佔這個預算。
 - 執行紀錄：`worker/migrations/0007_purge_runs_rows_written.sql` 在 `purge_runs` 加 `rows_written`（允許 NULL，舊列是 NULL）。`rows_written` 是玩家清理那個 batch 的實際寫入列數（含章節統計，取自 D1 回傳的 meta，不多讀寫），**不含過期限流紀錄的清理**；那部分是 `expired_rate_limits`（每列寫 1 列），這次清理的總寫入＝`rows_written`＋`expired_rate_limits`。清理的 log 那一行也多了 `row_budget`、`rows_written`，仍然不含任何 player_id 或權杖。
 - 部署順序：先 `npm run worker:migrate:remote`（套 0007），再 `npm run worker:deploy`。順序顛倒也不會壞：新 Worker 在沒有這個欄位時只印 `purge_record_failed`，清理照常；舊 Worker 在套了 0007 之後照常運作（不寫這個欄位）。
+
+## 補充（2026-12-15）：開放第四部後的每日寫入上限
+
+- 第四部開放後共 36 章。沒有新增寫入路徑、沒有新的 migration，`PURGE_ROW_BUDGET`（9,000）與 `PURGE_BATCH`（450）不變。
+- 每日最壞寫入：Cron 上限＝`PURGE_ROW_BUDGET`＋章數＝9,036 列（實測最壞情況一次清理 9,036 列），每日上限 74,186 → **74,195 列**；推算再加 9 章為 **74,204 列**。兩者都低於 95,000 列（`tests/worker/cron-cost.test.js` 斷言）。

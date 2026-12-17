@@ -26,6 +26,14 @@ const fixture = () => ({
     { id: 'finale', title: '霧散之後', end_screen: { title: '第一部　完', subtitle: '感謝遊玩', credits: ['致謝', '謝謝遊玩'] },
       endings: [{ id: 'lamp_kept', title: '燈火未熄', if: { collapse_lte: 40 }, dialogue: 'dlg_a' }, { id: 'dawn', title: '黎明之前', dialogue: 'dlg_a' }],
       dialogues: [] },
+    // 通關後交談（revisit）：假章節、假夢客；只有 label 是玩家看得到的
+    { id: 'ch_a', title: '甲', end_screen: { title: '甲　完', subtitle: '待續' },
+      guests: [{ id: 'g_one', name: '一號', scripted: { greeting: ['你好。'], fallback: ['嗯。'], quota: ['明天見。'], filtered: ['算了。'], not_open: ['還不行。'] } }],
+      dialogues: [] },
+    { id: 'ch_b', title: '乙', end_screen: { title: '乙　完', subtitle: '副標' },
+      endings: [{ id: 'e_plain', title: '平', dialogue: 'dlg_a' }],
+      revisit: { chapter: 'ch_a', guests: ['g_one'], omit_flags: ['pick_x'], label: '再聊一下' },
+      dialogues: [] },
   ],
 });
 
@@ -54,6 +62,7 @@ describe('collectStrings：M5 新欄位與 M4 待辦', () => {
     ['lineages/trace.json#ranks.8.field_labels.voice', '借聲'],
     ['story/finale.json#end_screen.credits[0]', '致謝'],
     ['story/finale.json#end_screen.credits[1]', '謝謝遊玩'],
+    ['story/ch_b.json#revisit.label', '再聊一下'],
   ])('%s', (id, text) => {
     expect(byId.get(id)).toBe(text);
   });
@@ -88,6 +97,7 @@ const VISIBLE = [
   /^lineages\[\]\.ranks\[\]\.field_labels\.[a-z_]+$/,
   /^story\[\]\.guests\[\]\.name$/, /^story\[\]\.guests\[\]\.scripted\.[a-z_]+\[\]$/, /^story\[\]\.guests\[\]\.trades\[\]\.label$/,
   /^story\[\]\.endings\[\]\.title$/,
+  /^story\[\]\.revisit\.label$/, // 通關後交談的按鈕文字
   /^manifest\.title_footer$/, // 標題畫面底部的版本名稱
   /^manifest\.alt_starts\[\]\.label$/, // 標題畫面的其他起點（M8）
   /^story\[\]\.dialogues\[\]\.nodes\[\]\.(speaker|text)$/, /^story\[\]\.dialogues\[\]\.nodes\[\]\.choices\[\]\.text$/,
@@ -110,6 +120,7 @@ const HIDDEN = [
   /^encounters\[\]\./,
   /^story\[\]\.end_screen\.continue\./, /^story\[\]\.guests\[\]\.sprite$/,
   /^story\[\]\.guests\[\]\.trades\[\]\.(give|get)\[\]\.item$/, /^story\[\]\.endings\[\]\.dialogue$/,
+  /^story\[\]\.revisit\.(chapter|guests\[\]|omit_flags\[\])$/,
   /^story\[\]\.dialogues\[\]\.start$/, /^story\[\]\.dialogues\[\]\.nodes\[\]\.(next|branches\[\]\.next|choices\[\]\.next)$/,
 ];
 

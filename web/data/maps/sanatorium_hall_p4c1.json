@@ -1,0 +1,102 @@
+{
+  "id": "sanatorium_hall_p4c1",
+  "name": "鹽沼療養院・大廳",
+  "amb": "amb_wind",
+  "tiles": [
+    "######ww##ww######",
+    "#CC....====....KK#",
+    "#................#",
+    "#................#",
+    "#BB............BB#",
+    "#................+",
+    "#BB............BB#",
+    "#................#",
+    "#BB............BB#",
+    "#................#",
+    "#................#",
+    "########++########"
+  ],
+  "legend": {
+    "#": "wall",
+    "w": "window",
+    ".": "floor",
+    "C": "medicine_cabinet",
+    "K": "bookshelf",
+    "=": "counter",
+    "B": "bed",
+    "+": "front_door"
+  },
+  "spawns": [
+    {
+      "id": "entry",
+      "x": 8,
+      "y": 10,
+      "dir": "up"
+    },
+    {
+      "id": "ward",
+      "x": 16,
+      "y": 5,
+      "dir": "left"
+    }
+  ],
+  "exits": [
+    {
+      "x": 17,
+      "y": 5,
+      "to": "sanatorium_ward_p4c1",
+      "spawn": "hall",
+      "requires": {
+        "flag": "p4c1_r2"
+      },
+      "blocked": "dlg_p4c1_b_ward_blocked"
+    },
+    {
+      "x": 8,
+      "y": 11,
+      "to": "marsh_ferry_p4c1",
+      "spawn": "gate"
+    },
+    {
+      "x": 9,
+      "y": 11,
+      "to": "marsh_ferry_p4c1",
+      "spawn": "gate"
+    }
+  ],
+  "triggers": [],
+  "objects": [
+    {
+      "id": "obj_p4c1_b_moki",
+      "x": 8,
+      "y": 2,
+      "sprite": "sanatorium_head",
+      "solid": true,
+      "look": "dlg_p4c1_b_moki"
+    },
+    {
+      "id": "obj_p4c1_b_logbook",
+      "x": 11,
+      "y": 2,
+      "sprite": "roster_book",
+      "solid": true,
+      "look": "dlg_p4c1_b_logbook"
+    },
+    {
+      "id": "obj_p4c1_b_nurse",
+      "x": 13,
+      "y": 3,
+      "sprite": "nurse",
+      "solid": true,
+      "look": "dlg_p4c1_b_nurse"
+    },
+    {
+      "id": "obj_p4c1_b_odile_hall",
+      "x": 10,
+      "y": 9,
+      "sprite": "inspector",
+      "solid": true,
+      "look": "dlg_p4c1_b_odile_hall"
+    }
+  ]
+}

@@ -3560,6 +3560,36 @@
                 ]
               },
               "next": "h_nara"
+            },
+            {
+              "if": {
+                "in_party": "ada"
+              },
+              "next": "h_ada"
+            },
+            {
+              "if": {
+                "in_party": "marlo"
+              },
+              "next": "h_marlo"
+            },
+            {
+              "if": {
+                "in_party": "herb"
+              },
+              "next": "h_herb"
+            },
+            {
+              "if": {
+                "in_party": "nara"
+              },
+              "next": "h_nara"
+            },
+            {
+              "if": {
+                "in_party": "theo"
+              },
+              "next": "h_theo"
             }
           ],
           "next": "END"

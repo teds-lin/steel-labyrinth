@@ -140,3 +140,45 @@ describe('branches 與純分歧節點', () => {
     expect(() => startDialogue(dlg([{ id: 'p', branches: [{ if: { bogus: 1 }, next: 'END' }], next: 'END' }]), st())).toThrow();
   });
 });
+
+describe('opts.party：只在求值條件時用指定的隊伍', () => {
+  const party = [{ id: 'hero', hp: 10, sp: 2 }, { id: 'ally_a', hp: 1, sp: 0 }, { id: 'ally_b', hp: 7, sp: 3 }];
+  const speakers = dlg([
+    { id: 'p', branches: [{ if: { in_party: 'ally_a' }, next: 'a' }, { if: { in_party: 'ally_b' }, next: 'b' }], next: 'END' },
+    { id: 'a', speaker: 'A', text: 'a', effects: [{ set_flag: 'said_a' }], next: 'END' },
+    { id: 'b', speaker: 'B', text: 'b', effects: [{ set_flag: 'said_b' }], next: 'END' },
+  ]);
+  it('分歧的 if 照指定的隊伍求值；效果照樣套用；runner.state.party 是原本的陣列', () => {
+    const s0 = st({ party });
+    const r = startDialogue(speakers, s0, undefined, { party: [party[0], party[2]] });
+    expect(r.current()).toMatchObject({ speaker: 'B', text: 'b' });
+    expect(r.state.flags.said_b).toBe(true);
+    expect(r.state.party).toBe(party);
+    r.advance();
+    expect(r.done).toBe(true);
+    expect(r.state.party).toBe(party);
+    expect(s0.flags.said_b).toBeUndefined();
+  });
+  it('選項的 if 照指定的隊伍求值', () => {
+    const d = dlg([{ id: 'c', text: '選', choices: [
+      { text: '甲', if: { in_party: 'ally_a' }, next: 'END' },
+      { text: '乙', if: { in_party: 'ally_b' }, next: 'END' },
+      { text: '丙', next: 'END' },
+    ] }]);
+    const r = startDialogue(d, st({ party }), undefined, { party: [party[0], party[2]] });
+    expect(r.current().choices.map((c) => c.text)).toEqual(['乙', '丙']);
+    r.choose(0);
+    expect(r.state.party).toBe(party);
+  });
+  it('指定空隊伍：沒有人符合就走出口', () => {
+    const r = startDialogue(speakers, st({ party }), undefined, { party: [] });
+    expect(r.done).toBe(true);
+  });
+  it('不給時結果和以前相同（用 state.party）', () => {
+    const a = startDialogue(speakers, st({ party }));
+    const b = startDialogue(speakers, st({ party }), undefined, {});
+    expect(a.current()).toMatchObject({ speaker: 'A' });
+    expect(b.current()).toEqual(a.current());
+    expect(b.state).toEqual(a.state);
+  });
+});

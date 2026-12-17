@@ -14,13 +14,17 @@ const isDisplayed = (node) => hasText(node) || Array.isArray(node.choices);
 /**
  * 開始一段對話。回傳執行器；更新後的 state 由 runner.state 取得。
  * data（選填，M5）：遊戲資料 bundle，交給條件與效果（can_promote、promote 需要；沒有時用到它們會丟錯）。
+ * opts.party（選填）：只在求值條件（branches、choices 的 if）時用這個隊伍取代 state.party
+ *   （例如戰鬥中播放的對話只算還站著的隊員）；效果照樣套在原本的 state 上，runner.state.party 不變。
  */
-export function startDialogue(dlg, initialState, data) {
+export function startDialogue(dlg, initialState, data, opts = {}) {
   if (!dlg || !Array.isArray(dlg.nodes)) throw new Error('對話不存在或格式錯誤');
   const nodes = new Map(dlg.nodes.map((n) => [n.id, n]));
   let state = initialState;
   let node = null; // 目前顯示中的節點；null 表示已結束
   let autoSteps = 0;
+  const party = Array.isArray(opts?.party) ? opts.party : null;
+  const condState = () => (party ? { ...state, party } : state);
 
   const lookup = (id) => {
     const n = nodes.get(id);
@@ -31,7 +35,7 @@ export function startDialogue(dlg, initialState, data) {
   // 文字與效果處理完後：依序檢查 branches，第一個成立的勝出；否則走 next。
   const resolveNext = (n) => {
     for (const b of n.branches ?? []) {
-      if (evalCondition(b.if, state, data)) return b.next;
+      if (evalCondition(b.if, condState(), data)) return b.next;
     }
     return n.next;
   };
@@ -53,7 +57,7 @@ export function startDialogue(dlg, initialState, data) {
 
   const visibleChoices = (n) => (n.choices ?? [])
     .map((c, raw) => ({ c, raw }))
-    .filter(({ c }) => c.if === undefined || evalCondition(c.if, state, data));
+    .filter(({ c }) => c.if === undefined || evalCondition(c.if, condState(), data));
 
   const ensureActive = () => { if (!node) throw new Error(`對話 ${dlg.id} 已結束`); };
 

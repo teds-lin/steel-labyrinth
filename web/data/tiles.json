@@ -324,5 +324,56 @@
     "id": "carriage_seat",
     "solid": true,
     "color": "#6a2e2a"
+  },
+  {
+    "id": "tidal_mud",
+    "solid": false,
+    "color": "#4b4236"
+  },
+  {
+    "id": "lamp_stand",
+    "solid": true,
+    "color": "#5d6168"
+  },
+  {
+    "id": "black_lamp",
+    "solid": true,
+    "color": "#4b4236"
+  },
+  {
+    "id": "sea_steps",
+    "solid": false,
+    "color": "#6b6a62"
+  },
+  {
+    "id": "tide_stone",
+    "solid": true,
+    "color": "#6f6c63"
+  },
+  {
+    "id": "lamp_hook",
+    "solid": true,
+    "color": "#5a4a38"
+  },
+  {
+    "id": "ship_deck",
+    "solid": false,
+    "color": "#6a5a44"
+  },
+  {
+    "id": "beacon_stone",
+    "solid": true,
+    "color": "#6a665e"
+  },
+  {
+    "id": "mouth_shoal",
+    "solid": true,
+    "color": "#3b3a3e"
+  },
+  {
+    "id": "ship_light",
+    "solid": true,
+    "color": "#2f4250",
+    "glow": true
   }
 ]

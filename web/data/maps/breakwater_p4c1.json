@@ -1,0 +1,109 @@
+{
+  "id": "breakwater_p4c1",
+  "name": "港口・沉堤（退潮）",
+  "bgm": null,
+  "amb": "amb_harbor",
+  "tiles": [
+    "WWWWWWWWWWWWWWWWWWWWWWWWWWWW",
+    "WWWWWWWWWWWWWWWWWWWWWWWWWWWW",
+    "WWfffWWWWWWWWWWWWWWWWWTTTTWW",
+    "WWfffWWWWWWWWWWWWWWWWTTTTTTW",
+    "SSSSSSSSSoSSSSSSSSoSSTTTTTTW",
+    "SSSSSSSSSSSSSSSSSSSSSS_TTTTW",
+    "SSSSSSSSSoSSSSSSSSoSSTTTTTTW",
+    "WWWWWWWWWWWWWWWWWWWWWTTTTTTW",
+    "WWWWWWWWWWWWWWWWWWWWWWTTTTWW",
+    "WWWWWWWWWWWWWWWWWWWWWWWWWWWW"
+  ],
+  "legend": {
+    "W": "harbor_water",
+    "S": "breakwater_stone",
+    "f": "facade",
+    "o": "gas_lamp",
+    "T": "lighthouse_wall",
+    "_": "threshold"
+  },
+  "spawns": [
+    {
+      "id": "entry",
+      "x": 1,
+      "y": 5,
+      "dir": "right"
+    },
+    {
+      "id": "from_lighthouse",
+      "x": 20,
+      "y": 5,
+      "dir": "left"
+    }
+  ],
+  "exits": [
+    {
+      "x": 22,
+      "y": 5,
+      "to": "lighthouse_p4c1",
+      "spawn": "from_breakwater",
+      "requires": {
+        "flag": "p4c1_r2"
+      },
+      "blocked": "dlg_p4c1_tower_blocked"
+    }
+  ],
+  "triggers": [
+    {
+      "id": "trg_p4c1_home_4",
+      "x": 0,
+      "y": 4,
+      "dialogue": "dlg_p4c1_home"
+    },
+    {
+      "id": "trg_p4c1_home_5",
+      "x": 0,
+      "y": 5,
+      "dialogue": "dlg_p4c1_home"
+    },
+    {
+      "id": "trg_p4c1_home_6",
+      "x": 0,
+      "y": 6,
+      "dialogue": "dlg_p4c1_home"
+    }
+  ],
+  "objects": [
+    {
+      "id": "obj_p4c1_keeper_log",
+      "x": 3,
+      "y": 4,
+      "sprite": "keeper_log",
+      "solid": true,
+      "look": "dlg_p4c1_log"
+    },
+    {
+      "id": "obj_p4c1_lamplighter",
+      "x": 5,
+      "y": 4,
+      "sprite": "lamplighter",
+      "solid": true,
+      "look": "dlg_p4c1_lamplighter",
+      "if": {
+        "not_flag": "p4c1_boss_done"
+      }
+    },
+    {
+      "id": "obj_p4c1_dike_warden",
+      "x": 7,
+      "y": 6,
+      "sprite": "dike_warden",
+      "solid": true,
+      "look": "dlg_p4c1_dike_warden"
+    },
+    {
+      "id": "obj_p4c1_tide_post",
+      "x": 14,
+      "y": 4,
+      "sprite": "tide_post",
+      "solid": true,
+      "look": "dlg_p4c1_tide_post"
+    }
+  ]
+}

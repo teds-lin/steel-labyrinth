@@ -1,0 +1,129 @@
+{
+  "id": "sanatorium_hall_p4c3",
+  "name": "鹽沼療養院・大廳",
+  "amb": "amb_wind",
+  "tiles": [
+    "######ww##ww######",
+    "#CC....====....KK#",
+    "#................#",
+    "#................#",
+    "#BB............BB#",
+    "#................+",
+    "#BB............BB#",
+    "#................#",
+    "#BB............BB#",
+    "#................#",
+    "#................#",
+    "########++########"
+  ],
+  "legend": {
+    "#": "wall",
+    "w": "window",
+    ".": "floor",
+    "C": "medicine_cabinet",
+    "K": "bookshelf",
+    "=": "counter",
+    "B": "bed",
+    "+": "front_door"
+  },
+  "spawns": [
+    {
+      "id": "entry",
+      "x": 8,
+      "y": 10,
+      "dir": "up"
+    },
+    {
+      "id": "ward",
+      "x": 16,
+      "y": 5,
+      "dir": "left"
+    }
+  ],
+  "exits": [
+    {
+      "x": 17,
+      "y": 5,
+      "to": "sanatorium_ward_p4c3",
+      "spawn": "hall"
+    },
+    {
+      "x": 8,
+      "y": 11,
+      "to": "marsh_ferry_p4c3",
+      "spawn": "gate",
+      "requires": {
+        "all": [
+          {
+            "flag": "p4c3_w1"
+          },
+          {
+            "flag": "p4c3_w2"
+          },
+          {
+            "flag": "p4c3_nossen_pointed"
+          }
+        ]
+      },
+      "blocked": "dlg_p4c3_not_done"
+    },
+    {
+      "x": 9,
+      "y": 11,
+      "to": "marsh_ferry_p4c3",
+      "spawn": "gate",
+      "requires": {
+        "all": [
+          {
+            "flag": "p4c3_w1"
+          },
+          {
+            "flag": "p4c3_w2"
+          },
+          {
+            "flag": "p4c3_nossen_pointed"
+          }
+        ]
+      },
+      "blocked": "dlg_p4c3_not_done"
+    }
+  ],
+  "triggers": [],
+  "objects": [
+    {
+      "id": "obj_p4c3_moki",
+      "x": 8,
+      "y": 2,
+      "sprite": "sanatorium_head",
+      "solid": true,
+      "look": "dlg_p4c3_moki"
+    },
+    {
+      "id": "obj_p4c3_hall_window",
+      "x": 6,
+      "y": 1,
+      "sprite": "window_sill",
+      "solid": true,
+      "look": "dlg_p4c3_hall_window"
+    },
+    {
+      "id": "obj_p4c3_hall_nurse",
+      "x": 13,
+      "y": 3,
+      "sprite": "nurse",
+      "solid": true,
+      "look": "dlg_p4c3_hall_nurse"
+    },
+    {
+      "id": "obj_p4c3_odile_hall",
+      "x": 10,
+      "y": 9,
+      "sprite": "inspector",
+      "solid": true,
+      "look": "dlg_p4c3_odile_hall",
+      "if": {
+        "flag": "p4c3_nossen_pointed"
+      }
+    }
+  ]
+}

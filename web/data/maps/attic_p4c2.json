@@ -1,0 +1,116 @@
+{
+  "id": "attic_p4c2",
+  "name": "鐵橋街 17 號・閣樓",
+  "amb": null,
+  "tiles": [
+    "####w#######",
+    "#B.....DD.W#",
+    "#B........W#",
+    "#..........#",
+    "#...rrrr..F#",
+    "#...rrrr...#",
+    "#..........#",
+    "######_#####",
+    "######v#####"
+  ],
+  "legend": {
+    "#": "wall",
+    ".": "floor",
+    "w": "window",
+    "B": "bed",
+    "D": "desk",
+    "W": "wardrobe",
+    "F": "stove",
+    "r": "rug",
+    "_": "threshold",
+    "v": "stairs_down"
+  },
+  "spawns": [
+    {
+      "id": "bed",
+      "x": 2,
+      "y": 2,
+      "dir": "left"
+    },
+    {
+      "id": "from_hallway",
+      "x": 6,
+      "y": 6,
+      "dir": "up"
+    }
+  ],
+  "exits": [],
+  "triggers": [],
+  "objects": [
+    {
+      "id": "obj_p4c2_b_diary",
+      "x": 6,
+      "y": 1,
+      "sprite": "desk_diary",
+      "solid": true,
+      "look": "dlg_p4c2_b_diary"
+    },
+    {
+      "id": "obj_p4c2_b_window",
+      "x": 4,
+      "y": 1,
+      "sprite": "window_sill",
+      "solid": true,
+      "look": "dlg_p4c2_b_window"
+    },
+    {
+      "id": "obj_p4c2_b_bed",
+      "x": 1,
+      "y": 3,
+      "sprite": "bed_foot",
+      "solid": true,
+      "look": "dlg_p4c2_b_bed",
+      "dream": {
+        "if": {
+          "all": [
+            {
+              "flag": "dream_unlocked"
+            },
+            {
+              "flag": "p4_dream_open"
+            },
+            {
+              "flag": "p4c2_night"
+            }
+          ]
+        },
+        "map": "clocktower_p4c2",
+        "spawn": "center",
+        "prompt": "窗上又多了兩個筆畫。躺下來，很遠的地方，好像有鐘在響。",
+        "yes": "躺下",
+        "no": "還不睡"
+      }
+    },
+    {
+      "id": "obj_p4c2_b_door",
+      "x": 6,
+      "y": 7,
+      "sprite": "office_door",
+      "solid": true,
+      "look": "dlg_p4c2_b_door"
+    },
+    {
+      "id": "obj_p4c2_b_marlo",
+      "x": 7,
+      "y": 6,
+      "sprite": "marlo",
+      "solid": true,
+      "look": "dlg_p4c2_b_marlo",
+      "if": {
+        "not_flag": "p4c2_night"
+      }
+    },
+    {
+      "id": "obj_p4c2_b_mirror",
+      "x": 10,
+      "y": 3,
+      "sprite": "standing_mirror",
+      "solid": true
+    }
+  ]
+}

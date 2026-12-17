@@ -1,0 +1,134 @@
+{
+  "id": "breakwater_p4c7",
+  "name": "港口・沉堤（夜，起霧）",
+  "bgm": null,
+  "amb": "amb_harbor",
+  "tiles": [
+    "WWWWWWWWWWWWWWWWWWWWWWWWWWWW",
+    "WWWWWWWWWWWWWWWWWWWWWWWWWWWW",
+    "WWfffWWWWWWWWWWWWWWWWWTTTTWW",
+    "WWfffWWWWWWWWWWWWWWWWTTTTTTW",
+    "SSSSSSSSSoSSSSSSSSoSSTTTTTTW",
+    "SSSSSSSSSSSSSSSSSSSSSS_TTTTW",
+    "SSSSSSSSSoSSSSSSSSoSSTTTTTTW",
+    "WWWWWWWWWWWWWWWWWWWssTTTTTTW",
+    "WWWWWWWWWWWWWWWWWWWssWTTTTWW",
+    "WWWWWWWWWWWWWWWWWWWWWWWWWWWW"
+  ],
+  "legend": {
+    "W": "harbor_water",
+    "S": "breakwater_stone",
+    "f": "facade",
+    "o": "gas_lamp",
+    "T": "lighthouse_wall",
+    "_": "threshold",
+    "s": "sea_steps"
+  },
+  "spawns": [
+    {
+      "id": "entry",
+      "x": 1,
+      "y": 5,
+      "dir": "right"
+    },
+    {
+      "id": "steps",
+      "x": 19,
+      "y": 6,
+      "dir": "up"
+    }
+  ],
+  "exits": [
+    {
+      "x": 19,
+      "y": 8,
+      "to": "seabed_deep",
+      "spawn": "from_breakwater",
+      "requires": {
+        "flag": "p4c7_roster_set"
+      },
+      "blocked": "dlg_p4c7_roster"
+    },
+    {
+      "x": 20,
+      "y": 8,
+      "to": "seabed_deep",
+      "spawn": "from_breakwater",
+      "requires": {
+        "flag": "p4c7_roster_set"
+      },
+      "blocked": "dlg_p4c7_roster"
+    }
+  ],
+  "triggers": [],
+  "objects": [
+    {
+      "id": "obj_p4c7_marlo",
+      "x": 20,
+      "y": 6,
+      "sprite": "marlo",
+      "solid": true,
+      "look": "dlg_p4c7_marlo"
+    },
+    {
+      "id": "obj_p4c7_ada_steps",
+      "x": 20,
+      "y": 5,
+      "sprite": "ada",
+      "solid": true,
+      "look": "dlg_p4c7_ada_steps",
+      "if": {
+        "all": [
+          {
+            "flag": "p4c7_roster_set"
+          },
+          {
+            "not": {
+              "in_party": "ada"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "obj_p4c7_herb_steps",
+      "x": 21,
+      "y": 5,
+      "sprite": "herb",
+      "solid": true,
+      "look": "dlg_p4c7_herb_steps",
+      "if": {
+        "all": [
+          {
+            "flag": "p4c7_roster_set"
+          },
+          {
+            "not": {
+              "in_party": "herb"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "obj_p4c7_nara_steps",
+      "x": 20,
+      "y": 4,
+      "sprite": "nara",
+      "solid": true,
+      "look": "dlg_p4c7_nara_steps",
+      "if": {
+        "all": [
+          {
+            "flag": "p4c7_roster_set"
+          },
+          {
+            "not": {
+              "in_party": "nara"
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -144,6 +144,38 @@
       "page": "https://opengameart.org/content/ticking-clock",
       "download": "https://opengameart.org/sites/default/files/ticking_clock.wav",
       "sha256": "dc4dc1bf2c4bbeee5fd0841a87610ed19d851a92abc973ce0f5ff3caec40d537"
+    },
+    "nene-fall-of-nightmares": {
+      "title": "Fall of Nightmares [Epic, Orchestral]",
+      "author": "nene",
+      "license": "CC0 1.0",
+      "page": "https://opengameart.org/content/fall-of-nightmares-orchestral",
+      "download": "https://opengameart.org/sites/default/files/Fall%20of%20Nightmares%20%5Borchestral%5D_mastered.wav",
+      "sha256": "08495161ba55bb5ae0bed21ee5205b671373d09ffce3bc19417b8c023856f962"
+    },
+    "kistol-snowfall": {
+      "title": "Snowfall",
+      "author": "Kistol",
+      "license": "CC0 1.0",
+      "page": "https://opengameart.org/content/snowfall",
+      "download": "https://opengameart.org/sites/default/files/Snowfall%20%28Looped%20ver.%29_0.ogg",
+      "sha256": "803113b1ee1c9b9ee638b1b1ffd9553fa973759595c12c452bd9090bb58e4651"
+    },
+    "hothxcc-together": {
+      "title": "Together",
+      "author": "hothxcc",
+      "license": "CC0 1.0",
+      "page": "https://opengameart.org/content/together",
+      "download": "https://opengameart.org/sites/default/files/together.wav",
+      "sha256": "3074835a3393eb7e990cab0fb24f5e6c0bde145fc05a4c2f1561c2614ddf5f13"
+    },
+    "kistol-esther": {
+      "title": "Esther",
+      "author": "Kistol",
+      "license": "CC0 1.0",
+      "page": "https://opengameart.org/content/esther",
+      "download": "https://opengameart.org/sites/default/files/Esther_0.ogg",
+      "sha256": "0b80e8c6b7e1622bdddd9a55dd106cfa3cf8ed6eaf7dafccd764351a8f4ede7d"
     }
   },
   "soundfonts": {
@@ -229,6 +261,10 @@
     { "out": "bgm/bgm_dream", "source": "aureolus-music-box", "file": "musicbox3_sad_tune.ogg", "start": 20, "duration": 78.0016, "xfade": 0.5, "loudness": -22, "channels": 2, "use": "鐘塔之夢、夢客交談（原曲 156 秒是同一段重複兩次，取一段）" },
     { "out": "bgm/bgm_battle", "source": "wolfgang-battle", "file": "Battle.mp3", "start": 8, "duration": 39.999252, "xfade": 0.2, "loudness": -20, "channels": 2, "use": "一般戰鬥（A 段約 40 秒，原曲重複兩次但不是逐取樣相同：第 8 秒起相關最高（約 0.85），循環長度為實測的 1763967 個取樣點，線性淡化）" },
     { "out": "bgm/bgm_boss", "source": "emma-determined-pursuit", "file": "determined_pursuit_loop.wav", "start": 45, "duration": 54, "xfade": 0.05, "loudness": -20, "channels": 2, "use": "Boss 戰（原曲 108 秒的後半段與前半段在第 18 秒後相同，取 54 秒）" },
+    { "out": "bgm/bgm_boss2", "source": "nene-fall-of-nightmares", "file": "Fall of Nightmares [orchestral]_mastered.wav", "start": 0, "duration": 86.1, "xfade": 2, "xfade_curve": "qsin", "loudness": -20, "channels": 2, "use": "特別的 Boss 戰（整首循環，尾段 2 秒等功率淡回開頭）" },
+    { "out": "bgm/bgm_end_a", "source": "kistol-snowfall", "file": "Snowfall (Looped ver.)_0.ogg", "loudness": -22, "channels": 2, "use": "結局畫面（之一；作者的無縫循環版，整首）" },
+    { "out": "bgm/bgm_end_b", "source": "hothxcc-together", "file": "together.wav", "start": 0, "duration": 43, "xfade": 2, "xfade_curve": "qsin", "loudness": -22, "channels": 2, "use": "結局畫面（之二；整首循環，尾段 2 秒等功率淡回開頭）" },
+    { "out": "bgm/bgm_end_c", "source": "kistol-esther", "file": "Esther_0.ogg", "start": 0, "duration": 79, "xfade": 2, "xfade_curve": "qsin", "loudness": -22, "channels": 2, "use": "結局畫面（之三；整首循環，尾段 2 秒等功率淡回開頭）" },
     { "out": "amb/amb_rain", "source": "ylmir-rain", "file": "1.ogg", "loudness": -26, "use": "雨聲（隔窗版由執行期低通濾波產生）" },
     { "out": "amb/amb_machine", "source": "bart-steam-boiler", "file": "generator_loop.wav", "duration": 22, "xfade": 0.15, "loudness": -28, "use": "公司、練習室、倉庫的機械聲" },
     { "out": "amb/amb_harbor", "source": "randommind-waves", "file": "VistulaShort_0.mp3", "start": 60, "duration": 40, "xfade": 3, "loudness": -26, "use": "碼頭、沉堤、燈塔的浪聲" },

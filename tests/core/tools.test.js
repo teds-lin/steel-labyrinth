@@ -366,13 +366,46 @@ describe('M2：build-data 多章合併', () => {
   });
   it('M8：最後一個開放章節的 end_screen.continue 會拿掉（下一章沒開放，不留下未開放章節的地圖或對話 id）', () => {
     const { design, release, c2 } = setup();
-    c2('story/chapter2.json', { id: 'chapter2', dialogues: [], end_screen: { title: '完', continue: { map: 'next_map', spawn: 'x', dialogue: 'dlg_next' } } });
+    c2('story/chapter2.json', { id: 'chapter2', dialogues: [], end_screen: { title: '完', subtitle: '待續', continue: { map: 'next_map', spawn: 'x', dialogue: 'dlg_next' } } });
     chapterWriter(design, 'chapter1')('story/chapter1.json', { id: 'chapter1', dialogues: [], end_screen: { title: '完', continue: { map: 'office', spawn: 'door' } } });
     const out = join(dir, 'cont1');
     expect(build(design, release, out).status).toBe(0);
     const read = (f) => JSON.parse(readFileSync(join(out, f), 'utf8'));
-    expect(read('story/chapter2.json').end_screen).toEqual({ title: '完' });
+    expect(read('story/chapter2.json').end_screen).toEqual({ title: '完', subtitle: '待續' });
     expect(read('story/chapter1.json').end_screen.continue).toEqual({ map: 'office', spawn: 'door' });
+  });
+  describe('最後一個開放章節：拿掉 continue 之前先檢查 subtitle（建置後的資料已經沒有 continue，check-data 看不到）', () => {
+    const MSG = /「chapter2」的 end_screen\.subtitle 必須是非空字串（有 continue 的章節結束畫面一定要寫）/;
+    const lastWith = (endScreen, name) => {
+      const { design, release, c2 } = setup();
+      c2('story/chapter2.json', { id: 'chapter2', dialogues: [], end_screen: endScreen });
+      const out = join(dir, name);
+      return { r: build(design, release, out), out };
+    };
+    const NEXT = { map: 'next_map', spawn: 'x' };
+    it('有 continue、沒寫 subtitle → 中止、指名章節、不輸出', () => {
+      const { r, out } = lastWith({ title: '完', continue: NEXT }, 'sub-missing');
+      expect(r.status).toBe(1);
+      expect(r.stderr).toMatch(MSG);
+      expect(existsSync(join(out, 'manifest.json'))).toBe(false);
+    });
+    it('有 continue、subtitle 是空字串或不是字串 → 中止', () => {
+      for (const [i, v] of ['', null, 3].entries()) {
+        const { r } = lastWith({ title: '完', subtitle: v, continue: NEXT }, `sub-bad${i}`);
+        expect(r.status, `case ${i}`).toBe(1);
+        expect(r.stderr, `case ${i}`).toMatch(MSG);
+      }
+    });
+    it('對照：有 continue、有寫 subtitle → 通過，continue 拿掉、subtitle 留著', () => {
+      const { r, out } = lastWith({ title: '完', subtitle: '待續', continue: NEXT }, 'sub-ok');
+      expect(r.status).toBe(0);
+      expect(JSON.parse(readFileSync(join(out, 'story', 'chapter2.json'), 'utf8')).end_screen).toEqual({ title: '完', subtitle: '待續' });
+    });
+    it('對照：沒有 continue、沒寫 subtitle → 通過（沒有「繼續」的結束畫面可以不寫副標）', () => {
+      const { r, out } = lastWith({ title: '完' }, 'sub-none');
+      expect(r.status).toBe(0);
+      expect(JSON.parse(readFileSync(join(out, 'story', 'chapter2.json'), 'utf8')).end_screen).toEqual({ title: '完' });
+    });
   });
   it('M9：中間章節的繼續接到沒開放的地圖或對話（release.json 順序寫錯）→ 中止並指名章節，不輸出', () => {
     for (const [i, cont] of [{ map: 'later_map', spawn: 'x' }, { map: 'office', spawn: 'door', dialogue: 'dlg_later' },

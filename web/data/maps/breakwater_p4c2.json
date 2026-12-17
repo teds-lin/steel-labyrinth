@@ -1,0 +1,208 @@
+{
+  "id": "breakwater_p4c2",
+  "name": "港口・沉堤（最低潮）",
+  "bgm": null,
+  "amb": "amb_harbor",
+  "tiles": [
+    "WWWWWWWWWWWWWWWWWWWWWWWWWWWW",
+    "WWWWWWWWWWWWWWWWWWWWWWWWWWWW",
+    "WWfffWWWWWWWWWWWWWWWWWTTTTWW",
+    "WWfffWWWWWWWWWWWWWWWWTTTTTTW",
+    "SSSSSSSSSoSSSSSSSSoSSTTTTTTW",
+    "SSSSSSSSSSSSSSSSSSSSSS_TTTTW",
+    "SSSSSSSSSoSSSSSSSSoSSTTTTTTW",
+    "WWWWWWWWWWWWWWWWWWWssTTTTTTW",
+    "WWWWWWWWWWWWWWWWWWWssWTTTTWW",
+    "WWWWWWWWWWWWWWWWWWWWWWWWWWWW"
+  ],
+  "legend": {
+    "W": "harbor_water",
+    "S": "breakwater_stone",
+    "f": "facade",
+    "o": "gas_lamp",
+    "T": "lighthouse_wall",
+    "_": "threshold",
+    "s": "sea_steps"
+  },
+  "spawns": [
+    {
+      "id": "entry",
+      "x": 1,
+      "y": 5,
+      "dir": "right"
+    },
+    {
+      "id": "from_street",
+      "x": 19,
+      "y": 6,
+      "dir": "up"
+    }
+  ],
+  "exits": [
+    {
+      "x": 19,
+      "y": 8,
+      "to": "sunken_street",
+      "spawn": "steps",
+      "requires": {
+        "any": [
+          {
+            "not_flag": "p4c2_w11"
+          },
+          {
+            "not_flag": "p4c2_w12"
+          }
+        ]
+      },
+      "blocked": "dlg_p4c2_steps_blocked"
+    },
+    {
+      "x": 20,
+      "y": 8,
+      "to": "sunken_street",
+      "spawn": "steps",
+      "requires": {
+        "any": [
+          {
+            "not_flag": "p4c2_w11"
+          },
+          {
+            "not_flag": "p4c2_w12"
+          }
+        ]
+      },
+      "blocked": "dlg_p4c2_steps_blocked"
+    }
+  ],
+  "triggers": [
+    {
+      "id": "trg_p4c2_home_4",
+      "x": 0,
+      "y": 4,
+      "dialogue": "dlg_p4c2_home",
+      "if": {
+        "all": [
+          {
+            "flag": "p4c2_w11"
+          },
+          {
+            "flag": "p4c2_w12"
+          }
+        ]
+      }
+    },
+    {
+      "id": "trg_p4c2_home_5",
+      "x": 0,
+      "y": 5,
+      "dialogue": "dlg_p4c2_home",
+      "if": {
+        "all": [
+          {
+            "flag": "p4c2_w11"
+          },
+          {
+            "flag": "p4c2_w12"
+          }
+        ]
+      }
+    },
+    {
+      "id": "trg_p4c2_home_6",
+      "x": 0,
+      "y": 6,
+      "dialogue": "dlg_p4c2_home",
+      "if": {
+        "all": [
+          {
+            "flag": "p4c2_w11"
+          },
+          {
+            "flag": "p4c2_w12"
+          }
+        ]
+      }
+    }
+  ],
+  "objects": [
+    {
+      "id": "obj_p4c2_harbor_clerk",
+      "x": 20,
+      "y": 4,
+      "sprite": "clerk",
+      "solid": true,
+      "look": "dlg_p4c2_crowd"
+    },
+    {
+      "id": "obj_p4c2_tide_pole",
+      "x": 21,
+      "y": 5,
+      "sprite": "tide_post",
+      "solid": true,
+      "look": "dlg_p4c2_tide_pole"
+    },
+    {
+      "id": "obj_p4c2_crowd_1",
+      "x": 12,
+      "y": 4,
+      "sprite": "worker",
+      "solid": true,
+      "look": "dlg_p4c2_crowd"
+    },
+    {
+      "id": "obj_p4c2_crowd_2",
+      "x": 13,
+      "y": 6,
+      "sprite": "queue_person",
+      "solid": true,
+      "look": "dlg_p4c2_crowd"
+    },
+    {
+      "id": "obj_p4c2_crowd_3",
+      "x": 15,
+      "y": 4,
+      "sprite": "grey_worker",
+      "solid": true,
+      "look": "dlg_p4c2_crowd"
+    },
+    {
+      "id": "obj_p4c2_mother",
+      "x": 16,
+      "y": 6,
+      "sprite": "young_mother",
+      "solid": true,
+      "look": "dlg_p4c2_mother"
+    },
+    {
+      "id": "obj_p4c2_herb_dike",
+      "x": 19,
+      "y": 4,
+      "sprite": "herb",
+      "solid": true,
+      "look": "dlg_p4c2_herb_dike",
+      "if": {
+        "not": {
+          "in_party": "herb"
+        }
+      }
+    },
+    {
+      "id": "obj_p4c2_oldman_pier",
+      "x": 2,
+      "y": 6,
+      "sprite": "old_man",
+      "solid": true,
+      "look": "dlg_p4c2_oldman_follow",
+      "if": {
+        "all": [
+          {
+            "flag": "p4c2_w11"
+          },
+          {
+            "flag": "p4c2_w12"
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -29,8 +29,14 @@ const TX_STORY = {
 const ALT = { id: 'tx', label: '從測試起點開始', chapter: 'tx_next', map: 'tx_room', spawn: 'default', dialogue: 'dlg_tx_open',
   state: { lineage: { id: 'trace', rank: 7 }, ending: 'lamp_kept', party: ['ada'], flags: { dream_unlocked: true }, items: { revolver: 1 }, ammo: 6 } };
 
-/** 子選單的選項：正式的其他起點＋測試起點（依位置選會隨開放的部數改變，一律依名稱選） */
-const SUB_LABELS = ['從頭開始', ...(readJson(join(WEB_DATA, 'manifest.json')).alt_starts ?? []).map((a) => a.label), ALT.label, '返回'];
+/**
+ * 正式的其他起點加上測試起點（排最後）。子選單最多 3 個起點（validate 的上限）：正式起點已經 3 個時去掉最早的一個，
+ * 較新的起點保留（它們的開場交接會檢查起點設的旗標）。
+ */
+const MAX_ALT_STARTS = 3;
+const withTestStart = (alts = []) => [...alts.slice(Math.max(0, alts.length - (MAX_ALT_STARTS - 1))), ALT];
+/** 子選單的選項（依位置選會隨開放的部數改變，一律依名稱選） */
+const SUB_LABELS = ['從頭開始', ...withTestStart(readJson(join(WEB_DATA, 'manifest.json')).alt_starts ?? []).map((a) => a.label), '返回'];
 /** 在標題的子選單把游標移到 label（預設聚焦第一項） */
 async function focusTitleItem(g, page, label) {
   const items = (await page.evaluate(() => window.__SL.title().items)).map((it) => it.label);
@@ -52,7 +58,7 @@ async function useTransitionFixture(page) {
       m.chapters = [...m.chapters.slice(0, at), 'tx_next', ...m.chapters.slice(at)];
       m.files.story = [...m.files.story, 'tx_next'];
       m.files.maps = [...m.files.maps, 'tx_room'];
-      m.alt_starts = [...(m.alt_starts ?? []), ALT]; // 正式的其他起點保留（開場的交接會檢查起點設的旗標），測試起點排最後
+      m.alt_starts = withTestStart(m.alt_starts ?? []);
       // validate 要求起點的 chapter_done 列出起點之前的全部已開放章節：插入測試章後重算（正式起點多了 tx_next）
       m.alt_starts = m.alt_starts.map((a) => ({ ...a, state: { ...a.state, chapter_done: m.chapters.slice(0, m.chapters.indexOf(a.chapter)) } }));
       return send(m);

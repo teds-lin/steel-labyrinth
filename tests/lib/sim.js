@@ -9,6 +9,7 @@ import { takePending } from '../../web/src/core/effects.js';
 import { evalCondition } from '../../web/src/core/conditions.js';
 import { enterDream, wakeUp, isDreamMap, dreamChoiceDialogue } from '../../web/src/core/dream.js';
 import { resolveEnding } from '../../web/src/core/ending.js';
+import { standingParty } from '../../web/src/core/battle/units.js';
 
 export const DEFAULT_NAME = '測試員';
 
@@ -31,6 +32,7 @@ export class Sim {
     this.messages = []; // 引擎回傳的提示訊息
     this.dialoguesPlayed = [];
     this.battles = []; // { encounter, outcome }
+    this.phaseParties = []; // 戰鬥中播放的階段對話：{ dialogue, party（當下還站著的隊員 id） }
     this.chats = []; // open_chat 開啟過的夢客 id（模擬器不真的聊天）
     this.wakes = []; // 每次醒來 wakeUp 的 { relocated }
   }
@@ -49,14 +51,15 @@ export class Sim {
   /**
    * 把一段對話跑到結束（picker 可覆寫選項策略），再處理對話留下的 pending（battle／goto／enter_dream／wake／open_chat）。
    * dlgId 也可以是執行時產生的對話物件（例如引擎的「入夢」選項，同畫面層）。
+   * opts 原樣交給 startDialogue（例如 { party }：只在求值條件時用的隊伍）。
    */
-  play(dlgId, picker = (cur) => this.pick(cur), maxSteps = 500) {
+  play(dlgId, picker = (cur) => this.pick(cur), maxSteps = 500, opts = {}) {
     if (dlgId === null || dlgId === undefined) return 0;
     const dlg = typeof dlgId === 'object' ? dlgId : this.dialogues.get(dlgId);
     if (!dlg) throw new Error(`找不到對話「${dlgId}」`);
     if (typeof dlgId === 'object') dlgId = dlg.id;
     this.dialoguesPlayed.push(dlgId);
-    const r = startDialogue(dlg, this.state, this.data); // M5：can_promote／promote 需要 data
+    const r = startDialogue(dlg, this.state, this.data, opts); // M5：can_promote／promote 需要 data
     let n = 0;
     while (!r.done) {
       if (++n > maxSteps) throw new Error(`對話 ${dlgId} 超過 ${maxSteps} 步仍未結束`);
@@ -70,10 +73,10 @@ export class Sim {
   }
 
   /** 只播對話、不處理 pending（「所有對話都能跑完」這類逐段檢查用）。 */
-  playOnly(dlgId, picker, maxSteps) {
+  playOnly(dlgId, picker, maxSteps, opts) {
     const saved = this.runPending;
     this.runPending = () => { this.state = takePending(this.state).state; };
-    try { return this.play(dlgId, picker, maxSteps); } finally { this.runPending = saved; }
+    try { return this.play(dlgId, picker, maxSteps, opts); } finally { this.runPending = saved; }
   }
 
   runPending() {
@@ -126,14 +129,25 @@ export class Sim {
   /**
    * 遇到戰鬥：交給解析器打完。解析器回傳 log（戰鬥事件）時，依 phase 事件的順序播階段對話並套用效果
    * （同 BattleScene：戰鬥中播放，只會 set_flag／clear_flag，例如第七章的 ch7_thirteenth），再播勝利對話。
+   * 階段對話的條件只算播到那一句時還站著的隊員：依 log 的順序累計 defeated（戰鬥單位照戰前的隊伍編號 p0、p1…；
+   * 不能用戰後的隊伍，倒下的人戰後已經歸隊）。
    */
   fight(encId) {
     if (!this.battleResolver) throw new Error(`遇到戰鬥「${encId}」，但沒有提供 battle 解析器`);
+    const before = this.state.party;
     const r = this.battleResolver(encId, this.state, this);
     if (r.next?.type === 'retry') throw new Error(`戰鬥「${encId}」的解析器回傳了 retry（${r.outcome}）`);
     this.battles.push({ encounter: encId, outcome: r.outcome });
     this.state = r.state;
-    for (const ev of Array.isArray(r.log) ? r.log : []) if (ev?.type === 'phase' && ev.dialogue) this.playOnly(ev.dialogue);
+    const downed = new Set();
+    for (const ev of Array.isArray(r.log) ? r.log : []) {
+      if (ev?.type === 'defeated') downed.add(ev.uid);
+      else if (ev?.type === 'phase' && ev.dialogue) {
+        const party = standingParty(Array.isArray(before) ? before : [], downed);
+        this.phaseParties.push({ dialogue: ev.dialogue, party: party.map((m) => m.id) });
+        this.playOnly(ev.dialogue, undefined, undefined, { party });
+      }
+    }
     if (r.next?.type === 'dialogue') this.play(r.next.dialogue);
   }
 

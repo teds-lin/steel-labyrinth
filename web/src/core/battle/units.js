@@ -1,6 +1,7 @@
 // 戰鬥中的行動者（unit）：純資料。
 // { uid, side:'party'|'enemy', id, name, sprite, stats（上限／基礎值）, hp, sp, ct, mods, status, alive, acted,
-//   skills, intent（敵人：{ skill, target }）, revealed（意圖是否已被預兆揭露）, phasesDone, extraAi }
+//   skills, intent（敵人：{ skill, target }）, revealed（意圖是否已被預兆揭露）, phasesDone, extraAi,
+//   intentCancelled（選填：下一步被 cancel_intent 的睡眠取消、還沒醒；醒來重新決定或倒下時移除） }
 import { STAT_KEYS, deriveStats, availableSkills, resolveMember, characterDef } from '../stats.js';
 import { fill } from '../name.js';
 
@@ -18,6 +19,14 @@ export function makePartyUnit(member, index, state, data) {
   const def = characterDef(member.id, data);
   return blank(`p${index}`, 'party', member.id, fill(def?.name ?? member.id, state), def?.sprite, deriveStats(member.id, state, data),
     r.hp, r.sp, availableSkills(member.id, state, data));
+}
+
+/**
+ * 戰鬥中還站著的隊員：依 makePartyUnit 的 p${index} 編號，拿掉 downedUids 裡的人（保留順序；主角也一樣）。
+ * 戰鬥中播放的對話用它求值條件。
+ */
+export function standingParty(party, downedUids) {
+  return party.filter((m, i) => !downedUids.has(`p${i}`));
 }
 
 export function makeEnemyUnit(def, uid) {

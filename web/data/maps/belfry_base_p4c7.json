@@ -1,0 +1,56 @@
+{
+  "id": "belfry_base_p4c7",
+  "name": "舊城鐘樓底下（夜）",
+  "amb": "amb_wind",
+  "tiles": [
+    "TTTTTTTTTTTTTT",
+    "TTTTT++TTT+TTT",
+    "..............",
+    "..............",
+    "..g........g..",
+    "..............",
+    "..............",
+    "..............",
+    "..............",
+    "..............",
+    "..............",
+    "WWWWWWWWWWWWWW"
+  ],
+  "legend": {
+    "T": "tower_wall",
+    "+": "front_door",
+    ".": "cobblestone",
+    "g": "gas_lamp",
+    "W": "warehouse_wall"
+  },
+  "spawns": [
+    {
+      "id": "entry",
+      "x": 6,
+      "y": 9,
+      "dir": "up"
+    },
+    {
+      "id": "from_top",
+      "x": 6,
+      "y": 2,
+      "dir": "down"
+    }
+  ],
+  "exits": [
+    {
+      "x": 5,
+      "y": 1,
+      "to": "belfry_top_p4c7",
+      "spawn": "from_stairs"
+    },
+    {
+      "x": 6,
+      "y": 1,
+      "to": "belfry_top_p4c7",
+      "spawn": "from_stairs"
+    }
+  ],
+  "triggers": [],
+  "objects": []
+}

@@ -1,0 +1,158 @@
+{
+  "id": "office_p4",
+  "name": "白燈保全公司・辦公室",
+  "amb": "amb_machine",
+  "tiles": [
+    "##ww###L###ww#",
+    "#KKK.......CC#",
+    "#............#",
+    "#.DD....s....#",
+    "#.DD....t....#",
+    "#.......ss...#",
+    "#............#",
+    "#===.........#",
+    "#...........v#",
+    "######+#######"
+  ],
+  "legend": {
+    "#": "wall",
+    "w": "window",
+    "L": "wall_lamp",
+    "K": "bookshelf",
+    ".": "floor",
+    "C": "medicine_cabinet",
+    "D": "desk",
+    "s": "sofa",
+    "t": "tea_table",
+    "=": "counter",
+    "v": "stairs_down",
+    "+": "front_door"
+  },
+  "spawns": [
+    {
+      "id": "default",
+      "x": 6,
+      "y": 6,
+      "dir": "up"
+    },
+    {
+      "id": "door",
+      "x": 6,
+      "y": 8,
+      "dir": "up"
+    }
+  ],
+  "exits": [],
+  "triggers": [],
+  "objects": [
+    {
+      "id": "obj_p4p_envelope",
+      "x": 1,
+      "y": 3,
+      "sprite": "lina_letter",
+      "solid": true,
+      "look": "dlg_p4p_envelope"
+    },
+    {
+      "id": "obj_p4p_rubbing",
+      "x": 6,
+      "y": 1,
+      "sprite": "clock_drawing",
+      "solid": true,
+      "look": "dlg_p4p_rubbing",
+      "if": {
+        "flag": "p4p_got_rubbing"
+      }
+    },
+    {
+      "id": "obj_p4p_tin",
+      "x": 1,
+      "y": 6,
+      "sprite": "letter_box",
+      "solid": true,
+      "look": "dlg_p4p_crayon"
+    },
+    {
+      "id": "obj_p4p_memos",
+      "x": 4,
+      "y": 1,
+      "sprite": "notice_board",
+      "solid": true,
+      "look": "dlg_p4p_memos",
+      "if": {
+        "flag": "p4_from_inscribed"
+      }
+    },
+    {
+      "id": "obj_p4p_signboard",
+      "x": 10,
+      "y": 1,
+      "sprite": "window_sill",
+      "solid": true,
+      "look": "dlg_p4p_signboard",
+      "if": {
+        "flag": "p4_from_own_hand"
+      }
+    },
+    {
+      "id": "obj_p4p_marlo",
+      "x": 4,
+      "y": 4,
+      "sprite": "marlo",
+      "solid": true,
+      "look": "dlg_p4p_marlo"
+    },
+    {
+      "id": "obj_p4p_herb",
+      "x": 2,
+      "y": 8,
+      "sprite": "herb",
+      "solid": true,
+      "look": "dlg_p4p_herb"
+    },
+    {
+      "id": "obj_p4p_nara",
+      "x": 10,
+      "y": 7,
+      "sprite": "nara",
+      "solid": true,
+      "look": "dlg_p4p_nara"
+    },
+    {
+      "id": "obj_p4p_sofa",
+      "x": 9,
+      "y": 3,
+      "sprite": "sofa_bed",
+      "solid": true,
+      "look": "dlg_p4p_sofa",
+      "dream": {
+        "if": {
+          "all": [
+            {
+              "flag": "dream_unlocked"
+            },
+            {
+              "flag": "p4_dream_open"
+            },
+            {
+              "flag": "p4p_night"
+            }
+          ]
+        },
+        "map": "clocktower_p4p",
+        "spawn": "center",
+        "prompt": "大衣蓋在身上。閉上眼睛，很遠的地方，好像有鐘在響。",
+        "yes": "閉上眼睛",
+        "no": "還不睡"
+      }
+    },
+    {
+      "id": "obj_p4p_door",
+      "x": 6,
+      "y": 9,
+      "sprite": "office_door",
+      "solid": true,
+      "look": "dlg_p4p_door"
+    }
+  ]
+}

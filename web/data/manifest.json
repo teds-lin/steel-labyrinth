@@ -26,7 +26,16 @@
     "p3_chapter5",
     "p3_chapter6",
     "p3_chapter7",
-    "p3_finale"
+    "p3_finale",
+    "p4_prologue",
+    "p4_chapter1",
+    "p4_chapter2",
+    "p4_chapter3",
+    "p4_chapter4",
+    "p4_chapter5",
+    "p4_chapter6",
+    "p4_chapter7",
+    "p4_finale"
   ],
   "start": {
     "map": "attic",
@@ -157,7 +166,55 @@
       "lodge_p3c7",
       "mirror_corridor_p3c7",
       "name_hall_p3c7",
-      "lodge_p3_dawn"
+      "lodge_p3_dawn",
+      "attic_p4p",
+      "belfry_base_p4p",
+      "clocktower_p4p",
+      "harbor_p4p",
+      "office_p4",
+      "attic_p4c1",
+      "breakwater_p4c1",
+      "clocktower_p4c1",
+      "lighthouse_p4c1",
+      "lighthouse_top_p4c1",
+      "marsh_ferry_p4c1",
+      "office_p4c1",
+      "sanatorium_hall_p4c1",
+      "sanatorium_ward_p4c1",
+      "attic_p4c2",
+      "breakwater_p4c2",
+      "clocktower_p4c2",
+      "office_p4c2",
+      "sunken_street",
+      "clocktower_p4c3",
+      "marsh_boat",
+      "marsh_ferry_p4c3",
+      "office_p4c3",
+      "sanatorium_hall_p4c3",
+      "sanatorium_ward_p4c3",
+      "breakwater_p4c4",
+      "clocktower_p4c4",
+      "office_p4c4",
+      "old_waterline",
+      "breakwater_p4c5",
+      "clocktower_p4c5",
+      "last_ship",
+      "office_p4c5",
+      "seabed_p4c5",
+      "sunken_dock",
+      "clocktower_p4c6",
+      "harbor_p4c6",
+      "marsh_ferry_p4c6",
+      "office_p4c6",
+      "old_beacon",
+      "sunken_city_p4c6",
+      "belfry_base_p4c7",
+      "belfry_top_p4c7",
+      "breakwater_p4c7",
+      "clocktower_p4c7",
+      "office_p4c7",
+      "seabed_deep",
+      "seabed_deep_f"
     ],
     "story": [
       "prologue",
@@ -186,7 +243,16 @@
       "p3_chapter5",
       "p3_chapter6",
       "p3_chapter7",
-      "p3_finale"
+      "p3_finale",
+      "p4_prologue",
+      "p4_chapter1",
+      "p4_chapter2",
+      "p4_chapter3",
+      "p4_chapter4",
+      "p4_chapter5",
+      "p4_chapter6",
+      "p4_chapter7",
+      "p4_finale"
     ],
     "lineages": [
       "trace",
@@ -352,6 +418,125 @@
           },
           "nara": {
             "rank": 7
+          }
+        }
+      }
+    },
+    {
+      "id": "start_part4",
+      "label": "從終部開始",
+      "chapter": "p4_prologue",
+      "map": "office_p4",
+      "spawn": "default",
+      "dialogue": "dlg_p4p_opening",
+      "state": {
+        "lineage": {
+          "id": "trace",
+          "rank": 3
+        },
+        "ending": "own_hand",
+        "party": [
+          "ada"
+        ],
+        "flags": {
+          "p3_side_tower": true,
+          "dream_unlocked": true,
+          "met_guests": true,
+          "three_revealed": true,
+          "three_named": true,
+          "nine_revealed": true,
+          "six_seated": true,
+          "one_seated": true,
+          "p4_new_game": true,
+          "part_begun:p3": true
+        },
+        "items": {
+          "revolver": 1,
+          "pocket_watch": 1,
+          "sedative_incense": 2,
+          "tonic": 2,
+          "wax_solvent": 1
+        },
+        "ammo": 6,
+        "chapter_done": [
+          "prologue",
+          "chapter1",
+          "chapter2",
+          "chapter3",
+          "chapter4",
+          "chapter5",
+          "chapter6",
+          "chapter7",
+          "finale",
+          "p2_prologue",
+          "p2_chapter1",
+          "p2_chapter2",
+          "p2_chapter3",
+          "p2_chapter4",
+          "p2_chapter5",
+          "p2_chapter6",
+          "p2_chapter7",
+          "p2_finale",
+          "p3_prologue",
+          "p3_chapter1",
+          "p3_chapter2",
+          "p3_chapter3",
+          "p3_chapter4",
+          "p3_chapter5",
+          "p3_chapter6",
+          "p3_chapter7",
+          "p3_finale"
+        ],
+        "promotions": [
+          {
+            "lineage": "trace",
+            "rank": 8,
+            "forced": false,
+            "chapter": "chapter4"
+          },
+          {
+            "lineage": "trace",
+            "rank": 7,
+            "forced": false,
+            "chapter": "chapter7"
+          },
+          {
+            "lineage": "trace",
+            "rank": 6,
+            "forced": false,
+            "chapter": "p2_chapter4"
+          },
+          {
+            "lineage": "trace",
+            "rank": 5,
+            "forced": false,
+            "chapter": "p2_chapter7"
+          },
+          {
+            "lineage": "trace",
+            "rank": 4,
+            "forced": false,
+            "chapter": "p3_chapter4"
+          },
+          {
+            "lineage": "trace",
+            "rank": 3,
+            "forced": false,
+            "chapter": "p3_chapter7"
+          }
+        ],
+        "allies": {
+          "ada": {
+            "rank": 6
+          },
+          "marlo": {
+            "rank": 5
+          },
+          "herb": {
+            "rank": 7
+          },
+          "nara": {
+            "rank": 6
           }
         }
       }

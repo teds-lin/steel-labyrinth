@@ -1,0 +1,65 @@
+{
+  "id": "clocktower_p4c7",
+  "name": "鐘塔之夢",
+  "dream": true,
+  "on_enter": "dlg_p4c7_dream_arrive",
+  "tiles": [
+    "##OOOOOOOOO##",
+    "#%%OOOOOOO%%#",
+    "#%.........%#",
+    "#...h.......#",
+    "#........h..#",
+    "#...........#",
+    "#...........#",
+    "#...........#",
+    "#..h.....h..#",
+    "#...h...h...#",
+    "#%.........%#",
+    "#%%.......%%#",
+    "######+######"
+  ],
+  "legend": {
+    "#": "tower_wall",
+    "O": "clock_face",
+    "%": "fog",
+    ".": "dream_floor",
+    "h": "high_chair",
+    "+": "tower_gate"
+  },
+  "spawns": [
+    {
+      "id": "center",
+      "x": 6,
+      "y": 6,
+      "dir": "up"
+    }
+  ],
+  "exits": [],
+  "triggers": [],
+  "objects": [
+    {
+      "id": "obj_p4c7_clock_face",
+      "x": 8,
+      "y": 2,
+      "sprite": "tally_marks",
+      "solid": true,
+      "look": "dlg_p4c7_vow"
+    },
+    {
+      "id": "obj_p4c7_chair_twelve",
+      "x": 6,
+      "y": 2,
+      "sprite": "dream_chair_twelve",
+      "solid": true,
+      "look": "dlg_p4c7_chair_twelve"
+    },
+    {
+      "id": "obj_p4c7_tower_door",
+      "x": 6,
+      "y": 12,
+      "sprite": "dream_door",
+      "solid": true,
+      "look": "dlg_p4c7_tower_door"
+    }
+  ]
+}

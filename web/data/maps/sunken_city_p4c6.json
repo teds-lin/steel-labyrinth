@@ -1,0 +1,104 @@
+{
+  "id": "sunken_city_p4c6",
+  "name": "沉沒之城・往老燈台",
+  "bgm": null,
+  "amb": "amb_harbor",
+  "tiles": [
+    "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+    "~mmmmmmmmmmmmmmmmmmmmmmmmm~~~~",
+    "~mBmmBmmBmmBmmBmmBmmBmmmmm~~~~",
+    "~mmmmmmmmmmmmmmmmmmmmmmmmmmm~~",
+    "~hhhhhhhhhhhhhhhhhhhhhhhhhhPP~",
+    "~PPPPPPPPPPPPPPPPPPPPPPPPPPPPP",
+    "~PPPPPPPPPPPPPPPPPPPPPPPPPPPPP",
+    "~hhhhhhhhhhhhhhhhhhhhhhhhhhPP~",
+    "##############################",
+    "###+########+###+###+#########",
+    ",,,,,,,,,,,,,,,,,,,,,,,,,#####",
+    ",,,,,,m,,,,,,m,,,,,m,,,,,#####",
+    "####+#####+###+###+####,######",
+    "#######################,##+###",
+    "~~~~~~~~~~~~~~~~~~~~~~,,m,,,,,",
+    "~~~~~~~~~~~~~~~~~~~~~~,,,,,m,,"
+  ],
+  "legend": {
+    "~": "harbor_water",
+    "m": "tidal_mud",
+    "B": "black_lamp",
+    "h": "lamp_hook",
+    "P": "pier",
+    "#": "facade",
+    "+": "front_door",
+    ",": "cobblestone"
+  },
+  "spawns": [
+    {
+      "id": "from_harbor",
+      "x": 1,
+      "y": 10,
+      "dir": "right"
+    },
+    {
+      "id": "from_beacon",
+      "x": 28,
+      "y": 14,
+      "dir": "left"
+    }
+  ],
+  "exits": [
+    {
+      "x": 0,
+      "y": 10,
+      "to": "harbor_p4c6",
+      "spawn": "from_city"
+    },
+    {
+      "x": 0,
+      "y": 11,
+      "to": "harbor_p4c6",
+      "spawn": "from_city"
+    },
+    {
+      "x": 29,
+      "y": 14,
+      "to": "old_beacon",
+      "spawn": "from_city"
+    },
+    {
+      "x": 29,
+      "y": 15,
+      "to": "old_beacon",
+      "spawn": "from_city"
+    }
+  ],
+  "triggers": [],
+  "objects": [
+    {
+      "id": "obj_p4c6_city_fight",
+      "x": 23,
+      "y": 12,
+      "sprite": "remnant_chanter",
+      "solid": true,
+      "look": "dlg_p4c6_city_fight",
+      "if": {
+        "not_flag": "p4c6_city_done"
+      }
+    },
+    {
+      "id": "obj_p4c6_house",
+      "x": 26,
+      "y": 13,
+      "sprite": "washed_door",
+      "solid": true,
+      "look": "dlg_p4c6_house"
+    },
+    {
+      "id": "obj_p4c6_young_chanter",
+      "x": 25,
+      "y": 15,
+      "sprite": "young_chanter",
+      "solid": true,
+      "look": "dlg_p4c6_young_chanter"
+    }
+  ]
+}

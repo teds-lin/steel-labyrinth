@@ -153,6 +153,11 @@ describe('endingScreen（結局畫面）', () => {
     delete d.story.find((s) => s.id === 'fx_finale').end_screen.credits;
     expect(endingScreen('fx_finale', base({ chapter: 'fx_finale', ending: 'fx_fog', chapter_done: ['fx_finale'] }), d).credits).toEqual([]);
   });
+  it('end_screen 沒有 subtitle → 副標是空字串（不是 undefined）', () => {
+    const d = structuredClone(data);
+    delete d.story.find((s) => s.id === 'fx_finale').end_screen.subtitle;
+    expect(endingScreen('fx_finale', base({ chapter: 'fx_finale', ending: 'fx_fog', chapter_done: ['fx_finale'] }), d).subtitle).toBe('');
+  });
   it('沒有結局或結局 id 不在該章 → null', () => {
     expect(endingScreen('fx_finale', base({ ending: null }), data)).toBeNull();
     expect(endingScreen('fx_ch4', base({ ending: 'fx_fog' }), data)).toBeNull();

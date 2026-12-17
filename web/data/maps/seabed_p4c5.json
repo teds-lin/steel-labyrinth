@@ -1,0 +1,113 @@
+{
+  "id": "seabed_p4c5",
+  "name": "港底・往沉沒之城",
+  "bgm": null,
+  "on_enter": "dlg_p4c5_seabed_arrive",
+  "amb": "amb_harbor",
+  "tiles": [
+    "WWWWWWWWWWWWWWWWWWWWWWWWWWWW",
+    "WWWWWWWWWWWWWWWWWWWWWWmmmmmW",
+    "WmmmmmmmmmWWWWWWWWWWWWmmmmBW",
+    "WmmmmmmmmmWWWWWWWWWWWWmmmmBW",
+    "sSSSSSSSSSSWWWmWWWWWmWmmmmmW",
+    "sSSSSSSSSSSSSSSSSSSSSSmmmmmm",
+    "sSSttttttSSWWWWWmWWWWWmmmmBW",
+    "WmmmmmmmmmWWWWWWWWWWWWmmmmBW",
+    "WmmmmmmmmmWWWWWWWWWWWWmmmmmW",
+    "WWWWWWWWWWWWWWWWWWWWWWWWWWWW"
+  ],
+  "legend": {
+    "W": "harbor_water",
+    "S": "breakwater_stone",
+    "s": "sea_steps",
+    "m": "tidal_mud",
+    "t": "tide_stone",
+    "B": "black_lamp"
+  },
+  "spawns": [
+    {
+      "id": "steps",
+      "x": 1,
+      "y": 5,
+      "dir": "right"
+    },
+    {
+      "id": "from_dock",
+      "x": 25,
+      "y": 5,
+      "dir": "left"
+    }
+  ],
+  "exits": [
+    {
+      "x": 0,
+      "y": 4,
+      "to": "breakwater_p4c5",
+      "spawn": "from_seabed"
+    },
+    {
+      "x": 0,
+      "y": 5,
+      "to": "breakwater_p4c5",
+      "spawn": "from_seabed"
+    },
+    {
+      "x": 0,
+      "y": 6,
+      "to": "breakwater_p4c5",
+      "spawn": "from_seabed"
+    },
+    {
+      "x": 27,
+      "y": 5,
+      "to": "sunken_dock",
+      "spawn": "from_seabed"
+    }
+  ],
+  "triggers": [],
+  "objects": [
+    {
+      "id": "obj_p4c5_salt_stone",
+      "x": 10,
+      "y": 6,
+      "sprite": "salt_stone",
+      "solid": true,
+      "look": "dlg_p4c5_salt_stone"
+    },
+    {
+      "id": "obj_p4c5_odile_sb",
+      "x": 8,
+      "y": 3,
+      "sprite": "inspector",
+      "solid": true,
+      "look": "dlg_p4c5_odile_sb"
+    },
+    {
+      "id": "obj_p4c5_seabed_fight",
+      "x": 12,
+      "y": 5,
+      "sprite": "remnant_chanter",
+      "solid": true,
+      "look": "dlg_p4c5_seabed_fight",
+      "if": {
+        "not_flag": "p4c5_seabed_done"
+      }
+    },
+    {
+      "id": "obj_p4c5_lamps",
+      "x": 26,
+      "y": 4,
+      "sprite": "black_lamp",
+      "solid": true,
+      "look": "dlg_p4c5_lamps"
+    },
+    {
+      "id": "obj_p4c5_oldman_lamps",
+      "x": 24,
+      "y": 6,
+      "sprite": "old_man",
+      "solid": true,
+      "look": "dlg_p4c5_oldman_lamps"
+    }
+  ]
+}

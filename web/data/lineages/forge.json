@@ -75,6 +75,25 @@
       "field_labels": {
         "steam": "調壓"
       }
+    },
+    {
+      "rank": 5,
+      "name": "驅械師",
+      "field": [
+        "drone"
+      ],
+      "skills": [
+        "drone_call"
+      ],
+      "stats": {
+        "hp": 10,
+        "atk": 3,
+        "def": 2,
+        "sp": 4
+      },
+      "field_labels": {
+        "drone": "遠端"
+      }
     }
   ]
 }

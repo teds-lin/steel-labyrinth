@@ -1,0 +1,207 @@
+{
+  "id": "harbor_p4c6",
+  "name": "卡斯特維爾・碼頭區（午前）",
+  "bgm": null,
+  "amb": "amb_harbor",
+  "tiles": [
+    "WWWWmmWWWWWWWWWWWWWW",
+    "WWWWPPWWWWWWWWWWWPWW",
+    "PPPPPPPbPP%%PPPPWPWW",
+    "PHHPPPPPPP%%PPHHPPPP",
+    ",HH,,,o,,,%%,,HH,,o,",
+    ",,,,,,,,,,~~,,,,,,,,",
+    "==========~~========",
+    ",,,,,,,,,,~~,,,,,,,,",
+    ",,,cc,,,,,%%,,,,,cc,",
+    "##_##,,o,,%%,,,,,,,,",
+    "#...#,,,,,%%,,,,,,,,",
+    "#...#,,cc,%%,o,,,,,,",
+    "#####,,,,,%%DDDDD_DD",
+    "%%%%%%%%%%%%DDDDD_DD"
+  ],
+  "legend": {
+    "W": "harbor_water",
+    "P": "pier",
+    "b": "bollard",
+    "H": "crane",
+    ",": "cobblestone",
+    "o": "gas_lamp",
+    "%": "fog",
+    "~": "mist",
+    "=": "rail_track",
+    "c": "crate",
+    "#": "facade",
+    ".": "floor",
+    "_": "threshold",
+    "D": "warehouse_wall",
+    "m": "tidal_mud"
+  },
+  "spawns": [
+    {
+      "id": "entry",
+      "x": 1,
+      "y": 6,
+      "dir": "right"
+    },
+    {
+      "id": "from_city",
+      "x": 4,
+      "y": 1,
+      "dir": "down"
+    }
+  ],
+  "exits": [
+    {
+      "x": 4,
+      "y": 0,
+      "to": "sunken_city_p4c6",
+      "spawn": "from_harbor",
+      "requires": {
+        "all": [
+          {
+            "flag": "p4c6_w5"
+          },
+          {
+            "flag": "p4c6_w8"
+          }
+        ]
+      },
+      "blocked": "dlg_p4c6_harbor_blocked"
+    },
+    {
+      "x": 5,
+      "y": 0,
+      "to": "sunken_city_p4c6",
+      "spawn": "from_harbor",
+      "requires": {
+        "all": [
+          {
+            "flag": "p4c6_w5"
+          },
+          {
+            "flag": "p4c6_w8"
+          }
+        ]
+      },
+      "blocked": "dlg_p4c6_harbor_blocked"
+    }
+  ],
+  "triggers": [
+    {
+      "id": "trg_p4c6_home_2",
+      "x": 0,
+      "y": 2,
+      "dialogue": "dlg_p4c6_home"
+    },
+    {
+      "id": "trg_p4c6_home_3",
+      "x": 0,
+      "y": 3,
+      "dialogue": "dlg_p4c6_home"
+    },
+    {
+      "id": "trg_p4c6_home_4",
+      "x": 0,
+      "y": 4,
+      "dialogue": "dlg_p4c6_home"
+    },
+    {
+      "id": "trg_p4c6_home_5",
+      "x": 0,
+      "y": 5,
+      "dialogue": "dlg_p4c6_home"
+    },
+    {
+      "id": "trg_p4c6_home_6",
+      "x": 0,
+      "y": 6,
+      "dialogue": "dlg_p4c6_home"
+    },
+    {
+      "id": "trg_p4c6_home_7",
+      "x": 0,
+      "y": 7,
+      "dialogue": "dlg_p4c6_home"
+    },
+    {
+      "id": "trg_p4c6_home_8",
+      "x": 0,
+      "y": 8,
+      "dialogue": "dlg_p4c6_home"
+    }
+  ],
+  "objects": [
+    {
+      "id": "obj_p4c6_fisher",
+      "x": 8,
+      "y": 2,
+      "sprite": "fisherman",
+      "solid": true,
+      "look": "dlg_p4c6_fisher"
+    },
+    {
+      "id": "obj_p4c6_boat",
+      "x": 9,
+      "y": 2,
+      "sprite": "wrecked_boat",
+      "solid": true,
+      "look": "dlg_p4c6_boat"
+    },
+    {
+      "id": "obj_p4c6_soup",
+      "x": 6,
+      "y": 7,
+      "sprite": "soup_woman",
+      "solid": true,
+      "look": "dlg_p4c6_soup"
+    },
+    {
+      "id": "obj_p4c6_stall",
+      "x": 7,
+      "y": 7,
+      "sprite": "cart",
+      "solid": true,
+      "look": "dlg_p4c6_stall"
+    },
+    {
+      "id": "obj_p4c6_mother",
+      "x": 14,
+      "y": 10,
+      "sprite": "young_mother",
+      "solid": true,
+      "look": "dlg_p4c6_quiet"
+    },
+    {
+      "id": "obj_p4c6_notice",
+      "x": 15,
+      "y": 11,
+      "sprite": "notice_board",
+      "solid": true,
+      "look": "dlg_p4c6_quiet"
+    },
+    {
+      "id": "obj_p4c6_crowd_1",
+      "x": 13,
+      "y": 5,
+      "sprite": "worker",
+      "solid": true,
+      "look": "dlg_p4c6_crowd"
+    },
+    {
+      "id": "obj_p4c6_crowd_2",
+      "x": 16,
+      "y": 7,
+      "sprite": "queue_person",
+      "solid": true,
+      "look": "dlg_p4c6_crowd"
+    },
+    {
+      "id": "obj_p4c6_crowd_3",
+      "x": 6,
+      "y": 10,
+      "sprite": "grey_worker",
+      "solid": true,
+      "look": "dlg_p4c6_crowd"
+    }
+  ]
+}

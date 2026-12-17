@@ -1,0 +1,125 @@
+{
+  "id": "marsh_ferry_p4c6",
+  "name": "鹽沼・石堤（往外那一段→療養院，黃昏）",
+  "amb": "amb_harbor",
+  "tiles": [
+    "~~~~~~~~~~~~~~~~~~~~~~~~##~~~~~~~~",
+    "..,..~~~~~~~~~~~~~~~~~~~##~~~~~~~~",
+    ".....~~~~~~~~~~~~~~~~~~~##~~~~~~~~",
+    ".....~~~g~~~~~g~~~~~g===##~~~~~~~~",
+    ".....===================+#~~~~~~~~",
+    ".,...~~~g~~~~~g~~~~~g===##~~~~~~~~",
+    "..pp.~~~~~~~~~~~~~~~~====#~~~~~~~~",
+    "..pp~~~~~~~~~~~~~~~~~~============",
+    "..pp~~~~~~~~~~~~~~~~~~~~~~~~~~~~~=",
+    "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~=",
+    "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~mm",
+    "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~mm"
+  ],
+  "legend": {
+    "~": "harbor_water",
+    ".": "stone_floor",
+    ",": "mist",
+    "p": "pier",
+    "=": "breakwater_stone",
+    "g": "gas_lamp",
+    "+": "front_door",
+    "#": "wall",
+    "m": "tidal_mud"
+  },
+  "spawns": [
+    {
+      "id": "outer_end",
+      "x": 33,
+      "y": 10,
+      "dir": "up"
+    },
+    {
+      "id": "gate",
+      "x": 23,
+      "y": 4,
+      "dir": "left"
+    },
+    {
+      "id": "shore",
+      "x": 2,
+      "y": 3,
+      "dir": "right"
+    }
+  ],
+  "exits": [],
+  "triggers": [
+    {
+      "id": "trg_p4c6_gate_21",
+      "x": 21,
+      "y": 5,
+      "dialogue": "dlg_p4c6_gate",
+      "if": {
+        "not_flag": "p4c6_pointed"
+      }
+    },
+    {
+      "id": "trg_p4c6_gate_22",
+      "x": 22,
+      "y": 5,
+      "dialogue": "dlg_p4c6_gate",
+      "if": {
+        "not_flag": "p4c6_pointed"
+      }
+    },
+    {
+      "id": "trg_p4c6_gate_23",
+      "x": 23,
+      "y": 5,
+      "dialogue": "dlg_p4c6_gate",
+      "if": {
+        "not_flag": "p4c6_pointed"
+      }
+    }
+  ],
+  "objects": [
+    {
+      "id": "obj_p4c6_moki",
+      "x": 22,
+      "y": 3,
+      "sprite": "sanatorium_head",
+      "solid": true,
+      "look": "dlg_p4c6_moki"
+    },
+    {
+      "id": "obj_p4c6_duty_book",
+      "x": 24,
+      "y": 4,
+      "sprite": "roster_book",
+      "solid": true,
+      "look": "dlg_p4c6_duty_book"
+    },
+    {
+      "id": "obj_p4c6_odile_gate",
+      "x": 21,
+      "y": 3,
+      "sprite": "inspector",
+      "solid": true,
+      "look": "dlg_p4c6_odile_gate",
+      "if": {
+        "flag": "p4c6_pointed"
+      }
+    },
+    {
+      "id": "obj_p4c6_nossen_window",
+      "x": 23,
+      "y": 3,
+      "sprite": "window_sill",
+      "solid": true,
+      "look": "dlg_p4c6_nossen_window"
+    },
+    {
+      "id": "obj_p4c6_ferry",
+      "x": 3,
+      "y": 8,
+      "sprite": "ferryman",
+      "solid": true,
+      "look": "dlg_p4c6_ferry"
+    }
+  ]
+}

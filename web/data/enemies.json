@@ -2460,7 +2460,7 @@
     "stats": {
       "hp": 260,
       "sp": 0,
-      "atk": 10,
+      "atk": 9,
       "def": 12,
       "spd": 8,
       "will": 22,
@@ -2470,7 +2470,7 @@
       "attack",
       "shield_bash",
       "suppress",
-      "unmoving"
+      "unmoving_foe"
     ],
     "ai": [
       {
@@ -2485,13 +2485,6 @@
         }
       },
       {
-        "skill": "unmoving",
-        "weight": 1,
-        "if": {
-          "turn_gte": 3
-        }
-      },
-      {
         "skill": "attack",
         "weight": 2
       }
@@ -2501,8 +2494,8 @@
         "hp_lte_pct": 50,
         "add_ai": [
           {
-            "skill": "unmoving",
-            "weight": 2
+            "skill": "unmoving_foe",
+            "weight": 1
           }
         ],
         "dialogue": "dlg_p3c6_boss_phase2"
@@ -2528,7 +2521,7 @@
       "attack",
       "shield_bash",
       "suppress",
-      "unmoving"
+      "unmoving_foe"
     ],
     "ai": [
       {
@@ -2543,13 +2536,6 @@
         }
       },
       {
-        "skill": "unmoving",
-        "weight": 1,
-        "if": {
-          "turn_gte": 3
-        }
-      },
-      {
         "skill": "attack",
         "weight": 2
       }
@@ -2559,8 +2545,8 @@
         "hp_lte_pct": 50,
         "add_ai": [
           {
-            "skill": "unmoving",
-            "weight": 2
+            "skill": "unmoving_foe",
+            "weight": 1
           }
         ],
         "dialogue": "dlg_p3c6_boss_phase2"
@@ -2574,9 +2560,9 @@
     "sprite": "grey_captain",
     "rank": 5,
     "stats": {
-      "hp": 300,
+      "hp": 290,
       "sp": 0,
-      "atk": 11,
+      "atk": 10,
       "def": 13,
       "spd": 9,
       "will": 58,
@@ -2586,7 +2572,7 @@
       "attack",
       "shield_bash",
       "suppress",
-      "unmoving"
+      "unmoving_foe"
     ],
     "ai": [
       {
@@ -2601,13 +2587,6 @@
         }
       },
       {
-        "skill": "unmoving",
-        "weight": 1,
-        "if": {
-          "turn_gte": 3
-        }
-      },
-      {
         "skill": "attack",
         "weight": 2
       }
@@ -2617,8 +2596,8 @@
         "hp_lte_pct": 50,
         "add_ai": [
           {
-            "skill": "unmoving",
-            "weight": 2
+            "skill": "unmoving_foe",
+            "weight": 1
           }
         ],
         "dialogue": "dlg_p3c6_boss_phase2"
@@ -3477,6 +3456,3758 @@
     ],
     "summon_text": "走了過來，擋在你們面前……",
     "defeat_text": "被拉開了，醒過來了",
+    "drops": []
+  },
+  {
+    "id": "stranded_eel",
+    "name": "擱淺霧鰻",
+    "sprite": "stranded_eel",
+    "rank": 4,
+    "stats": {
+      "hp": 64,
+      "sp": 999,
+      "atk": 11,
+      "def": 5,
+      "spd": 10,
+      "will": 10,
+      "eva": 8
+    },
+    "skills": [
+      "attack",
+      "mud_coil"
+    ],
+    "ai": [
+      {
+        "skill": "mud_coil",
+        "weight": 1,
+        "if": {
+          "turn_gte": 2
+        }
+      },
+      {
+        "skill": "attack",
+        "weight": 2
+      }
+    ],
+    "drops": [
+      {
+        "item": "mud_shell",
+        "chance": 40
+      }
+    ]
+  },
+  {
+    "id": "remnant_chanter",
+    "name": "殘部吟唱者",
+    "sprite": "remnant_chanter",
+    "rank": 8,
+    "stats": {
+      "hp": 58,
+      "sp": 999,
+      "atk": 12,
+      "def": 5,
+      "spd": 9,
+      "will": 8,
+      "eva": 3
+    },
+    "skills": [
+      "attack",
+      "chorus_p4"
+    ],
+    "ai": [
+      {
+        "skill": "chorus_p4",
+        "weight": 1,
+        "if": {
+          "turn_gte": 2
+        }
+      },
+      {
+        "skill": "attack",
+        "weight": 2
+      }
+    ],
+    "drops": [
+      {
+        "item": "black_water_vial",
+        "chance": 30
+      }
+    ],
+    "summon_text": "從霧裡走了出來……"
+  },
+  {
+    "id": "lamp_setter",
+    "name": "立燈的人",
+    "sprite": "lamp_setter",
+    "rank": 7,
+    "stats": {
+      "hp": 320,
+      "sp": 999,
+      "atk": 17,
+      "def": 9,
+      "spd": 10,
+      "will": 20,
+      "eva": 0
+    },
+    "skills": [
+      "attack",
+      "sink_hand",
+      "hush_touch",
+      "turn_away"
+    ],
+    "ai": [
+      {
+        "skill": "sink_hand",
+        "weight": 2
+      },
+      {
+        "skill": "hush_touch",
+        "weight": 1,
+        "if": {
+          "turn_gte": 2
+        }
+      },
+      {
+        "skill": "attack",
+        "weight": 2
+      }
+    ],
+    "phases": [
+      {
+        "hp_lte_pct": 50,
+        "add_ai": [
+          {
+            "skill": "turn_away",
+            "weight": 1
+          }
+        ],
+        "dialogue": "dlg_p4c1_boss_phase2"
+      }
+    ],
+    "drops": []
+  },
+  {
+    "id": "lamp_setter_h",
+    "name": "立燈的人",
+    "sprite": "lamp_setter",
+    "rank": 7,
+    "stats": {
+      "hp": 260,
+      "sp": 999,
+      "atk": 15,
+      "def": 8,
+      "spd": 10,
+      "will": 20,
+      "eva": 0
+    },
+    "skills": [
+      "attack",
+      "sink_hand",
+      "hush_touch_h",
+      "turn_away"
+    ],
+    "ai": [
+      {
+        "skill": "sink_hand",
+        "weight": 2
+      },
+      {
+        "skill": "hush_touch_h",
+        "weight": 1,
+        "if": {
+          "turn_gte": 2
+        }
+      },
+      {
+        "skill": "attack",
+        "weight": 2
+      }
+    ],
+    "phases": [
+      {
+        "hp_lte_pct": 50,
+        "add_ai": [
+          {
+            "skill": "turn_away",
+            "weight": 1
+          }
+        ],
+        "dialogue": "dlg_p4c1_boss_phase2"
+      }
+    ],
+    "drops": []
+  },
+  {
+    "id": "lamp_setter_t",
+    "name": "立燈的人",
+    "sprite": "lamp_setter",
+    "rank": 7,
+    "stats": {
+      "hp": 340,
+      "sp": 999,
+      "atk": 15,
+      "def": 10,
+      "spd": 10,
+      "will": 55,
+      "eva": 0
+    },
+    "skills": [
+      "attack",
+      "sink_hand",
+      "hush_touch",
+      "turn_away"
+    ],
+    "ai": [
+      {
+        "skill": "sink_hand",
+        "weight": 2
+      },
+      {
+        "skill": "hush_touch",
+        "weight": 1,
+        "if": {
+          "turn_gte": 2
+        }
+      },
+      {
+        "skill": "attack",
+        "weight": 2
+      }
+    ],
+    "phases": [
+      {
+        "hp_lte_pct": 50,
+        "add_ai": [
+          {
+            "skill": "turn_away",
+            "weight": 1
+          }
+        ],
+        "dialogue": "dlg_p4c1_boss_phase2"
+      }
+    ],
+    "drops": []
+  },
+  {
+    "id": "stranded_eel_weak",
+    "name": "擱淺霧鰻",
+    "sprite": "stranded_eel",
+    "rank": 4,
+    "stats": {
+      "hp": 44,
+      "sp": 999,
+      "atk": 9,
+      "def": 5,
+      "spd": 10,
+      "will": 10,
+      "eva": 8
+    },
+    "skills": [
+      "attack",
+      "mud_coil"
+    ],
+    "ai": [
+      {
+        "skill": "mud_coil",
+        "weight": 1,
+        "if": {
+          "turn_gte": 2
+        }
+      },
+      {
+        "skill": "attack",
+        "weight": 2
+      }
+    ],
+    "drops": [
+      {
+        "item": "mud_shell",
+        "chance": 40
+      }
+    ]
+  },
+  {
+    "id": "marsh_wisp_p4",
+    "name": "鹽沼霧魂",
+    "sprite": "marsh_wisp",
+    "rank": 6,
+    "stats": {
+      "hp": 66,
+      "sp": 999,
+      "atk": 12,
+      "def": 5,
+      "spd": 10,
+      "will": 8,
+      "eva": 8
+    },
+    "skills": [
+      "attack",
+      "marsh_chill_p4"
+    ],
+    "ai": [
+      {
+        "skill": "marsh_chill_p4",
+        "weight": 1,
+        "if": {
+          "turn_gte": 2
+        }
+      },
+      {
+        "skill": "attack",
+        "weight": 2
+      }
+    ],
+    "drops": [
+      {
+        "item": "marsh_salt",
+        "chance": 50
+      }
+    ]
+  },
+  {
+    "id": "remnant_chanter_weak",
+    "name": "殘部吟唱者",
+    "sprite": "remnant_chanter",
+    "rank": 8,
+    "stats": {
+      "hp": 50,
+      "sp": 999,
+      "atk": 11,
+      "def": 5,
+      "spd": 9,
+      "will": 8,
+      "eva": 3
+    },
+    "skills": [
+      "attack",
+      "chorus_p4"
+    ],
+    "ai": [
+      {
+        "skill": "chorus_p4",
+        "weight": 1,
+        "if": {
+          "turn_gte": 2
+        }
+      },
+      {
+        "skill": "attack",
+        "weight": 2
+      }
+    ],
+    "drops": [
+      {
+        "item": "black_water_vial",
+        "chance": 30
+      }
+    ]
+  },
+  {
+    "id": "blacklamp_keeper",
+    "name": "看守黑燈的人",
+    "sprite": "blacklamp_keeper",
+    "rank": 8,
+    "stats": {
+      "hp": 340,
+      "sp": 999,
+      "atk": 14,
+      "def": 8,
+      "spd": 8,
+      "will": 24,
+      "eva": 0
+    },
+    "skills": [
+      "attack",
+      "pole_strike",
+      "pour_water",
+      "chorus_p4",
+      "fill_full_1",
+      "fill_full_2",
+      "fill_full_3"
+    ],
+    "ai": [
+      {
+        "skill": "pole_strike",
+        "weight": 2
+      },
+      {
+        "skill": "pour_water",
+        "weight": 1,
+        "if": {
+          "turn_gte": 2
+        }
+      },
+      {
+        "skill": "chorus_p4",
+        "weight": 1,
+        "if": {
+          "all": [
+            {
+              "turn_gte": 3
+            },
+            {
+              "not": {
+                "allies_lte": 1
+              }
+            }
+          ]
+        }
+      },
+      {
+        "skill": "attack",
+        "weight": 2
+      }
+    ],
+    "phases": [
+      {
+        "hp_lte_pct": 50,
+        "add_ai": [
+          {
+            "skill": "fill_full_1",
+            "weight": 2,
+            "if": {
+              "not": {
+                "turn_gte": 7
+              }
+            }
+          },
+          {
+            "skill": "fill_full_2",
+            "weight": 2,
+            "if": {
+              "all": [
+                {
+                  "turn_gte": 7
+                },
+                {
+                  "not": {
+                    "turn_gte": 10
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "skill": "fill_full_3",
+            "weight": 2,
+            "if": {
+              "turn_gte": 10
+            }
+          }
+        ],
+        "dialogue": "dlg_p4c4_boss_phase2"
+      }
+    ],
+    "drops": []
+  },
+  {
+    "id": "blacklamp_keeper_h",
+    "name": "看守黑燈的人",
+    "sprite": "blacklamp_keeper",
+    "rank": 8,
+    "stats": {
+      "hp": 280,
+      "sp": 999,
+      "atk": 12,
+      "def": 7,
+      "spd": 8,
+      "will": 24,
+      "eva": 0
+    },
+    "skills": [
+      "attack",
+      "pole_strike",
+      "pour_water",
+      "chorus_p4",
+      "fill_full_1",
+      "fill_full_2",
+      "fill_full_3"
+    ],
+    "ai": [
+      {
+        "skill": "pole_strike",
+        "weight": 2
+      },
+      {
+        "skill": "pour_water",
+        "weight": 1,
+        "if": {
+          "turn_gte": 2
+        }
+      },
+      {
+        "skill": "chorus_p4",
+        "weight": 1,
+        "if": {
+          "all": [
+            {
+              "turn_gte": 3
+            },
+            {
+              "not": {
+                "allies_lte": 1
+              }
+            }
+          ]
+        }
+      },
+      {
+        "skill": "attack",
+        "weight": 2
+      }
+    ],
+    "phases": [
+      {
+        "hp_lte_pct": 50,
+        "add_ai": [
+          {
+            "skill": "fill_full_1",
+            "weight": 2,
+            "if": {
+              "not": {
+                "turn_gte": 7
+              }
+            }
+          },
+          {
+            "skill": "fill_full_2",
+            "weight": 2,
+            "if": {
+              "all": [
+                {
+                  "turn_gte": 7
+                },
+                {
+                  "not": {
+                    "turn_gte": 10
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "skill": "fill_full_3",
+            "weight": 2,
+            "if": {
+              "turn_gte": 10
+            }
+          }
+        ],
+        "dialogue": "dlg_p4c4_boss_phase2"
+      }
+    ],
+    "drops": []
+  },
+  {
+    "id": "blacklamp_keeper_t",
+    "name": "看守黑燈的人",
+    "sprite": "blacklamp_keeper",
+    "rank": 8,
+    "stats": {
+      "hp": 340,
+      "sp": 999,
+      "atk": 12,
+      "def": 8,
+      "spd": 10,
+      "will": 55,
+      "eva": 0
+    },
+    "skills": [
+      "attack",
+      "pole_strike",
+      "pour_water",
+      "chorus_p4",
+      "fill_full_1",
+      "fill_full_2",
+      "fill_full_3"
+    ],
+    "ai": [
+      {
+        "skill": "pole_strike",
+        "weight": 2
+      },
+      {
+        "skill": "pour_water",
+        "weight": 1,
+        "if": {
+          "turn_gte": 2
+        }
+      },
+      {
+        "skill": "chorus_p4",
+        "weight": 1,
+        "if": {
+          "all": [
+            {
+              "turn_gte": 3
+            },
+            {
+              "not": {
+                "allies_lte": 1
+              }
+            }
+          ]
+        }
+      },
+      {
+        "skill": "attack",
+        "weight": 2
+      }
+    ],
+    "phases": [
+      {
+        "hp_lte_pct": 50,
+        "add_ai": [
+          {
+            "skill": "fill_full_1",
+            "weight": 2,
+            "if": {
+              "not": {
+                "turn_gte": 7
+              }
+            }
+          },
+          {
+            "skill": "fill_full_2",
+            "weight": 2,
+            "if": {
+              "all": [
+                {
+                  "turn_gte": 7
+                },
+                {
+                  "not": {
+                    "turn_gte": 10
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "skill": "fill_full_3",
+            "weight": 2,
+            "if": {
+              "turn_gte": 10
+            }
+          }
+        ],
+        "dialogue": "dlg_p4c4_boss_phase2"
+      }
+    ],
+    "drops": []
+  },
+  {
+    "id": "tide_priest_p4",
+    "name": "潮汐祭司 伊格納",
+    "sprite": "tide_priest_p4",
+    "rank": 6,
+    "stats": {
+      "hp": 360,
+      "sp": 999,
+      "atk": 14,
+      "def": 7,
+      "spd": 10,
+      "will": 35,
+      "eva": 0
+    },
+    "skills": [
+      "attack",
+      "high_tide_p4_1",
+      "high_tide_p4_2",
+      "high_tide_p4_3",
+      "black_water_p4",
+      "raise_lamp_p4",
+      "backwash"
+    ],
+    "ai": [
+      {
+        "skill": "attack",
+        "weight": 2
+      },
+      {
+        "skill": "black_water_p4",
+        "weight": 1,
+        "if": {
+          "turn_gte": 2
+        }
+      },
+      {
+        "skill": "high_tide_p4_1",
+        "weight": 1,
+        "if": {
+          "not": {
+            "turn_gte": 5
+          }
+        }
+      },
+      {
+        "skill": "high_tide_p4_2",
+        "weight": 1,
+        "if": {
+          "all": [
+            {
+              "turn_gte": 5
+            },
+            {
+              "not": {
+                "turn_gte": 9
+              }
+            }
+          ]
+        }
+      },
+      {
+        "skill": "high_tide_p4_3",
+        "weight": 1,
+        "if": {
+          "turn_gte": 9
+        }
+      },
+      {
+        "skill": "raise_lamp_p4",
+        "weight": 1,
+        "if": {
+          "all": [
+            {
+              "turn_gte": 3
+            },
+            {
+              "allies_lte": 1
+            }
+          ]
+        }
+      }
+    ],
+    "phases": [
+      {
+        "hp_lte_pct": 50,
+        "add_ai": [
+          {
+            "skill": "backwash",
+            "weight": 2
+          }
+        ],
+        "dialogue": "dlg_p4c6_boss_phase2"
+      }
+    ],
+    "status_turns_max": {
+      "silence": 1,
+      "sleep": 1,
+      "nightmare": 1
+    },
+    "drops": []
+  },
+  {
+    "id": "tide_priest_p4_h",
+    "name": "潮汐祭司 伊格納",
+    "sprite": "tide_priest_p4",
+    "rank": 6,
+    "stats": {
+      "hp": 260,
+      "sp": 999,
+      "atk": 10,
+      "def": 5,
+      "spd": 10,
+      "will": 35,
+      "eva": 0
+    },
+    "skills": [
+      "attack",
+      "high_tide_p4_1",
+      "high_tide_p4_2",
+      "high_tide_p4_3",
+      "black_water_p4",
+      "raise_lamp_p4",
+      "backwash"
+    ],
+    "ai": [
+      {
+        "skill": "attack",
+        "weight": 2
+      },
+      {
+        "skill": "black_water_p4",
+        "weight": 1,
+        "if": {
+          "turn_gte": 2
+        }
+      },
+      {
+        "skill": "high_tide_p4_1",
+        "weight": 1,
+        "if": {
+          "not": {
+            "turn_gte": 5
+          }
+        }
+      },
+      {
+        "skill": "high_tide_p4_2",
+        "weight": 1,
+        "if": {
+          "all": [
+            {
+              "turn_gte": 5
+            },
+            {
+              "not": {
+                "turn_gte": 9
+              }
+            }
+          ]
+        }
+      },
+      {
+        "skill": "high_tide_p4_3",
+        "weight": 1,
+        "if": {
+          "turn_gte": 9
+        }
+      },
+      {
+        "skill": "raise_lamp_p4",
+        "weight": 1,
+        "if": {
+          "all": [
+            {
+              "turn_gte": 3
+            },
+            {
+              "allies_lte": 1
+            }
+          ]
+        }
+      }
+    ],
+    "phases": [
+      {
+        "hp_lte_pct": 50,
+        "add_ai": [
+          {
+            "skill": "backwash",
+            "weight": 2
+          }
+        ],
+        "dialogue": "dlg_p4c6_boss_phase2"
+      }
+    ],
+    "status_turns_max": {
+      "silence": 1,
+      "sleep": 1,
+      "nightmare": 1
+    },
+    "drops": []
+  },
+  {
+    "id": "tide_priest_p4_t",
+    "name": "潮汐祭司 伊格納",
+    "sprite": "tide_priest_p4",
+    "rank": 6,
+    "stats": {
+      "hp": 340,
+      "sp": 999,
+      "atk": 11,
+      "def": 5,
+      "spd": 12,
+      "will": 60,
+      "eva": 0
+    },
+    "skills": [
+      "attack",
+      "high_tide_p4_1",
+      "high_tide_p4_2",
+      "high_tide_p4_3",
+      "black_water_p4",
+      "raise_lamp_p4",
+      "backwash"
+    ],
+    "ai": [
+      {
+        "skill": "attack",
+        "weight": 2
+      },
+      {
+        "skill": "black_water_p4",
+        "weight": 1,
+        "if": {
+          "turn_gte": 2
+        }
+      },
+      {
+        "skill": "high_tide_p4_1",
+        "weight": 1,
+        "if": {
+          "not": {
+            "turn_gte": 5
+          }
+        }
+      },
+      {
+        "skill": "high_tide_p4_2",
+        "weight": 1,
+        "if": {
+          "all": [
+            {
+              "turn_gte": 5
+            },
+            {
+              "not": {
+                "turn_gte": 9
+              }
+            }
+          ]
+        }
+      },
+      {
+        "skill": "high_tide_p4_3",
+        "weight": 1,
+        "if": {
+          "turn_gte": 9
+        }
+      },
+      {
+        "skill": "raise_lamp_p4",
+        "weight": 1,
+        "if": {
+          "all": [
+            {
+              "turn_gte": 3
+            },
+            {
+              "allies_lte": 1
+            }
+          ]
+        }
+      }
+    ],
+    "phases": [
+      {
+        "hp_lte_pct": 50,
+        "add_ai": [
+          {
+            "skill": "backwash",
+            "weight": 2
+          }
+        ],
+        "dialogue": "dlg_p4c6_boss_phase2"
+      }
+    ],
+    "status_turns_max": {
+      "silence": 1,
+      "sleep": 1,
+      "nightmare": 1
+    },
+    "drops": []
+  },
+  {
+    "id": "chorus_misplaced",
+    "name": "錯位的合唱",
+    "sprite": "chorus_misplaced",
+    "rank": 1,
+    "stats": {
+      "hp": 480,
+      "sp": 999,
+      "atk": 15,
+      "def": 7,
+      "spd": 9,
+      "will": 40,
+      "eva": 0
+    },
+    "skills": [
+      "attack",
+      "give_up_p4",
+      "unlit_lamp",
+      "come_back_p4",
+      "gap_beat",
+      "pull_to_end",
+      "tide_sound"
+    ],
+    "ai": [
+      {
+        "skill": "give_up_p4",
+        "weight": 100,
+        "if": {
+          "all": [
+            {
+              "turn_gte": 1
+            },
+            {
+              "not": {
+                "turn_gte": 2
+              }
+            }
+          ]
+        }
+      },
+      {
+        "skill": "unlit_lamp",
+        "weight": 100,
+        "if": {
+          "all": [
+            {
+              "turn_gte": 2
+            },
+            {
+              "not": {
+                "turn_gte": 3
+              }
+            }
+          ]
+        }
+      },
+      {
+        "skill": "come_back_p4",
+        "weight": 100,
+        "if": {
+          "all": [
+            {
+              "turn_gte": 3
+            },
+            {
+              "not": {
+                "turn_gte": 4
+              }
+            }
+          ]
+        }
+      },
+      {
+        "skill": "gap_beat",
+        "weight": 100,
+        "if": {
+          "all": [
+            {
+              "turn_gte": 4
+            },
+            {
+              "not": {
+                "turn_gte": 5
+              }
+            }
+          ]
+        }
+      },
+      {
+        "skill": "give_up_p4",
+        "weight": 100,
+        "if": {
+          "all": [
+            {
+              "turn_gte": 5
+            },
+            {
+              "not": {
+                "turn_gte": 6
+              }
+            }
+          ]
+        }
+      },
+      {
+        "skill": "unlit_lamp",
+        "weight": 100,
+        "if": {
+          "all": [
+            {
+              "turn_gte": 6
+            },
+            {
+              "not": {
+                "turn_gte": 7
+              }
+            }
+          ]
+        }
+      },
+      {
+        "skill": "come_back_p4",
+        "weight": 100,
+        "if": {
+          "all": [
+            {
+              "turn_gte": 7
+            },
+            {
+              "not": {
+                "turn_gte": 8
+              }
+            }
+          ]
+        }
+      },
+      {
+        "skill": "gap_beat",
+        "weight": 100,
+        "if": {
+          "all": [
+            {
+              "turn_gte": 8
+            },
+            {
+              "not": {
+                "turn_gte": 9
+              }
+            }
+          ]
+        }
+      },
+      {
+        "skill": "give_up_p4",
+        "weight": 100,
+        "if": {
+          "all": [
+            {
+              "turn_gte": 9
+            },
+            {
+              "not": {
+                "turn_gte": 10
+              }
+            }
+          ]
+        }
+      },
+      {
+        "skill": "unlit_lamp",
+        "weight": 100,
+        "if": {
+          "all": [
+            {
+              "turn_gte": 10
+            },
+            {
+              "not": {
+                "turn_gte": 11
+              }
+            }
+          ]
+        }
+      },
+      {
+        "skill": "come_back_p4",
+        "weight": 100,
+        "if": {
+          "all": [
+            {
+              "turn_gte": 11
+            },
+            {
+              "not": {
+                "turn_gte": 12
+              }
+            }
+          ]
+        }
+      },
+      {
+        "skill": "gap_beat",
+        "weight": 100,
+        "if": {
+          "all": [
+            {
+              "turn_gte": 12
+            },
+            {
+              "not": {
+                "turn_gte": 13
+              }
+            }
+          ]
+        }
+      },
+      {
+        "skill": "give_up_p4",
+        "weight": 100,
+        "if": {
+          "all": [
+            {
+              "turn_gte": 13
+            },
+            {
+              "not": {
+                "turn_gte": 14
+              }
+            }
+          ]
+        }
+      },
+      {
+        "skill": "unlit_lamp",
+        "weight": 100,
+        "if": {
+          "all": [
+            {
+              "turn_gte": 14
+            },
+            {
+              "not": {
+                "turn_gte": 15
+              }
+            }
+          ]
+        }
+      },
+      {
+        "skill": "come_back_p4",
+        "weight": 100,
+        "if": {
+          "all": [
+            {
+              "turn_gte": 15
+            },
+            {
+              "not": {
+                "turn_gte": 16
+              }
+            }
+          ]
+        }
+      },
+      {
+        "skill": "gap_beat",
+        "weight": 100,
+        "if": {
+          "all": [
+            {
+              "turn_gte": 16
+            },
+            {
+              "not": {
+                "turn_gte": 17
+              }
+            }
+          ]
+        }
+      },
+      {
+        "skill": "give_up_p4",
+        "weight": 100,
+        "if": {
+          "all": [
+            {
+              "turn_gte": 17
+            },
+            {
+              "not": {
+                "turn_gte": 18
+              }
+            }
+          ]
+        }
+      },
+      {
+        "skill": "unlit_lamp",
+        "weight": 100,
+        "if": {
+          "all": [
+            {
+              "turn_gte": 18
+            },
+            {
+              "not": {
+                "turn_gte": 19
+              }
+            }
+          ]
+        }
+      },
+      {
+        "skill": "come_back_p4",
+        "weight": 100,
+        "if": {
+          "all": [
+            {
+              "turn_gte": 19
+            },
+            {
+              "not": {
+                "turn_gte": 20
+              }
+            }
+          ]
+        }
+      },
+      {
+        "skill": "gap_beat",
+        "weight": 100,
+        "if": {
+          "all": [
+            {
+              "turn_gte": 20
+            },
+            {
+              "not": {
+                "turn_gte": 21
+              }
+            }
+          ]
+        }
+      },
+      {
+        "skill": "give_up_p4",
+        "weight": 100,
+        "if": {
+          "all": [
+            {
+              "turn_gte": 21
+            },
+            {
+              "not": {
+                "turn_gte": 22
+              }
+            }
+          ]
+        }
+      },
+      {
+        "skill": "unlit_lamp",
+        "weight": 100,
+        "if": {
+          "all": [
+            {
+              "turn_gte": 22
+            },
+            {
+              "not": {
+                "turn_gte": 23
+              }
+            }
+          ]
+        }
+      },
+      {
+        "skill": "come_back_p4",
+        "weight": 100,
+        "if": {
+          "all": [
+            {
+              "turn_gte": 23
+            },
+            {
+              "not": {
+                "turn_gte": 24
+              }
+            }
+          ]
+        }
+      },
+      {
+        "skill": "gap_beat",
+        "weight": 100,
+        "if": {
+          "all": [
+            {
+              "turn_gte": 24
+            },
+            {
+              "not": {
+                "turn_gte": 25
+              }
+            }
+          ]
+        }
+      },
+      {
+        "skill": "give_up_p4",
+        "weight": 100,
+        "if": {
+          "all": [
+            {
+              "turn_gte": 25
+            },
+            {
+              "not": {
+                "turn_gte": 26
+              }
+            }
+          ]
+        }
+      },
+      {
+        "skill": "unlit_lamp",
+        "weight": 100,
+        "if": {
+          "all": [
+            {
+              "turn_gte": 26
+            },
+            {
+              "not": {
+                "turn_gte": 27
+              }
+            }
+          ]
+        }
+      },
+      {
+        "skill": "come_back_p4",
+        "weight": 100,
+        "if": {
+          "all": [
+            {
+              "turn_gte": 27
+            },
+            {
+              "not": {
+                "turn_gte": 28
+              }
+            }
+          ]
+        }
+      },
+      {
+        "skill": "gap_beat",
+        "weight": 100,
+        "if": {
+          "all": [
+            {
+              "turn_gte": 28
+            },
+            {
+              "not": {
+                "turn_gte": 29
+              }
+            }
+          ]
+        }
+      },
+      {
+        "skill": "give_up_p4",
+        "weight": 100,
+        "if": {
+          "all": [
+            {
+              "turn_gte": 29
+            },
+            {
+              "not": {
+                "turn_gte": 30
+              }
+            }
+          ]
+        }
+      },
+      {
+        "skill": "unlit_lamp",
+        "weight": 100,
+        "if": {
+          "all": [
+            {
+              "turn_gte": 30
+            },
+            {
+              "not": {
+                "turn_gte": 31
+              }
+            }
+          ]
+        }
+      },
+      {
+        "skill": "come_back_p4",
+        "weight": 100,
+        "if": {
+          "all": [
+            {
+              "turn_gte": 31
+            },
+            {
+              "not": {
+                "turn_gte": 32
+              }
+            }
+          ]
+        }
+      },
+      {
+        "skill": "gap_beat",
+        "weight": 100,
+        "if": {
+          "all": [
+            {
+              "turn_gte": 32
+            },
+            {
+              "not": {
+                "turn_gte": 33
+              }
+            }
+          ]
+        }
+      },
+      {
+        "skill": "give_up_p4",
+        "weight": 100,
+        "if": {
+          "all": [
+            {
+              "turn_gte": 33
+            },
+            {
+              "not": {
+                "turn_gte": 34
+              }
+            }
+          ]
+        }
+      },
+      {
+        "skill": "unlit_lamp",
+        "weight": 100,
+        "if": {
+          "all": [
+            {
+              "turn_gte": 34
+            },
+            {
+              "not": {
+                "turn_gte": 35
+              }
+            }
+          ]
+        }
+      },
+      {
+        "skill": "come_back_p4",
+        "weight": 100,
+        "if": {
+          "all": [
+            {
+              "turn_gte": 35
+            },
+            {
+              "not": {
+                "turn_gte": 36
+              }
+            }
+          ]
+        }
+      },
+      {
+        "skill": "gap_beat",
+        "weight": 100,
+        "if": {
+          "all": [
+            {
+              "turn_gte": 36
+            },
+            {
+              "not": {
+                "turn_gte": 37
+              }
+            }
+          ]
+        }
+      },
+      {
+        "skill": "give_up_p4",
+        "weight": 100,
+        "if": {
+          "all": [
+            {
+              "turn_gte": 37
+            },
+            {
+              "not": {
+                "turn_gte": 38
+              }
+            }
+          ]
+        }
+      },
+      {
+        "skill": "unlit_lamp",
+        "weight": 100,
+        "if": {
+          "all": [
+            {
+              "turn_gte": 38
+            },
+            {
+              "not": {
+                "turn_gte": 39
+              }
+            }
+          ]
+        }
+      },
+      {
+        "skill": "come_back_p4",
+        "weight": 100,
+        "if": {
+          "all": [
+            {
+              "turn_gte": 39
+            },
+            {
+              "not": {
+                "turn_gte": 40
+              }
+            }
+          ]
+        }
+      },
+      {
+        "skill": "gap_beat",
+        "weight": 100,
+        "if": {
+          "all": [
+            {
+              "turn_gte": 40
+            },
+            {
+              "not": {
+                "turn_gte": 41
+              }
+            }
+          ]
+        }
+      },
+      {
+        "skill": "attack",
+        "weight": 0.01
+      }
+    ],
+    "phases": [
+      {
+        "hp_lte_pct": 75,
+        "add_ai": [
+          {
+            "skill": "tide_sound",
+            "weight": 1000,
+            "if": {
+              "all": [
+                {
+                  "turn_gte": 1
+                },
+                {
+                  "not": {
+                    "turn_gte": 2
+                  }
+                },
+                {
+                  "allies_lte": 1
+                }
+              ]
+            }
+          },
+          {
+            "skill": "tide_sound",
+            "weight": 1000,
+            "if": {
+              "all": [
+                {
+                  "turn_gte": 5
+                },
+                {
+                  "not": {
+                    "turn_gte": 6
+                  }
+                },
+                {
+                  "allies_lte": 1
+                }
+              ]
+            }
+          },
+          {
+            "skill": "tide_sound",
+            "weight": 1000,
+            "if": {
+              "all": [
+                {
+                  "turn_gte": 9
+                },
+                {
+                  "not": {
+                    "turn_gte": 10
+                  }
+                },
+                {
+                  "allies_lte": 1
+                }
+              ]
+            }
+          },
+          {
+            "skill": "tide_sound",
+            "weight": 1000,
+            "if": {
+              "all": [
+                {
+                  "turn_gte": 13
+                },
+                {
+                  "not": {
+                    "turn_gte": 14
+                  }
+                },
+                {
+                  "allies_lte": 1
+                }
+              ]
+            }
+          },
+          {
+            "skill": "tide_sound",
+            "weight": 1000,
+            "if": {
+              "all": [
+                {
+                  "turn_gte": 17
+                },
+                {
+                  "not": {
+                    "turn_gte": 18
+                  }
+                },
+                {
+                  "allies_lte": 1
+                }
+              ]
+            }
+          },
+          {
+            "skill": "tide_sound",
+            "weight": 1000,
+            "if": {
+              "all": [
+                {
+                  "turn_gte": 21
+                },
+                {
+                  "not": {
+                    "turn_gte": 22
+                  }
+                },
+                {
+                  "allies_lte": 1
+                }
+              ]
+            }
+          },
+          {
+            "skill": "tide_sound",
+            "weight": 1000,
+            "if": {
+              "all": [
+                {
+                  "turn_gte": 25
+                },
+                {
+                  "not": {
+                    "turn_gte": 26
+                  }
+                },
+                {
+                  "allies_lte": 1
+                }
+              ]
+            }
+          },
+          {
+            "skill": "tide_sound",
+            "weight": 1000,
+            "if": {
+              "all": [
+                {
+                  "turn_gte": 29
+                },
+                {
+                  "not": {
+                    "turn_gte": 30
+                  }
+                },
+                {
+                  "allies_lte": 1
+                }
+              ]
+            }
+          },
+          {
+            "skill": "tide_sound",
+            "weight": 1000,
+            "if": {
+              "all": [
+                {
+                  "turn_gte": 33
+                },
+                {
+                  "not": {
+                    "turn_gte": 34
+                  }
+                },
+                {
+                  "allies_lte": 1
+                }
+              ]
+            }
+          },
+          {
+            "skill": "tide_sound",
+            "weight": 1000,
+            "if": {
+              "all": [
+                {
+                  "turn_gte": 37
+                },
+                {
+                  "not": {
+                    "turn_gte": 38
+                  }
+                },
+                {
+                  "allies_lte": 1
+                }
+              ]
+            }
+          }
+        ],
+        "dialogue": "dlg_p4c7_final_p75"
+      },
+      {
+        "hp_lte_pct": 50,
+        "add_ai": [
+          {
+            "skill": "pull_to_end",
+            "weight": 1000,
+            "if": {
+              "all": [
+                {
+                  "turn_gte": 2
+                },
+                {
+                  "not": {
+                    "turn_gte": 3
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "skill": "pull_to_end",
+            "weight": 1000,
+            "if": {
+              "all": [
+                {
+                  "turn_gte": 6
+                },
+                {
+                  "not": {
+                    "turn_gte": 7
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "skill": "pull_to_end",
+            "weight": 1000,
+            "if": {
+              "all": [
+                {
+                  "turn_gte": 10
+                },
+                {
+                  "not": {
+                    "turn_gte": 11
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "skill": "pull_to_end",
+            "weight": 1000,
+            "if": {
+              "all": [
+                {
+                  "turn_gte": 14
+                },
+                {
+                  "not": {
+                    "turn_gte": 15
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "skill": "pull_to_end",
+            "weight": 1000,
+            "if": {
+              "all": [
+                {
+                  "turn_gte": 18
+                },
+                {
+                  "not": {
+                    "turn_gte": 19
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "skill": "pull_to_end",
+            "weight": 1000,
+            "if": {
+              "all": [
+                {
+                  "turn_gte": 22
+                },
+                {
+                  "not": {
+                    "turn_gte": 23
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "skill": "pull_to_end",
+            "weight": 1000,
+            "if": {
+              "all": [
+                {
+                  "turn_gte": 26
+                },
+                {
+                  "not": {
+                    "turn_gte": 27
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "skill": "pull_to_end",
+            "weight": 1000,
+            "if": {
+              "all": [
+                {
+                  "turn_gte": 30
+                },
+                {
+                  "not": {
+                    "turn_gte": 31
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "skill": "pull_to_end",
+            "weight": 1000,
+            "if": {
+              "all": [
+                {
+                  "turn_gte": 34
+                },
+                {
+                  "not": {
+                    "turn_gte": 35
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "skill": "pull_to_end",
+            "weight": 1000,
+            "if": {
+              "all": [
+                {
+                  "turn_gte": 38
+                },
+                {
+                  "not": {
+                    "turn_gte": 39
+                  }
+                }
+              ]
+            }
+          }
+        ],
+        "dialogue": "dlg_p4c7_final_p50"
+      },
+      {
+        "hp_lte_pct": 25,
+        "on_kill": true,
+        "dialogue": "dlg_p4c7_final_p25"
+      }
+    ],
+    "status_turns_max": {
+      "silence": 1,
+      "sleep": 1,
+      "nightmare": 1
+    },
+    "drops": []
+  },
+  {
+    "id": "chorus_misplaced_h",
+    "name": "錯位的合唱",
+    "sprite": "chorus_misplaced",
+    "rank": 1,
+    "stats": {
+      "hp": 340,
+      "sp": 999,
+      "atk": 12,
+      "def": 5,
+      "spd": 9,
+      "will": 40,
+      "eva": 0
+    },
+    "skills": [
+      "attack",
+      "give_up_p4",
+      "unlit_lamp",
+      "come_back_p4",
+      "gap_beat",
+      "pull_to_end",
+      "tide_sound"
+    ],
+    "ai": [
+      {
+        "skill": "give_up_p4",
+        "weight": 100,
+        "if": {
+          "all": [
+            {
+              "turn_gte": 1
+            },
+            {
+              "not": {
+                "turn_gte": 2
+              }
+            }
+          ]
+        }
+      },
+      {
+        "skill": "unlit_lamp",
+        "weight": 100,
+        "if": {
+          "all": [
+            {
+              "turn_gte": 2
+            },
+            {
+              "not": {
+                "turn_gte": 3
+              }
+            }
+          ]
+        }
+      },
+      {
+        "skill": "come_back_p4",
+        "weight": 100,
+        "if": {
+          "all": [
+            {
+              "turn_gte": 3
+            },
+            {
+              "not": {
+                "turn_gte": 4
+              }
+            }
+          ]
+        }
+      },
+      {
+        "skill": "gap_beat",
+        "weight": 100,
+        "if": {
+          "all": [
+            {
+              "turn_gte": 4
+            },
+            {
+              "not": {
+                "turn_gte": 5
+              }
+            }
+          ]
+        }
+      },
+      {
+        "skill": "give_up_p4",
+        "weight": 100,
+        "if": {
+          "all": [
+            {
+              "turn_gte": 5
+            },
+            {
+              "not": {
+                "turn_gte": 6
+              }
+            }
+          ]
+        }
+      },
+      {
+        "skill": "unlit_lamp",
+        "weight": 100,
+        "if": {
+          "all": [
+            {
+              "turn_gte": 6
+            },
+            {
+              "not": {
+                "turn_gte": 7
+              }
+            }
+          ]
+        }
+      },
+      {
+        "skill": "come_back_p4",
+        "weight": 100,
+        "if": {
+          "all": [
+            {
+              "turn_gte": 7
+            },
+            {
+              "not": {
+                "turn_gte": 8
+              }
+            }
+          ]
+        }
+      },
+      {
+        "skill": "gap_beat",
+        "weight": 100,
+        "if": {
+          "all": [
+            {
+              "turn_gte": 8
+            },
+            {
+              "not": {
+                "turn_gte": 9
+              }
+            }
+          ]
+        }
+      },
+      {
+        "skill": "give_up_p4",
+        "weight": 100,
+        "if": {
+          "all": [
+            {
+              "turn_gte": 9
+            },
+            {
+              "not": {
+                "turn_gte": 10
+              }
+            }
+          ]
+        }
+      },
+      {
+        "skill": "unlit_lamp",
+        "weight": 100,
+        "if": {
+          "all": [
+            {
+              "turn_gte": 10
+            },
+            {
+              "not": {
+                "turn_gte": 11
+              }
+            }
+          ]
+        }
+      },
+      {
+        "skill": "come_back_p4",
+        "weight": 100,
+        "if": {
+          "all": [
+            {
+              "turn_gte": 11
+            },
+            {
+              "not": {
+                "turn_gte": 12
+              }
+            }
+          ]
+        }
+      },
+      {
+        "skill": "gap_beat",
+        "weight": 100,
+        "if": {
+          "all": [
+            {
+              "turn_gte": 12
+            },
+            {
+              "not": {
+                "turn_gte": 13
+              }
+            }
+          ]
+        }
+      },
+      {
+        "skill": "give_up_p4",
+        "weight": 100,
+        "if": {
+          "all": [
+            {
+              "turn_gte": 13
+            },
+            {
+              "not": {
+                "turn_gte": 14
+              }
+            }
+          ]
+        }
+      },
+      {
+        "skill": "unlit_lamp",
+        "weight": 100,
+        "if": {
+          "all": [
+            {
+              "turn_gte": 14
+            },
+            {
+              "not": {
+                "turn_gte": 15
+              }
+            }
+          ]
+        }
+      },
+      {
+        "skill": "come_back_p4",
+        "weight": 100,
+        "if": {
+          "all": [
+            {
+              "turn_gte": 15
+            },
+            {
+              "not": {
+                "turn_gte": 16
+              }
+            }
+          ]
+        }
+      },
+      {
+        "skill": "gap_beat",
+        "weight": 100,
+        "if": {
+          "all": [
+            {
+              "turn_gte": 16
+            },
+            {
+              "not": {
+                "turn_gte": 17
+              }
+            }
+          ]
+        }
+      },
+      {
+        "skill": "give_up_p4",
+        "weight": 100,
+        "if": {
+          "all": [
+            {
+              "turn_gte": 17
+            },
+            {
+              "not": {
+                "turn_gte": 18
+              }
+            }
+          ]
+        }
+      },
+      {
+        "skill": "unlit_lamp",
+        "weight": 100,
+        "if": {
+          "all": [
+            {
+              "turn_gte": 18
+            },
+            {
+              "not": {
+                "turn_gte": 19
+              }
+            }
+          ]
+        }
+      },
+      {
+        "skill": "come_back_p4",
+        "weight": 100,
+        "if": {
+          "all": [
+            {
+              "turn_gte": 19
+            },
+            {
+              "not": {
+                "turn_gte": 20
+              }
+            }
+          ]
+        }
+      },
+      {
+        "skill": "gap_beat",
+        "weight": 100,
+        "if": {
+          "all": [
+            {
+              "turn_gte": 20
+            },
+            {
+              "not": {
+                "turn_gte": 21
+              }
+            }
+          ]
+        }
+      },
+      {
+        "skill": "give_up_p4",
+        "weight": 100,
+        "if": {
+          "all": [
+            {
+              "turn_gte": 21
+            },
+            {
+              "not": {
+                "turn_gte": 22
+              }
+            }
+          ]
+        }
+      },
+      {
+        "skill": "unlit_lamp",
+        "weight": 100,
+        "if": {
+          "all": [
+            {
+              "turn_gte": 22
+            },
+            {
+              "not": {
+                "turn_gte": 23
+              }
+            }
+          ]
+        }
+      },
+      {
+        "skill": "come_back_p4",
+        "weight": 100,
+        "if": {
+          "all": [
+            {
+              "turn_gte": 23
+            },
+            {
+              "not": {
+                "turn_gte": 24
+              }
+            }
+          ]
+        }
+      },
+      {
+        "skill": "gap_beat",
+        "weight": 100,
+        "if": {
+          "all": [
+            {
+              "turn_gte": 24
+            },
+            {
+              "not": {
+                "turn_gte": 25
+              }
+            }
+          ]
+        }
+      },
+      {
+        "skill": "give_up_p4",
+        "weight": 100,
+        "if": {
+          "all": [
+            {
+              "turn_gte": 25
+            },
+            {
+              "not": {
+                "turn_gte": 26
+              }
+            }
+          ]
+        }
+      },
+      {
+        "skill": "unlit_lamp",
+        "weight": 100,
+        "if": {
+          "all": [
+            {
+              "turn_gte": 26
+            },
+            {
+              "not": {
+                "turn_gte": 27
+              }
+            }
+          ]
+        }
+      },
+      {
+        "skill": "come_back_p4",
+        "weight": 100,
+        "if": {
+          "all": [
+            {
+              "turn_gte": 27
+            },
+            {
+              "not": {
+                "turn_gte": 28
+              }
+            }
+          ]
+        }
+      },
+      {
+        "skill": "gap_beat",
+        "weight": 100,
+        "if": {
+          "all": [
+            {
+              "turn_gte": 28
+            },
+            {
+              "not": {
+                "turn_gte": 29
+              }
+            }
+          ]
+        }
+      },
+      {
+        "skill": "give_up_p4",
+        "weight": 100,
+        "if": {
+          "all": [
+            {
+              "turn_gte": 29
+            },
+            {
+              "not": {
+                "turn_gte": 30
+              }
+            }
+          ]
+        }
+      },
+      {
+        "skill": "unlit_lamp",
+        "weight": 100,
+        "if": {
+          "all": [
+            {
+              "turn_gte": 30
+            },
+            {
+              "not": {
+                "turn_gte": 31
+              }
+            }
+          ]
+        }
+      },
+      {
+        "skill": "come_back_p4",
+        "weight": 100,
+        "if": {
+          "all": [
+            {
+              "turn_gte": 31
+            },
+            {
+              "not": {
+                "turn_gte": 32
+              }
+            }
+          ]
+        }
+      },
+      {
+        "skill": "gap_beat",
+        "weight": 100,
+        "if": {
+          "all": [
+            {
+              "turn_gte": 32
+            },
+            {
+              "not": {
+                "turn_gte": 33
+              }
+            }
+          ]
+        }
+      },
+      {
+        "skill": "give_up_p4",
+        "weight": 100,
+        "if": {
+          "all": [
+            {
+              "turn_gte": 33
+            },
+            {
+              "not": {
+                "turn_gte": 34
+              }
+            }
+          ]
+        }
+      },
+      {
+        "skill": "unlit_lamp",
+        "weight": 100,
+        "if": {
+          "all": [
+            {
+              "turn_gte": 34
+            },
+            {
+              "not": {
+                "turn_gte": 35
+              }
+            }
+          ]
+        }
+      },
+      {
+        "skill": "come_back_p4",
+        "weight": 100,
+        "if": {
+          "all": [
+            {
+              "turn_gte": 35
+            },
+            {
+              "not": {
+                "turn_gte": 36
+              }
+            }
+          ]
+        }
+      },
+      {
+        "skill": "gap_beat",
+        "weight": 100,
+        "if": {
+          "all": [
+            {
+              "turn_gte": 36
+            },
+            {
+              "not": {
+                "turn_gte": 37
+              }
+            }
+          ]
+        }
+      },
+      {
+        "skill": "give_up_p4",
+        "weight": 100,
+        "if": {
+          "all": [
+            {
+              "turn_gte": 37
+            },
+            {
+              "not": {
+                "turn_gte": 38
+              }
+            }
+          ]
+        }
+      },
+      {
+        "skill": "unlit_lamp",
+        "weight": 100,
+        "if": {
+          "all": [
+            {
+              "turn_gte": 38
+            },
+            {
+              "not": {
+                "turn_gte": 39
+              }
+            }
+          ]
+        }
+      },
+      {
+        "skill": "come_back_p4",
+        "weight": 100,
+        "if": {
+          "all": [
+            {
+              "turn_gte": 39
+            },
+            {
+              "not": {
+                "turn_gte": 40
+              }
+            }
+          ]
+        }
+      },
+      {
+        "skill": "gap_beat",
+        "weight": 100,
+        "if": {
+          "all": [
+            {
+              "turn_gte": 40
+            },
+            {
+              "not": {
+                "turn_gte": 41
+              }
+            }
+          ]
+        }
+      },
+      {
+        "skill": "attack",
+        "weight": 0.01
+      }
+    ],
+    "phases": [
+      {
+        "hp_lte_pct": 75,
+        "add_ai": [
+          {
+            "skill": "tide_sound",
+            "weight": 1000,
+            "if": {
+              "all": [
+                {
+                  "turn_gte": 1
+                },
+                {
+                  "not": {
+                    "turn_gte": 2
+                  }
+                },
+                {
+                  "allies_lte": 1
+                }
+              ]
+            }
+          },
+          {
+            "skill": "tide_sound",
+            "weight": 1000,
+            "if": {
+              "all": [
+                {
+                  "turn_gte": 5
+                },
+                {
+                  "not": {
+                    "turn_gte": 6
+                  }
+                },
+                {
+                  "allies_lte": 1
+                }
+              ]
+            }
+          },
+          {
+            "skill": "tide_sound",
+            "weight": 1000,
+            "if": {
+              "all": [
+                {
+                  "turn_gte": 9
+                },
+                {
+                  "not": {
+                    "turn_gte": 10
+                  }
+                },
+                {
+                  "allies_lte": 1
+                }
+              ]
+            }
+          },
+          {
+            "skill": "tide_sound",
+            "weight": 1000,
+            "if": {
+              "all": [
+                {
+                  "turn_gte": 13
+                },
+                {
+                  "not": {
+                    "turn_gte": 14
+                  }
+                },
+                {
+                  "allies_lte": 1
+                }
+              ]
+            }
+          },
+          {
+            "skill": "tide_sound",
+            "weight": 1000,
+            "if": {
+              "all": [
+                {
+                  "turn_gte": 17
+                },
+                {
+                  "not": {
+                    "turn_gte": 18
+                  }
+                },
+                {
+                  "allies_lte": 1
+                }
+              ]
+            }
+          },
+          {
+            "skill": "tide_sound",
+            "weight": 1000,
+            "if": {
+              "all": [
+                {
+                  "turn_gte": 21
+                },
+                {
+                  "not": {
+                    "turn_gte": 22
+                  }
+                },
+                {
+                  "allies_lte": 1
+                }
+              ]
+            }
+          },
+          {
+            "skill": "tide_sound",
+            "weight": 1000,
+            "if": {
+              "all": [
+                {
+                  "turn_gte": 25
+                },
+                {
+                  "not": {
+                    "turn_gte": 26
+                  }
+                },
+                {
+                  "allies_lte": 1
+                }
+              ]
+            }
+          },
+          {
+            "skill": "tide_sound",
+            "weight": 1000,
+            "if": {
+              "all": [
+                {
+                  "turn_gte": 29
+                },
+                {
+                  "not": {
+                    "turn_gte": 30
+                  }
+                },
+                {
+                  "allies_lte": 1
+                }
+              ]
+            }
+          },
+          {
+            "skill": "tide_sound",
+            "weight": 1000,
+            "if": {
+              "all": [
+                {
+                  "turn_gte": 33
+                },
+                {
+                  "not": {
+                    "turn_gte": 34
+                  }
+                },
+                {
+                  "allies_lte": 1
+                }
+              ]
+            }
+          },
+          {
+            "skill": "tide_sound",
+            "weight": 1000,
+            "if": {
+              "all": [
+                {
+                  "turn_gte": 37
+                },
+                {
+                  "not": {
+                    "turn_gte": 38
+                  }
+                },
+                {
+                  "allies_lte": 1
+                }
+              ]
+            }
+          }
+        ],
+        "dialogue": "dlg_p4c7_final_p75"
+      },
+      {
+        "hp_lte_pct": 50,
+        "add_ai": [
+          {
+            "skill": "pull_to_end",
+            "weight": 1000,
+            "if": {
+              "all": [
+                {
+                  "turn_gte": 2
+                },
+                {
+                  "not": {
+                    "turn_gte": 3
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "skill": "pull_to_end",
+            "weight": 1000,
+            "if": {
+              "all": [
+                {
+                  "turn_gte": 6
+                },
+                {
+                  "not": {
+                    "turn_gte": 7
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "skill": "pull_to_end",
+            "weight": 1000,
+            "if": {
+              "all": [
+                {
+                  "turn_gte": 10
+                },
+                {
+                  "not": {
+                    "turn_gte": 11
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "skill": "pull_to_end",
+            "weight": 1000,
+            "if": {
+              "all": [
+                {
+                  "turn_gte": 14
+                },
+                {
+                  "not": {
+                    "turn_gte": 15
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "skill": "pull_to_end",
+            "weight": 1000,
+            "if": {
+              "all": [
+                {
+                  "turn_gte": 18
+                },
+                {
+                  "not": {
+                    "turn_gte": 19
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "skill": "pull_to_end",
+            "weight": 1000,
+            "if": {
+              "all": [
+                {
+                  "turn_gte": 22
+                },
+                {
+                  "not": {
+                    "turn_gte": 23
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "skill": "pull_to_end",
+            "weight": 1000,
+            "if": {
+              "all": [
+                {
+                  "turn_gte": 26
+                },
+                {
+                  "not": {
+                    "turn_gte": 27
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "skill": "pull_to_end",
+            "weight": 1000,
+            "if": {
+              "all": [
+                {
+                  "turn_gte": 30
+                },
+                {
+                  "not": {
+                    "turn_gte": 31
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "skill": "pull_to_end",
+            "weight": 1000,
+            "if": {
+              "all": [
+                {
+                  "turn_gte": 34
+                },
+                {
+                  "not": {
+                    "turn_gte": 35
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "skill": "pull_to_end",
+            "weight": 1000,
+            "if": {
+              "all": [
+                {
+                  "turn_gte": 38
+                },
+                {
+                  "not": {
+                    "turn_gte": 39
+                  }
+                }
+              ]
+            }
+          }
+        ],
+        "dialogue": "dlg_p4c7_final_p50"
+      },
+      {
+        "hp_lte_pct": 25,
+        "on_kill": true,
+        "dialogue": "dlg_p4c7_final_p25"
+      }
+    ],
+    "status_turns_max": {
+      "silence": 1,
+      "sleep": 1,
+      "nightmare": 1
+    },
+    "drops": []
+  },
+  {
+    "id": "chorus_waned",
+    "name": "錯位的合唱",
+    "sprite": "chorus_misplaced",
+    "rank": 1,
+    "stats": {
+      "hp": 280,
+      "sp": 999,
+      "atk": 10,
+      "def": 4,
+      "spd": 9,
+      "will": 40,
+      "eva": 0
+    },
+    "skills": [
+      "attack",
+      "give_up_p4",
+      "come_back_p4",
+      "gap_beat"
+    ],
+    "ai": [
+      {
+        "skill": "give_up_p4",
+        "weight": 100,
+        "if": {
+          "all": [
+            {
+              "turn_gte": 1
+            },
+            {
+              "not": {
+                "turn_gte": 2
+              }
+            }
+          ]
+        }
+      },
+      {
+        "skill": "attack",
+        "weight": 100,
+        "if": {
+          "all": [
+            {
+              "turn_gte": 2
+            },
+            {
+              "not": {
+                "turn_gte": 3
+              }
+            }
+          ]
+        }
+      },
+      {
+        "skill": "come_back_p4",
+        "weight": 100,
+        "if": {
+          "all": [
+            {
+              "turn_gte": 3
+            },
+            {
+              "not": {
+                "turn_gte": 4
+              }
+            }
+          ]
+        }
+      },
+      {
+        "skill": "gap_beat",
+        "weight": 100,
+        "if": {
+          "all": [
+            {
+              "turn_gte": 4
+            },
+            {
+              "not": {
+                "turn_gte": 5
+              }
+            }
+          ]
+        }
+      },
+      {
+        "skill": "give_up_p4",
+        "weight": 100,
+        "if": {
+          "all": [
+            {
+              "turn_gte": 5
+            },
+            {
+              "not": {
+                "turn_gte": 6
+              }
+            }
+          ]
+        }
+      },
+      {
+        "skill": "attack",
+        "weight": 100,
+        "if": {
+          "all": [
+            {
+              "turn_gte": 6
+            },
+            {
+              "not": {
+                "turn_gte": 7
+              }
+            }
+          ]
+        }
+      },
+      {
+        "skill": "come_back_p4",
+        "weight": 100,
+        "if": {
+          "all": [
+            {
+              "turn_gte": 7
+            },
+            {
+              "not": {
+                "turn_gte": 8
+              }
+            }
+          ]
+        }
+      },
+      {
+        "skill": "gap_beat",
+        "weight": 100,
+        "if": {
+          "all": [
+            {
+              "turn_gte": 8
+            },
+            {
+              "not": {
+                "turn_gte": 9
+              }
+            }
+          ]
+        }
+      },
+      {
+        "skill": "give_up_p4",
+        "weight": 100,
+        "if": {
+          "all": [
+            {
+              "turn_gte": 9
+            },
+            {
+              "not": {
+                "turn_gte": 10
+              }
+            }
+          ]
+        }
+      },
+      {
+        "skill": "attack",
+        "weight": 100,
+        "if": {
+          "all": [
+            {
+              "turn_gte": 10
+            },
+            {
+              "not": {
+                "turn_gte": 11
+              }
+            }
+          ]
+        }
+      },
+      {
+        "skill": "come_back_p4",
+        "weight": 100,
+        "if": {
+          "all": [
+            {
+              "turn_gte": 11
+            },
+            {
+              "not": {
+                "turn_gte": 12
+              }
+            }
+          ]
+        }
+      },
+      {
+        "skill": "gap_beat",
+        "weight": 100,
+        "if": {
+          "all": [
+            {
+              "turn_gte": 12
+            },
+            {
+              "not": {
+                "turn_gte": 13
+              }
+            }
+          ]
+        }
+      },
+      {
+        "skill": "give_up_p4",
+        "weight": 100,
+        "if": {
+          "all": [
+            {
+              "turn_gte": 13
+            },
+            {
+              "not": {
+                "turn_gte": 14
+              }
+            }
+          ]
+        }
+      },
+      {
+        "skill": "attack",
+        "weight": 100,
+        "if": {
+          "all": [
+            {
+              "turn_gte": 14
+            },
+            {
+              "not": {
+                "turn_gte": 15
+              }
+            }
+          ]
+        }
+      },
+      {
+        "skill": "come_back_p4",
+        "weight": 100,
+        "if": {
+          "all": [
+            {
+              "turn_gte": 15
+            },
+            {
+              "not": {
+                "turn_gte": 16
+              }
+            }
+          ]
+        }
+      },
+      {
+        "skill": "gap_beat",
+        "weight": 100,
+        "if": {
+          "all": [
+            {
+              "turn_gte": 16
+            },
+            {
+              "not": {
+                "turn_gte": 17
+              }
+            }
+          ]
+        }
+      },
+      {
+        "skill": "give_up_p4",
+        "weight": 100,
+        "if": {
+          "all": [
+            {
+              "turn_gte": 17
+            },
+            {
+              "not": {
+                "turn_gte": 18
+              }
+            }
+          ]
+        }
+      },
+      {
+        "skill": "attack",
+        "weight": 100,
+        "if": {
+          "all": [
+            {
+              "turn_gte": 18
+            },
+            {
+              "not": {
+                "turn_gte": 19
+              }
+            }
+          ]
+        }
+      },
+      {
+        "skill": "come_back_p4",
+        "weight": 100,
+        "if": {
+          "all": [
+            {
+              "turn_gte": 19
+            },
+            {
+              "not": {
+                "turn_gte": 20
+              }
+            }
+          ]
+        }
+      },
+      {
+        "skill": "gap_beat",
+        "weight": 100,
+        "if": {
+          "all": [
+            {
+              "turn_gte": 20
+            },
+            {
+              "not": {
+                "turn_gte": 21
+              }
+            }
+          ]
+        }
+      },
+      {
+        "skill": "give_up_p4",
+        "weight": 100,
+        "if": {
+          "all": [
+            {
+              "turn_gte": 21
+            },
+            {
+              "not": {
+                "turn_gte": 22
+              }
+            }
+          ]
+        }
+      },
+      {
+        "skill": "attack",
+        "weight": 100,
+        "if": {
+          "all": [
+            {
+              "turn_gte": 22
+            },
+            {
+              "not": {
+                "turn_gte": 23
+              }
+            }
+          ]
+        }
+      },
+      {
+        "skill": "come_back_p4",
+        "weight": 100,
+        "if": {
+          "all": [
+            {
+              "turn_gte": 23
+            },
+            {
+              "not": {
+                "turn_gte": 24
+              }
+            }
+          ]
+        }
+      },
+      {
+        "skill": "gap_beat",
+        "weight": 100,
+        "if": {
+          "all": [
+            {
+              "turn_gte": 24
+            },
+            {
+              "not": {
+                "turn_gte": 25
+              }
+            }
+          ]
+        }
+      },
+      {
+        "skill": "give_up_p4",
+        "weight": 100,
+        "if": {
+          "all": [
+            {
+              "turn_gte": 25
+            },
+            {
+              "not": {
+                "turn_gte": 26
+              }
+            }
+          ]
+        }
+      },
+      {
+        "skill": "attack",
+        "weight": 100,
+        "if": {
+          "all": [
+            {
+              "turn_gte": 26
+            },
+            {
+              "not": {
+                "turn_gte": 27
+              }
+            }
+          ]
+        }
+      },
+      {
+        "skill": "come_back_p4",
+        "weight": 100,
+        "if": {
+          "all": [
+            {
+              "turn_gte": 27
+            },
+            {
+              "not": {
+                "turn_gte": 28
+              }
+            }
+          ]
+        }
+      },
+      {
+        "skill": "gap_beat",
+        "weight": 100,
+        "if": {
+          "all": [
+            {
+              "turn_gte": 28
+            },
+            {
+              "not": {
+                "turn_gte": 29
+              }
+            }
+          ]
+        }
+      },
+      {
+        "skill": "give_up_p4",
+        "weight": 100,
+        "if": {
+          "all": [
+            {
+              "turn_gte": 29
+            },
+            {
+              "not": {
+                "turn_gte": 30
+              }
+            }
+          ]
+        }
+      },
+      {
+        "skill": "attack",
+        "weight": 100,
+        "if": {
+          "all": [
+            {
+              "turn_gte": 30
+            },
+            {
+              "not": {
+                "turn_gte": 31
+              }
+            }
+          ]
+        }
+      },
+      {
+        "skill": "come_back_p4",
+        "weight": 100,
+        "if": {
+          "all": [
+            {
+              "turn_gte": 31
+            },
+            {
+              "not": {
+                "turn_gte": 32
+              }
+            }
+          ]
+        }
+      },
+      {
+        "skill": "gap_beat",
+        "weight": 100,
+        "if": {
+          "all": [
+            {
+              "turn_gte": 32
+            },
+            {
+              "not": {
+                "turn_gte": 33
+              }
+            }
+          ]
+        }
+      },
+      {
+        "skill": "give_up_p4",
+        "weight": 100,
+        "if": {
+          "all": [
+            {
+              "turn_gte": 33
+            },
+            {
+              "not": {
+                "turn_gte": 34
+              }
+            }
+          ]
+        }
+      },
+      {
+        "skill": "attack",
+        "weight": 100,
+        "if": {
+          "all": [
+            {
+              "turn_gte": 34
+            },
+            {
+              "not": {
+                "turn_gte": 35
+              }
+            }
+          ]
+        }
+      },
+      {
+        "skill": "come_back_p4",
+        "weight": 100,
+        "if": {
+          "all": [
+            {
+              "turn_gte": 35
+            },
+            {
+              "not": {
+                "turn_gte": 36
+              }
+            }
+          ]
+        }
+      },
+      {
+        "skill": "gap_beat",
+        "weight": 100,
+        "if": {
+          "all": [
+            {
+              "turn_gte": 36
+            },
+            {
+              "not": {
+                "turn_gte": 37
+              }
+            }
+          ]
+        }
+      },
+      {
+        "skill": "give_up_p4",
+        "weight": 100,
+        "if": {
+          "all": [
+            {
+              "turn_gte": 37
+            },
+            {
+              "not": {
+                "turn_gte": 38
+              }
+            }
+          ]
+        }
+      },
+      {
+        "skill": "attack",
+        "weight": 100,
+        "if": {
+          "all": [
+            {
+              "turn_gte": 38
+            },
+            {
+              "not": {
+                "turn_gte": 39
+              }
+            }
+          ]
+        }
+      },
+      {
+        "skill": "come_back_p4",
+        "weight": 100,
+        "if": {
+          "all": [
+            {
+              "turn_gte": 39
+            },
+            {
+              "not": {
+                "turn_gte": 40
+              }
+            }
+          ]
+        }
+      },
+      {
+        "skill": "gap_beat",
+        "weight": 100,
+        "if": {
+          "all": [
+            {
+              "turn_gte": 40
+            },
+            {
+              "not": {
+                "turn_gte": 41
+              }
+            }
+          ]
+        }
+      },
+      {
+        "skill": "attack",
+        "weight": 0.01
+      }
+    ],
+    "phases": [
+      {
+        "hp_lte_pct": 50,
+        "dialogue": "dlg_p4c7_waned_p50"
+      },
+      {
+        "hp_lte_pct": 25,
+        "on_kill": true,
+        "dialogue": "dlg_p4c7_waned_p25"
+      }
+    ],
+    "status_turns_max": {
+      "silence": 1,
+      "sleep": 1,
+      "nightmare": 1
+    },
+    "drops": []
+  },
+  {
+    "id": "lured_one",
+    "name": "被呼喚引下來的人",
+    "sprite": "lured_one",
+    "rank": 9,
+    "stats": {
+      "hp": 50,
+      "sp": 999,
+      "atk": 1,
+      "def": 4,
+      "spd": 8,
+      "will": 10,
+      "eva": 0
+    },
+    "skills": [
+      "guard",
+      "block_way",
+      "pull_to_water"
+    ],
+    "ai": [
+      {
+        "skill": "guard",
+        "weight": 1
+      },
+      {
+        "skill": "block_way",
+        "weight": 2
+      },
+      {
+        "skill": "pull_to_water",
+        "weight": 2
+      }
+    ],
+    "summon_text": "潮聲裡，又有一個人走了下來，擋在你們和水之間……",
+    "defeat_text": "被拉開了，醒過來了。",
     "drops": []
   }
 ]

@@ -100,6 +100,9 @@ const lastCh = release.unlocked[release.unlocked.length - 1];
 const lastStory = merged.story.get(lastCh);
 if (!lastStory) fail(`最後一個開放章節「${lastCh}」沒有同名的 story（story/${lastCh}/story/${lastCh}.json）`);
 if (lastStory?.end_screen?.continue !== undefined) {
+  // 有 continue 的結束畫面一定要寫副標；拿掉之後 check-data 就看不到 continue 了，所以在這裡先檢查（同 validate 的規則）
+  const sub = lastStory.end_screen.subtitle;
+  if (typeof sub !== 'string' || sub === '') fail(`「${lastCh}」的 end_screen.subtitle 必須是非空字串（有 continue 的章節結束畫面一定要寫）`);
   const { continue: _drop, ...rest } = lastStory.end_screen;
   merged.story.set(lastCh, { ...lastStory, end_screen: rest });
 }

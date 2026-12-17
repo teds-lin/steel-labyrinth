@@ -1,0 +1,195 @@
+{
+  "id": "sunken_dock",
+  "name": "沉沒之城・碼頭",
+  "bgm": null,
+  "amb": "amb_harbor",
+  "tiles": [
+    "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+    "~mmmmmmmmmmmmmmmmmmmmmmmmm~~~~",
+    "~mBmmBmmBmmBmmBmmBmmBmmmmm~~~~",
+    "~mmmmmmmmmmmmmmmmmmmmmmmmmmm~~",
+    "~hhhhhhhhhhhhhhhhhhhhhhhhhhPP~",
+    "~PPPPPPPPPPPPPPPPPPPPPPPPPPPPP",
+    "~PPPPPPPPPPPPPPPPPPPPPPPPPPPPP",
+    "~hhhhhhPPhhhhhhhhhhhhhhhhhhPP~",
+    "#######ss#####################",
+    "###+###ss###+###+###+#########",
+    ",,,,,,,,,,,,,,,,,,,,,,,,,#####",
+    ",,,,,,m,,,,,,m,,,,,m,,,,,#####",
+    "####+#####+###+###+###########",
+    "##############################",
+    "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~"
+  ],
+  "legend": {
+    "~": "harbor_water",
+    "m": "tidal_mud",
+    "B": "black_lamp",
+    "h": "lamp_hook",
+    "P": "pier",
+    "#": "facade",
+    "+": "front_door",
+    "s": "sea_steps",
+    ",": "cobblestone"
+  },
+  "spawns": [
+    {
+      "id": "from_seabed",
+      "x": 1,
+      "y": 10,
+      "dir": "right"
+    },
+    {
+      "id": "from_ship",
+      "x": 28,
+      "y": 5,
+      "dir": "left"
+    }
+  ],
+  "exits": [
+    {
+      "x": 0,
+      "y": 10,
+      "to": "seabed_p4c5",
+      "spawn": "from_dock",
+      "requires": {
+        "all": [
+          {
+            "flag": "p4c5_w3"
+          },
+          {
+            "flag": "p4c5_w4"
+          },
+          {
+            "flag": "p4c5_r7"
+          },
+          {
+            "flag": "p4c5_lamp_hung"
+          }
+        ]
+      },
+      "blocked": "dlg_p4c5_dock_blocked"
+    },
+    {
+      "x": 0,
+      "y": 11,
+      "to": "seabed_p4c5",
+      "spawn": "from_dock",
+      "requires": {
+        "all": [
+          {
+            "flag": "p4c5_w3"
+          },
+          {
+            "flag": "p4c5_w4"
+          },
+          {
+            "flag": "p4c5_r7"
+          },
+          {
+            "flag": "p4c5_lamp_hung"
+          }
+        ]
+      },
+      "blocked": "dlg_p4c5_dock_blocked"
+    },
+    {
+      "x": 29,
+      "y": 5,
+      "to": "last_ship",
+      "spawn": "stern"
+    },
+    {
+      "x": 29,
+      "y": 6,
+      "to": "last_ship",
+      "spawn": "stern"
+    }
+  ],
+  "triggers": [
+    {
+      "id": "trg_p4c5_hooks_5",
+      "x": 12,
+      "y": 5,
+      "dialogue": "dlg_p4c5_hooks",
+      "if": {
+        "not_flag": "p4c5_r3"
+      }
+    },
+    {
+      "id": "trg_p4c5_hooks_6",
+      "x": 12,
+      "y": 6,
+      "dialogue": "dlg_p4c5_hooks",
+      "if": {
+        "not_flag": "p4c5_r3"
+      }
+    },
+    {
+      "id": "trg_p4c5_lamp_5",
+      "x": 24,
+      "y": 5,
+      "dialogue": "dlg_p4c5_lamp_hang",
+      "if": {
+        "all": [
+          {
+            "flag": "p4c5_r7"
+          },
+          {
+            "not_flag": "p4c5_lamp_hung"
+          }
+        ]
+      }
+    },
+    {
+      "id": "trg_p4c5_lamp_6",
+      "x": 24,
+      "y": 6,
+      "dialogue": "dlg_p4c5_lamp_hang",
+      "if": {
+        "all": [
+          {
+            "flag": "p4c5_r7"
+          },
+          {
+            "not_flag": "p4c5_lamp_hung"
+          }
+        ]
+      }
+    }
+  ],
+  "objects": [
+    {
+      "id": "obj_p4c5_oldman_dock",
+      "x": 10,
+      "y": 5,
+      "sprite": "old_man",
+      "solid": true,
+      "look": "dlg_p4c5_oldman_dock"
+    },
+    {
+      "id": "obj_p4c5_odile_dock",
+      "x": 14,
+      "y": 6,
+      "sprite": "inspector",
+      "solid": true,
+      "look": "dlg_p4c5_odile_dock"
+    },
+    {
+      "id": "obj_p4c5_far_lamps",
+      "x": 27,
+      "y": 3,
+      "sprite": "black_lamp",
+      "solid": true,
+      "look": "dlg_p4c5_far_lamps"
+    },
+    {
+      "id": "obj_p4c5_young_chanter",
+      "x": 28,
+      "y": 7,
+      "sprite": "young_chanter",
+      "solid": true,
+      "look": "dlg_p4c5_young_chanter"
+    }
+  ]
+}

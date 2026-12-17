@@ -188,6 +188,34 @@
       "len": 54.0,
       "credit": "emma-determined-pursuit"
     },
+    "bgm_boss2": {
+      "kind": "bgm",
+      "src": "bgm/bgm_boss2",
+      "loop": true,
+      "len": 86.1,
+      "credit": "nene-fall-of-nightmares"
+    },
+    "bgm_end_a": {
+      "kind": "bgm",
+      "src": "bgm/bgm_end_a",
+      "loop": true,
+      "len": 49.5,
+      "credit": "kistol-snowfall"
+    },
+    "bgm_end_b": {
+      "kind": "bgm",
+      "src": "bgm/bgm_end_b",
+      "loop": true,
+      "len": 43.0,
+      "credit": "hothxcc-together"
+    },
+    "bgm_end_c": {
+      "kind": "bgm",
+      "src": "bgm/bgm_end_c",
+      "loop": true,
+      "len": 79.0,
+      "credit": "kistol-esther"
+    },
     "amb_rain": {
       "kind": "amb",
       "src": "amb/amb_rain",

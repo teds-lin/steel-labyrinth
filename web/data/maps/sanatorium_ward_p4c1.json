@@ -1,0 +1,73 @@
+{
+  "id": "sanatorium_ward_p4c1",
+  "name": "鹽沼療養院・病房走廊",
+  "amb": "amb_wind",
+  "tiles": [
+    "##w###w###w###w###w###",
+    "#B..#B..#B..#B..#B...#",
+    "#...#...#...#...#....#",
+    "#...#...#...#...#....#",
+    "##.###.###.###.###.###",
+    "+....................#",
+    "#....................#",
+    "###w####w####w####w###"
+  ],
+  "legend": {
+    "#": "wall",
+    "w": "window",
+    ".": "floor",
+    "B": "bed",
+    "+": "front_door"
+  },
+  "spawns": [
+    {
+      "id": "hall",
+      "x": 1,
+      "y": 5,
+      "dir": "right"
+    }
+  ],
+  "exits": [
+    {
+      "x": 0,
+      "y": 5,
+      "to": "sanatorium_hall_p4c1",
+      "spawn": "ward"
+    }
+  ],
+  "triggers": [],
+  "objects": [
+    {
+      "id": "obj_p4c1_b_valen",
+      "x": 18,
+      "y": 2,
+      "sprite": "old_patient",
+      "solid": true,
+      "look": "dlg_p4c1_b_valen"
+    },
+    {
+      "id": "obj_p4c1_b_clock",
+      "x": 19,
+      "y": 1,
+      "sprite": "clock_drawing",
+      "solid": true,
+      "look": "dlg_p4c1_b_clock"
+    },
+    {
+      "id": "obj_p4c1_b_odile_ward",
+      "x": 20,
+      "y": 3,
+      "sprite": "inspector",
+      "solid": true,
+      "look": "dlg_p4c1_b_odile_ward"
+    },
+    {
+      "id": "obj_p4c1_b_nossen",
+      "x": 2,
+      "y": 1,
+      "sprite": "robed_elder",
+      "solid": true,
+      "look": "dlg_p4c1_b_nossen"
+    }
+  ]
+}
