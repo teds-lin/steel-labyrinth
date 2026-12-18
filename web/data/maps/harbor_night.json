@@ -68,11 +68,17 @@
       "lock": {
         "flag": "ch7_gate_open",
         "solvable_by": [
-          "voice"
+          "voice",
+          "calm",
+          "cipher",
+          "repair"
         ],
         "fallback": "item:dock_gate_key",
         "on_tag": {
-          "voice": "dlg_ch7_gate_voice"
+          "voice": "dlg_ch7_gate_voice",
+          "calm": "dlg_ch7_gate_voice",
+          "cipher": "dlg_ch7_gate_voice",
+          "repair": "dlg_ch7_gate_voice"
         },
         "on_item": "dlg_ch7_gate_key",
         "locked": "dlg_ch7_gate_locked"

@@ -1,0 +1,321 @@
+{
+  "id": "remedy",
+  "source": "forge",
+  "nature": "轉化物質",
+  "show_resonance": true,
+  "resonance_events": [
+    "matter_turned",
+    "poison_named"
+  ],
+  "ranks": [
+    {
+      "rank": 9,
+      "name": "調劑師",
+      "field": [
+        "identify"
+      ],
+      "skills": [
+        "administer"
+      ],
+      "stats": {
+        "hp": 10,
+        "sp": 10,
+        "will": 4,
+        "eva": 12
+      },
+      "field_labels": {
+        "identify": "辨識"
+      },
+      "field_empty": {
+        "identify": "你嗅了嗅四周，沒有收穫"
+      }
+    },
+    {
+      "rank": 8,
+      "name": "毒理師",
+      "field": [
+        "cure"
+      ],
+      "skills": [
+        "poison_coat"
+      ],
+      "stats": {
+        "hp": 24,
+        "sp": 4,
+        "will": 3
+      },
+      "potion": {
+        "materials": [
+          {
+            "item": "brass_washer",
+            "count": 2
+          },
+          {
+            "item": "handle_verdigris",
+            "count": 1
+          }
+        ],
+        "resonance": 8,
+        "forced_collapse": 30
+      },
+      "field_labels": {
+        "cure": "解毒"
+      }
+    },
+    {
+      "rank": 7,
+      "name": "蒸餾師",
+      "field": [
+        "dissolve"
+      ],
+      "skills": [
+        "convert_state"
+      ],
+      "stats": {
+        "hp": 6,
+        "sp": 2,
+        "spd": 1,
+        "will": 3
+      },
+      "potion": {
+        "materials": [
+          {
+            "item": "mask_clasp",
+            "count": 2
+          },
+          {
+            "item": "worn_soap",
+            "count": 1
+          }
+        ],
+        "resonance": 12,
+        "forced_collapse": 35
+      },
+      "field_labels": {
+        "dissolve": "溶解"
+      }
+    },
+    {
+      "rank": 6,
+      "name": "生肌師",
+      "field": [],
+      "skills": [
+        "regrowth"
+      ],
+      "stats": {
+        "sp": 6,
+        "atk": 1,
+        "will": 3,
+        "hp": 8
+      },
+      "potion": {
+        "materials": [
+          {
+            "item": "quench_oil",
+            "count": 1
+          },
+          {
+            "item": "signal_glass",
+            "count": 1
+          },
+          {
+            "item": "prescription_slip",
+            "count": 1
+          }
+        ],
+        "resonance": 16,
+        "forced_collapse": 40
+      }
+    },
+    {
+      "rank": 5,
+      "name": "轉化者",
+      "field": [
+        "craft"
+      ],
+      "skills": [
+        "alter_nature"
+      ],
+      "stats": {
+        "hp": 10,
+        "sp": 6,
+        "spd": 1,
+        "will": 3
+      },
+      "potion": {
+        "materials": [
+          {
+            "item": "bell_shard",
+            "count": 1
+          },
+          {
+            "item": "night_wax",
+            "count": 1
+          },
+          {
+            "item": "mother_liquor",
+            "count": 1
+          }
+        ],
+        "resonance": 13,
+        "forced_collapse": 45
+      },
+      "field_labels": {
+        "craft": "煉成"
+      }
+    },
+    {
+      "rank": 4,
+      "name": "火候師",
+      "field": [],
+      "skills": [
+        "furnace_fire"
+      ],
+      "stats": {
+        "hp": 10,
+        "sp": 6,
+        "atk": 1,
+        "will": 3
+      },
+      "potion": {
+        "materials": [
+          {
+            "item": "blank_draft",
+            "count": 1
+          },
+          {
+            "item": "lamp_wick",
+            "count": 1
+          },
+          {
+            "item": "dawn_oath",
+            "count": 1
+          },
+          {
+            "item": "stale_tea_leaves",
+            "count": 1
+          }
+        ],
+        "resonance": 16,
+        "forced_collapse": 40
+      }
+    },
+    {
+      "rank": 3,
+      "name": "調和者",
+      "field": [],
+      "skills": [
+        "cure_all"
+      ],
+      "stats": {
+        "hp": 12,
+        "sp": 8,
+        "spd": 1,
+        "will": 4
+      },
+      "potion": {
+        "materials": [
+          {
+            "item": "stone_dust",
+            "count": 1
+          },
+          {
+            "item": "bell_rope_fiber",
+            "count": 1
+          },
+          {
+            "item": "night_oath",
+            "count": 1
+          },
+          {
+            "item": "layered_powder",
+            "count": 1
+          }
+        ],
+        "resonance": 13,
+        "forced_collapse": 45
+      }
+    },
+    {
+      "rank": 2,
+      "name": "萬靈藥",
+      "field": [
+        "blend_ratio"
+      ],
+      "skills": [
+        "targeted_dose"
+      ],
+      "stats": {
+        "hp": 12,
+        "sp": 8,
+        "atk": 1,
+        "will": 4
+      },
+      "potion": {
+        "materials": [
+          {
+            "item": "black_lamp_dregs",
+            "count": 1
+          },
+          {
+            "item": "drowned_doorplate",
+            "count": 1
+          },
+          {
+            "item": "waterline_salt",
+            "count": 1
+          },
+          {
+            "item": "clove_buds",
+            "count": 1
+          }
+        ],
+        "resonance": 16,
+        "forced_collapse": 40
+      },
+      "field_labels": {
+        "blend_ratio": "配比"
+      }
+    },
+    {
+      "rank": 1,
+      "name": "歸一之爐",
+      "field": [],
+      "skills": [
+        "compound_dose"
+      ],
+      "stats": {
+        "hp": 14,
+        "sp": 8,
+        "spd": 1,
+        "will": 5
+      },
+      "potion": {
+        "materials": [
+          {
+            "item": "hook_rust",
+            "count": 1
+          },
+          {
+            "item": "beacon_chip",
+            "count": 1
+          },
+          {
+            "item": "unfinished_oath",
+            "count": 1
+          },
+          {
+            "item": "seam_pitch",
+            "count": 1
+          }
+        ],
+        "resonance": 13,
+        "forced_collapse": 45
+      }
+    }
+  ],
+  "weave_at": [
+    6,
+    3
+  ]
+}

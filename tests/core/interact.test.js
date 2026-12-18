@@ -12,7 +12,7 @@ const hidden = { id: 'obj_hidden', x: 1, y: 2, solid: true, look: 'dlg_h', if: {
 const map = { id: 'm', tiles: ['...', '...', '...'], legend: { '.': 'floor' }, objects: [vial, door, plain, hidden] };
 const data = {
   tiles: [{ id: 'floor', solid: false }], maps: [map],
-  lineages: [{ id: 'hound', ranks: [{ rank: 9, field: ['trace'] }] }, { id: 'smith', ranks: [{ rank: 9, field: ['force'] }] }],
+  lineages: [{ id: 'hound', ranks: [{ rank: 9, field: ['trace'] }] }, { id: 'smith', ranks: [{ rank: 9, field: ['force'] }] }, { id: 'blank', ranks: [{ rank: 9 }] }],
 };
 const st = (over = {}) => ({
   player: { name: 'A' }, location: { map: 'm', x: 1, y: 1, dir: 'up' }, lineage: null,
@@ -177,8 +177,12 @@ describe('echo：譜系已提供 trace 時免費', () => {
     expect(r.state.echo.charges).toBe(2);
     expect(r.state.collapse).toBe(0);
   });
-  it('次數 0 且譜系沒有 trace 才回 NO_CHARGE_MESSAGE', () => {
-    expect(echo(vial, st({ echo: { charges: 0 }, lineage: { id: 'smith', rank: 9 } }), data).message).toBe(NO_CHARGE_MESSAGE);
+  it('次數 0、而且譜系階 9 沒有任何探索標籤（調查鍵沒有可用的標籤）才回 NO_CHARGE_MESSAGE', () => {
+    expect(echo(vial, st({ echo: { charges: 0 }, lineage: { id: 'blank', rank: 9 } }), data).message).toBe(NO_CHARGE_MESSAGE);
+    // 譜系沒有 trace、但有自己的入門標籤（force）：調查鍵免費，照樣播 echo 對話、不扣次數
+    const smith = echo(vial, st({ echo: { charges: 0 }, lineage: { id: 'smith', rank: 9 } }), data);
+    expect(smith).toMatchObject({ dialogue: 'dlg_vial_echo', unlock: null });
+    expect(smith.state.echo.charges).toBe(0);
     expect(echo(plain, st({ ...hound, echo: { charges: 0 } }), data).message).toBe(NO_TRACE_MESSAGE);
   });
   it('只有暫時殘響時，有鑰匙也照樣扣殘響（玩家選了殘響）', () => {
@@ -193,6 +197,16 @@ describe('investigate（調查）', () => {
     const s = st();
     expect(investigate(vial, s, data)).toEqual({ state: s, dialogues: ['dlg_vial_look'], unlocked: null, unlock: null });
     expect(investigate({ id: 'x' }, s, data)).toEqual({ state: s, dialogues: [], unlocked: null, unlock: null });
+  });
+  it('這一次才解開的鎖：lookFirst（look 要在還沒開的狀態播）；沒有 look、沒解開、早就開著的鎖都沒有', () => {
+    const s = st({ items: { attic_key: 1 } });
+    const r = investigate(door, s, data);
+    expect(r).toMatchObject({ dialogues: ['dlg_door_look', 'dlg_door_key'], unlocked: true, lookFirst: true });
+    expect(s.flags.door_open).toBeUndefined(); // 傳進去的狀態不變：畫面用它播 look
+    expect(r.state.flags.door_open).toBe(true);
+    expect(investigate({ ...door, look: undefined }, s, data).lookFirst).toBeUndefined();
+    expect(investigate(door, st(), data).lookFirst).toBeUndefined();
+    expect(investigate(door, st({ flags: { door_open: true } }), data).lookFirst).toBeUndefined();
   });
   it('鎖著且沒有免費解法：look → locked，絕不扣殘響', () => {
     const s = st();
@@ -222,9 +236,12 @@ describe('investigate（調查）', () => {
 
 describe('echoAvailable（HUD 用）', () => {
   it('次數、是否免費、是否可用', () => {
-    expect(echoAvailable(st(), data)).toEqual({ free: false, charges: 2, usable: true });
-    expect(echoAvailable(st({ echo: { charges: 0 } }), data)).toEqual({ free: false, charges: 0, usable: false });
-    expect(echoAvailable(st({ echo: { charges: 0 }, lineage: { id: 'hound', rank: 9 } }), data)).toEqual({ free: true, charges: 0, usable: true });
+    expect(echoAvailable(st(), data)).toEqual({ free: false, charges: 2, usable: true, tag: 'trace' });
+    expect(echoAvailable(st({ echo: { charges: 0 } }), data)).toEqual({ free: false, charges: 0, usable: false, tag: 'trace' });
+    expect(echoAvailable(st({ echo: { charges: 0 }, lineage: { id: 'hound', rank: 9 } }), data)).toEqual({ free: true, charges: 0, usable: true, tag: 'trace' });
+    // 調查鍵依譜系：沒有 trace 的譜系用階 9 的探索標籤（免費）；階 9 沒有標籤時照舊看殘響次數
+    expect(echoAvailable(st({ echo: { charges: 0 }, lineage: { id: 'smith', rank: 9 } }), data)).toEqual({ free: true, charges: 0, usable: true, tag: 'force' });
+    expect(echoAvailable(st({ echo: { charges: 0 }, lineage: { id: 'blank', rank: 9 } }), data)).toEqual({ free: false, charges: 0, usable: false, tag: 'trace' });
   });
 });
 

@@ -1,4 +1,4 @@
-import { fieldTagLabel } from './m5-view.js';
+import { fieldTagLabel, heroTagLabel } from './m5-view.js';
 // HUD 顯示用的純函式：把 state 的數值轉成要畫的文字。
 // 數值異常（NaN、負數、超大、非整數、字串）一律先 clamp，絕不因此丟錯。
 
@@ -13,13 +13,17 @@ function toInt(v, lo, hi) {
   return Math.min(hi, Math.max(lo, Math.floor(n)));
 }
 
+/** 調查鍵名稱的預設（學過讀痕者；資料沒有提供名稱時也用它）。 */
+const TRACE_LABEL = '回溯';
+
 /**
- * 殘響區文字。view 來自 core 的 echoAvailable(state, data)：{ free, charges }，
+ * 殘響區文字。view 來自 core 的 echoAvailable(state, data)：{ free, charges, tag }，
  * max 是新遊戲的殘響次數（manifest.start.echo_charges），用來畫空心點。
+ * label（選填）：免費時的調查鍵名稱（abilityButtonLabel 算的），沒給時是「回溯」。
  * 回傳 { text, filled, free }。
  */
-export function echoHud({ charges, free = false, max = 0 } = {}) {
-  if (free === true) return { text: '回溯 ∞', filled: 0, free: true };
+export function echoHud({ charges, free = false, max = 0, label } = {}) {
+  if (free === true) return { text: `${typeof label === 'string' && label !== '' ? label : TRACE_LABEL} ∞`, filled: 0, free: true };
   const n = toInt(charges, 0, ECHO_NUM_MAX);
   if (n > ECHO_DOTS_MAX) {
     return { text: `殘響 ${'●'.repeat(ECHO_DOTS_MAX)} ${n}`, filled: ECHO_DOTS_MAX, free: false };
@@ -29,13 +33,18 @@ export function echoHud({ charges, free = false, max = 0 } = {}) {
 }
 
 /**
- * 觸控面板能力鍵的名稱。還沒有譜系時是暫時的「殘響」（有次數限制）；
- * 譜系提供 trace（免費）時改用資料裡的名稱（trace.json 的 field_labels，預設「回溯」），與 HUD 一致。
+ * 觸控面板能力鍵（調查鍵）的名稱，HUD 免費時也用它。還沒有譜系時是暫時的「殘響」（有次數限制）；
+ * 免費時用調查鍵標籤 view.tag 在資料裡的名稱（field_labels）：
+ * - trace（學過讀痕者；沒有 tag 也當成 trace）：trace.json 的名稱，預設「回溯」；
+ * - 其他（沒學過讀痕者，依目前譜系）：該標籤的 field_labels，沒有就顯示標籤 id。
+ * state（選填）：給了就照主角實際學過的區間決定名稱（heroTagLabel，和解鎖提示同一條規則）；沒給照譜系順序找。
  */
-export function abilityButtonLabel(view, data) {
+export function abilityButtonLabel(view, data, state) {
   if (view?.free !== true) return '殘響';
-  const label = fieldTagLabel('trace', data);
-  return label && label !== 'trace' ? label : '回溯';
+  const tag = typeof view.tag === 'string' && view.tag !== '' ? view.tag : 'trace';
+  const label = state !== null && typeof state === 'object' ? heroTagLabel(tag, state, data) : fieldTagLabel(tag, data);
+  if (tag === 'trace') return label && label !== 'trace' ? label : TRACE_LABEL;
+  return label;
 }
 
 /** 崩解值：回傳 { value, text, ratio, danger }。 */

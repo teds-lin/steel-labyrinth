@@ -156,8 +156,8 @@ test('入夢者、算籌師的階 2、1 與讀痕者的階 1 不多標籤；讀�
 test('階 2、1 不能交織：合併後的 weave_at 沒有 2、1', () => {
   const w = (lid) => [...(data.lineages.find((l) => l.id === lid).weave_at ?? [])].sort((a, b) => a - b);
   assert.deepEqual(w('trace'), [3, 6]);
-  assert.deepEqual(w('dream'), [3]);
-  assert.deepEqual(w('abacus'), [3]);
+  assert.deepEqual(w('dream'), [3, 6]);
+  assert.deepEqual(w('abacus'), [3, 6]);
 });
 
 test('階 2、1 不能交織：九種紀錄在階 3→2、階 2→1 都換不了譜系（材料備齊也一樣）', () => {
@@ -272,12 +272,15 @@ const ALLY_RANKS = { watch: [4, [ID.unfallen]], archive: [6, [ID.exhibit]], forg
 const P3_ALLIES = { ada: { rank: 6 }, marlo: { rank: 5 }, herb: { rank: 7 }, nara: { rank: 6 } };
 const ALLY_UP = { ada: 5, marlo: 4, herb: 6, nara: 5 };
 
+const ALLY_POTION = { watch: { materials: [['blank_draft', 1], ['lamp_wick', 1], ['dawn_oath', 1], ['door_bar', 1]], resonance: 16, forced_collapse: 40 }, archive: { materials: [['quench_oil', 1], ['signal_glass', 1], ['pigeon_band', 1]], resonance: 16, forced_collapse: 40 }, forge: { materials: [['bell_shard', 1], ['night_wax', 1], ['wound_mainspring', 1]], resonance: 13, forced_collapse: 45 } };
 test('隊友譜系的新階位（手寫預期）', () => {
   for (const [lid, [rank, skills]] of Object.entries(ALLY_RANKS)) {
     const r = rankOf(lid, rank);
     assert.ok(r, `${lid} 沒有階 ${rank}`);
     assert.deepEqual(r.skills, skills, `${lid} ${rank}`);
-    if (lid !== 'dream') assert.equal(r.potion, undefined, `${lid} ${rank}：隊友專用譜系的階位沒有靈劑`);
+    if (lid === 'dream') continue;
+    const p = r.potion && { ...r.potion, materials: r.potion.materials.map((m) => [m.item, m.count]) };
+    assert.deepEqual(p, ALLY_POTION[lid], `${lid} ${rank}：靈劑（還沒開放的要是 undefined）`);
   }
 });
 

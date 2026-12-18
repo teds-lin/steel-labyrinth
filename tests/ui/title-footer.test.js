@@ -13,8 +13,10 @@ describe('titleFooter', () => {
 });
 
 describe('TITLE_KEY_HINT', () => {
-  it('能力鍵同時寫出殘響與回溯（喝靈劑前後名稱不同）', () => {
-    expect(TITLE_KEY_HINT).toContain('E 殘響／回溯');
+  it('能力鍵（調查鍵）同時寫出喝靈劑前後的名稱：前是殘響，後依譜系換名，所以不寫死任何一條譜系的名稱', () => {
+    expect(TITLE_KEY_HINT).toContain('E 殘響／譜系能力');
+    expect(TITLE_KEY_HINT).not.toContain('回溯');
+    expect(TITLE_KEY_HINT).toContain('　E '); // 標題畫面在這裡換行
   });
 });
 

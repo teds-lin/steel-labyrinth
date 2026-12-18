@@ -108,3 +108,48 @@ describe('M2 條件：in_party／ammo_gte', () => {
     expect(() => evalCondition({ in_party: 3 }, st())).toThrow();
   });
 });
+
+// ───────────── 起始譜系與學過的譜系 ─────────────
+describe('條件 lineage_start／lineage_learned', () => {
+  const lin = (id, rank, learned) => ({ flags: {}, items: {}, lineage: learned === undefined ? { id, rank } : { id, rank, learned } });
+  const DREAM_TRACE_ABACUS = lin('abacus', 3, [{ id: 'dream', from: 9, to: 7 }, { id: 'trace', from: 6, to: 4 }, { id: 'abacus', from: 3, to: 3 }]);
+  it('lineage_start 讀 learned 的第一段', () => {
+    expect(evalCondition({ lineage_start: 'dream' }, DREAM_TRACE_ABACUS)).toBe(true);
+    expect(evalCondition({ lineage_start: 'trace' }, DREAM_TRACE_ABACUS)).toBe(false);
+    expect(evalCondition({ lineage_start: 'abacus' }, DREAM_TRACE_ABACUS)).toBe(false);
+    expect(evalCondition({ lineage_start: 'trace' }, lin('trace', 7, [{ id: 'trace', from: 9, to: 7 }]))).toBe(true);
+  });
+  it('lineage_learned：learned 的任何一段（目前、起點、中間都算）', () => {
+    for (const id of ['dream', 'trace', 'abacus']) expect(evalCondition({ lineage_learned: id }, DREAM_TRACE_ABACUS), id).toBe(true);
+    expect(evalCondition({ lineage_learned: 'forge' }, DREAM_TRACE_ABACUS)).toBe(false);
+  });
+  it('沒有 learned 的舊狀態：當成只走過目前譜系', () => {
+    expect(evalCondition({ lineage_start: 'trace' }, lin('trace', 8))).toBe(true);
+    expect(evalCondition({ lineage_learned: 'trace' }, lin('trace', 8))).toBe(true);
+    expect(evalCondition({ lineage_start: 'dream' }, lin('trace', 8))).toBe(false);
+    expect(evalCondition({ lineage_learned: 'dream' }, lin('trace', 8))).toBe(false);
+  });
+  it('lineage 是 null、learned 是 null 時都不成立', () => {
+    for (const k of ['lineage_start', 'lineage_learned']) {
+      expect(evalCondition({ [k]: 'trace' }, { flags: {}, lineage: null }), k).toBe(false);
+      expect(evalCondition({ [k]: 'trace' }, { flags: {} }), k).toBe(false);
+      expect(evalCondition({ [k]: 'trace' }, lin('trace', 9, null)), k).toBe(false);
+      expect(evalCondition({ not: { [k]: 'trace' } }, { flags: {}, lineage: null }), k).toBe(true);
+    }
+  });
+  it('可以和其他條件組合；寫法不合法時丟錯', () => {
+    expect(evalCondition({ all: [{ lineage_start: 'dream' }, { lineage: 'abacus' }, { not: { lineage_learned: 'forge' } }] }, DREAM_TRACE_ABACUS)).toBe(true);
+    expect(checkCondition({ lineage_start: 'trace' })).toEqual([]);
+    expect(checkCondition({ lineage_learned: 'trace' })).toEqual([]);
+    for (const bad of [{ lineage_start: '' }, { lineage_start: 3 }, { lineage_learned: null }, { lineage_learned: ['trace'] }]) {
+      expect(checkCondition(bad).length, JSON.stringify(bad)).toBe(1);
+      expect(() => evalCondition(bad, DREAM_TRACE_ABACUS)).toThrow();
+    }
+  });
+  it('讀痕者起點交織出去：起點仍是讀痕者、學過讀痕者', () => {
+    const s = lin('dream', 6, [{ id: 'trace', from: 9, to: 7 }, { id: 'dream', from: 6, to: 6 }]);
+    expect(evalCondition({ lineage_start: 'trace' }, s)).toBe(true);
+    expect(evalCondition({ lineage_learned: 'trace' }, s)).toBe(true);
+    expect(evalCondition({ lineage: 'trace' }, s)).toBe(false);
+  });
+});

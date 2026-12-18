@@ -101,13 +101,23 @@
         "solvable_by": [
           "mirror",
           "dreamroad",
-          "engine"
+          "engine",
+          "drone",
+          "block",
+          "craft",
+          "vault",
+          "cortege"
         ],
         "fallback": "item:signal_house_key",
         "on_tag": {
           "mirror": "dlg_p2c7_outer_mirror",
           "dreamroad": "dlg_p2c7_outer_dreamroad",
-          "engine": "dlg_p2c7_outer_engine"
+          "engine": "dlg_p2c7_outer_engine",
+          "drone": "dlg_p2c7_outer_drone",
+          "block": "dlg_p2c7_outer_block",
+          "craft": "dlg_p2c7_outer_craft",
+          "vault": "dlg_p2c7_outer_vault",
+          "cortege": "dlg_p2c7_outer_cortege"
         },
         "on_item": "dlg_p2c7_outer_key",
         "locked": "dlg_p2c7_outer_locked"

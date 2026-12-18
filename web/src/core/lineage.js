@@ -66,3 +66,42 @@ export function withRank(lin, rank) {
 export function withWeave(lin, id, rank) {
   return { id, rank, learned: [...learnedOf(lin), { id, from: rank, to: rank }] };
 }
+
+/**
+ * 條件 lineage_start／lineage_learned、夢客的衍生旗標用：learned 各段的譜系 id（依序）。
+ * - lineage 不是物件（還沒有譜系）、或 learned 是 null（不合法的狀態）→ 空陣列；
+ * - 沒有 learned 的舊狀態 → 照 learnedOf 當成只走過目前譜系；
+ * - 不驗證 learned 的格式、不丟錯（畫面與條件求值不可以因為這裡中斷；不合法的存檔由讀檔驗證擋下）。
+ */
+export function learnedIds(lin) {
+  if (!isObj(lin)) return [];
+  if (!Object.hasOwn(lin, 'learned')) return isId(lin.id) ? [lin.id] : [];
+  return Array.isArray(lin.learned) ? lin.learned.map((s) => (isObj(s) ? s.id : undefined)).filter(isId) : [];
+}
+
+/** 起始譜系（learned[0].id）；還沒有譜系、learned 是 null 時 null；沒有 learned 的舊狀態是目前譜系。 */
+export function startLineageOf(lin) {
+  if (!isObj(lin)) return null;
+  if (!Object.hasOwn(lin, 'learned')) return isId(lin.id) ? lin.id : null;
+  const first = Array.isArray(lin.learned) ? lin.learned[0] : undefined;
+  return isObj(first) && isId(first.id) ? first.id : null;
+}
+
+/** 譜系定義的階 9（FIRST_RANK）探索標籤（field 裡的非空字串，照原順序）；沒有階 9 或沒有 field 時空陣列。只看定義。 */
+export function entryFieldTags(def) {
+  const ranks = isObj(def) && Array.isArray(def.ranks) ? def.ranks : [];
+  const r9 = ranks.find((r) => isObj(r) && r.rank === FIRST_RANK);
+  return isObj(r9) && Array.isArray(r9.field) ? r9.field.filter((t) => typeof t === 'string' && t !== '') : [];
+}
+
+/**
+ * 譜系定義的入門標籤：階 9 的第一個探索標籤；沒有回 undefined。
+ * 調查鍵（沒學過讀痕者時用目前譜系的這個標籤，state.js 的 abilityTag）與 validate 的調查鍵檢查共用。
+ */
+export const entryFieldTag = (def) => entryFieldTags(def)[0];
+
+/**
+ * 送給夢客時依譜系自動加上的旗標開頭（lin_start_<起始譜系>、lin_now_<目前譜系>，cloud/dream.js 的 flagsForDream）。
+ * 存檔旗標裡同樣開頭的不送；劇本不可以設、清或讀這種名稱（validate 報錯）。
+ */
+export const LINEAGE_FLAG_RE = /^lin_(start|now)_/;

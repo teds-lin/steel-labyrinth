@@ -2,6 +2,11 @@
   "id": "watch",
   "source": "forge",
   "nature": "守住身後的人",
+  "show_resonance": true,
+  "resonance_events": [
+    "someone_shielded",
+    "ground_held"
+  ],
   "ranks": [
     {
       "rank": 9,
@@ -15,6 +20,18 @@
       "stats": {
         "hp": 6,
         "spd": 1
+      },
+      "hero_stats": {
+        "hp": 32,
+        "sp": 10,
+        "will": 4,
+        "eva": 15
+      },
+      "field_labels": {
+        "dark": "夜視"
+      },
+      "field_empty": {
+        "dark": "你望了望暗處，沒有發現"
       }
     },
     {
@@ -29,6 +46,29 @@
       "stats": {
         "hp": 8,
         "def": 2
+      },
+      "hero_stats": {
+        "hp": 8,
+        "sp": 6,
+        "atk": 1,
+        "will": 3
+      },
+      "potion": {
+        "materials": [
+          {
+            "item": "brass_washer",
+            "count": 2
+          },
+          {
+            "item": "door_wedge",
+            "count": 1
+          }
+        ],
+        "resonance": 8,
+        "forced_collapse": 30
+      },
+      "field_labels": {
+        "force": "破門"
       }
     },
     {
@@ -44,6 +84,29 @@
         "hp": 10,
         "atk": 2,
         "def": 2
+      },
+      "hero_stats": {
+        "hp": 8,
+        "sp": 4,
+        "spd": 1,
+        "will": 3
+      },
+      "potion": {
+        "materials": [
+          {
+            "item": "mask_clasp",
+            "count": 2
+          },
+          {
+            "item": "window_latch",
+            "count": 1
+          }
+        ],
+        "resonance": 12,
+        "forced_collapse": 35
+      },
+      "field_labels": {
+        "force": "搬運"
       }
     },
     {
@@ -58,6 +121,30 @@
       "stats": {
         "hp": 12,
         "def": 3
+      },
+      "hero_stats": {
+        "hp": 8,
+        "sp": 6,
+        "atk": 1,
+        "will": 3
+      },
+      "potion": {
+        "materials": [
+          {
+            "item": "quench_oil",
+            "count": 1
+          },
+          {
+            "item": "signal_glass",
+            "count": 1
+          },
+          {
+            "item": "lever_grip",
+            "count": 1
+          }
+        ],
+        "resonance": 16,
+        "forced_collapse": 40
       },
       "field_labels": {
         "block": "封路"
@@ -74,11 +161,35 @@
         "hp": 14,
         "def": 3,
         "will": 2
+      },
+      "hero_stats": {
+        "hp": 10,
+        "sp": 6,
+        "spd": 1,
+        "will": 3
+      },
+      "potion": {
+        "materials": [
+          {
+            "item": "bell_shard",
+            "count": 1
+          },
+          {
+            "item": "night_wax",
+            "count": 1
+          },
+          {
+            "item": "wall_brick_chip",
+            "count": 1
+          }
+        ],
+        "resonance": 13,
+        "forced_collapse": 45
       }
     },
     {
       "rank": 4,
-      "name": "不倒者",
+      "name": "扶壁",
       "field": [],
       "skills": [
         "unfallen"
@@ -87,7 +198,176 @@
         "hp": 16,
         "def": 3,
         "will": 2
+      },
+      "hero_stats": {
+        "hp": 10,
+        "sp": 6,
+        "atk": 1,
+        "will": 3
+      },
+      "potion": {
+        "materials": [
+          {
+            "item": "blank_draft",
+            "count": 1
+          },
+          {
+            "item": "lamp_wick",
+            "count": 1
+          },
+          {
+            "item": "dawn_oath",
+            "count": 1
+          },
+          {
+            "item": "door_bar",
+            "count": 1
+          }
+        ],
+        "resonance": 16,
+        "forced_collapse": 40
+      }
+    },
+    {
+      "rank": 3,
+      "name": "鎖界者",
+      "field": [
+        "clear_street"
+      ],
+      "skills": [
+        "shut_gate"
+      ],
+      "stats": {
+        "hp": 14,
+        "sp": 6,
+        "def": 3,
+        "will": 2
+      },
+      "hero_stats": {
+        "hp": 12,
+        "sp": 8,
+        "atk": 5,
+        "spd": 1,
+        "will": 4
+      },
+      "potion": {
+        "materials": [
+          {
+            "item": "stone_dust",
+            "count": 1
+          },
+          {
+            "item": "bell_rope_fiber",
+            "count": 1
+          },
+          {
+            "item": "night_oath",
+            "count": 1
+          },
+          {
+            "item": "stanchion_rope",
+            "count": 1
+          }
+        ],
+        "resonance": 13,
+        "forced_collapse": 45
+      },
+      "field_labels": {
+        "clear_street": "清街"
+      }
+    },
+    {
+      "rank": 2,
+      "name": "界碑",
+      "field": [
+        "former_post"
+      ],
+      "skills": [
+        "boundary_stake"
+      ],
+      "stats": {
+        "hp": 14,
+        "sp": 6,
+        "def": 3,
+        "will": 2
+      },
+      "hero_stats": {
+        "hp": 12,
+        "sp": 8,
+        "atk": 1,
+        "will": 4
+      },
+      "potion": {
+        "materials": [
+          {
+            "item": "black_lamp_dregs",
+            "count": 1
+          },
+          {
+            "item": "drowned_doorplate",
+            "count": 1
+          },
+          {
+            "item": "waterline_salt",
+            "count": 1
+          },
+          {
+            "item": "bollard_cap",
+            "count": 1
+          }
+        ],
+        "resonance": 16,
+        "forced_collapse": 40
+      },
+      "field_labels": {
+        "former_post": "站位"
+      }
+    },
+    {
+      "rank": 1,
+      "name": "不落之城",
+      "field": [],
+      "skills": [
+        "rear_guard"
+      ],
+      "stats": {
+        "hp": 16,
+        "sp": 6,
+        "def": 4,
+        "will": 2
+      },
+      "hero_stats": {
+        "hp": 14,
+        "sp": 8,
+        "spd": 1,
+        "will": 5
+      },
+      "potion": {
+        "materials": [
+          {
+            "item": "hook_rust",
+            "count": 1
+          },
+          {
+            "item": "beacon_chip",
+            "count": 1
+          },
+          {
+            "item": "unfinished_oath",
+            "count": 1
+          },
+          {
+            "item": "fender_wood",
+            "count": 1
+          }
+        ],
+        "resonance": 13,
+        "forced_collapse": 45
       }
     }
+  ],
+  "weave_at": [
+    6,
+    3
   ]
 }

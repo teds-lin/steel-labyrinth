@@ -105,11 +105,15 @@
       "lock": {
         "flag": "ch6_drawer_open",
         "solvable_by": [
-          "trace"
+          "trace",
+          "repair",
+          "cipher"
         ],
         "fallback": "item:marlo_drawer_key",
         "on_tag": {
-          "trace": "dlg_ch6_drawer_trace"
+          "trace": "dlg_ch6_drawer_trace",
+          "repair": "dlg_ch6_drawer_trace",
+          "cipher": "dlg_ch6_drawer_trace"
         },
         "on_item": "dlg_ch6_drawer_key",
         "locked": "dlg_ch6_drawer_locked"

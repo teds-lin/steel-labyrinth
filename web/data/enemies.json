@@ -52,6 +52,370 @@
     "drops": []
   },
   {
+    "id": "sparring_marlo_dream",
+    "name": "馬洛・瑞德（對練）",
+    "sprite": "marlo",
+    "rank": 7,
+    "stats": {
+      "hp": 70,
+      "sp": 0,
+      "atk": 8,
+      "def": 4,
+      "spd": 9,
+      "will": 10,
+      "eva": 0
+    },
+    "skills": [
+      "attack",
+      "spar_heavy"
+    ],
+    "ai": [
+      {
+        "skill": "attack",
+        "weight": 1
+      }
+    ],
+    "phases": [
+      {
+        "hp_lte_pct": 80,
+        "dialogue": "dlg_tut_shoot"
+      },
+      {
+        "hp_lte_pct": 55,
+        "add_ai": [
+          {
+            "skill": "spar_heavy",
+            "weight": 2
+          }
+        ],
+        "dialogue": "dlg_tut_dream"
+      },
+      {
+        "hp_lte_pct": 30,
+        "add_ai": [
+          {
+            "skill": "spar_heavy",
+            "weight": 2
+          }
+        ],
+        "dialogue": "dlg_tut_guard"
+      }
+    ],
+    "drops": []
+  },
+  {
+    "id": "sparring_marlo_abacus",
+    "name": "馬洛・瑞德（對練）",
+    "sprite": "marlo",
+    "rank": 7,
+    "stats": {
+      "hp": 48,
+      "sp": 0,
+      "atk": 8,
+      "def": 12,
+      "spd": 9,
+      "will": 10,
+      "eva": 0
+    },
+    "skills": [
+      "attack",
+      "spar_heavy"
+    ],
+    "ai": [
+      {
+        "skill": "attack",
+        "weight": 1
+      }
+    ],
+    "phases": [
+      {
+        "hp_lte_pct": 80,
+        "dialogue": "dlg_tut_shoot"
+      },
+      {
+        "hp_lte_pct": 55,
+        "add_ai": [
+          {
+            "skill": "spar_heavy",
+            "weight": 1
+          }
+        ],
+        "dialogue": "dlg_tut_abacus"
+      },
+      {
+        "hp_lte_pct": 30,
+        "add_ai": [
+          {
+            "skill": "spar_heavy",
+            "weight": 2
+          }
+        ],
+        "dialogue": "dlg_tut_guard"
+      }
+    ],
+    "drops": []
+  },
+  {
+    "id": "sparring_marlo_forge",
+    "name": "馬洛・瑞德（對練）",
+    "sprite": "marlo",
+    "rank": 7,
+    "stats": {
+      "hp": 70,
+      "sp": 0,
+      "atk": 7,
+      "def": 4,
+      "spd": 9,
+      "will": 10,
+      "eva": 0
+    },
+    "skills": [
+      "attack",
+      "spar_heavy"
+    ],
+    "ai": [
+      {
+        "skill": "attack",
+        "weight": 1
+      }
+    ],
+    "phases": [
+      {
+        "hp_lte_pct": 80,
+        "dialogue": "dlg_tut_shoot"
+      },
+      {
+        "hp_lte_pct": 55,
+        "add_ai": [
+          {
+            "skill": "spar_heavy",
+            "weight": 1
+          }
+        ],
+        "dialogue": "dlg_tut_forge"
+      },
+      {
+        "hp_lte_pct": 30,
+        "add_ai": [
+          {
+            "skill": "spar_heavy",
+            "weight": 2
+          }
+        ],
+        "dialogue": "dlg_tut_guard"
+      }
+    ],
+    "drops": []
+  },
+  {
+    "id": "sparring_marlo_watch",
+    "name": "馬洛・瑞德（對練）",
+    "sprite": "marlo",
+    "rank": 7,
+    "stats": {
+      "hp": 70,
+      "sp": 0,
+      "atk": 8,
+      "def": 4,
+      "spd": 11,
+      "will": 10,
+      "eva": 0
+    },
+    "skills": [
+      "attack",
+      "spar_heavy"
+    ],
+    "ai": [
+      {
+        "skill": "attack",
+        "weight": 1
+      }
+    ],
+    "phases": [
+      {
+        "hp_lte_pct": 80,
+        "dialogue": "dlg_tut_shoot"
+      },
+      {
+        "hp_lte_pct": 55,
+        "add_ai": [
+          {
+            "skill": "spar_heavy",
+            "weight": 1
+          }
+        ],
+        "dialogue": "dlg_tut_watch"
+      },
+      {
+        "hp_lte_pct": 30,
+        "add_ai": [
+          {
+            "skill": "spar_heavy",
+            "weight": 2
+          }
+        ],
+        "dialogue": "dlg_tut_guard"
+      }
+    ],
+    "drops": []
+  },
+  {
+    "id": "sparring_marlo_remedy",
+    "name": "馬洛・瑞德（對練）",
+    "sprite": "marlo",
+    "rank": 7,
+    "stats": {
+      "hp": 70,
+      "sp": 0,
+      "atk": 9,
+      "def": 4,
+      "spd": 9,
+      "will": 10,
+      "eva": 0
+    },
+    "skills": [
+      "attack",
+      "spar_heavy"
+    ],
+    "ai": [
+      {
+        "skill": "attack",
+        "weight": 1
+      }
+    ],
+    "phases": [
+      {
+        "hp_lte_pct": 80,
+        "dialogue": "dlg_tut_shoot"
+      },
+      {
+        "hp_lte_pct": 55,
+        "add_ai": [
+          {
+            "skill": "spar_heavy",
+            "weight": 1
+          }
+        ],
+        "dialogue": "dlg_tut_remedy"
+      },
+      {
+        "hp_lte_pct": 30,
+        "add_ai": [
+          {
+            "skill": "spar_heavy",
+            "weight": 2
+          }
+        ],
+        "dialogue": "dlg_tut_guard"
+      }
+    ],
+    "drops": []
+  },
+  {
+    "id": "sparring_marlo_archive",
+    "name": "馬洛・瑞德（對練）",
+    "sprite": "marlo",
+    "rank": 7,
+    "stats": {
+      "hp": 70,
+      "sp": 0,
+      "atk": 8,
+      "def": 4,
+      "spd": 9,
+      "will": 10,
+      "eva": 0
+    },
+    "skills": [
+      "attack",
+      "spar_heavy"
+    ],
+    "ai": [
+      {
+        "skill": "attack",
+        "weight": 1
+      }
+    ],
+    "phases": [
+      {
+        "hp_lte_pct": 80,
+        "dialogue": "dlg_tut_shoot"
+      },
+      {
+        "hp_lte_pct": 55,
+        "add_ai": [
+          {
+            "skill": "spar_heavy",
+            "weight": 1
+          }
+        ],
+        "dialogue": "dlg_tut_archive"
+      },
+      {
+        "hp_lte_pct": 30,
+        "add_ai": [
+          {
+            "skill": "spar_heavy",
+            "weight": 2
+          }
+        ],
+        "dialogue": "dlg_tut_guard"
+      }
+    ],
+    "drops": []
+  },
+  {
+    "id": "sparring_marlo_rites",
+    "name": "馬洛・瑞德（對練）",
+    "sprite": "marlo",
+    "rank": 7,
+    "stats": {
+      "hp": 70,
+      "sp": 0,
+      "atk": 8,
+      "def": 4,
+      "spd": 9,
+      "will": 10,
+      "eva": 0
+    },
+    "skills": [
+      "attack",
+      "spar_heavy"
+    ],
+    "ai": [
+      {
+        "skill": "attack",
+        "weight": 1
+      }
+    ],
+    "phases": [
+      {
+        "hp_lte_pct": 80,
+        "dialogue": "dlg_tut_shoot"
+      },
+      {
+        "hp_lte_pct": 55,
+        "add_ai": [
+          {
+            "skill": "spar_heavy",
+            "weight": 2
+          }
+        ],
+        "dialogue": "dlg_tut_rites"
+      },
+      {
+        "hp_lte_pct": 30,
+        "add_ai": [
+          {
+            "skill": "spar_heavy",
+            "weight": 2
+          }
+        ],
+        "dialogue": "dlg_tut_guard"
+      }
+    ],
+    "drops": []
+  },
+  {
     "id": "fogwalker",
     "name": "霧行者",
     "sprite": "fogwalker",
@@ -4407,7 +4771,7 @@
     "stats": {
       "hp": 480,
       "sp": 999,
-      "atk": 15,
+      "atk": 14,
       "def": 7,
       "spd": 9,
       "will": 40,
@@ -5440,7 +5804,8 @@
     "status_turns_max": {
       "silence": 1,
       "sleep": 1,
-      "nightmare": 1
+      "nightmare": 1,
+      "bind": 0
     },
     "drops": []
   },
@@ -5452,7 +5817,7 @@
     "stats": {
       "hp": 340,
       "sp": 999,
-      "atk": 12,
+      "atk": 11,
       "def": 5,
       "spd": 9,
       "will": 40,
@@ -6485,7 +6850,8 @@
     "status_turns_max": {
       "silence": 1,
       "sleep": 1,
-      "nightmare": 1
+      "nightmare": 1,
+      "bind": 0
     },
     "drops": []
   },
@@ -7169,7 +7535,8 @@
     "status_turns_max": {
       "silence": 1,
       "sleep": 1,
-      "nightmare": 1
+      "nightmare": 1,
+      "bind": 0
     },
     "drops": []
   },

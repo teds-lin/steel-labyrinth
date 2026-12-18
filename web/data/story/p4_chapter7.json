@@ -571,7 +571,7 @@
           "id": "c1",
           "speaker": null,
           "text": "十二點的椅子。傍晚的光落在上面。……你沒有坐下。",
-          "next": "END"
+          "next": "ins_seat"
         },
         {
           "id": "cv",
@@ -583,6 +583,115 @@
           "id": "cw",
           "speaker": null,
           "text": "椅子前的小桌上，什麼也沒有了。",
+          "next": "END"
+        },
+        {
+          "id": "ins_seat",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "lineage_start": "trace"
+              },
+              "next": "END"
+            },
+            {
+              "if": {
+                "lineage": "trace"
+              },
+              "next": "seat_trace"
+            },
+            {
+              "if": {
+                "lineage": "dream"
+              },
+              "next": "seat_dream"
+            },
+            {
+              "if": {
+                "lineage": "abacus"
+              },
+              "next": "seat_abacus"
+            },
+            {
+              "if": {
+                "lineage": "forge"
+              },
+              "next": "seat_forge"
+            },
+            {
+              "if": {
+                "lineage": "watch"
+              },
+              "next": "seat_watch"
+            },
+            {
+              "if": {
+                "lineage": "remedy"
+              },
+              "next": "seat_remedy"
+            },
+            {
+              "if": {
+                "lineage": "archive"
+              },
+              "next": "seat_archive"
+            },
+            {
+              "if": {
+                "lineage": "rites"
+              },
+              "next": "seat_rites"
+            }
+          ],
+          "next": "END"
+        },
+        {
+          "id": "seat_trace",
+          "speaker": null,
+          "text": "光照過去，扶手上的手印一層一層浮了出來。你沒有伸手，也看得見。",
+          "next": "END"
+        },
+        {
+          "id": "seat_dream",
+          "speaker": null,
+          "text": "椅面上有兩個淺淺的腳跟印，靠得很近。",
+          "next": "END"
+        },
+        {
+          "id": "seat_abacus",
+          "speaker": null,
+          "text": "光斜斜的，扶手上每一道刻痕，都拖著一條細細的影子。",
+          "next": "END"
+        },
+        {
+          "id": "seat_forge",
+          "speaker": null,
+          "text": "四隻椅腳，都踩得很穩。那幾顆螺絲，亮亮的。",
+          "next": "END"
+        },
+        {
+          "id": "seat_watch",
+          "speaker": null,
+          "text": "椅子朝著南邊的門。光從椅背後面過來，影子一直伸到門口。",
+          "next": "END"
+        },
+        {
+          "id": "seat_remedy",
+          "speaker": null,
+          "text": "扶手上那圈杯印，光一照，濕濕亮亮的，像杯子才剛拿走。",
+          "next": "END"
+        },
+        {
+          "id": "seat_archive",
+          "speaker": null,
+          "text": "椅背上有一小塊木頭，顏色比旁邊淺。",
+          "next": "END"
+        },
+        {
+          "id": "seat_rites",
+          "speaker": null,
+          "text": "你伸手碰了碰椅背。木頭是溫的。",
           "next": "END"
         }
       ]
@@ -640,7 +749,7 @@
           "id": "v1b",
           "speaker": null,
           "text": "你沒有走向十二點的椅子。你站到鐘面前。",
-          "next": "v2"
+          "next": "ins_same"
         },
         {
           "id": "v2",
@@ -856,6 +965,36 @@
                 "item": "stopped_tide_gauge"
               },
               "next": "mk_stopped_tide_gauge"
+            },
+            {
+              "if": {
+                "item": "keel_plate"
+              },
+              "next": "mk_keel_plate"
+            },
+            {
+              "if": {
+                "item": "fender_wood"
+              },
+              "next": "mk_fender_wood"
+            },
+            {
+              "if": {
+                "item": "seam_pitch"
+              },
+              "next": "mk_seam_pitch"
+            },
+            {
+              "if": {
+                "item": "logbook_clasp"
+              },
+              "next": "mk_logbook_clasp"
+            },
+            {
+              "if": {
+                "item": "clothes_peg"
+              },
+              "next": "mk_clothes_peg"
             }
           ],
           "next": "w0"
@@ -888,7 +1027,7 @@
                   "resonance_gte": 13
                 }
               },
-              "next": "w1"
+              "next": "ins_warn"
             }
           ],
           "next": "ask"
@@ -995,6 +1134,146 @@
               ]
             },
             {
+              "text": "喝下去",
+              "next": "ins_drink_forge",
+              "if": {
+                "all": [
+                  {
+                    "lineage": "forge"
+                  },
+                  {
+                    "can_promote": {
+                      "lineage": "forge",
+                      "rank": 1
+                    }
+                  }
+                ]
+              },
+              "effects": [
+                {
+                  "set_flag": "p4c7_promote_tried"
+                },
+                {
+                  "promote": {
+                    "lineage": "forge",
+                    "rank": 1
+                  }
+                }
+              ]
+            },
+            {
+              "text": "喝下去",
+              "next": "ins_drink_watch",
+              "if": {
+                "all": [
+                  {
+                    "lineage": "watch"
+                  },
+                  {
+                    "can_promote": {
+                      "lineage": "watch",
+                      "rank": 1
+                    }
+                  }
+                ]
+              },
+              "effects": [
+                {
+                  "set_flag": "p4c7_promote_tried"
+                },
+                {
+                  "promote": {
+                    "lineage": "watch",
+                    "rank": 1
+                  }
+                }
+              ]
+            },
+            {
+              "text": "喝下去",
+              "next": "ins_drink_remedy",
+              "if": {
+                "all": [
+                  {
+                    "lineage": "remedy"
+                  },
+                  {
+                    "can_promote": {
+                      "lineage": "remedy",
+                      "rank": 1
+                    }
+                  }
+                ]
+              },
+              "effects": [
+                {
+                  "set_flag": "p4c7_promote_tried"
+                },
+                {
+                  "promote": {
+                    "lineage": "remedy",
+                    "rank": 1
+                  }
+                }
+              ]
+            },
+            {
+              "text": "喝下去",
+              "next": "ins_drink_archive",
+              "if": {
+                "all": [
+                  {
+                    "lineage": "archive"
+                  },
+                  {
+                    "can_promote": {
+                      "lineage": "archive",
+                      "rank": 1
+                    }
+                  }
+                ]
+              },
+              "effects": [
+                {
+                  "set_flag": "p4c7_promote_tried"
+                },
+                {
+                  "promote": {
+                    "lineage": "archive",
+                    "rank": 1
+                  }
+                }
+              ]
+            },
+            {
+              "text": "喝下去",
+              "next": "ins_drink_rites",
+              "if": {
+                "all": [
+                  {
+                    "lineage": "rites"
+                  },
+                  {
+                    "can_promote": {
+                      "lineage": "rites",
+                      "rank": 1
+                    }
+                  }
+                ]
+              },
+              "effects": [
+                {
+                  "set_flag": "p4c7_promote_tried"
+                },
+                {
+                  "promote": {
+                    "lineage": "rites",
+                    "rank": 1
+                  }
+                }
+              ]
+            },
+            {
               "text": "（再看一下桌上）",
               "next": "p1"
             },
@@ -1019,6 +1298,36 @@
                     {
                       "can_promote": {
                         "lineage": "abacus",
+                        "rank": 1
+                      }
+                    },
+                    {
+                      "can_promote": {
+                        "lineage": "forge",
+                        "rank": 1
+                      }
+                    },
+                    {
+                      "can_promote": {
+                        "lineage": "watch",
+                        "rank": 1
+                      }
+                    },
+                    {
+                      "can_promote": {
+                        "lineage": "remedy",
+                        "rank": 1
+                      }
+                    },
+                    {
+                      "can_promote": {
+                        "lineage": "archive",
+                        "rank": 1
+                      }
+                    },
+                    {
+                      "can_promote": {
+                        "lineage": "rites",
                         "rank": 1
                       }
                     }
@@ -1185,9 +1494,45 @@
                 "lineage": "abacus"
               },
               "next": "xa"
+            },
+            {
+              "if": {
+                "lineage": "trace"
+              },
+              "next": "xt"
+            },
+            {
+              "if": {
+                "lineage": "forge"
+              },
+              "next": "x_forge"
+            },
+            {
+              "if": {
+                "lineage": "watch"
+              },
+              "next": "x_watch"
+            },
+            {
+              "if": {
+                "lineage": "remedy"
+              },
+              "next": "x_remedy"
+            },
+            {
+              "if": {
+                "lineage": "archive"
+              },
+              "next": "x_archive"
+            },
+            {
+              "if": {
+                "lineage": "rites"
+              },
+              "next": "x_rites"
             }
           ],
-          "next": "xt"
+          "next": "END"
         },
         {
           "id": "done",
@@ -1296,6 +1641,506 @@
           "speaker": null,
           "text": "腦中的雜音嗡嗡作響，已經滿到不能再滿。",
           "next": "v1"
+        },
+        {
+          "id": "same_road",
+          "speaker": null,
+          "text": "從第一瓶到現在，你走的都是同一條路。",
+          "effects": [
+            {
+              "set_flag": "p4c7_same_road"
+            }
+          ],
+          "next": "v2"
+        },
+        {
+          "id": "ins_same",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "lineage_start": "trace"
+              },
+              "next": "v2"
+            },
+            {
+              "if": {
+                "lineage": "trace"
+              },
+              "next": "v2"
+            },
+            {
+              "if": {
+                "all": [
+                  {
+                    "lineage_start": "dream"
+                  },
+                  {
+                    "lineage": "dream"
+                  },
+                  {
+                    "not": {
+                      "lineage_learned": "trace"
+                    }
+                  },
+                  {
+                    "not": {
+                      "lineage_learned": "abacus"
+                    }
+                  },
+                  {
+                    "not_flag": "p4c7_same_road"
+                  }
+                ]
+              },
+              "next": "same_road"
+            },
+            {
+              "if": {
+                "lineage": "dream"
+              },
+              "next": "v2"
+            },
+            {
+              "if": {
+                "all": [
+                  {
+                    "lineage_start": "abacus"
+                  },
+                  {
+                    "lineage": "abacus"
+                  },
+                  {
+                    "not": {
+                      "lineage_learned": "trace"
+                    }
+                  },
+                  {
+                    "not": {
+                      "lineage_learned": "dream"
+                    }
+                  },
+                  {
+                    "not_flag": "p4c7_same_road"
+                  }
+                ]
+              },
+              "next": "same_road"
+            },
+            {
+              "if": {
+                "lineage": "abacus"
+              },
+              "next": "v2"
+            },
+            {
+              "if": {
+                "all": [
+                  {
+                    "lineage_start": "forge"
+                  },
+                  {
+                    "lineage": "forge"
+                  },
+                  {
+                    "not": {
+                      "lineage_learned": "watch"
+                    }
+                  },
+                  {
+                    "not": {
+                      "lineage_learned": "remedy"
+                    }
+                  },
+                  {
+                    "not_flag": "p4c7_same_road"
+                  }
+                ]
+              },
+              "next": "same_road"
+            },
+            {
+              "if": {
+                "lineage": "forge"
+              },
+              "next": "v2"
+            },
+            {
+              "if": {
+                "all": [
+                  {
+                    "lineage_start": "watch"
+                  },
+                  {
+                    "lineage": "watch"
+                  },
+                  {
+                    "not": {
+                      "lineage_learned": "forge"
+                    }
+                  },
+                  {
+                    "not": {
+                      "lineage_learned": "remedy"
+                    }
+                  },
+                  {
+                    "not_flag": "p4c7_same_road"
+                  }
+                ]
+              },
+              "next": "same_road"
+            },
+            {
+              "if": {
+                "lineage": "watch"
+              },
+              "next": "v2"
+            },
+            {
+              "if": {
+                "all": [
+                  {
+                    "lineage_start": "remedy"
+                  },
+                  {
+                    "lineage": "remedy"
+                  },
+                  {
+                    "not": {
+                      "lineage_learned": "forge"
+                    }
+                  },
+                  {
+                    "not": {
+                      "lineage_learned": "watch"
+                    }
+                  },
+                  {
+                    "not_flag": "p4c7_same_road"
+                  }
+                ]
+              },
+              "next": "same_road"
+            },
+            {
+              "if": {
+                "lineage": "remedy"
+              },
+              "next": "v2"
+            },
+            {
+              "if": {
+                "all": [
+                  {
+                    "lineage_start": "archive"
+                  },
+                  {
+                    "lineage": "archive"
+                  },
+                  {
+                    "not": {
+                      "lineage_learned": "rites"
+                    }
+                  },
+                  {
+                    "not_flag": "p4c7_same_road"
+                  }
+                ]
+              },
+              "next": "same_road"
+            },
+            {
+              "if": {
+                "lineage": "archive"
+              },
+              "next": "v2"
+            },
+            {
+              "if": {
+                "all": [
+                  {
+                    "lineage_start": "rites"
+                  },
+                  {
+                    "lineage": "rites"
+                  },
+                  {
+                    "not": {
+                      "lineage_learned": "archive"
+                    }
+                  },
+                  {
+                    "not_flag": "p4c7_same_road"
+                  }
+                ]
+              },
+              "next": "same_road"
+            },
+            {
+              "if": {
+                "lineage": "rites"
+              },
+              "next": "v2"
+            }
+          ],
+          "next": "END"
+        },
+        {
+          "id": "mk_keel_plate",
+          "speaker": null,
+          "text": "一塊龍骨的鐵片。",
+          "next": "w0"
+        },
+        {
+          "id": "mk_fender_wood",
+          "speaker": null,
+          "text": "一截船舷的護木。",
+          "next": "w0"
+        },
+        {
+          "id": "mk_seam_pitch",
+          "speaker": null,
+          "text": "一小塊船縫的瀝青。",
+          "next": "w0"
+        },
+        {
+          "id": "mk_logbook_clasp",
+          "speaker": null,
+          "text": "一個航海日誌的扣環。",
+          "next": "w0"
+        },
+        {
+          "id": "mk_clothes_peg",
+          "speaker": null,
+          "text": "一隻晾衣繩上的木衣夾。",
+          "next": "w0"
+        },
+        {
+          "id": "w1_forge",
+          "speaker": null,
+          "text": "（……還有幾樣東西，你沒有摸到。這一劑喝下去，整座城會一起響。）",
+          "next": "w2"
+        },
+        {
+          "id": "w1_watch",
+          "speaker": null,
+          "text": "（……還有幾條街，沒有走到。這一劑喝下去，每一條都會有人在跑。）",
+          "next": "w2"
+        },
+        {
+          "id": "w1_remedy",
+          "speaker": null,
+          "text": "（……火候還差一點。這一劑喝下去，會一路燙到底。）",
+          "next": "w2"
+        },
+        {
+          "id": "w1_archive",
+          "speaker": null,
+          "text": "（……有幾張紙，你跳了過去。這一劑喝下去，它們會一起念出來。）",
+          "next": "w2"
+        },
+        {
+          "id": "w1_rites",
+          "speaker": null,
+          "text": "（……有幾件事，才做到一半。這一劑喝下去，手會停不下來。）",
+          "next": "w2"
+        },
+        {
+          "id": "ins_warn",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "lineage_start": "trace"
+              },
+              "next": "w1"
+            },
+            {
+              "if": {
+                "lineage": "trace"
+              },
+              "next": "w1"
+            },
+            {
+              "if": {
+                "lineage": "dream"
+              },
+              "next": "w1"
+            },
+            {
+              "if": {
+                "lineage": "abacus"
+              },
+              "next": "w1"
+            },
+            {
+              "if": {
+                "lineage": "forge"
+              },
+              "next": "w1_forge"
+            },
+            {
+              "if": {
+                "lineage": "watch"
+              },
+              "next": "w1_watch"
+            },
+            {
+              "if": {
+                "lineage": "remedy"
+              },
+              "next": "w1_remedy"
+            },
+            {
+              "if": {
+                "lineage": "archive"
+              },
+              "next": "w1_archive"
+            },
+            {
+              "if": {
+                "lineage": "rites"
+              },
+              "next": "w1_rites"
+            }
+          ],
+          "next": "END"
+        },
+        {
+          "id": "ins_drink_forge",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "not": {
+                  "rank_lte": 1
+                }
+              },
+              "next": "fail"
+            }
+          ],
+          "next": "forced"
+        },
+        {
+          "id": "ins_drink_watch",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "not": {
+                  "rank_lte": 1
+                }
+              },
+              "next": "fail"
+            }
+          ],
+          "next": "forced"
+        },
+        {
+          "id": "ins_drink_remedy",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "not": {
+                  "rank_lte": 1
+                }
+              },
+              "next": "fail"
+            }
+          ],
+          "next": "forced"
+        },
+        {
+          "id": "ins_drink_archive",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "not": {
+                  "rank_lte": 1
+                }
+              },
+              "next": "fail"
+            }
+          ],
+          "next": "forced"
+        },
+        {
+          "id": "ins_drink_rites",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "not": {
+                  "rank_lte": 1
+                }
+              },
+              "next": "fail"
+            }
+          ],
+          "next": "forced"
+        },
+        {
+          "id": "x_forge",
+          "speaker": null,
+          "text": "你吸了一口氣。鐘面後面，城裡的每一台機器都跟著動了一下：水泵，鍋爐，軌道上的車。你把氣吐出來，它們一台一台停好，等你下一口氣。",
+          "next": "x2_forge"
+        },
+        {
+          "id": "x2_forge",
+          "speaker": null,
+          "text": "（晉升為鋼鐵之母。學會【澆鑄】，把燒紅的鐵水澆在一個敵人身上，燙傷一時好不了。）",
+          "next": "done"
+        },
+        {
+          "id": "x_watch",
+          "speaker": null,
+          "text": "風吹到臉上。有一會兒，鐘塔的門是開著的。外面一整條街，一戶接著一戶。你站在門裡面，聽得見最遠的那一戶，有人翻了個身。",
+          "next": "x2_watch"
+        },
+        {
+          "id": "x2_watch",
+          "speaker": null,
+          "text": "（晉升為不落之城。學會【斷後】，讓大家少受傷、不容易被打中，敵人都衝著自己來。）",
+          "next": "done"
+        },
+        {
+          "id": "x_remedy",
+          "speaker": null,
+          "text": "藥到了胃裡，就和你一樣溫了。杯子裡還剩一點，只有一種顏色，平平的，連波紋都沒有。你低下頭，看見了自己的臉。",
+          "next": "x2_remedy"
+        },
+        {
+          "id": "x2_remedy",
+          "speaker": null,
+          "text": "（晉升為歸一之爐。學會【合劑】，一劑潑出去，敵方全體中毒，下手也變輕。）",
+          "next": "done"
+        },
+        {
+          "id": "x_archive",
+          "speaker": null,
+          "text": "鼻子裡都是舊紙的味道。牆上的抽屜全部開著，沒有一個上鎖。你站在原來的地方，不用伸手，也知道每一格最上面那一張寫了什麼。",
+          "next": "x2_archive"
+        },
+        {
+          "id": "x2_archive",
+          "speaker": null,
+          "text": "（晉升為終焉檔案。學會【定稿】，重重打中一個敵人，讓它一時用不出拿手的招式。）",
+          "next": "done"
+        },
+        {
+          "id": "x_rites",
+          "speaker": null,
+          "text": "你的肚子叫了一聲。鐘塔裡，還是只有你一個人。另一張小桌上，留著一杯茶。你碰了碰杯子，還溫著。",
+          "next": "x2_rites"
+        },
+        {
+          "id": "x2_rites",
+          "speaker": null,
+          "text": "（晉升為人間。學會【不送】，轉過身顧著身邊的人，解開混亂和禁聲，也回復生命。）",
+          "next": "done"
         }
       ]
     },
@@ -1727,24 +2572,619 @@
           "id": "l_ada",
           "speaker": "艾妲",
           "text": "我在這裡等。……你們回來的時候，我第一個看到。",
-          "next": "z"
+          "next": "ins_steps"
         },
         {
           "id": "l_herb",
           "speaker": "老賀伯",
           "text": "我老了，跑不快。……石階這一段，我守著。",
-          "next": "z"
+          "next": "ins_steps"
         },
         {
           "id": "l_nara",
           "speaker": "娜拉",
           "text": "我在這裡。誰敢往下走，我先擋。",
-          "next": "z"
+          "next": "ins_steps"
         },
         {
           "id": "z",
           "speaker": null,
           "text": "石階往下，就是港底。",
+          "next": "END"
+        },
+        {
+          "id": "fear_dream",
+          "speaker": null,
+          "text": "石階口多了一個人，從碼頭那邊走過來的。他不往下走，也不回去，兩隻手一直在抖。",
+          "next": "fear2_dream"
+        },
+        {
+          "id": "fear2_dream",
+          "speaker": null,
+          "text": "「我怕。」他說。「躺下去，就聽見水。起來走一走，還是聽見。」",
+          "next": "fear3_dream"
+        },
+        {
+          "id": "fear3_dream",
+          "speaker": null,
+          "text": "「會怕是對的。」你說。「今晚，誰都不要下去。」",
+          "next": "fear4_dream"
+        },
+        {
+          "id": "fear4_dream",
+          "speaker": null,
+          "text": "他看了看你們，又看了看石階。「那你們呢？」",
+          "next": "fear5_dream"
+        },
+        {
+          "id": "fear5_dream",
+          "speaker": null,
+          "text": "你把手伸到燈底下。你的手，也在抖。",
+          "next": "fear6_dream"
+        },
+        {
+          "id": "fear6_dream",
+          "speaker": null,
+          "text": "馬洛往旁邊挪了半步。那個人走過去，站到了燈旁邊。",
+          "next": "z"
+        },
+        {
+          "id": "bag1ada_forge",
+          "speaker": null,
+          "text": "你把工具袋卸下來，遞給艾妲。「今晚路遠，背著不好走。」",
+          "next": "bag2_forge"
+        },
+        {
+          "id": "bag1herb_forge",
+          "speaker": null,
+          "text": "你把工具袋卸下來，遞給老賀伯。「今晚路遠，背著不好走。」",
+          "next": "bag2_forge"
+        },
+        {
+          "id": "bag1nara_forge",
+          "speaker": null,
+          "text": "你把工具袋卸下來，遞給娜拉。「今晚路遠，背著不好走。」",
+          "next": "bag2_forge"
+        },
+        {
+          "id": "ins_bag_forge",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "not": {
+                  "in_party": "ada"
+                }
+              },
+              "next": "bag1ada_forge"
+            },
+            {
+              "if": {
+                "not": {
+                  "in_party": "herb"
+                }
+              },
+              "next": "bag1herb_forge"
+            }
+          ],
+          "next": "bag1nara_forge"
+        },
+        {
+          "id": "bag2_forge",
+          "speaker": "{name}",
+          "text": "左邊是鉗子，右邊是銼刀。螺絲在最裡面那一層，晃一下就聽得到。",
+          "next": "bag3_forge"
+        },
+        {
+          "id": "bag3_forge",
+          "speaker": "{name}",
+          "text": "蓋子要先往上提一點，再掀。不然打不開。",
+          "next": "ins_bag4_forge"
+        },
+        {
+          "id": "bag4ada_forge",
+          "speaker": null,
+          "text": "艾妲照著往上提了一下，打開了。她看了看裡面，又把它蓋回去。",
+          "next": "bag5_forge"
+        },
+        {
+          "id": "bag4herb_forge",
+          "speaker": null,
+          "text": "老賀伯把袋子抱過去，手往下一沉。「……你每天背著這個？」",
+          "next": "bag5_forge"
+        },
+        {
+          "id": "bag4nara_forge",
+          "speaker": null,
+          "text": "娜拉早就打開了。「左邊鉗子，右邊銼刀……欸，這支好好用！」",
+          "next": "bag5_forge"
+        },
+        {
+          "id": "ins_bag4_forge",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "not": {
+                  "in_party": "ada"
+                }
+              },
+              "next": "bag4ada_forge"
+            },
+            {
+              "if": {
+                "not": {
+                  "in_party": "herb"
+                }
+              },
+              "next": "bag4herb_forge"
+            }
+          ],
+          "next": "bag4nara_forge"
+        },
+        {
+          "id": "bag5_forge",
+          "speaker": null,
+          "text": "你走到石階口。兩隻手空著，風從指頭中間吹過去。",
+          "next": "z"
+        },
+        {
+          "id": "pass_watch",
+          "speaker": null,
+          "text": "「有一件事。」你跟守在石階口的兩個人說。",
+          "next": "pass2_watch"
+        },
+        {
+          "id": "pass2_watch",
+          "speaker": "{name}",
+          "text": "底下要是有人走上來，穿著黑袍的……讓他過。",
+          "next": "ins_pass3_watch"
+        },
+        {
+          "id": "pass3ada_watch",
+          "speaker": "艾妲",
+          "text": "……他要是走到這裡，就不走了呢？",
+          "next": "ins_pass4_watch"
+        },
+        {
+          "id": "pass3herb_watch",
+          "speaker": "老賀伯",
+          "text": "……滿身都是泥，上來要坐哪裡？",
+          "next": "ins_pass4_watch"
+        },
+        {
+          "id": "pass3nara_watch",
+          "speaker": "娜拉",
+          "text": "咦？不攔喔？",
+          "next": "ins_pass4_watch"
+        },
+        {
+          "id": "ins_pass3_watch",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "not": {
+                  "in_party": "ada"
+                }
+              },
+              "next": "pass3ada_watch"
+            },
+            {
+              "if": {
+                "not": {
+                  "in_party": "herb"
+                }
+              },
+              "next": "pass3herb_watch"
+            }
+          ],
+          "next": "pass3nara_watch"
+        },
+        {
+          "id": "pass4y_watch",
+          "speaker": null,
+          "text": "「旁邊留一點位置就好。」你說。「上次那個，也只是坐了一下。」",
+          "next": "pass5_watch"
+        },
+        {
+          "id": "pass4n_watch",
+          "speaker": null,
+          "text": "「旁邊留一點位置就好。」你說。",
+          "next": "pass5_watch"
+        },
+        {
+          "id": "ins_pass4_watch",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "flag": "p4c5_foe_dragged"
+              },
+              "next": "pass4y_watch"
+            }
+          ],
+          "next": "pass4n_watch"
+        },
+        {
+          "id": "pass5_watch",
+          "speaker": null,
+          "text": "馬洛點了點頭。他把白燈換到另一隻手，照著石階的邊。",
+          "next": "z"
+        },
+        {
+          "id": "tea_remedy",
+          "speaker": null,
+          "text": "你把包著的布打開。老賀伯那把舊茶壺，從辦公室一路抱過來，壺嘴還冒著熱氣。",
+          "next": "tea2_remedy"
+        },
+        {
+          "id": "tea2_remedy",
+          "speaker": null,
+          "text": "杯子只有一個，輪著喝。",
+          "next": "tea3_remedy"
+        },
+        {
+          "id": "tea3_remedy",
+          "speaker": null,
+          "text": "娜拉一口喝完，馬上又把手伸了出來。",
+          "next": "tea4_remedy"
+        },
+        {
+          "id": "tea4_remedy",
+          "speaker": null,
+          "text": "艾妲喝完，停了一下，低頭看了看杯底。",
+          "next": "tea5_remedy"
+        },
+        {
+          "id": "tea5_remedy",
+          "speaker": null,
+          "text": "馬洛喝完，臉上什麼都看不出來。他把杯子擦了擦，遞給你。",
+          "next": "tea6_remedy"
+        },
+        {
+          "id": "tea6_remedy",
+          "speaker": null,
+          "text": "老賀伯把壺蓋按緊，用布包回去，放在石階旁邊。還是熱的。",
+          "next": "z"
+        },
+        {
+          "id": "book_archive",
+          "speaker": null,
+          "text": "你從大衣裡掏出本子。邊角都磨圓了。",
+          "next": "book2_archive"
+        },
+        {
+          "id": "book2_archive",
+          "speaker": null,
+          "text": "前面寫得滿滿的。翻到後面，都是白的。",
+          "next": "ins_book3_archive"
+        },
+        {
+          "id": "book3ada_archive",
+          "speaker": null,
+          "text": "你把它遞給艾妲。「放我這裡嗎？」她問。",
+          "next": "book4_archive"
+        },
+        {
+          "id": "book3herb_archive",
+          "speaker": null,
+          "text": "你把它遞給老賀伯。「……給我看的？」他問。",
+          "next": "book4_archive"
+        },
+        {
+          "id": "book3nara_archive",
+          "speaker": null,
+          "text": "你把它遞給娜拉。「我可以看嗎？」她問。",
+          "next": "book4_archive"
+        },
+        {
+          "id": "ins_book3_archive",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "not": {
+                  "in_party": "ada"
+                }
+              },
+              "next": "book3ada_archive"
+            },
+            {
+              "if": {
+                "not": {
+                  "in_party": "herb"
+                }
+              },
+              "next": "book3herb_archive"
+            }
+          ],
+          "next": "book3nara_archive"
+        },
+        {
+          "id": "book4_archive",
+          "speaker": null,
+          "text": "「嗯。想翻就翻。寫錯的，劃掉。」你說。「想撕，也可以。」",
+          "next": "ins_book5_archive"
+        },
+        {
+          "id": "book5ada_archive",
+          "speaker": null,
+          "text": "艾妲兩隻手接過去，先拿袖子把封面上的水氣擦掉，才打開。",
+          "next": "z"
+        },
+        {
+          "id": "book5herb_archive",
+          "speaker": null,
+          "text": "老賀伯把它翻開，湊到白燈旁邊，一行一行看下去。",
+          "next": "z"
+        },
+        {
+          "id": "book5nara_archive",
+          "speaker": null,
+          "text": "娜拉馬上翻開。「這裡寫我睡過頭！」她的手指按在那一行上。「我要劃掉喔。」",
+          "next": "z"
+        },
+        {
+          "id": "ins_book5_archive",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "not": {
+                  "in_party": "ada"
+                }
+              },
+              "next": "book5ada_archive"
+            },
+            {
+              "if": {
+                "not": {
+                  "in_party": "herb"
+                }
+              },
+              "next": "book5herb_archive"
+            }
+          ],
+          "next": "book5nara_archive"
+        },
+        {
+          "id": "name_archive",
+          "speaker": null,
+          "text": "你伸手進大衣掏本子。手先碰到的，是貼身口袋裡一張折好的紙。",
+          "next": "name2_archive"
+        },
+        {
+          "id": "name2_archive",
+          "speaker": null,
+          "text": "你把它打開。裡面是一個名字。",
+          "next": "name3_archive"
+        },
+        {
+          "id": "name3_archive",
+          "speaker": null,
+          "text": "你照著原來的摺痕折回去，放回自己的口袋。",
+          "next": "name4_archive"
+        },
+        {
+          "id": "name4_archive",
+          "speaker": null,
+          "text": "再伸手，才摸到本子。邊角都磨圓了。",
+          "next": "book2_archive"
+        },
+        {
+          "id": "bowl1ada_rites",
+          "speaker": null,
+          "text": "其他人先走了幾步。你又走回來，站到艾妲面前。",
+          "next": "bowl2_rites"
+        },
+        {
+          "id": "bowl1herb_rites",
+          "speaker": null,
+          "text": "其他人先走了幾步。你又走回來，站到老賀伯面前。",
+          "next": "bowl2_rites"
+        },
+        {
+          "id": "bowl1nara_rites",
+          "speaker": null,
+          "text": "其他人先走了幾步。你又走回來，站到娜拉面前。",
+          "next": "bowl2_rites"
+        },
+        {
+          "id": "ins_bowl_rites",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "not": {
+                  "in_party": "ada"
+                }
+              },
+              "next": "bowl1ada_rites"
+            },
+            {
+              "if": {
+                "not": {
+                  "in_party": "herb"
+                }
+              },
+              "next": "bowl1herb_rites"
+            }
+          ],
+          "next": "bowl1nara_rites"
+        },
+        {
+          "id": "bowl2_rites",
+          "speaker": "{name}",
+          "text": "回去以後，桌上那個碗，先別收。",
+          "next": "ins_bowl3_rites"
+        },
+        {
+          "id": "bowl3ada_rites",
+          "speaker": "艾妲",
+          "text": "哪一個？",
+          "next": "bowl4_rites"
+        },
+        {
+          "id": "bowl3herb_rites",
+          "speaker": "老賀伯",
+          "text": "……桌上有三個碗。",
+          "next": "bowl4_rites"
+        },
+        {
+          "id": "bowl3nara_rites",
+          "speaker": "娜拉",
+          "text": "你又沒吃完喔？",
+          "next": "bowl4_rites"
+        },
+        {
+          "id": "ins_bowl3_rites",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "not": {
+                  "in_party": "ada"
+                }
+              },
+              "next": "bowl3ada_rites"
+            },
+            {
+              "if": {
+                "not": {
+                  "in_party": "herb"
+                }
+              },
+              "next": "bowl3herb_rites"
+            }
+          ],
+          "next": "bowl3nara_rites"
+        },
+        {
+          "id": "bowl4_rites",
+          "speaker": null,
+          "text": "「靠窗的那一個。還有半碗。」你說。",
+          "next": "ins_bowl5_rites"
+        },
+        {
+          "id": "bowl5ada_rites",
+          "speaker": null,
+          "text": "「好。」艾妲等了一下。「……就這件？」",
+          "next": "bowl6_rites"
+        },
+        {
+          "id": "bowl5herb_rites",
+          "speaker": null,
+          "text": "「……知道了。」老賀伯看著你。「就這件？」",
+          "next": "bowl6_rites"
+        },
+        {
+          "id": "bowl5nara_rites",
+          "speaker": null,
+          "text": "「喔，那我拿盤子蓋著。」娜拉說。「就這件？」",
+          "next": "bowl6_rites"
+        },
+        {
+          "id": "ins_bowl5_rites",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "not": {
+                  "in_party": "ada"
+                }
+              },
+              "next": "bowl5ada_rites"
+            },
+            {
+              "if": {
+                "not": {
+                  "in_party": "herb"
+                }
+              },
+              "next": "bowl5herb_rites"
+            }
+          ],
+          "next": "bowl5nara_rites"
+        },
+        {
+          "id": "bowl6_rites",
+          "speaker": null,
+          "text": "「就這件。」你說。",
+          "next": "z"
+        },
+        {
+          "id": "ins_steps",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "lineage_start": "trace"
+              },
+              "next": "z"
+            },
+            {
+              "if": {
+                "lineage": "trace"
+              },
+              "next": "z"
+            },
+            {
+              "if": {
+                "lineage": "dream"
+              },
+              "next": "fear_dream"
+            },
+            {
+              "if": {
+                "lineage": "abacus"
+              },
+              "next": "z"
+            },
+            {
+              "if": {
+                "lineage": "forge"
+              },
+              "next": "ins_bag_forge"
+            },
+            {
+              "if": {
+                "lineage": "watch"
+              },
+              "next": "pass_watch"
+            },
+            {
+              "if": {
+                "lineage": "remedy"
+              },
+              "next": "tea_remedy"
+            },
+            {
+              "if": {
+                "all": [
+                  {
+                    "lineage": "archive"
+                  },
+                  {
+                    "flag": "p3c6_name_kept"
+                  }
+                ]
+              },
+              "next": "name_archive"
+            },
+            {
+              "if": {
+                "lineage": "archive"
+              },
+              "next": "book_archive"
+            },
+            {
+              "if": {
+                "lineage": "rites"
+              },
+              "next": "ins_bowl_rites"
+            }
+          ],
           "next": "END"
         }
       ]
@@ -1868,9 +3308,109 @@
                 ]
               },
               "next": "tipa"
+            },
+            {
+              "if": {
+                "all": [
+                  {
+                    "lineage": "forge"
+                  },
+                  {
+                    "rank_lte": 1
+                  }
+                ]
+              },
+              "next": "tip_forge"
+            },
+            {
+              "if": {
+                "all": [
+                  {
+                    "lineage": "remedy"
+                  },
+                  {
+                    "rank_lte": 1
+                  }
+                ]
+              },
+              "next": "tip_remedy"
+            },
+            {
+              "if": {
+                "all": [
+                  {
+                    "lineage": "archive"
+                  },
+                  {
+                    "rank_lte": 1
+                  }
+                ]
+              },
+              "next": "tip_archive"
+            },
+            {
+              "if": {
+                "all": [
+                  {
+                    "lineage": "rites"
+                  },
+                  {
+                    "rank_lte": 1
+                  }
+                ]
+              },
+              "next": "tip_rites"
+            },
+            {
+              "if": {
+                "lineage": "trace"
+              },
+              "next": "tipn"
+            },
+            {
+              "if": {
+                "lineage": "dream"
+              },
+              "next": "tipn"
+            },
+            {
+              "if": {
+                "lineage": "abacus"
+              },
+              "next": "tipn"
+            },
+            {
+              "if": {
+                "lineage": "forge"
+              },
+              "next": "tipn"
+            },
+            {
+              "if": {
+                "lineage": "watch"
+              },
+              "next": "guard_watch"
+            },
+            {
+              "if": {
+                "lineage": "remedy"
+              },
+              "next": "tipn"
+            },
+            {
+              "if": {
+                "lineage": "archive"
+              },
+              "next": "tipn"
+            },
+            {
+              "if": {
+                "lineage": "rites"
+              },
+              "next": "tipn"
             }
           ],
-          "next": "tipn"
+          "next": "END"
         },
         {
           "id": "tipt",
@@ -1906,6 +3446,61 @@
             }
           ],
           "next": "END"
+        },
+        {
+          "id": "tip_forge",
+          "speaker": "{name}",
+          "text": "（剛學會的【澆鑄】——把燒紅的鐵水，澆下去。）",
+          "next": "t6"
+        },
+        {
+          "id": "tip_watch",
+          "speaker": "{name}",
+          "text": "（剛學會的【斷後】——大家退後一點，讓他們衝著我來。）",
+          "next": "t6"
+        },
+        {
+          "id": "tip_remedy",
+          "speaker": "{name}",
+          "text": "（剛學會的【合劑】——手邊有什麼，全部合成一劑，潑出去。）",
+          "next": "t6"
+        },
+        {
+          "id": "tip_archive",
+          "speaker": "{name}",
+          "text": "（剛學會的【定稿】——定在最後一版，再也不准變。）",
+          "next": "t6"
+        },
+        {
+          "id": "tip_rites",
+          "speaker": "{name}",
+          "text": "（剛學會的【不送】——轉過身，顧好身邊的人。）",
+          "next": "t6"
+        },
+        {
+          "id": "ins_tip_watch",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "rank_lte": 1
+              },
+              "next": "tip_watch"
+            }
+          ],
+          "next": "tipn"
+        },
+        {
+          "id": "guard_watch",
+          "speaker": null,
+          "text": "他們背後，幾盞黑燈排成一直線。和你剛才走過的那一排，一樣直。",
+          "next": "guard2_watch"
+        },
+        {
+          "id": "guard2_watch",
+          "speaker": null,
+          "text": "你往旁邊讓了一步，把回岸上的那條路空出來。……沒有人動。",
+          "next": "ins_tip_watch"
         }
       ]
     },
@@ -2389,9 +3984,39 @@
                 "lineage": "abacus"
               },
               "next": "sa"
+            },
+            {
+              "if": {
+                "lineage": "forge"
+              },
+              "next": "mid_forge"
+            },
+            {
+              "if": {
+                "lineage": "watch"
+              },
+              "next": "mid_watch"
+            },
+            {
+              "if": {
+                "lineage": "remedy"
+              },
+              "next": "mid_remedy"
+            },
+            {
+              "if": {
+                "lineage": "archive"
+              },
+              "next": "mid_archive"
+            },
+            {
+              "if": {
+                "lineage": "rites"
+              },
+              "next": "mid_rites"
             }
           ],
-          "next": "k"
+          "next": "END"
         },
         {
           "id": "st",
@@ -2486,6 +4111,36 @@
           "speaker": null,
           "text": "別等我了，把燈點上，大＿先回〔家〕",
           "next": "END"
+        },
+        {
+          "id": "mid_forge",
+          "speaker": null,
+          "text": "你找了一圈裂痕。沒有。……它沒有壞，是裝反了。",
+          "next": "k"
+        },
+        {
+          "id": "mid_watch",
+          "speaker": null,
+          "text": "那一整排腳尖，全朝著海。",
+          "next": "k"
+        },
+        {
+          "id": "mid_remedy",
+          "speaker": null,
+          "text": "同樣幾味料。換個地方放，就有人往水裡走。",
+          "next": "k"
+        },
+        {
+          "id": "mid_archive",
+          "speaker": null,
+          "text": "第十格，寫著借出。沒有寫還的日期。……你催不回來。",
+          "next": "k"
+        },
+        {
+          "id": "mid_rites",
+          "speaker": null,
+          "text": "「一路——」後面的，你說不出口。你伸手，扶住旁邊還站著的那個人。",
+          "next": "k"
         }
       ]
     },
@@ -2659,9 +4314,39 @@
                 "lineage": "abacus"
               },
               "next": "na"
+            },
+            {
+              "if": {
+                "lineage": "forge"
+              },
+              "next": "won_forge"
+            },
+            {
+              "if": {
+                "lineage": "watch"
+              },
+              "next": "won_watch"
+            },
+            {
+              "if": {
+                "lineage": "remedy"
+              },
+              "next": "won_remedy"
+            },
+            {
+              "if": {
+                "lineage": "archive"
+              },
+              "next": "won_archive"
+            },
+            {
+              "if": {
+                "lineage": "rites"
+              },
+              "next": "won_rites"
             }
           ],
-          "next": "nz"
+          "next": "END"
         },
         {
           "id": "nt",
@@ -2708,9 +4393,39 @@
                 "lineage": "abacus"
               },
               "next": "wa"
+            },
+            {
+              "if": {
+                "lineage": "forge"
+              },
+              "next": "waned_forge"
+            },
+            {
+              "if": {
+                "lineage": "watch"
+              },
+              "next": "waned_watch"
+            },
+            {
+              "if": {
+                "lineage": "remedy"
+              },
+              "next": "waned_remedy"
+            },
+            {
+              "if": {
+                "lineage": "archive"
+              },
+              "next": "waned_archive"
+            },
+            {
+              "if": {
+                "lineage": "rites"
+              },
+              "next": "waned_rites"
             }
           ],
-          "next": "wz"
+          "next": "END"
         },
         {
           "id": "wt",
@@ -2758,6 +4473,66 @@
             }
           ],
           "next": "END"
+        },
+        {
+          "id": "won_forge",
+          "speaker": null,
+          "text": "你把手收回來。沒有要修的。",
+          "next": "nz"
+        },
+        {
+          "id": "won_watch",
+          "speaker": null,
+          "text": "你沒有回頭。背後，齊了。",
+          "next": "nz"
+        },
+        {
+          "id": "won_remedy",
+          "speaker": null,
+          "text": "同樣幾味料。放回去，就只是一句話。",
+          "next": "nz"
+        },
+        {
+          "id": "won_archive",
+          "speaker": null,
+          "text": "那一格：已還。",
+          "next": "nz"
+        },
+        {
+          "id": "won_rites",
+          "speaker": null,
+          "text": "你扶著的那個人站穩了。水那邊，第十格的字也在。",
+          "next": "nz"
+        },
+        {
+          "id": "waned_forge",
+          "speaker": null,
+          "text": "你還是找了一圈。沒有要修的。",
+          "next": "wz"
+        },
+        {
+          "id": "waned_watch",
+          "speaker": null,
+          "text": "你沒有回頭。不用回頭。",
+          "next": "wz"
+        },
+        {
+          "id": "waned_remedy",
+          "speaker": null,
+          "text": "就這幾味料。……本來，就只是一句話。",
+          "next": "wz"
+        },
+        {
+          "id": "waned_archive",
+          "speaker": null,
+          "text": "那一格，沒有借出過。",
+          "next": "wz"
+        },
+        {
+          "id": "waned_rites",
+          "speaker": null,
+          "text": "你扶著的那個人站得很穩。第十格的字，沒有動過。",
+          "next": "wz"
         }
       ]
     },
@@ -2807,9 +4582,39 @@
                 "lineage": "abacus"
               },
               "next": "ra"
+            },
+            {
+              "if": {
+                "lineage": "forge"
+              },
+              "next": "rb_forge"
+            },
+            {
+              "if": {
+                "lineage": "watch"
+              },
+              "next": "rb_watch"
+            },
+            {
+              "if": {
+                "lineage": "remedy"
+              },
+              "next": "rb_remedy"
+            },
+            {
+              "if": {
+                "lineage": "archive"
+              },
+              "next": "rb_archive"
+            },
+            {
+              "if": {
+                "lineage": "rites"
+              },
+              "next": "rb_rites"
             }
           ],
-          "next": "rs"
+          "next": "END"
         },
         {
           "id": "rt",
@@ -2843,6 +4648,36 @@
             }
           ],
           "next": "END"
+        },
+        {
+          "id": "rb_forge",
+          "speaker": null,
+          "text": "十二格的炭粉，都吃進紙裡了。海風把紙吹得一翻一翻，一粒也不掉。",
+          "next": "rs"
+        },
+        {
+          "id": "rb_watch",
+          "speaker": null,
+          "text": "這一次，你從頭看到尾。十二格，都站在自己的位置上。",
+          "next": "rs"
+        },
+        {
+          "id": "rb_remedy",
+          "speaker": null,
+          "text": "十二格，看哪一格都一樣濃。從頭到尾，像一口氣畫完的。",
+          "next": "rs"
+        },
+        {
+          "id": "rb_archive",
+          "speaker": null,
+          "text": "十二格，都有字了。你還是從第一格開始，一格一格，看一樣久。",
+          "next": "rs"
+        },
+        {
+          "id": "rb_rites",
+          "speaker": null,
+          "text": "你跟著那些嘴形，一個字一個字聽過去。十二格，中間沒有斷掉。",
+          "next": "rs"
         }
       ]
     },

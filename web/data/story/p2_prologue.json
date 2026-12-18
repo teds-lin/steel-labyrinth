@@ -80,6 +80,111 @@
           "branches": [
             {
               "if": {
+                "all": [
+                  {
+                    "lineage": "dream"
+                  },
+                  {
+                    "not": {
+                      "rank_lte": 7
+                    }
+                  }
+                ]
+              },
+              "next": "rk_fix_dream"
+            },
+            {
+              "if": {
+                "all": [
+                  {
+                    "lineage": "abacus"
+                  },
+                  {
+                    "not": {
+                      "rank_lte": 7
+                    }
+                  }
+                ]
+              },
+              "next": "rk_fix_abacus"
+            },
+            {
+              "if": {
+                "all": [
+                  {
+                    "lineage": "forge"
+                  },
+                  {
+                    "not": {
+                      "rank_lte": 7
+                    }
+                  }
+                ]
+              },
+              "next": "rk_fix_forge"
+            },
+            {
+              "if": {
+                "all": [
+                  {
+                    "lineage": "watch"
+                  },
+                  {
+                    "not": {
+                      "rank_lte": 7
+                    }
+                  }
+                ]
+              },
+              "next": "rk_fix_watch"
+            },
+            {
+              "if": {
+                "all": [
+                  {
+                    "lineage": "remedy"
+                  },
+                  {
+                    "not": {
+                      "rank_lte": 7
+                    }
+                  }
+                ]
+              },
+              "next": "rk_fix_remedy"
+            },
+            {
+              "if": {
+                "all": [
+                  {
+                    "lineage": "archive"
+                  },
+                  {
+                    "not": {
+                      "rank_lte": 7
+                    }
+                  }
+                ]
+              },
+              "next": "rk_fix_archive"
+            },
+            {
+              "if": {
+                "all": [
+                  {
+                    "lineage": "rites"
+                  },
+                  {
+                    "not": {
+                      "rank_lte": 7
+                    }
+                  }
+                ]
+              },
+              "next": "rk_fix_rites"
+            },
+            {
+              "if": {
                 "not": {
                   "rank_lte": 7
                 }
@@ -271,7 +376,165 @@
               "set_flag": "p2p_telegram"
             }
           ],
+          "next": "t5sw"
+        },
+        {
+          "id": "t5sw",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "lineage": "trace"
+              },
+              "next": "END"
+            },
+            {
+              "if": {
+                "lineage": "dream"
+              },
+              "next": "END"
+            },
+            {
+              "if": {
+                "lineage": "abacus"
+              },
+              "next": "END"
+            },
+            {
+              "if": {
+                "lineage": "forge"
+              },
+              "next": "END"
+            },
+            {
+              "if": {
+                "lineage": "watch"
+              },
+              "next": "END"
+            },
+            {
+              "if": {
+                "lineage": "remedy"
+              },
+              "next": "END"
+            },
+            {
+              "if": {
+                "lineage": "archive"
+              },
+              "next": "END"
+            },
+            {
+              "if": {
+                "lineage": "rites"
+              },
+              "next": "nb_rites"
+            }
+          ],
           "next": "END"
+        },
+        {
+          "id": "nb_rites",
+          "speaker": null,
+          "text": "你的本子寫到最後一頁了，收在辦公室的抽屜裡。做得完的，這三個月都打了勾。今天出門，你的兩隻手是空的。",
+          "next": "hint_rites"
+        },
+        {
+          "id": "hint_rites",
+          "speaker": null,
+          "text": "（從門口出發。路上可疑的東西，照舊用【驗屍】的眼力看仔細。）",
+          "next": "END"
+        },
+        {
+          "id": "rk_fix_dream",
+          "speaker": null,
+          "effects": [
+            {
+              "set_lineage": {
+                "id": "dream",
+                "rank": 7
+              }
+            }
+          ],
+          "next": "common"
+        },
+        {
+          "id": "rk_fix_abacus",
+          "speaker": null,
+          "effects": [
+            {
+              "set_lineage": {
+                "id": "abacus",
+                "rank": 7
+              }
+            }
+          ],
+          "next": "common"
+        },
+        {
+          "id": "rk_fix_forge",
+          "speaker": null,
+          "effects": [
+            {
+              "set_lineage": {
+                "id": "forge",
+                "rank": 7
+              }
+            }
+          ],
+          "next": "common"
+        },
+        {
+          "id": "rk_fix_watch",
+          "speaker": null,
+          "effects": [
+            {
+              "set_lineage": {
+                "id": "watch",
+                "rank": 7
+              }
+            }
+          ],
+          "next": "common"
+        },
+        {
+          "id": "rk_fix_remedy",
+          "speaker": null,
+          "effects": [
+            {
+              "set_lineage": {
+                "id": "remedy",
+                "rank": 7
+              }
+            }
+          ],
+          "next": "common"
+        },
+        {
+          "id": "rk_fix_archive",
+          "speaker": null,
+          "effects": [
+            {
+              "set_lineage": {
+                "id": "archive",
+                "rank": 7
+              }
+            }
+          ],
+          "next": "common"
+        },
+        {
+          "id": "rk_fix_rites",
+          "speaker": null,
+          "effects": [
+            {
+              "set_lineage": {
+                "id": "rites",
+                "rank": 7
+              }
+            }
+          ],
+          "next": "common"
         }
       ]
     },
@@ -612,7 +875,7 @@
               "next": "k3"
             }
           ],
-          "next": "k2"
+          "next": "k2sw"
         },
         {
           "id": "k2",
@@ -624,6 +887,103 @@
           "id": "k3",
           "speaker": "{name}",
           "text": "車票上印著上車站：煤渣區站。",
+          "next": "END"
+        },
+        {
+          "id": "k2sw",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "lineage_learned": "trace"
+              },
+              "next": "k2"
+            },
+            {
+              "if": {
+                "lineage": "dream"
+              },
+              "next": "k2_dream"
+            },
+            {
+              "if": {
+                "lineage": "abacus"
+              },
+              "next": "k2_abacus"
+            },
+            {
+              "if": {
+                "lineage": "forge"
+              },
+              "next": "k2_forge"
+            },
+            {
+              "if": {
+                "lineage": "watch"
+              },
+              "next": "k2_watch"
+            },
+            {
+              "if": {
+                "lineage": "remedy"
+              },
+              "next": "k2_remedy"
+            },
+            {
+              "if": {
+                "lineage": "archive"
+              },
+              "next": "k2_archive"
+            },
+            {
+              "if": {
+                "lineage": "rites"
+              },
+              "next": "k2_rites"
+            }
+          ],
+          "next": "END"
+        },
+        {
+          "id": "k2_dream",
+          "speaker": "{name}",
+          "text": "（上面的字糊掉了。拿過它的人，不知道是什麼心情。用【探夢】碰碰看。）",
+          "next": "END"
+        },
+        {
+          "id": "k2_abacus",
+          "speaker": "{name}",
+          "text": "（字糊掉了，可是票上不只有字。用【拆解】，找找看還有什麼對得起來。）",
+          "next": "END"
+        },
+        {
+          "id": "k2_forge",
+          "speaker": "{name}",
+          "text": "（票角都踩裂了。用【修理】，看看還剩下多少能用。）",
+          "next": "END"
+        },
+        {
+          "id": "k2_watch",
+          "speaker": "{name}",
+          "text": "（它掉在燈光外面，差一點就踩過去了。用【夜視】，把這一帶看一遍。）",
+          "next": "END"
+        },
+        {
+          "id": "k2_remedy",
+          "speaker": "{name}",
+          "text": "（糊掉的地方黑黑的，不全是鞋印。用【辨識】，認一認。）",
+          "next": "END"
+        },
+        {
+          "id": "k2_archive",
+          "speaker": "{name}",
+          "text": "（字糊成一片了。用【檔案】，照車票原本的樣子對回去。）",
+          "next": "END"
+        },
+        {
+          "id": "k2_rites",
+          "speaker": "{name}",
+          "text": "（踩過去的人這麼多，沒有一個停下來。用我這一行的眼力，好好看一看。）",
           "next": "END"
         }
       ]
@@ -640,10 +1000,10 @@
               "if": {
                 "flag": "p2p_clue_ticket"
               },
-              "next": "known"
+              "next": "knownsw"
             }
           ],
-          "next": "e1"
+          "next": "e1sw"
         },
         {
           "id": "e1",
@@ -661,7 +1021,7 @@
           "id": "e3",
           "speaker": null,
           "text": "剪票夾「喀」一聲。票面上，「煤渣區站」幾個字清清楚楚。",
-          "next": "e4"
+          "next": "e4sw"
         },
         {
           "id": "e4",
@@ -681,6 +1041,353 @@
           "id": "known",
           "speaker": null,
           "text": "銀光裡，剪票夾又「喀」了一聲：煤渣區站。",
+          "next": "END"
+        },
+        {
+          "id": "e1sw",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "lineage_learned": "trace"
+              },
+              "next": "e1"
+            },
+            {
+              "if": {
+                "lineage": "dream"
+              },
+              "next": "e1_dream"
+            },
+            {
+              "if": {
+                "lineage": "abacus"
+              },
+              "next": "e1_abacus"
+            },
+            {
+              "if": {
+                "lineage": "forge"
+              },
+              "next": "e1_forge"
+            },
+            {
+              "if": {
+                "lineage": "watch"
+              },
+              "next": "e1_watch"
+            },
+            {
+              "if": {
+                "lineage": "remedy"
+              },
+              "next": "e1_remedy"
+            },
+            {
+              "if": {
+                "lineage": "archive"
+              },
+              "next": "e1_archive"
+            },
+            {
+              "if": {
+                "lineage": "rites"
+              },
+              "next": "e1_rites"
+            }
+          ],
+          "next": "e2"
+        },
+        {
+          "id": "e1_dream",
+          "speaker": null,
+          "text": "你把車票放在手心。紙上只有下工後的那種累，沉沉的，一點怕也沒有。你跟著那份累，慢慢閉上眼。",
+          "next": "e2"
+        },
+        {
+          "id": "e1_abacus",
+          "speaker": null,
+          "text": "剪票的孔打得端端正正，整張票上就這麼一個。你把票舉到燈下，從那個孔看過去。",
+          "next": "e2"
+        },
+        {
+          "id": "e1_forge",
+          "speaker": null,
+          "text": "你用指甲刮了刮剪票孔的邊，很利，沒有毛邊。用的是一把有人好好保養的剪票夾。",
+          "next": "e2"
+        },
+        {
+          "id": "e1_watch",
+          "speaker": null,
+          "text": "車票掉在月台邊，離車門只有幾步，沒有被風吹遠。你蹲下來，順著那幾步路看過去，路上沒有別的東西。",
+          "next": "e2"
+        },
+        {
+          "id": "e1_remedy",
+          "speaker": null,
+          "text": "你一拿起車票，指腹就沾上一層黑粉。你把兩根指頭搓了搓，粉細得沒有一點顆粒。",
+          "next": "e2"
+        },
+        {
+          "id": "e1_archive",
+          "speaker": null,
+          "text": "印好的格子還很清楚。哪一格是起點，哪一格是日期，車站的票都是同一個樣子。你從左上角那一格看起。",
+          "next": "e2"
+        },
+        {
+          "id": "e1_rites",
+          "speaker": null,
+          "text": "紙上有三道摺痕，摺痕上面壓著好幾個鞋印。你把灰輕輕拍掉，一道一道看過去。",
+          "next": "e2"
+        },
+        {
+          "id": "e4sw",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "lineage": "trace"
+              },
+              "next": "e4"
+            },
+            {
+              "if": {
+                "lineage": "dream"
+              },
+              "next": "e4_dream"
+            },
+            {
+              "if": {
+                "lineage": "abacus"
+              },
+              "next": "e4_abacus"
+            },
+            {
+              "if": {
+                "lineage": "forge"
+              },
+              "next": "e4_forge"
+            },
+            {
+              "if": {
+                "lineage": "watch"
+              },
+              "next": "e4_watch"
+            },
+            {
+              "if": {
+                "lineage": "remedy"
+              },
+              "next": "e4_remedy"
+            },
+            {
+              "if": {
+                "lineage": "archive"
+              },
+              "next": "e4_archive"
+            },
+            {
+              "if": {
+                "lineage": "rites"
+              },
+              "next": "e4_rites"
+            }
+          ],
+          "next": "END"
+        },
+        {
+          "id": "e4_dream",
+          "speaker": "{name}",
+          "text": "（煤渣區。……乘客是從工人住的地方上車的。遞票的那隻手，一點也不緊張。會出事，是上車以後的事。……對上了。）",
+          "effects": [
+            {
+              "set_flag": "p2p_clue_ticket"
+            },
+            {
+              "resonance": "fear_soothed"
+            }
+          ],
+          "next": "END"
+        },
+        {
+          "id": "e4_abacus",
+          "speaker": "{name}",
+          "text": "（乘客在煤渣區上車，那是工人住的地方；終點是這裡。一張票有頭有尾，空的是中間那一段。……對上了。）",
+          "effects": [
+            {
+              "set_flag": "p2p_clue_ticket"
+            },
+            {
+              "resonance": "pattern_solved"
+            }
+          ],
+          "next": "END"
+        },
+        {
+          "id": "e4_forge",
+          "speaker": null,
+          "text": "乘客是從煤渣區上車的，那是工人住的地方。你把踩裂的票角壓平，彈了彈。這張票，還能用。……對上了。",
+          "effects": [
+            {
+              "set_flag": "p2p_clue_ticket"
+            },
+            {
+              "resonance": "thing_mended"
+            }
+          ],
+          "next": "END"
+        },
+        {
+          "id": "e4_watch",
+          "speaker": null,
+          "text": "乘客是從煤渣區上車的，那裡住的都是工人。你看完月台兩頭，艾妲已經走到車門邊了。你沒有叫她回來，只是跟到她後面。……對上了。",
+          "effects": [
+            {
+              "set_flag": "p2p_clue_ticket"
+            },
+            {
+              "resonance": "someone_shielded"
+            }
+          ],
+          "next": "END"
+        },
+        {
+          "id": "e4_remedy",
+          "speaker": "{name}",
+          "text": "（票上這層黑粉，就是那隻手指甲縫裡的煤灰。乘客是從煤渣區上車的，那是工人住的地方。……對上了。）",
+          "effects": [
+            {
+              "set_flag": "p2p_clue_ticket"
+            },
+            {
+              "resonance": "matter_turned"
+            }
+          ],
+          "next": "END"
+        },
+        {
+          "id": "e4_archive",
+          "speaker": null,
+          "text": "煤渣區站，工人住的地方。風掀起票角，你看它一眼，票角就停在半空。等那一格讀完，你才讓它落回原處。……對上了。",
+          "effects": [
+            {
+              "set_flag": "p2p_clue_ticket"
+            },
+            {
+              "resonance": "record_kept"
+            }
+          ],
+          "next": "END"
+        },
+        {
+          "id": "e4_rites",
+          "speaker": null,
+          "text": "乘客是從煤渣區上車的，那是工人住的地方。這張票，下車的時候還要用。你把它吹乾淨，拿小石子壓住一角。……對上了。",
+          "effects": [
+            {
+              "set_flag": "p2p_clue_ticket"
+            },
+            {
+              "resonance": "wish_carried"
+            }
+          ],
+          "next": "END"
+        },
+        {
+          "id": "knownsw",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "lineage_learned": "trace"
+              },
+              "next": "known"
+            },
+            {
+              "if": {
+                "lineage": "dream"
+              },
+              "next": "known_dream"
+            },
+            {
+              "if": {
+                "lineage": "abacus"
+              },
+              "next": "known_abacus"
+            },
+            {
+              "if": {
+                "lineage": "forge"
+              },
+              "next": "known_forge"
+            },
+            {
+              "if": {
+                "lineage": "watch"
+              },
+              "next": "known_watch"
+            },
+            {
+              "if": {
+                "lineage": "remedy"
+              },
+              "next": "known_remedy"
+            },
+            {
+              "if": {
+                "lineage": "archive"
+              },
+              "next": "known_archive"
+            },
+            {
+              "if": {
+                "lineage": "rites"
+              },
+              "next": "known_rites"
+            }
+          ],
+          "next": "END"
+        },
+        {
+          "id": "known_dream",
+          "speaker": null,
+          "text": "你又碰了碰那張票。那份累淡了一點，像有人坐下來歇了一會兒。",
+          "next": "END"
+        },
+        {
+          "id": "known_abacus",
+          "speaker": null,
+          "text": "一張票，一個孔。數到一，就數完了。",
+          "next": "END"
+        },
+        {
+          "id": "known_forge",
+          "speaker": null,
+          "text": "剪票孔的邊還是那麼利。壓平的票角，也沒有再翹起來。",
+          "next": "END"
+        },
+        {
+          "id": "known_watch",
+          "speaker": null,
+          "text": "從這裡到車門，就是那幾步。你又走了一趟。",
+          "next": "END"
+        },
+        {
+          "id": "known_remedy",
+          "speaker": null,
+          "text": "你又搓了一次。指腹上的黑粉，一樣細。",
+          "next": "END"
+        },
+        {
+          "id": "known_archive",
+          "speaker": null,
+          "text": "一格一格，你又從左上角看了一遍。沒有漏掉的。",
+          "next": "END"
+        },
+        {
+          "id": "known_rites",
+          "speaker": null,
+          "text": "小石子還壓著票角。摺痕三道，鞋印疊在上面。",
           "next": "END"
         }
       ]
@@ -894,12 +1601,86 @@
     },
     {
       "id": "dlg_p2p_urn_look",
-      "start": "u1",
+      "start": "u1sw",
       "nodes": [
         {
           "id": "u1",
           "speaker": null,
           "text": "車廂角落有一個鐵皮茶桶，水龍頭下面還在滴。茶的味道很淡，帶一點蠟燭燒過的氣味。",
+          "next": "END"
+        },
+        {
+          "id": "u1sw",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "lineage": "trace"
+              },
+              "next": "u1"
+            },
+            {
+              "if": {
+                "lineage": "dream"
+              },
+              "next": "u1"
+            },
+            {
+              "if": {
+                "lineage": "abacus"
+              },
+              "next": "u1"
+            },
+            {
+              "if": {
+                "lineage": "forge"
+              },
+              "next": "u0_forge"
+            },
+            {
+              "if": {
+                "lineage": "watch"
+              },
+              "next": "u1"
+            },
+            {
+              "if": {
+                "lineage": "remedy"
+              },
+              "next": "u1"
+            },
+            {
+              "if": {
+                "lineage": "archive"
+              },
+              "next": "u1"
+            },
+            {
+              "if": {
+                "lineage": "rites"
+              },
+              "next": "u1"
+            }
+          ],
+          "next": "u1"
+        },
+        {
+          "id": "u0_forge",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "flag": "p2p_clue_tea"
+              },
+              "next": "u1_forge"
+            }
+          ],
+          "next": "u1"
+        },
+        {
+          "id": "u1_forge",
+          "speaker": null,
+          "text": "車廂角落的鐵皮茶桶。龍頭轉緊以後，就沒有再滴了。地上那一小灘茶，還帶著一點蠟燭燒過的氣味。",
           "next": "END"
         }
       ]
@@ -916,10 +1697,10 @@
               "if": {
                 "flag": "p2p_clue_tea"
               },
-              "next": "known"
+              "next": "knownsw"
             }
           ],
-          "next": "e1"
+          "next": "e1sw"
         },
         {
           "id": "e1",
@@ -937,7 +1718,7 @@
           "id": "e3",
           "speaker": null,
           "text": "每個人都道了謝。只有最後一排的小女孩，等他轉身，就把杯子裡的茶偷偷倒進窗縫。",
-          "next": "e4"
+          "next": "e4sw"
         },
         {
           "id": "e4",
@@ -957,6 +1738,353 @@
           "id": "known",
           "speaker": null,
           "text": "銀光裡，灰衣人又遞出一杯茶：「好好睡一覺。」",
+          "next": "END"
+        },
+        {
+          "id": "e1sw",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "lineage_learned": "trace"
+              },
+              "next": "e1"
+            },
+            {
+              "if": {
+                "lineage": "dream"
+              },
+              "next": "e1_dream"
+            },
+            {
+              "if": {
+                "lineage": "abacus"
+              },
+              "next": "e1_abacus"
+            },
+            {
+              "if": {
+                "lineage": "forge"
+              },
+              "next": "e1_forge"
+            },
+            {
+              "if": {
+                "lineage": "watch"
+              },
+              "next": "e1_watch"
+            },
+            {
+              "if": {
+                "lineage": "remedy"
+              },
+              "next": "e1_remedy"
+            },
+            {
+              "if": {
+                "lineage": "archive"
+              },
+              "next": "e1_archive"
+            },
+            {
+              "if": {
+                "lineage": "rites"
+              },
+              "next": "e1_rites"
+            }
+          ],
+          "next": "e2"
+        },
+        {
+          "id": "e1_dream",
+          "speaker": null,
+          "text": "桶子上留著一份安心，平平的，一點起伏也沒有。人的安心，不會這麼平。你把額頭靠上去，往底下找。",
+          "next": "e2"
+        },
+        {
+          "id": "e1_abacus",
+          "speaker": null,
+          "text": "你用指節從桶頂往下敲，敲到水位的地方，聲音變了。剩下不到兩成。倒出去多少杯，推得出來。",
+          "next": "e2"
+        },
+        {
+          "id": "e1_forge",
+          "speaker": null,
+          "text": "龍頭一直在滴。你摸了摸接口，墊圈鬆鬆的，螺紋也歪了半圈。裝它的人很趕。",
+          "next": "e2"
+        },
+        {
+          "id": "e1_watch",
+          "speaker": null,
+          "text": "茶桶擺在角落，每一個位子抬起頭都看得見。你背靠著它站定，整節車廂的人，都在你眼前。",
+          "next": "e2"
+        },
+        {
+          "id": "e1_remedy",
+          "speaker": null,
+          "text": "你掀開桶蓋，先聞上面那一層，是茶。等那股味道散了再聞，底下還有一層，不是茶。",
+          "next": "e2"
+        },
+        {
+          "id": "e1_archive",
+          "speaker": null,
+          "text": "桶身上沒有店名，沒有車號，連一個漆印也沒有。東西總會寫上是誰家的，這一個偏偏沒寫。",
+          "next": "e2"
+        },
+        {
+          "id": "e1_rites",
+          "speaker": null,
+          "text": "龍頭底下掛著一滴水，掛了很久才落下來。鐵皮上已經有一道乾掉的水痕。你蹲在旁邊，等下一滴。",
+          "next": "e2"
+        },
+        {
+          "id": "e4sw",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "lineage": "trace"
+              },
+              "next": "e4"
+            },
+            {
+              "if": {
+                "lineage": "dream"
+              },
+              "next": "e4_dream"
+            },
+            {
+              "if": {
+                "lineage": "abacus"
+              },
+              "next": "e4_abacus"
+            },
+            {
+              "if": {
+                "lineage": "forge"
+              },
+              "next": "e4_forge"
+            },
+            {
+              "if": {
+                "lineage": "watch"
+              },
+              "next": "e4_watch"
+            },
+            {
+              "if": {
+                "lineage": "remedy"
+              },
+              "next": "e4_remedy"
+            },
+            {
+              "if": {
+                "lineage": "archive"
+              },
+              "next": "e4_archive"
+            },
+            {
+              "if": {
+                "lineage": "rites"
+              },
+              "next": "e4_rites"
+            }
+          ],
+          "next": "END"
+        },
+        {
+          "id": "e4_dream",
+          "speaker": "{name}",
+          "text": "（是茶讓他們睡著的。……最後一排那個孩子也在怕，只是沒有讓人看出來。……對上了。）",
+          "effects": [
+            {
+              "set_flag": "p2p_clue_tea"
+            },
+            {
+              "resonance": "fear_soothed"
+            }
+          ],
+          "next": "END"
+        },
+        {
+          "id": "e4_abacus",
+          "speaker": "{name}",
+          "text": "（讓他們睡著的是茶。發出去的杯數，比喝下去的多了一杯。……對上了。）",
+          "effects": [
+            {
+              "set_flag": "p2p_clue_tea"
+            },
+            {
+              "resonance": "pattern_solved"
+            }
+          ],
+          "next": "END"
+        },
+        {
+          "id": "e4_forge",
+          "speaker": null,
+          "text": "是茶讓他們睡著的。你把龍頭拆下來，墊圈壓好，重新轉緊。一滴也沒有再漏。……對上了。",
+          "effects": [
+            {
+              "set_flag": "p2p_clue_tea"
+            },
+            {
+              "resonance": "thing_mended"
+            }
+          ],
+          "next": "END"
+        },
+        {
+          "id": "e4_watch",
+          "speaker": null,
+          "text": "是茶讓他們睡著的。你把走道上的帆布袋、雨傘都推回座位底下。從最後一排到車門，先清出一條路來。……對上了。",
+          "effects": [
+            {
+              "set_flag": "p2p_clue_tea"
+            },
+            {
+              "resonance": "someone_shielded"
+            }
+          ],
+          "next": "END"
+        },
+        {
+          "id": "e4_remedy",
+          "speaker": "{name}",
+          "text": "（讓他們睡著的是茶。桶子裡有一味不是茶，喝下去的人，就一個一個睡著了。……對上了。）",
+          "effects": [
+            {
+              "set_flag": "p2p_clue_tea"
+            },
+            {
+              "resonance": "poison_named"
+            }
+          ],
+          "next": "END"
+        },
+        {
+          "id": "e4_archive",
+          "speaker": null,
+          "text": "是茶讓他們睡著的。窗縫上還留著她倒掉的茶漬。你拿一張紙蓋住那道縫，四邊壓平，別讓後來的人擦掉了。……對上了。",
+          "effects": [
+            {
+              "set_flag": "p2p_clue_tea"
+            },
+            {
+              "resonance": "record_kept"
+            }
+          ],
+          "next": "END"
+        },
+        {
+          "id": "e4_rites",
+          "speaker": null,
+          "text": "是茶讓他們睡著的。有幾個空杯子歪倒了，眼看要滾下座位。你一個一個扶正，放穩。……對上了。",
+          "effects": [
+            {
+              "set_flag": "p2p_clue_tea"
+            },
+            {
+              "resonance": "wish_carried"
+            }
+          ],
+          "next": "END"
+        },
+        {
+          "id": "knownsw",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "lineage_learned": "trace"
+              },
+              "next": "known"
+            },
+            {
+              "if": {
+                "lineage": "dream"
+              },
+              "next": "known_dream"
+            },
+            {
+              "if": {
+                "lineage": "abacus"
+              },
+              "next": "known_abacus"
+            },
+            {
+              "if": {
+                "lineage": "forge"
+              },
+              "next": "known_forge"
+            },
+            {
+              "if": {
+                "lineage": "watch"
+              },
+              "next": "known_watch"
+            },
+            {
+              "if": {
+                "lineage": "remedy"
+              },
+              "next": "known_remedy"
+            },
+            {
+              "if": {
+                "lineage": "archive"
+              },
+              "next": "known_archive"
+            },
+            {
+              "if": {
+                "lineage": "rites"
+              },
+              "next": "known_rites"
+            }
+          ],
+          "next": "END"
+        },
+        {
+          "id": "known_dream",
+          "speaker": null,
+          "text": "你又把額頭靠上去。鐵皮冰冰的，那份安心連動都沒有動一下。",
+          "next": "END"
+        },
+        {
+          "id": "known_abacus",
+          "speaker": null,
+          "text": "你又敲了一次。水位沒有動，杯數也沒有動。",
+          "next": "END"
+        },
+        {
+          "id": "known_forge",
+          "speaker": null,
+          "text": "你摸了摸接口，是乾的。墊圈壓得很緊。",
+          "next": "END"
+        },
+        {
+          "id": "known_watch",
+          "speaker": null,
+          "text": "每一個位子，從這裡都看得見。走道是空的。",
+          "next": "END"
+        },
+        {
+          "id": "known_remedy",
+          "speaker": null,
+          "text": "掀開桶蓋，兩層味道都在。你把蓋子蓋緊。",
+          "next": "END"
+        },
+        {
+          "id": "known_archive",
+          "speaker": null,
+          "text": "桶身上什麼都沒寫。你繞著它看了一圈，又看了一圈。",
+          "next": "END"
+        },
+        {
+          "id": "known_rites",
+          "speaker": null,
+          "text": "鐵皮上那道水痕乾乾的，從龍頭一直到地板。",
           "next": "END"
         }
       ]
@@ -1040,7 +2168,7 @@
               "if": {
                 "not_flag": "p2p_deduce_wrong"
               },
-              "next": "ok2"
+              "next": "ok2sw"
             }
           ],
           "next": "ok3"
@@ -1072,6 +2200,138 @@
           "speaker": null,
           "text": "那杯茶還是滿的。",
           "next": "END"
+        },
+        {
+          "id": "ok2sw",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "lineage": "trace"
+              },
+              "next": "ok2"
+            },
+            {
+              "if": {
+                "lineage": "dream"
+              },
+              "next": "ok2_dream"
+            },
+            {
+              "if": {
+                "lineage": "abacus"
+              },
+              "next": "ok2_abacus"
+            },
+            {
+              "if": {
+                "lineage": "forge"
+              },
+              "next": "ok2_forge"
+            },
+            {
+              "if": {
+                "lineage": "watch"
+              },
+              "next": "ok2_watch"
+            },
+            {
+              "if": {
+                "lineage": "remedy"
+              },
+              "next": "ok2_remedy"
+            },
+            {
+              "if": {
+                "lineage": "archive"
+              },
+              "next": "ok2_archive"
+            },
+            {
+              "if": {
+                "lineage": "rites"
+              },
+              "next": "ok2_rites"
+            }
+          ],
+          "next": "ok3"
+        },
+        {
+          "id": "ok2_dream",
+          "speaker": null,
+          "text": "（推理正確。整節車廂裡，還會做夢的就剩她一個。……對上了。）",
+          "effects": [
+            {
+              "resonance": "dream_mended"
+            }
+          ],
+          "next": "ok3"
+        },
+        {
+          "id": "ok2_abacus",
+          "speaker": null,
+          "text": "（推理正確。一杯滿的，其他全是空的。排得成這樣的，只有一種情況。……對上了。）",
+          "effects": [
+            {
+              "resonance": "pattern_solved"
+            }
+          ],
+          "next": "ok3"
+        },
+        {
+          "id": "ok2_forge",
+          "speaker": null,
+          "text": "（推理正確。空杯子、滿杯子，照著座位擺回去，整節車廂就拼起來了。……對上了。）",
+          "effects": [
+            {
+              "resonance": "thing_made"
+            }
+          ],
+          "next": "ok3"
+        },
+        {
+          "id": "ok2_watch",
+          "speaker": null,
+          "text": "（推理正確。乘客裡，醒著的只有她。先顧好她，再想別的。……對上了。）",
+          "effects": [
+            {
+              "resonance": "someone_shielded"
+            }
+          ],
+          "next": "ok3"
+        },
+        {
+          "id": "ok2_remedy",
+          "speaker": null,
+          "text": "（推理正確。同一種紙杯，同樣的茶。差別只在有沒有喝下去。……對上了。）",
+          "effects": [
+            {
+              "resonance": "poison_named"
+            }
+          ],
+          "next": "ok3"
+        },
+        {
+          "id": "ok2_archive",
+          "speaker": null,
+          "text": "（推理正確。滿的那一杯，原樣留在她旁邊，誰也別去動它。整班車的證物，就屬它最完整。……對上了。）",
+          "effects": [
+            {
+              "resonance": "record_kept"
+            }
+          ],
+          "next": "ok3"
+        },
+        {
+          "id": "ok2_rites",
+          "speaker": null,
+          "text": "（推理正確。車尾那個小小的聲音，還有話沒有說完。要等她自己說。……對上了。）",
+          "effects": [
+            {
+              "resonance": "wish_carried"
+            }
+          ],
+          "next": "ok3"
         }
       ]
     },
@@ -1308,6 +2568,73 @@
           "id": "w7",
           "speaker": null,
           "text": "耳朵裡有潮聲。像有人在很遠很遠的地方說話，聽不清楚，也停不下來。",
+          "next": "w7sw"
+        },
+        {
+          "id": "w7sw",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "lineage": "trace"
+              },
+              "next": "END"
+            },
+            {
+              "if": {
+                "lineage": "dream"
+              },
+              "next": "END"
+            },
+            {
+              "if": {
+                "lineage": "abacus"
+              },
+              "next": "END"
+            },
+            {
+              "if": {
+                "lineage": "forge"
+              },
+              "next": "END"
+            },
+            {
+              "if": {
+                "lineage": "watch"
+              },
+              "next": "END"
+            },
+            {
+              "if": {
+                "lineage": "remedy"
+              },
+              "next": "END"
+            },
+            {
+              "if": {
+                "lineage": "archive"
+              },
+              "next": "END"
+            },
+            {
+              "if": {
+                "lineage": "rites"
+              },
+              "next": "nb_rites"
+            }
+          ],
+          "next": "END"
+        },
+        {
+          "id": "nb_rites",
+          "speaker": null,
+          "text": "枕頭底下壓著你的本子，還有幾行沒打勾。這三個月，你一次也沒有翻開。一翻開，手就會想伸出去。",
+          "next": "hint_rites"
+        },
+        {
+          "id": "hint_rites",
+          "speaker": null,
+          "text": "（從宿舍的門出去。外面可疑的東西，照舊用【驗屍】的眼力看仔細。）",
           "next": "END"
         }
       ]
@@ -1610,10 +2937,10 @@
               "if": {
                 "flag": "p2p_b_clue_flyer"
               },
-              "next": "f3"
+              "next": "f3sw"
             }
           ],
-          "next": "f2"
+          "next": "f2sw"
         },
         {
           "id": "f2",
@@ -1625,6 +2952,200 @@
           "id": "f3",
           "speaker": "{name}",
           "text": "（漿糊裡混著白蠟。和那座禮拜堂的燭蠟一樣。）",
+          "next": "END"
+        },
+        {
+          "id": "f2sw",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "lineage_learned": "trace"
+              },
+              "next": "f2"
+            },
+            {
+              "if": {
+                "lineage": "dream"
+              },
+              "next": "f2_dream"
+            },
+            {
+              "if": {
+                "lineage": "abacus"
+              },
+              "next": "f2_abacus"
+            },
+            {
+              "if": {
+                "lineage": "forge"
+              },
+              "next": "f2_forge"
+            },
+            {
+              "if": {
+                "lineage": "watch"
+              },
+              "next": "f2_watch"
+            },
+            {
+              "if": {
+                "lineage": "remedy"
+              },
+              "next": "f2_remedy"
+            },
+            {
+              "if": {
+                "lineage": "archive"
+              },
+              "next": "f2_archive"
+            },
+            {
+              "if": {
+                "lineage": "rites"
+              },
+              "next": "f2_rites"
+            }
+          ],
+          "next": "END"
+        },
+        {
+          "id": "f2_dream",
+          "speaker": "{name}",
+          "text": "（「好好睡一覺」……看著看著，手心有點涼。用【探夢】碰碰看。）",
+          "next": "END"
+        },
+        {
+          "id": "f2_abacus",
+          "speaker": "{name}",
+          "text": "（前面有一張，後面也有一張。用【拆解】，看看是照什麼貼的。）",
+          "next": "END"
+        },
+        {
+          "id": "f2_forge",
+          "speaker": "{name}",
+          "text": "（貼得這麼用力，是怕它掉下來吧。用【修理】，摸摸看是怎麼貼的。）",
+          "next": "END"
+        },
+        {
+          "id": "f2_watch",
+          "speaker": "{name}",
+          "text": "（路燈只照得到一半。用【夜視】，把整面牆看清楚。）",
+          "next": "END"
+        },
+        {
+          "id": "f2_remedy",
+          "speaker": "{name}",
+          "text": "（漿糊乾了，應該是灰的，不會反光。用【辨識】，認一認。）",
+          "next": "END"
+        },
+        {
+          "id": "f2_archive",
+          "speaker": "{name}",
+          "text": "（有署名，沒有日期。用【檔案】，看看紙上還留下了什麼。）",
+          "next": "END"
+        },
+        {
+          "id": "f2_rites",
+          "speaker": "{name}",
+          "text": "（貼得滿牆都是，還沒有人好好讀過它。用我這一行的眼力，靠近一點看。）",
+          "next": "END"
+        },
+        {
+          "id": "f3sw",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "lineage_learned": "trace"
+              },
+              "next": "f3"
+            },
+            {
+              "if": {
+                "lineage": "dream"
+              },
+              "next": "f3_dream"
+            },
+            {
+              "if": {
+                "lineage": "abacus"
+              },
+              "next": "f3_abacus"
+            },
+            {
+              "if": {
+                "lineage": "forge"
+              },
+              "next": "f3_forge"
+            },
+            {
+              "if": {
+                "lineage": "watch"
+              },
+              "next": "f3_watch"
+            },
+            {
+              "if": {
+                "lineage": "remedy"
+              },
+              "next": "f3_remedy"
+            },
+            {
+              "if": {
+                "lineage": "archive"
+              },
+              "next": "f3_archive"
+            },
+            {
+              "if": {
+                "lineage": "rites"
+              },
+              "next": "f3_rites"
+            }
+          ],
+          "next": "END"
+        },
+        {
+          "id": "f3_dream",
+          "speaker": "{name}",
+          "text": "（漿糊裡混著白蠟。那座禮拜堂的安靜，也混在裡面。）",
+          "next": "END"
+        },
+        {
+          "id": "f3_abacus",
+          "speaker": "{name}",
+          "text": "（漿糊裡混著白蠟。禮拜堂一次，這裡一次。）",
+          "next": "END"
+        },
+        {
+          "id": "f3_forge",
+          "speaker": "{name}",
+          "text": "（漿糊裡混著白蠟。難怪貼得這麼牢。）",
+          "next": "END"
+        },
+        {
+          "id": "f3_watch",
+          "speaker": "{name}",
+          "text": "（漿糊裡混著白蠟，和那座禮拜堂點的一樣。……這條街上，貼得到處都是。）",
+          "next": "END"
+        },
+        {
+          "id": "f3_remedy",
+          "speaker": "{name}",
+          "text": "（麵粉、水，再加上一點白蠟。白蠟和那座禮拜堂的是同一種。）",
+          "next": "END"
+        },
+        {
+          "id": "f3_archive",
+          "speaker": "{name}",
+          "text": "（漿糊裡混著白蠟，和那座禮拜堂的蠟燭一樣。剪下來的那一角，就是證物。）",
+          "next": "END"
+        },
+        {
+          "id": "f3_rites",
+          "speaker": "{name}",
+          "text": "（漿糊裡混著那座禮拜堂的白蠟。……歌唱完了，紙還貼在這裡。）",
           "next": "END"
         }
       ]
@@ -1641,10 +3162,10 @@
               "if": {
                 "flag": "p2p_b_clue_flyer"
               },
-              "next": "known"
+              "next": "knownsw"
             }
           ],
-          "next": "e1"
+          "next": "e1sw"
         },
         {
           "id": "e1",
@@ -1656,13 +3177,13 @@
           "id": "e2",
           "speaker": null,
           "text": "蠟裡封著一段歌。一群人張著嘴在唱，可是一點聲音都沒有。",
-          "next": "e3"
+          "next": "e3sw"
         },
         {
           "id": "e3",
           "speaker": null,
           "text": "你認得這個。詩班燭蠟——點著的時候沒有一點聲音。",
-          "next": "e4"
+          "next": "e4sw"
         },
         {
           "id": "e4",
@@ -1682,6 +3203,450 @@
           "id": "known",
           "speaker": null,
           "text": "銀光裡，那群人又張開嘴，唱著沒有聲音的歌。",
+          "next": "END"
+        },
+        {
+          "id": "e1sw",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "lineage_learned": "trace"
+              },
+              "next": "e1"
+            },
+            {
+              "if": {
+                "lineage": "dream"
+              },
+              "next": "e1_dream"
+            },
+            {
+              "if": {
+                "lineage": "abacus"
+              },
+              "next": "e1_abacus"
+            },
+            {
+              "if": {
+                "lineage": "forge"
+              },
+              "next": "e1_forge"
+            },
+            {
+              "if": {
+                "lineage": "watch"
+              },
+              "next": "e1_watch"
+            },
+            {
+              "if": {
+                "lineage": "remedy"
+              },
+              "next": "e1_remedy"
+            },
+            {
+              "if": {
+                "lineage": "archive"
+              },
+              "next": "e1_archive"
+            },
+            {
+              "if": {
+                "lineage": "rites"
+              },
+              "next": "e1_rites"
+            }
+          ],
+          "next": "e2"
+        },
+        {
+          "id": "e1_dream",
+          "speaker": null,
+          "text": "傳單上的字寫得很溫和。你把手心貼上去，紙卻是冷的，冷得像從來沒有人碰過。",
+          "next": "e2"
+        },
+        {
+          "id": "e1_abacus",
+          "speaker": null,
+          "text": "你沿著牆走了一小段。傳單一張接著一張，中間隔的步數都一樣。你走回第一張前面，從頭看起。",
+          "next": "e2"
+        },
+        {
+          "id": "e1_forge",
+          "speaker": null,
+          "text": "漿糊刷得又厚又滿，擠到紙外面，乾成硬硬的一圈。貼的人一點也不心疼材料。",
+          "next": "e2"
+        },
+        {
+          "id": "e1_watch",
+          "speaker": null,
+          "text": "傳單貼得不高，比眼睛低了一截。下了工的人都低著頭走路，它就貼在那個高度。你也低下頭來看。",
+          "next": "e2"
+        },
+        {
+          "id": "e1_remedy",
+          "speaker": null,
+          "text": "你摳下一小塊乾掉的漿糊，用兩根指頭一彎，它沒有裂。只用麵粉調的，早就碎了。",
+          "next": "e2"
+        },
+        {
+          "id": "e1_archive",
+          "speaker": null,
+          "text": "你把相鄰的兩張對著看。「夜」字的右下角，都缺了一小點。是同一塊版印出來的。",
+          "next": "e2"
+        },
+        {
+          "id": "e1_rites",
+          "speaker": null,
+          "text": "傳單有一角被風掀起來，一下一下拍著牆。你伸手按住它，等這陣風過去。",
+          "next": "e2"
+        },
+        {
+          "id": "e3sw",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "lineage": "trace"
+              },
+              "next": "e3"
+            },
+            {
+              "if": {
+                "lineage": "dream"
+              },
+              "next": "e3_dream"
+            },
+            {
+              "if": {
+                "lineage": "abacus"
+              },
+              "next": "e3_abacus"
+            },
+            {
+              "if": {
+                "lineage": "forge"
+              },
+              "next": "e3_forge"
+            },
+            {
+              "if": {
+                "lineage": "watch"
+              },
+              "next": "e3_watch"
+            },
+            {
+              "if": {
+                "lineage": "remedy"
+              },
+              "next": "e3_remedy"
+            },
+            {
+              "if": {
+                "lineage": "archive"
+              },
+              "next": "e3_archive"
+            },
+            {
+              "if": {
+                "lineage": "rites"
+              },
+              "next": "e3_rites"
+            }
+          ],
+          "next": "e4sw"
+        },
+        {
+          "id": "e3_dream",
+          "speaker": null,
+          "text": "你認得這份安靜。禮拜堂那一晚，蠟燭燒得很旺，一點聲音也沒有。你的眼皮，就是在那個時候重起來的。",
+          "next": "e4sw"
+        },
+        {
+          "id": "e3_abacus",
+          "speaker": null,
+          "text": "你見過這種蠟。禮拜堂那一晚，招待員一根一根點過去，從頭到尾，沒有一根發出聲音。",
+          "next": "e4sw"
+        },
+        {
+          "id": "e3_forge",
+          "speaker": null,
+          "text": "上城那座禮拜堂的燭台，插得滿滿的，就是這種蠟。那麼旺的火，燭芯卻一點動靜也沒有。",
+          "next": "e4sw"
+        },
+        {
+          "id": "e3_watch",
+          "speaker": null,
+          "text": "那一晚在禮拜堂，你見過這種蠟。燭火把每張臉都照亮了，亮得沒有地方可以躲，卻靜得像沒有點過。",
+          "next": "e4sw"
+        },
+        {
+          "id": "e3_remedy",
+          "speaker": null,
+          "text": "蠟燭燒久了，偶爾也會輕輕爆一下。禮拜堂那一晚的蠟，從頭到尾沒有出過聲音。混在漿糊裡的，就是那一種。",
+          "next": "e4sw"
+        },
+        {
+          "id": "e3_archive",
+          "speaker": null,
+          "text": "這和上城禮拜堂燭台上的，是同一種白蠟。你一項一項對過去：白得一樣，唱的歌也一樣沒有聲音。",
+          "next": "e4sw"
+        },
+        {
+          "id": "e3_rites",
+          "speaker": null,
+          "text": "你認得這個。禮拜堂那一晚，也是一排人一起張開嘴，什麼聲音都沒有。",
+          "next": "e4sw"
+        },
+        {
+          "id": "e4sw",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "lineage": "trace"
+              },
+              "next": "e4"
+            },
+            {
+              "if": {
+                "lineage": "dream"
+              },
+              "next": "e4_dream"
+            },
+            {
+              "if": {
+                "lineage": "abacus"
+              },
+              "next": "e4_abacus"
+            },
+            {
+              "if": {
+                "lineage": "forge"
+              },
+              "next": "e4_forge"
+            },
+            {
+              "if": {
+                "lineage": "watch"
+              },
+              "next": "e4_watch"
+            },
+            {
+              "if": {
+                "lineage": "remedy"
+              },
+              "next": "e4_remedy"
+            },
+            {
+              "if": {
+                "lineage": "archive"
+              },
+              "next": "e4_archive"
+            },
+            {
+              "if": {
+                "lineage": "rites"
+              },
+              "next": "e4_rites"
+            }
+          ],
+          "next": "END"
+        },
+        {
+          "id": "e4_dream",
+          "speaker": "{name}",
+          "text": "（聖歌會。……換了一個好聽的名字，又回來了。沒有聲音的歌，是唱給快要睡著的人聽的。……對上了。）",
+          "effects": [
+            {
+              "set_flag": "p2p_b_clue_flyer"
+            },
+            {
+              "resonance": "dream_mended"
+            }
+          ],
+          "next": "END"
+        },
+        {
+          "id": "e4_abacus",
+          "speaker": "{name}",
+          "text": "（聖歌會。……名字換了，拍子沒有換。嘴一開一合，和那一晚一模一樣。他們又回來了。……對上了。）",
+          "effects": [
+            {
+              "set_flag": "p2p_b_clue_flyer"
+            },
+            {
+              "resonance": "pattern_solved"
+            }
+          ],
+          "next": "END"
+        },
+        {
+          "id": "e4_forge",
+          "speaker": null,
+          "text": "聖歌會。他們換了一塊招牌，又回來了。你揭下三張破掉的，把好的地方一塊一塊對起來，拼成了完整的一張。……對上了。",
+          "effects": [
+            {
+              "set_flag": "p2p_b_clue_flyer"
+            },
+            {
+              "resonance": "thing_made"
+            }
+          ],
+          "next": "END"
+        },
+        {
+          "id": "e4_watch",
+          "speaker": "{name}",
+          "text": "（聖歌會。……他們換了一個名字，又回來了。這條街上哪幾扇門被貼過，我在心裡走了一遍。……對上了。）",
+          "effects": [
+            {
+              "set_flag": "p2p_b_clue_flyer"
+            },
+            {
+              "resonance": "ground_held"
+            }
+          ],
+          "next": "END"
+        },
+        {
+          "id": "e4_remedy",
+          "speaker": "{name}",
+          "text": "（聖歌會。……他們換了一個名字，又回來了。火柴一烤，蠟先化了，滴下來凝成白白的一粒。漿糊還是漿糊。……對上了。）",
+          "effects": [
+            {
+              "set_flag": "p2p_b_clue_flyer"
+            },
+            {
+              "resonance": "matter_turned"
+            }
+          ],
+          "next": "END"
+        },
+        {
+          "id": "e4_archive",
+          "speaker": null,
+          "text": "聖歌會換了名字，又回來了。你剪下沾著蠟的那一角，風正要把它捲走。你看它一眼，它就停住了。你拿信封接住它，封了口。……對上了。",
+          "effects": [
+            {
+              "set_flag": "p2p_b_clue_flyer"
+            },
+            {
+              "resonance": "hazard_sealed"
+            }
+          ],
+          "next": "END"
+        },
+        {
+          "id": "e4_rites",
+          "speaker": "{name}",
+          "text": "（聖歌會。……他們換了一個名字，又回來了。那一排嘴，我看著它們一張一張合上，才把手放開。……對上了。）",
+          "effects": [
+            {
+              "set_flag": "p2p_b_clue_flyer"
+            },
+            {
+              "resonance": "wish_carried"
+            }
+          ],
+          "next": "END"
+        },
+        {
+          "id": "knownsw",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "lineage_learned": "trace"
+              },
+              "next": "known"
+            },
+            {
+              "if": {
+                "lineage": "dream"
+              },
+              "next": "known_dream"
+            },
+            {
+              "if": {
+                "lineage": "abacus"
+              },
+              "next": "known_abacus"
+            },
+            {
+              "if": {
+                "lineage": "forge"
+              },
+              "next": "known_forge"
+            },
+            {
+              "if": {
+                "lineage": "watch"
+              },
+              "next": "known_watch"
+            },
+            {
+              "if": {
+                "lineage": "remedy"
+              },
+              "next": "known_remedy"
+            },
+            {
+              "if": {
+                "lineage": "archive"
+              },
+              "next": "known_archive"
+            },
+            {
+              "if": {
+                "lineage": "rites"
+              },
+              "next": "known_rites"
+            }
+          ],
+          "next": "END"
+        },
+        {
+          "id": "known_dream",
+          "speaker": null,
+          "text": "紙上的冷爬到了手腕。你把手收進袖子裡。",
+          "next": "END"
+        },
+        {
+          "id": "known_abacus",
+          "speaker": null,
+          "text": "你換一邊走。中間隔的步數，還是一樣。",
+          "next": "END"
+        },
+        {
+          "id": "known_forge",
+          "speaker": null,
+          "text": "你拼好的那一張在口袋裡。牆上的漿糊，摸起來一樣硬。",
+          "next": "END"
+        },
+        {
+          "id": "known_watch",
+          "speaker": null,
+          "text": "你又低下頭。傳單就在那個高度，正對著你的眼睛。",
+          "next": "END"
+        },
+        {
+          "id": "known_remedy",
+          "speaker": null,
+          "text": "牆上的漿糊缺了一小塊。剩下的，在路燈下還是有一點反光。",
+          "next": "END"
+        },
+        {
+          "id": "known_archive",
+          "speaker": null,
+          "text": "每一張的「夜」字，都缺了那一小點，沒有例外。",
+          "next": "END"
+        },
+        {
+          "id": "known_rites",
+          "speaker": null,
+          "text": "那一角又被風掀起來了。你把它按回牆上。",
           "next": "END"
         }
       ]
@@ -1769,7 +3734,7 @@
               "if": {
                 "not_flag": "p2p_b_deduce_wrong"
               },
-              "next": "ok2"
+              "next": "ok2sw"
             }
           ],
           "next": "ok3"
@@ -1795,6 +3760,138 @@
             }
           ],
           "next": "END"
+        },
+        {
+          "id": "ok2sw",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "lineage": "trace"
+              },
+              "next": "ok2"
+            },
+            {
+              "if": {
+                "lineage": "dream"
+              },
+              "next": "ok2_dream"
+            },
+            {
+              "if": {
+                "lineage": "abacus"
+              },
+              "next": "ok2_abacus"
+            },
+            {
+              "if": {
+                "lineage": "forge"
+              },
+              "next": "ok2_forge"
+            },
+            {
+              "if": {
+                "lineage": "watch"
+              },
+              "next": "ok2_watch"
+            },
+            {
+              "if": {
+                "lineage": "remedy"
+              },
+              "next": "ok2_remedy"
+            },
+            {
+              "if": {
+                "lineage": "archive"
+              },
+              "next": "ok2_archive"
+            },
+            {
+              "if": {
+                "lineage": "rites"
+              },
+              "next": "ok2_rites"
+            }
+          ],
+          "next": "ok3"
+        },
+        {
+          "id": "ok2_dream",
+          "speaker": null,
+          "text": "（推理正確。弟弟睡得那麼好，卻不會笑了。巴特怕的就是這個。有人聽懂了，他才喘了一口氣。……對上了。）",
+          "effects": [
+            {
+              "resonance": "fear_soothed"
+            }
+          ],
+          "next": "ok3"
+        },
+        {
+          "id": "ok2_abacus",
+          "speaker": null,
+          "text": "（推理正確。招募員的一句話，傳單上的一點蠟。兩件事，指著同一種人。……對上了。）",
+          "effects": [
+            {
+              "resonance": "pattern_solved"
+            }
+          ],
+          "next": "ok3"
+        },
+        {
+          "id": "ok2_forge",
+          "speaker": null,
+          "text": "（推理正確。巴特一句，招募員一句，牆上再一句。接起來，剛好是一整句。……對上了。）",
+          "effects": [
+            {
+              "resonance": "thing_made"
+            }
+          ],
+          "next": "ok3"
+        },
+        {
+          "id": "ok2_watch",
+          "speaker": null,
+          "text": "（推理正確。你貼著牆站，把巷子讓出來。巴特要跟來，還是要回去，都走得過去。……對上了。）",
+          "effects": [
+            {
+              "resonance": "someone_shielded"
+            }
+          ],
+          "next": "ok3"
+        },
+        {
+          "id": "ok2_remedy",
+          "speaker": null,
+          "text": "（推理正確。一句話、一張紙、一點蠟，化開來，底下是同一個意思。……對上了。）",
+          "effects": [
+            {
+              "resonance": "matter_turned"
+            }
+          ],
+          "next": "ok3"
+        },
+        {
+          "id": "ok2_archive",
+          "speaker": null,
+          "text": "（推理正確。「你聽得見，對吧？」招募員的那句話，你照他說的樣子，一字一字寫了下來。……對上了。）",
+          "effects": [
+            {
+              "resonance": "record_kept"
+            }
+          ],
+          "next": "ok3"
+        },
+        {
+          "id": "ok2_rites",
+          "speaker": null,
+          "text": "（推理正確。巴特話到嘴邊，又停住了。後面那一句，是你說出來的。……對上了。）",
+          "effects": [
+            {
+              "resonance": "wish_carried"
+            }
+          ],
+          "next": "ok3"
         }
       ]
     },
@@ -1867,10 +3964,10 @@
               "if": {
                 "flag": "p2p_b_clue_glove"
               },
-              "next": "known"
+              "next": "knownsw"
             }
           ],
-          "next": "e1"
+          "next": "e1sw"
         },
         {
           "id": "e1",
@@ -1888,7 +3985,7 @@
           "id": "e3",
           "speaker": null,
           "text": "他喝完茶，用手套擦了擦嘴。指縫裡沾上一點白白的、軟軟的東西。",
-          "next": "e4"
+          "next": "e4sw"
         },
         {
           "id": "e4",
@@ -1908,6 +4005,353 @@
           "id": "known",
           "speaker": null,
           "text": "銀光裡，年輕人又用手套擦了擦嘴。",
+          "next": "END"
+        },
+        {
+          "id": "e1sw",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "lineage_learned": "trace"
+              },
+              "next": "e1"
+            },
+            {
+              "if": {
+                "lineage": "dream"
+              },
+              "next": "e1_dream"
+            },
+            {
+              "if": {
+                "lineage": "abacus"
+              },
+              "next": "e1_abacus"
+            },
+            {
+              "if": {
+                "lineage": "forge"
+              },
+              "next": "e1_forge"
+            },
+            {
+              "if": {
+                "lineage": "watch"
+              },
+              "next": "e1_watch"
+            },
+            {
+              "if": {
+                "lineage": "remedy"
+              },
+              "next": "e1_remedy"
+            },
+            {
+              "if": {
+                "lineage": "archive"
+              },
+              "next": "e1_archive"
+            },
+            {
+              "if": {
+                "lineage": "rites"
+              },
+              "next": "e1_rites"
+            }
+          ],
+          "next": "e2"
+        },
+        {
+          "id": "e1_dream",
+          "speaker": null,
+          "text": "掌心的地方還留著一點溫，是一個人總算鬆了一口氣的那種溫。你把手覆上去，肩膀也跟著往下沉。",
+          "next": "e2"
+        },
+        {
+          "id": "e1_abacus",
+          "speaker": null,
+          "text": "只有一隻。磨薄的地方全在食指那一側，對著光都快透了。戴它的人，總是用同一個手勢做事。",
+          "next": "e2"
+        },
+        {
+          "id": "e1_forge",
+          "speaker": null,
+          "text": "拇指那一片是後來換上去的，皮色新一點。尺寸裁得剛剛好，一點也不卡手。換的人，手很巧。",
+          "next": "e2"
+        },
+        {
+          "id": "e1_watch",
+          "speaker": null,
+          "text": "手套擺在巷底的木箱上，不是掉在路中間。箱子前面散著碎磚。你用腳把它們撥到牆邊，清出一塊站得穩的地方。",
+          "next": "e2"
+        },
+        {
+          "id": "e1_remedy",
+          "speaker": null,
+          "text": "你捏了捏手套的指縫，有一點滑滑的。你把指頭湊到光底下，不是水，也不是油。",
+          "next": "e2"
+        },
+        {
+          "id": "e1_archive",
+          "speaker": null,
+          "text": "木箱上積了一層煤灰，手套底下那一塊卻是乾淨的。它放上來以後，就沒有人再動過。",
+          "next": "e2"
+        },
+        {
+          "id": "e1_rites",
+          "speaker": null,
+          "text": "手套平平地放著，五根指頭都朝同一邊，沒有一根壓在底下。你把它拿了起來。",
+          "next": "e2"
+        },
+        {
+          "id": "e4sw",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "lineage": "trace"
+              },
+              "next": "e4"
+            },
+            {
+              "if": {
+                "lineage": "dream"
+              },
+              "next": "e4_dream"
+            },
+            {
+              "if": {
+                "lineage": "abacus"
+              },
+              "next": "e4_abacus"
+            },
+            {
+              "if": {
+                "lineage": "forge"
+              },
+              "next": "e4_forge"
+            },
+            {
+              "if": {
+                "lineage": "watch"
+              },
+              "next": "e4_watch"
+            },
+            {
+              "if": {
+                "lineage": "remedy"
+              },
+              "next": "e4_remedy"
+            },
+            {
+              "if": {
+                "lineage": "archive"
+              },
+              "next": "e4_archive"
+            },
+            {
+              "if": {
+                "lineage": "rites"
+              },
+              "next": "e4_rites"
+            }
+          ],
+          "next": "END"
+        },
+        {
+          "id": "e4_dream",
+          "speaker": "{name}",
+          "text": "（白蠟。茶裡也有。……一整排人掛著同一個笑，沒有一個像是自己的。……對上了。）",
+          "effects": [
+            {
+              "set_flag": "p2p_b_clue_glove"
+            },
+            {
+              "resonance": "dream_mended"
+            }
+          ],
+          "next": "END"
+        },
+        {
+          "id": "e4_abacus",
+          "speaker": "{name}",
+          "text": "（白蠟，茶裡也有。……一整排嘴角，翹得一樣高。人笑起來，不會這麼整齊。……對上了。）",
+          "effects": [
+            {
+              "set_flag": "p2p_b_clue_glove"
+            },
+            {
+              "resonance": "pattern_solved"
+            }
+          ],
+          "next": "END"
+        },
+        {
+          "id": "e4_forge",
+          "speaker": null,
+          "text": "指縫裡是白蠟，茶裡也有。你把手套翻過來拍乾淨，磨破的地方在哪裡，就看得清清楚楚了。……對上了。",
+          "effects": [
+            {
+              "set_flag": "p2p_b_clue_glove"
+            },
+            {
+              "resonance": "thing_mended"
+            }
+          ],
+          "next": "END"
+        },
+        {
+          "id": "e4_watch",
+          "speaker": "{name}",
+          "text": "（白蠟。茶裡也有。……那條長板凳上的人全閉著眼睛，沒有一個看著門口。……對上了。）",
+          "effects": [
+            {
+              "set_flag": "p2p_b_clue_glove"
+            },
+            {
+              "resonance": "ground_held"
+            }
+          ],
+          "next": "END"
+        },
+        {
+          "id": "e4_remedy",
+          "speaker": "{name}",
+          "text": "（指縫裡滑滑的那一點，是白蠟，茶裡也有。他喝下去的、擦掉的，是同一樣東西。……對上了。）",
+          "effects": [
+            {
+              "set_flag": "p2p_b_clue_glove"
+            },
+            {
+              "resonance": "poison_named"
+            }
+          ],
+          "next": "END"
+        },
+        {
+          "id": "e4_archive",
+          "speaker": null,
+          "text": "白蠟，茶裡也有。沾到的那一點，你沒有伸手去摳。你拿紙把手套的那兩根指頭套起來，摺好封口。……對上了。",
+          "effects": [
+            {
+              "set_flag": "p2p_b_clue_glove"
+            },
+            {
+              "resonance": "hazard_sealed"
+            }
+          ],
+          "next": "END"
+        },
+        {
+          "id": "e4_rites",
+          "speaker": null,
+          "text": "是白蠟，茶裡也有。套口往裡捲了一截，你把它翻出來拉平，再擱回木箱上。下次戴的時候，就不會卡住了。……對上了。",
+          "effects": [
+            {
+              "set_flag": "p2p_b_clue_glove"
+            },
+            {
+              "resonance": "wish_carried"
+            }
+          ],
+          "next": "END"
+        },
+        {
+          "id": "knownsw",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "lineage_learned": "trace"
+              },
+              "next": "known"
+            },
+            {
+              "if": {
+                "lineage": "dream"
+              },
+              "next": "known_dream"
+            },
+            {
+              "if": {
+                "lineage": "abacus"
+              },
+              "next": "known_abacus"
+            },
+            {
+              "if": {
+                "lineage": "forge"
+              },
+              "next": "known_forge"
+            },
+            {
+              "if": {
+                "lineage": "watch"
+              },
+              "next": "known_watch"
+            },
+            {
+              "if": {
+                "lineage": "remedy"
+              },
+              "next": "known_remedy"
+            },
+            {
+              "if": {
+                "lineage": "archive"
+              },
+              "next": "known_archive"
+            },
+            {
+              "if": {
+                "lineage": "rites"
+              },
+              "next": "known_rites"
+            }
+          ],
+          "next": "END"
+        },
+        {
+          "id": "known_dream",
+          "speaker": null,
+          "text": "你又把手覆上去。那點溫薄薄的，不知道是誰的。",
+          "next": "END"
+        },
+        {
+          "id": "known_abacus",
+          "speaker": null,
+          "text": "只有一隻。磨薄的，都在食指那一側。",
+          "next": "END"
+        },
+        {
+          "id": "known_forge",
+          "speaker": null,
+          "text": "拇指那一片，皮色新一點，邊緣貼得平平的，沒有翹起來。",
+          "next": "END"
+        },
+        {
+          "id": "known_watch",
+          "speaker": null,
+          "text": "碎磚都靠在牆邊。誰來拿這隻手套，都不會絆到腳。",
+          "next": "END"
+        },
+        {
+          "id": "known_remedy",
+          "speaker": null,
+          "text": "湊到光底下，指縫裡那一點滑滑的東西，還是亮亮的。",
+          "next": "END"
+        },
+        {
+          "id": "known_archive",
+          "speaker": null,
+          "text": "摺口壓得好好的，沒有人打開過那個紙包。",
+          "next": "END"
+        },
+        {
+          "id": "known_rites",
+          "speaker": null,
+          "text": "手套就那樣放著，五根指頭朝著同一邊。你沒有再去碰它。",
           "next": "END"
         }
       ]

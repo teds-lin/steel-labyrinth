@@ -149,3 +149,31 @@ describe('M2 效果', () => {
     for (const e of bad) expect(checkEffect(e).length, JSON.stringify(e)).toBeGreaterThan(0);
   });
 });
+
+// ───────────── 清掉殘響 ─────────────
+describe('clear_echo：清掉殘響次數', () => {
+  it('次數歸 0，其他欄位不動、不加崩解、不改動輸入', () => {
+    const s = deepFreeze({ ...base(), echo: { charges: 3 }, collapse: 7, lineage: { id: 'dream', rank: 9, learned: [{ id: 'dream', from: 9, to: 9 }] } });
+    const n = applyEffect({ clear_echo: true }, s);
+    expect(n.echo).toEqual({ charges: 0 });
+    expect(n.collapse).toBe(7);
+    expect(n.lineage).toEqual(s.lineage);
+    expect(n.flags).toEqual(s.flags);
+    expect(s.echo.charges).toBe(3);
+  });
+  it('已經是 0、或沒有 echo 欄位時照樣是 0（不丟錯）', () => {
+    expect(applyEffect({ clear_echo: true }, { ...base(), echo: { charges: 0 } }).echo).toEqual({ charges: 0 });
+    const { echo: _e, ...noEcho } = base();
+    expect(applyEffect({ clear_echo: true }, noEcho).echo).toEqual({ charges: 0 });
+  });
+  it('寫法：值只能是 true', () => {
+    expect(checkEffect({ clear_echo: true })).toEqual([]);
+    for (const v of [false, 1, 'yes', null, {}]) expect(checkEffect({ clear_echo: v }).length, JSON.stringify(v)).toBe(1);
+  });
+  it('清掉之後，殘響條件與 HUD 的殘響次數都是 0', async () => {
+    const { evalCondition } = await import('../../web/src/core/conditions.js');
+    const n = applyEffects([{ set_lineage: { id: 'dream', rank: 9 } }, { clear_echo: true }], { ...base(), echo: { charges: 2 } });
+    expect(evalCondition({ echo_gte: 1 }, n)).toBe(false);
+    expect(n.echo.charges).toBe(0);
+  });
+});

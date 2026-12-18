@@ -194,6 +194,136 @@
     ]
   },
   {
+    "id": "administer",
+    "name": "投藥",
+    "desc": "照分量調好一劑藥，交到自己或一名同伴手上：回復生命。",
+    "target": "ally",
+    "cost": {
+      "sp": 5
+    },
+    "effects": [
+      {
+        "type": "heal",
+        "pct": 12
+      }
+    ]
+  },
+  {
+    "id": "convert_state",
+    "name": "轉化",
+    "desc": "把自己或一名同伴身上的混亂化開、轉成力氣：解除混亂，攻擊提高。",
+    "target": "ally",
+    "cost": {
+      "sp": 5
+    },
+    "effects": [
+      {
+        "type": "cure",
+        "status": "confuse"
+      },
+      {
+        "type": "buff",
+        "stat": "atk",
+        "pct": 25,
+        "turns": 2
+      }
+    ]
+  },
+  {
+    "id": "rest_easy",
+    "name": "安息",
+    "desc": "不慌不忙，像辦後事那樣把場面穩住：一名敵人下手變輕，自己也更沉得住氣。",
+    "target": "enemy",
+    "cost": {
+      "sp": 4
+    },
+    "effects": [
+      {
+        "type": "debuff",
+        "stat": "atk",
+        "pct": 25,
+        "turns": 3
+      },
+      {
+        "type": "buff",
+        "stat": "will",
+        "pct": 30,
+        "turns": 3,
+        "on": "self"
+      }
+    ]
+  },
+  {
+    "id": "disperse",
+    "name": "驅散",
+    "desc": "像清理墓碑四周那樣，把圍上來的敵人推開：對敵方全體造成傷害，也拖慢它們的動作。",
+    "target": "enemy_all",
+    "cost": {
+      "sp": 7
+    },
+    "effects": [
+      {
+        "type": "damage",
+        "power": 45
+      },
+      {
+        "type": "debuff",
+        "stat": "spd",
+        "pct": 20,
+        "turns": 2
+      }
+    ]
+  },
+  {
+    "id": "take_over",
+    "name": "接手",
+    "desc": "接過一名隊友手上的活：讓對方退半步喘口氣，自己接著做，下手更重。",
+    "target": "ally_other",
+    "cost": {
+      "sp": 6
+    },
+    "effects": [
+      {
+        "type": "heal",
+        "pct": 25
+      },
+      {
+        "type": "status",
+        "status": "guard",
+        "chance": 100,
+        "turns": 1
+      },
+      {
+        "type": "buff",
+        "stat": "atk",
+        "pct": 30,
+        "turns": 2,
+        "on": "self"
+      }
+    ]
+  },
+  {
+    "id": "poison_coat",
+    "name": "塗毒",
+    "desc": "把調好的毒抹在刃口上再出手：打擊一名敵人並讓它中毒，三回合內每回合受到傷害。",
+    "target": "enemy",
+    "cost": {
+      "sp": 5
+    },
+    "effects": [
+      {
+        "type": "damage",
+        "power": 90
+      },
+      {
+        "type": "dot",
+        "kind": "poison",
+        "power": 30,
+        "turns": 3
+      }
+    ]
+  },
+  {
     "id": "fog_claw",
     "name": "霧爪",
     "desc": "凝成爪形的霧氣，冰冷又鋒利。",
@@ -890,6 +1020,108 @@
     ]
   },
   {
+    "id": "regrowth",
+    "name": "再生",
+    "desc": "照去腐生肌的方子替一名同伴把傷養回來：大量回復生命。",
+    "target": "ally",
+    "cost": {
+      "sp": 8
+    },
+    "effects": [
+      {
+        "type": "heal",
+        "pct": 50
+      }
+    ]
+  },
+  {
+    "id": "see_out",
+    "name": "送終",
+    "desc": "該做的做到最後、不留一點餘地：重重打擊一名敵人，不受它的防禦影響。",
+    "target": "enemy",
+    "cost": {
+      "sp": 8
+    },
+    "effects": [
+      {
+        "type": "damage",
+        "power": 150,
+        "ignore_def": true
+      }
+    ]
+  },
+  {
+    "id": "freeze_frame",
+    "name": "定格",
+    "desc": "讓一名敵人的攻擊和防禦變弱，並試著讓它像標本一樣停住兩回合。",
+    "target": "enemy",
+    "cost": {
+      "sp": 6
+    },
+    "effects": [
+      {
+        "type": "status",
+        "status": "bind",
+        "chance": 70,
+        "turns": 2
+      },
+      {
+        "type": "debuff",
+        "stat": "atk",
+        "pct": 20,
+        "turns": 4
+      },
+      {
+        "type": "debuff",
+        "stat": "def",
+        "pct": 20,
+        "turns": 4
+      }
+    ]
+  },
+  {
+    "id": "steam_burst",
+    "name": "蒸汽爆",
+    "desc": "引爆管線裡的蒸汽，燙傷敵人全體並削弱防禦。",
+    "target": "enemy_all",
+    "cost": {
+      "sp": 9
+    },
+    "effects": [
+      {
+        "type": "damage",
+        "power": 75
+      },
+      {
+        "type": "debuff",
+        "stat": "def",
+        "pct": 15,
+        "turns": 2
+      }
+    ]
+  },
+  {
+    "id": "exhibit",
+    "name": "展示",
+    "desc": "取出一件封存的東西，用它的力量打擊一名敵人，並讓它慢下來。",
+    "target": "enemy",
+    "cost": {
+      "sp": 8
+    },
+    "effects": [
+      {
+        "type": "damage",
+        "power": 130
+      },
+      {
+        "type": "debuff",
+        "stat": "spd",
+        "pct": 25,
+        "turns": 3
+      }
+    ]
+  },
+  {
     "id": "break_bell",
     "name": "碎鐘",
     "desc": "大鎚砸下，連盔甲都震得變形。",
@@ -1169,6 +1401,115 @@
       {
         "type": "collapse",
         "amount": 10
+      }
+    ]
+  },
+  {
+    "id": "alter_nature",
+    "name": "質變",
+    "desc": "往一名敵人身上潑一劑改性的藥水，讓它的質地變了：防禦與攻擊都下降。",
+    "target": "enemy",
+    "cost": {
+      "sp": 8
+    },
+    "effects": [
+      {
+        "type": "debuff",
+        "stat": "def",
+        "pct": 30,
+        "turns": 3
+      },
+      {
+        "type": "debuff",
+        "stat": "atk",
+        "pct": 20,
+        "turns": 3
+      }
+    ]
+  },
+  {
+    "id": "confine",
+    "name": "禁閉",
+    "desc": "把一名敵人關進庫房一回合：它動彈不得，放出來之後下手也輕了。",
+    "target": "enemy",
+    "cost": {
+      "sp": 8
+    },
+    "effects": [
+      {
+        "type": "status",
+        "status": "bind",
+        "chance": 100,
+        "turns": 1
+      },
+      {
+        "type": "debuff",
+        "stat": "atk",
+        "pct": 20,
+        "turns": 3
+      }
+    ]
+  },
+  {
+    "id": "long_road",
+    "name": "長路",
+    "desc": "送殯的長路頂著日頭也得走完：敵方全體被曬得發燙，三回合內每回合受到傷害。",
+    "target": "enemy_all",
+    "cost": {
+      "sp": 8
+    },
+    "effects": [
+      {
+        "type": "dot",
+        "kind": "burn",
+        "power": 30,
+        "turns": 3
+      }
+    ]
+  },
+  {
+    "id": "guard_ward",
+    "name": "守護結界",
+    "desc": "張開結界護住全隊，減少受到的傷害。",
+    "target": "ally_all",
+    "cost": {
+      "sp": 8
+    },
+    "effects": [
+      {
+        "type": "buff",
+        "stat": "def",
+        "amount": 8,
+        "turns": 3
+      }
+    ]
+  },
+  {
+    "id": "drone_call",
+    "name": "召喚機兵",
+    "desc": "放出一具機兵衝向敵人全體，趁機把敵人的注意力引到自己身上，也站得更穩。",
+    "target": "enemy_all",
+    "cost": {
+      "sp": 10
+    },
+    "effects": [
+      {
+        "type": "damage",
+        "power": 60
+      },
+      {
+        "type": "status",
+        "status": "taunt",
+        "chance": 100,
+        "turns": 2,
+        "on": "self"
+      },
+      {
+        "type": "buff",
+        "stat": "def",
+        "pct": 40,
+        "turns": 3,
+        "on": "self"
       }
     ]
   },
@@ -1539,69 +1880,113 @@
     ]
   },
   {
-    "id": "guard_ward",
-    "name": "守護結界",
-    "desc": "張開結界護住全隊，減少受到的傷害。",
-    "target": "ally_all",
-    "cost": {
-      "sp": 8
-    },
-    "effects": [
-      {
-        "type": "buff",
-        "stat": "def",
-        "amount": 8,
-        "turns": 3
-      }
-    ]
-  },
-  {
-    "id": "freeze_frame",
-    "name": "定格",
-    "desc": "讓一名敵人的攻擊和防禦變弱，並試著讓它像標本一樣停住兩回合。",
-    "target": "enemy",
+    "id": "steel_skin",
+    "name": "鋼化",
+    "desc": "把全身繃緊，硬得像一塊鋼：兩回合內受到的傷害減半，防禦也大幅提高。",
+    "target": "self",
     "cost": {
       "sp": 6
     },
     "effects": [
       {
         "type": "status",
-        "status": "bind",
-        "chance": 70,
+        "status": "guard",
+        "chance": 100,
         "turns": 2
       },
       {
-        "type": "debuff",
-        "stat": "atk",
-        "pct": 20,
-        "turns": 4
-      },
-      {
-        "type": "debuff",
+        "type": "buff",
         "stat": "def",
-        "pct": 20,
-        "turns": 4
+        "pct": 50,
+        "turns": 3
       }
     ]
   },
   {
-    "id": "steam_burst",
-    "name": "蒸汽爆",
-    "desc": "引爆管線裡的蒸汽，燙傷敵人全體並削弱防禦。",
-    "target": "enemy_all",
+    "id": "grand_seal",
+    "name": "大封印",
+    "desc": "替一名敵人貼上一道大封條：它一時用不出拿手的招式，力氣也被封住了一截。",
+    "target": "enemy",
     "cost": {
-      "sp": 9
+      "sp": 10
     },
     "effects": [
       {
-        "type": "damage",
-        "power": 75
+        "type": "status",
+        "status": "silence",
+        "chance": 100,
+        "turns": 1
       },
       {
         "type": "debuff",
+        "stat": "atk",
+        "pct": 30,
+        "turns": 3
+      }
+    ]
+  },
+  {
+    "id": "couplet",
+    "name": "輓聯",
+    "desc": "把輓聯掛正，讓儀式照規矩走完：全隊更沉得住氣、站得更穩，自己心裡的雜音也小了些。",
+    "target": "ally_all",
+    "cost": {
+      "sp": 10
+    },
+    "effects": [
+      {
+        "type": "buff",
+        "stat": "will",
+        "pct": 40,
+        "turns": 3
+      },
+      {
+        "type": "buff",
         "stat": "def",
         "pct": 15,
-        "turns": 2
+        "turns": 3
+      },
+      {
+        "type": "collapse",
+        "amount": -5
+      }
+    ]
+  },
+  {
+    "id": "furnace_fire",
+    "name": "爐火",
+    "desc": "拉開熔爐的火門，讓熱浪捲過敵方全體：全部陷入灼燒，三回合內每回合受到傷害。",
+    "target": "enemy_all",
+    "cost": {
+      "sp": 10
+    },
+    "effects": [
+      {
+        "type": "dot",
+        "kind": "burn",
+        "power": 25,
+        "turns": 3
+      }
+    ]
+  },
+  {
+    "id": "unfallen",
+    "name": "不倒",
+    "desc": "咬牙站穩，回復一些生命，防禦大幅提高。",
+    "target": "self",
+    "cost": {
+      "sp": 8
+    },
+    "effects": [
+      {
+        "type": "heal",
+        "pct": 30
+      },
+      {
+        "type": "buff",
+        "stat": "def",
+        "pct": 50,
+        "turns": 3
       }
     ]
   },
@@ -1896,6 +2281,143 @@
     ]
   },
   {
+    "id": "grand_build",
+    "name": "巨構",
+    "desc": "就地搭起一座大型機械壓向敵方全體：造成傷害並拖慢它們，自己躲在鋼架後站穩。",
+    "target": "enemy_all",
+    "cost": {
+      "sp": 12
+    },
+    "effects": [
+      {
+        "type": "damage",
+        "power": 90
+      },
+      {
+        "type": "debuff",
+        "stat": "spd",
+        "pct": 20,
+        "turns": 2
+      },
+      {
+        "type": "buff",
+        "stat": "def",
+        "pct": 40,
+        "turns": 3,
+        "on": "self"
+      }
+    ]
+  },
+  {
+    "id": "shut_gate",
+    "name": "門扉",
+    "desc": "把四周的門一扇扇關上：敵方全體被擋得動作變慢，攻擊也只能衝著自己來。",
+    "target": "enemy_all",
+    "cost": {
+      "sp": 10
+    },
+    "effects": [
+      {
+        "type": "debuff",
+        "stat": "spd",
+        "pct": 30,
+        "turns": 3
+      },
+      {
+        "type": "status",
+        "status": "taunt",
+        "chance": 100,
+        "turns": 2,
+        "on": "self"
+      }
+    ]
+  },
+  {
+    "id": "cure_all",
+    "name": "萬能藥",
+    "desc": "調出一劑什麼都治的藥分給全隊：解除睡眠、混亂、禁聲、定身、灼燒、中毒，也回復生命。",
+    "target": "ally_all",
+    "cost": {
+      "sp": 12
+    },
+    "effects": [
+      {
+        "type": "cure",
+        "status": "sleep"
+      },
+      {
+        "type": "cure",
+        "status": "confuse"
+      },
+      {
+        "type": "cure",
+        "status": "silence"
+      },
+      {
+        "type": "cure",
+        "status": "bind"
+      },
+      {
+        "type": "cure",
+        "status": "burn"
+      },
+      {
+        "type": "cure",
+        "status": "poison"
+      },
+      {
+        "type": "heal",
+        "pct": 15
+      }
+    ]
+  },
+  {
+    "id": "warden_cage",
+    "name": "牢籠",
+    "desc": "把整片戰場當成一間牢房來管：敵方全體動作變慢、下手變輕。",
+    "target": "enemy_all",
+    "cost": {
+      "sp": 12
+    },
+    "effects": [
+      {
+        "type": "debuff",
+        "stat": "spd",
+        "pct": 30,
+        "turns": 3
+      },
+      {
+        "type": "debuff",
+        "stat": "atk",
+        "pct": 20,
+        "turns": 3
+      }
+    ]
+  },
+  {
+    "id": "rites_verified",
+    "name": "驗訖",
+    "desc": "一項一項查驗過，沒有一處含糊：敵方全體的防禦和意志都鬆了下來。",
+    "target": "enemy_all",
+    "cost": {
+      "sp": 10
+    },
+    "effects": [
+      {
+        "type": "debuff",
+        "stat": "def",
+        "pct": 25,
+        "turns": 3
+      },
+      {
+        "type": "debuff",
+        "stat": "will",
+        "pct": 25,
+        "turns": 3
+      }
+    ]
+  },
+  {
     "id": "mud_coil",
     "name": "纏泥",
     "desc": "帶著泥的身子纏上來，腳底一沉，動作都慢了。",
@@ -2029,6 +2551,133 @@
         "stat": "spd",
         "pct": 20,
         "turns": 2
+      }
+    ]
+  },
+  {
+    "id": "tenon_jam",
+    "name": "卡榫",
+    "desc": "像把卡榫扣死那樣，卡住一名敵人的動作：它一回合動不了，之後也又慢又鬆。",
+    "target": "enemy",
+    "cost": {
+      "sp": 7
+    },
+    "effects": [
+      {
+        "type": "status",
+        "status": "bind",
+        "chance": 100,
+        "turns": 1
+      },
+      {
+        "type": "debuff",
+        "stat": "spd",
+        "pct": 15,
+        "turns": 3
+      },
+      {
+        "type": "debuff",
+        "stat": "def",
+        "pct": 20,
+        "turns": 3
+      }
+    ]
+  },
+  {
+    "id": "boundary_stake",
+    "name": "立樁",
+    "desc": "在一名隊友身前打下一根木樁：兩回合內對方受到的傷害減半，也敢放手出擊。",
+    "target": "ally_other",
+    "cost": {
+      "sp": 6
+    },
+    "effects": [
+      {
+        "type": "status",
+        "status": "guard",
+        "chance": 100,
+        "turns": 2
+      },
+      {
+        "type": "buff",
+        "stat": "atk",
+        "pct": 30,
+        "turns": 2
+      }
+    ]
+  },
+  {
+    "id": "targeted_dose",
+    "name": "對症",
+    "desc": "替自己或一名同伴對症配一劑：回復生命、解除混亂與禁聲，下手也更有力。",
+    "target": "ally",
+    "cost": {
+      "sp": 7
+    },
+    "effects": [
+      {
+        "type": "heal",
+        "pct": 35
+      },
+      {
+        "type": "cure",
+        "status": "confuse"
+      },
+      {
+        "type": "cure",
+        "status": "silence"
+      },
+      {
+        "type": "buff",
+        "stat": "atk",
+        "pct": 25,
+        "turns": 2
+      }
+    ]
+  },
+  {
+    "id": "shelve",
+    "name": "收櫃",
+    "desc": "像把東西收進櫃子、上好鎖那樣：一名敵人一回合動不了，防禦也跟著鬆了。",
+    "target": "enemy",
+    "cost": {
+      "sp": 7
+    },
+    "effects": [
+      {
+        "type": "status",
+        "status": "bind",
+        "chance": 100,
+        "turns": 1
+      },
+      {
+        "type": "debuff",
+        "stat": "def",
+        "pct": 40,
+        "turns": 3
+      }
+    ]
+  },
+  {
+    "id": "ease_off",
+    "name": "卸勁",
+    "desc": "像送殯的隊伍穩住步子那樣，把衝過來的勁接住壓下去：一名敵人下手變輕，動作也變慢。",
+    "target": "enemy",
+    "cost": {
+      "sp": 6
+    },
+    "effects": [
+      {
+        "type": "debuff",
+        "stat": "atk",
+        "pct": 30,
+        "turns": 3
+      },
+      {
+        "type": "debuff",
+        "stat": "spd",
+        "pct": 30,
+        "turns": 3
       }
     ]
   },
@@ -2190,77 +2839,6 @@
     ]
   },
   {
-    "id": "unfallen",
-    "name": "不倒",
-    "desc": "咬牙站穩，回復一些生命，防禦大幅提高。",
-    "target": "self",
-    "cost": {
-      "sp": 8
-    },
-    "effects": [
-      {
-        "type": "heal",
-        "pct": 30
-      },
-      {
-        "type": "buff",
-        "stat": "def",
-        "pct": 50,
-        "turns": 3
-      }
-    ]
-  },
-  {
-    "id": "exhibit",
-    "name": "展示",
-    "desc": "取出一件封存的東西，用它的力量打擊一名敵人，並讓它慢下來。",
-    "target": "enemy",
-    "cost": {
-      "sp": 8
-    },
-    "effects": [
-      {
-        "type": "damage",
-        "power": 130
-      },
-      {
-        "type": "debuff",
-        "stat": "spd",
-        "pct": 25,
-        "turns": 3
-      }
-    ]
-  },
-  {
-    "id": "drone_call",
-    "name": "召喚機兵",
-    "desc": "放出一具機兵衝向敵人全體，趁機把敵人的注意力引到自己身上，也站得更穩。",
-    "target": "enemy_all",
-    "cost": {
-      "sp": 10
-    },
-    "effects": [
-      {
-        "type": "damage",
-        "power": 60
-      },
-      {
-        "type": "status",
-        "status": "taunt",
-        "chance": 100,
-        "turns": 2,
-        "on": "self"
-      },
-      {
-        "type": "buff",
-        "stat": "def",
-        "pct": 40,
-        "turns": 3,
-        "on": "self"
-      }
-    ]
-  },
-  {
     "id": "high_tide_p4_1",
     "name": "漲潮",
     "desc": "燈台底下的潮水漲了一點。他握著黑燈的手，跟著穩了一分。",
@@ -2385,6 +2963,148 @@
         "pct": 20,
         "turns": 3,
         "on": "self"
+      }
+    ]
+  },
+  {
+    "id": "pour_cast",
+    "name": "澆鑄",
+    "desc": "把燒紅的鐵水澆下去：重重打擊一名敵人，燙傷一時好不了，鐵水一凝，它也慢了下來。",
+    "target": "enemy",
+    "cost": {
+      "sp": 12
+    },
+    "effects": [
+      {
+        "type": "damage",
+        "power": 210
+      },
+      {
+        "type": "dot",
+        "kind": "burn",
+        "power": 25,
+        "turns": 3
+      },
+      {
+        "type": "debuff",
+        "stat": "spd",
+        "pct": 30,
+        "turns": 3
+      }
+    ]
+  },
+  {
+    "id": "rear_guard",
+    "name": "斷後",
+    "desc": "讓所有人先走，自己最後一個離開：全隊不易被打中、傷害減輕；敵人都衝著自己來，更穩。",
+    "target": "ally_all",
+    "cost": {
+      "sp": 14
+    },
+    "effects": [
+      {
+        "type": "buff",
+        "stat": "def",
+        "amount": 8,
+        "turns": 2
+      },
+      {
+        "type": "buff",
+        "stat": "eva",
+        "amount": 30,
+        "turns": 2
+      },
+      {
+        "type": "status",
+        "status": "taunt",
+        "chance": 100,
+        "turns": 2,
+        "on": "self"
+      },
+      {
+        "type": "buff",
+        "stat": "def",
+        "amount": 14,
+        "turns": 3,
+        "on": "self"
+      }
+    ]
+  },
+  {
+    "id": "compound_dose",
+    "name": "合劑",
+    "desc": "把手邊所有的料合成一劑，一股腦潑出去：敵人全都中了毒、下手變輕；自己也緩過一口氣。",
+    "target": "enemy_all",
+    "cost": {
+      "sp": 14
+    },
+    "effects": [
+      {
+        "type": "dot",
+        "kind": "poison",
+        "power": 30,
+        "turns": 3
+      },
+      {
+        "type": "debuff",
+        "stat": "atk",
+        "pct": 20,
+        "turns": 3
+      },
+      {
+        "type": "heal",
+        "pct": 25,
+        "on": "self"
+      }
+    ]
+  },
+  {
+    "id": "final_version",
+    "name": "定稿",
+    "desc": "把它定在最後一版，再也不准變：重重打擊一名敵人，讓它一時用不出拿手的招式。",
+    "target": "enemy",
+    "cost": {
+      "sp": 12
+    },
+    "effects": [
+      {
+        "type": "damage",
+        "power": 200
+      },
+      {
+        "type": "status",
+        "status": "silence",
+        "chance": 100,
+        "turns": 2
+      }
+    ]
+  },
+  {
+    "id": "no_farewell",
+    "name": "不送",
+    "desc": "先不道別。轉過身，顧著身邊的人：我方全體解除混亂與禁聲、回復生命，意志大幅提高。",
+    "target": "ally_all",
+    "cost": {
+      "sp": 14
+    },
+    "effects": [
+      {
+        "type": "cure",
+        "status": "confuse"
+      },
+      {
+        "type": "cure",
+        "status": "silence"
+      },
+      {
+        "type": "heal",
+        "pct": 25
+      },
+      {
+        "type": "buff",
+        "stat": "will",
+        "pct": 50,
+        "turns": 3
       }
     ]
   },
@@ -2530,7 +3250,7 @@
     "effects": [
       {
         "type": "delayed_damage",
-        "power": 180,
+        "power": 130,
         "turns": 2
       }
     ]

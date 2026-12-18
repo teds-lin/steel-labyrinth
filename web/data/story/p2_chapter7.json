@@ -207,7 +207,7 @@
               "heal_party": true
             }
           ],
-          "next": "o2"
+          "next": "ins_pot"
         },
         {
           "id": "o2",
@@ -301,6 +301,91 @@
           "speaker": "{name}",
           "text": "（去黑板排今晚的值班。這是最後一次了。）",
           "next": "END"
+        },
+        {
+          "id": "pot_forge",
+          "speaker": null,
+          "text": "老賀伯先拿起那個舊茶壺，倒了一杯。另一隻手照老習慣伸過去按壺蓋，伸到一半，又收了回來。……對上了。",
+          "effects": [
+            {
+              "resonance": "thing_mended"
+            }
+          ],
+          "next": "o2"
+        },
+        {
+          "id": "ins_pot",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "lineage_start": "trace"
+              },
+              "next": "o2"
+            },
+            {
+              "if": {
+                "lineage": "trace"
+              },
+              "next": "o2"
+            },
+            {
+              "if": {
+                "lineage": "dream"
+              },
+              "next": "o2"
+            },
+            {
+              "if": {
+                "lineage": "abacus"
+              },
+              "next": "o2"
+            },
+            {
+              "if": {
+                "all": [
+                  {
+                    "lineage": "forge"
+                  },
+                  {
+                    "flag": "p2c5_pot_mended"
+                  }
+                ]
+              },
+              "next": "pot_forge"
+            },
+            {
+              "if": {
+                "lineage": "forge"
+              },
+              "next": "o2"
+            },
+            {
+              "if": {
+                "lineage": "watch"
+              },
+              "next": "o2"
+            },
+            {
+              "if": {
+                "lineage": "remedy"
+              },
+              "next": "o2"
+            },
+            {
+              "if": {
+                "lineage": "archive"
+              },
+              "next": "o2"
+            },
+            {
+              "if": {
+                "lineage": "rites"
+              },
+              "next": "o2"
+            }
+          ],
+          "next": "o2"
         }
       ]
     },
@@ -555,7 +640,7 @@
           "choices": [
             {
               "text": "出發",
-              "next": "go"
+              "next": "ins_night"
             },
             {
               "text": "再等一下",
@@ -580,6 +665,308 @@
             }
           ],
           "next": "END"
+        },
+        {
+          "id": "night1_dream",
+          "speaker": null,
+          "text": "你下樓的時候，天已經黑了。門口的霧裡站著一大一小兩個人。是葛林太太，牽著蜜拉。",
+          "next": "night2_dream"
+        },
+        {
+          "id": "night2_dream",
+          "speaker": "葛林太太",
+          "text": "天一黑，她就不肯回房間。說有一句話，一定要來問你。我拗不過她。",
+          "next": "night3_dream"
+        },
+        {
+          "id": "night3_dream",
+          "speaker": "蜜拉",
+          "text": "今天晚上，我可以不要睡嗎？",
+          "next": "night4_dream"
+        },
+        {
+          "id": "night4_dream",
+          "speaker": null,
+          "text": "她兩隻腳站得直直的，像已經決定好了，只差有人點頭。你蹲下來，和她一樣高。",
+          "next": "night5_dream"
+        },
+        {
+          "id": "night5_dream",
+          "speaker": null,
+          "text": "你們先用說的，把房間擺好：窗邊的那盞燈，點起來。椅子，搬到燈旁邊。毯子放椅子上，冷了自己拿。",
+          "next": "night6_dream"
+        },
+        {
+          "id": "night6_dream",
+          "speaker": "蜜拉",
+          "text": "燈也不睡嗎？",
+          "next": "night7_dream"
+        },
+        {
+          "id": "night7_dream",
+          "speaker": "{name}",
+          "text": "燈也不睡。妳坐在旁邊，想數幾下，就數幾下。",
+          "next": "night8_dream"
+        },
+        {
+          "id": "night8_dream",
+          "speaker": null,
+          "text": "她想了一下，伸出手，換她牽著葛林太太往回走。霧裡傳來她的聲音，越走越遠：「一、二、三……」",
+          "next": "go"
+        },
+        {
+          "id": "ledger1_abacus",
+          "speaker": null,
+          "text": "出門以前，你又折了回來。席拉斯那張時刻表，還攤在桌上。每一班夜車，上面都有。",
+          "next": "ledger2_abacus"
+        },
+        {
+          "id": "ledger2_abacus",
+          "speaker": null,
+          "text": "調度帳本裡的那一班，上面沒有。你往下找，找到十一點五十分該在的地方。前一班和後一班緊緊靠著，中間連一條縫都沒有留。",
+          "next": "ledger3_abacus"
+        },
+        {
+          "id": "ledger3_abacus",
+          "speaker": null,
+          "text": "你拿起鉛筆，在那兩班中間畫了一條線，把它們隔開，填上時刻：十一點五十分。",
+          "next": "ledger4_abacus"
+        },
+        {
+          "id": "ledger4_abacus",
+          "speaker": null,
+          "text": "再過去是車次。帳本裡也沒有號碼。你想了想，填了一個「有」字。",
+          "next": "ledger5_abacus"
+        },
+        {
+          "id": "ledger5_abacus",
+          "speaker": null,
+          "text": "字有點淡。你又描了一次，描到從門口也看得見，才下樓。",
+          "next": "go"
+        },
+        {
+          "id": "night1_abacus",
+          "speaker": null,
+          "text": "下樓以前，你走回桌子旁邊。席拉斯的時刻表攤在燈底下，夜裡的車，一班接著一班。",
+          "next": "night2_abacus"
+        },
+        {
+          "id": "night2_abacus",
+          "speaker": null,
+          "text": "載著睡著的人的那一班，不在裡面。每天晚上都有人被它帶走，這張紙卻一個字也沒有提。",
+          "next": "night3_abacus"
+        },
+        {
+          "id": "night3_abacus",
+          "speaker": "{name}",
+          "text": "（是幾點的車，我不知道。……那就押一個。）",
+          "next": "night4_abacus"
+        },
+        {
+          "id": "night4_abacus",
+          "speaker": null,
+          "text": "你把筆尖放到最後一班底下，想了想，往上挪了一行。太早，看見的人多。太晚，就接不到下工的人。",
+          "next": "night5_abacus"
+        },
+        {
+          "id": "night5_abacus",
+          "speaker": null,
+          "text": "你在那裡擠進一班車。時刻，寫得很輕。旁邊那兩個字，寫得很重：「有車。」",
+          "next": "night6_abacus"
+        },
+        {
+          "id": "night6_abacus",
+          "speaker": null,
+          "text": "這一行，沒有答案可以對。你把筆放下，下了樓。",
+          "next": "go"
+        },
+        {
+          "id": "night1_watch",
+          "speaker": null,
+          "text": "沒排上班的兩個人先下了樓，要去守塔。你跟在他們後面，隔著三步。平常走在最後面的，也是你。",
+          "next": "night2_watch"
+        },
+        {
+          "id": "night2_watch",
+          "speaker": null,
+          "text": "走到一半，有個人的腳步慢了下來，像是想回頭。你在後面咳了一聲。那雙腳就又快了起來。",
+          "next": "night3_watch"
+        },
+        {
+          "id": "night3_watch",
+          "speaker": null,
+          "text": "到了街口，霧把兩個人收了進去。先是背影，再來是手上的提燈。",
+          "next": "night4_watch"
+        },
+        {
+          "id": "night4_watch",
+          "speaker": null,
+          "text": "你站著聽。腳步聲越來越小，最後，只剩下霧。",
+          "next": "night5_watch"
+        },
+        {
+          "id": "night5_watch",
+          "speaker": null,
+          "text": "你的腳尖還朝著他們那一邊。你把它轉回來。",
+          "next": "night6_watch"
+        },
+        {
+          "id": "night6_watch",
+          "speaker": null,
+          "text": "回去的路上，後面沒有人了。前面的門口，有兩個人在等你。",
+          "next": "go"
+        },
+        {
+          "id": "night1_archive",
+          "speaker": null,
+          "text": "其他人先下了樓。你一個人留在小黑板前面。",
+          "next": "night2_archive"
+        },
+        {
+          "id": "night2_archive",
+          "speaker": null,
+          "text": "值班表上，寫著今晚要上車的人。去守塔的人，表上沒有。",
+          "next": "night3_archive"
+        },
+        {
+          "id": "night3_archive",
+          "speaker": null,
+          "text": "你在本子上另外抄了一份：誰去守塔，幾點出的門，說好走哪一條路。要是有人得趕過去幫忙，用得上。",
+          "next": "night4_archive"
+        },
+        {
+          "id": "night4_archive",
+          "speaker": null,
+          "text": "寫完，你把那一頁撕了下來。你很少撕自己的本子。",
+          "next": "night5_archive"
+        },
+        {
+          "id": "night5_archive",
+          "speaker": null,
+          "text": "你把它折好，壓到值班表底下，留了一個角在外面。",
+          "next": "night6_archive"
+        },
+        {
+          "id": "night6_archive",
+          "speaker": null,
+          "text": "你退到門口，回頭看了一眼。那個角，從這裡就看得見。最好，一整晚都沒有人去抽它。",
+          "next": "go"
+        },
+        {
+          "id": "night1_rites",
+          "speaker": null,
+          "text": "樓下的牆邊坐著一個人，頭歪向一邊。走到跟前你才看清楚，他嘴邊的霧，一進一出。",
+          "next": "night2_rites"
+        },
+        {
+          "id": "night2_rites",
+          "speaker": null,
+          "text": "是個下了工的工人，睡著了。兩隻腳伸到路上，外套從肩膀滑到了手肘。",
+          "next": "night3_rites"
+        },
+        {
+          "id": "night3_rites",
+          "speaker": null,
+          "text": "你把旁邊的空木箱推過來，擋在他腳前面。霧這麼濃，車子過來，會先看見箱子。",
+          "next": "night4_rites"
+        },
+        {
+          "id": "night4_rites",
+          "speaker": null,
+          "text": "你把外套拉回他的肩上。要做的事，就這兩件。",
+          "next": "night5_rites"
+        },
+        {
+          "id": "night5_rites",
+          "speaker": null,
+          "text": "隊友也下來了。有人伸手想去搖他。你指了指那個箱子，那隻手就收了回去。",
+          "next": "night6_rites"
+        },
+        {
+          "id": "night6_rites",
+          "speaker": null,
+          "text": "一輛車子從箱子旁邊繞了過去。他被吵得動了動，自己把外套拉緊，換了一邊靠。",
+          "next": "night7_rites"
+        },
+        {
+          "id": "night7_rites",
+          "speaker": null,
+          "text": "「……再五分鐘。」他咕噥著說。你這才往前走。",
+          "next": "go"
+        },
+        {
+          "id": "ins_night",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "lineage_start": "trace"
+              },
+              "next": "go"
+            },
+            {
+              "if": {
+                "lineage": "trace"
+              },
+              "next": "go"
+            },
+            {
+              "if": {
+                "lineage": "dream"
+              },
+              "next": "night1_dream"
+            },
+            {
+              "if": {
+                "all": [
+                  {
+                    "lineage": "abacus"
+                  },
+                  {
+                    "flag": "p2c4_ledger"
+                  }
+                ]
+              },
+              "next": "ledger1_abacus"
+            },
+            {
+              "if": {
+                "lineage": "abacus"
+              },
+              "next": "night1_abacus"
+            },
+            {
+              "if": {
+                "lineage": "forge"
+              },
+              "next": "go"
+            },
+            {
+              "if": {
+                "lineage": "watch"
+              },
+              "next": "night1_watch"
+            },
+            {
+              "if": {
+                "lineage": "remedy"
+              },
+              "next": "go"
+            },
+            {
+              "if": {
+                "lineage": "archive"
+              },
+              "next": "night1_archive"
+            },
+            {
+              "if": {
+                "lineage": "rites"
+              },
+              "next": "night1_rites"
+            }
+          ],
+          "next": "go"
         }
       ]
     },
@@ -671,6 +1058,76 @@
               }
             },
             {
+              "text": "看看樓梯邊的鐵爐",
+              "if": {
+                "all": [
+                  {
+                    "lineage": "forge"
+                  },
+                  {
+                    "not_flag": "p2c7_r1"
+                  }
+                ]
+              },
+              "next": "rp_forge"
+            },
+            {
+              "text": "推開擋路的貨箱",
+              "if": {
+                "all": [
+                  {
+                    "lineage": "watch"
+                  },
+                  {
+                    "not_flag": "p2c7_r1"
+                  }
+                ]
+              },
+              "next": "rp_watch"
+            },
+            {
+              "text": "聞聞工人手裡的茶",
+              "if": {
+                "all": [
+                  {
+                    "lineage": "remedy"
+                  },
+                  {
+                    "not_flag": "p2c7_r1"
+                  }
+                ]
+              },
+              "next": "rp_remedy"
+            },
+            {
+              "text": "換一句話問站務員",
+              "if": {
+                "all": [
+                  {
+                    "lineage": "archive"
+                  },
+                  {
+                    "not_flag": "p2c7_r1"
+                  }
+                ]
+              },
+              "next": "rp_archive"
+            },
+            {
+              "text": "接過那個人的工作包",
+              "if": {
+                "all": [
+                  {
+                    "lineage": "rites"
+                  },
+                  {
+                    "not_flag": "p2c7_r1"
+                  }
+                ]
+              },
+              "next": "rp_rites"
+            },
+            {
               "text": "不用了",
               "next": "END"
             }
@@ -741,6 +1198,106 @@
           "effects": [
             {
               "resonance": "pattern_solved"
+            },
+            {
+              "set_flag": "p2c7_r1"
+            }
+          ],
+          "next": "ask"
+        },
+        {
+          "id": "rp_forge",
+          "speaker": null,
+          "text": "樓梯邊有個取暖的鐵爐，煙悶在裡面，嗆得沒有人肯靠近。你撥開風門，聽著火的聲音，從悶悶的變成呼呼的。",
+          "next": "rp2_forge"
+        },
+        {
+          "id": "rp2_forge",
+          "speaker": null,
+          "text": "有人湊過來烤手，才發現手上還端著杯子。他把杯子擱到爐腳邊，兩隻手都伸了過來。……對上了。",
+          "effects": [
+            {
+              "resonance": "thing_mended"
+            },
+            {
+              "set_flag": "p2c7_r1"
+            }
+          ],
+          "next": "ask"
+        },
+        {
+          "id": "rp_watch",
+          "speaker": null,
+          "text": "貨箱擋在往樓梯的路上。你把它們推到欄杆邊，推完就走開。過了一會兒，有人放下杯子，自己往樓梯走了過去。……對上了。",
+          "effects": [
+            {
+              "resonance": "someone_shielded"
+            },
+            {
+              "set_flag": "p2c7_r1"
+            }
+          ],
+          "next": "ask"
+        },
+        {
+          "id": "rp_remedy",
+          "speaker": null,
+          "text": "你從幾個杯子上面聞過去。每一杯，都是會堂那一鍋，翻過來以前的味道。",
+          "next": "rp2_remedy"
+        },
+        {
+          "id": "rp2_remedy",
+          "speaker": "{name}",
+          "text": "這個喝下去，會坐過站。",
+          "next": "rp3_remedy"
+        },
+        {
+          "id": "rp3_remedy",
+          "speaker": null,
+          "text": "旁邊的工人正要喝，聽見這一句，手停在嘴邊。他把杯子拿遠了，拿得直直的。……對上了。",
+          "effects": [
+            {
+              "resonance": "poison_named"
+            },
+            {
+              "set_flag": "p2c7_r1"
+            }
+          ],
+          "next": "ask"
+        },
+        {
+          "id": "rp_archive",
+          "speaker": "{name}",
+          "text": "昨天晚上的末班車，也照常嗎？",
+          "next": "rp2_archive"
+        },
+        {
+          "id": "rp2_archive",
+          "speaker": null,
+          "text": "「照……」站務員說了一個字，後面就接不下去了。他的眼睛往旁邊看，像在等誰提醒他。教他的人，只教了一句。……對上了。",
+          "effects": [
+            {
+              "resonance": "record_kept"
+            },
+            {
+              "set_flag": "p2c7_r1"
+            }
+          ],
+          "next": "ask"
+        },
+        {
+          "id": "rp_rites",
+          "speaker": null,
+          "text": "有個工人一手端著茶，一手抓著工作包。包帶斷了，東西快要掉出來。杯子舉到一半，不上不下。",
+          "next": "rp2_rites"
+        },
+        {
+          "id": "rp2_rites",
+          "speaker": null,
+          "text": "你把包接過來提著。他空出一隻手，看了看杯子，彎下腰，把它放到地上。「……謝謝。包我自己拿。」……對上了。",
+          "effects": [
+            {
+              "resonance": "wish_carried"
             },
             {
               "set_flag": "p2c7_r1"
@@ -825,6 +1382,12 @@
             },
             {
               "if": {
+                "lineage": "trace"
+              },
+              "next": "dq0"
+            },
+            {
+              "if": {
                 "lineage": "dream"
               },
               "next": "rp_d0"
@@ -834,9 +1397,39 @@
                 "lineage": "abacus"
               },
               "next": "rp_a0"
+            },
+            {
+              "if": {
+                "lineage": "forge"
+              },
+              "next": "rp_forge"
+            },
+            {
+              "if": {
+                "lineage": "watch"
+              },
+              "next": "rp_watch"
+            },
+            {
+              "if": {
+                "lineage": "remedy"
+              },
+              "next": "rp_remedy"
+            },
+            {
+              "if": {
+                "lineage": "archive"
+              },
+              "next": "rp_archive"
+            },
+            {
+              "if": {
+                "lineage": "rites"
+              },
+              "next": "rp_rites"
             }
           ],
-          "next": "dq0"
+          "next": "board"
         },
         {
           "id": "wait",
@@ -990,6 +1583,118 @@
             }
           ],
           "next": "END"
+        },
+        {
+          "id": "rp_forge",
+          "speaker": null,
+          "text": "月台上停著好幾班車。開到盡頭的是哪一班？你先聽車頭。別的都喘得很輕，只有一台，把很重的一口氣壓在爐子裡。",
+          "next": "rp2_forge"
+        },
+        {
+          "id": "rp2_forge",
+          "speaker": null,
+          "text": "它要拖的東西比別人多。你往後走，車身上沒有編號，後面掛著冷藏車。車鉤是後來才加上去的，做得又牢又漂亮。",
+          "next": "rp3_forge"
+        },
+        {
+          "id": "rp3_forge",
+          "speaker": "{name}",
+          "text": "（做這個車鉤的人，手藝很好。……他知道後面拖的是什麼嗎？……對上了。）",
+          "effects": [
+            {
+              "resonance": "thing_made"
+            },
+            {
+              "set_flag": "p2c7_r2"
+            }
+          ],
+          "next": "board"
+        },
+        {
+          "id": "rp_watch",
+          "speaker": null,
+          "text": "月台上停著好幾班車。要開到盡頭的那一班，不會讓人在半路下車。你從車頭走到車尾，一扇門一扇門看過去。",
+          "next": "rp2_watch"
+        },
+        {
+          "id": "rp2_watch",
+          "speaker": null,
+          "text": "別的車，門從裡面一推就開。只有沒有編號、掛著冷藏車的那一班，門閂全裝在外面。要堵住一條路，就是這樣堵的。……對上了。",
+          "effects": [
+            {
+              "resonance": "ground_held"
+            },
+            {
+              "set_flag": "p2c7_r2"
+            }
+          ],
+          "next": "board"
+        },
+        {
+          "id": "rp_remedy",
+          "speaker": null,
+          "text": "月台上停著好幾班車，要找開到盡頭的那一班。有一班底下一直在滴水。水落在鐵軌上，沒有再結成霜。",
+          "next": "rp2_remedy"
+        },
+        {
+          "id": "rp2_remedy",
+          "speaker": "{name}",
+          "text": "（沒有編號，後面掛著冷藏車。裡面的冷撐不久，它沒有時間一站一站停。……對上了。）",
+          "effects": [
+            {
+              "resonance": "matter_turned"
+            },
+            {
+              "set_flag": "p2c7_r2"
+            }
+          ],
+          "next": "board"
+        },
+        {
+          "id": "rp_archive",
+          "speaker": null,
+          "text": "月台上停著好幾班車，車頭都掛著編號牌。只有一班，牌架還在，牌子被人拆走了，連螺絲都一起帶走。後面掛著冷藏車。",
+          "next": "rp2_archive"
+        },
+        {
+          "id": "rp2_archive",
+          "speaker": "{name}",
+          "text": "（要去哪裡，本來都寫在牌子上。有人不想讓這班車被記住。……開到盡頭的，就是它。……對上了。）",
+          "effects": [
+            {
+              "resonance": "record_kept"
+            },
+            {
+              "set_flag": "p2c7_r2"
+            }
+          ],
+          "next": "board"
+        },
+        {
+          "id": "rp_rites",
+          "speaker": null,
+          "text": "月台上停著好幾班車。有個工人站在其中一班的門口，腳抬起來，又放回去，不肯上車。",
+          "next": "rp2_rites"
+        },
+        {
+          "id": "rp2_rites",
+          "speaker": null,
+          "text": "你先踏上去，看了看裡面，再退下來，站到他旁邊。「你本來要搭哪一班？」",
+          "next": "rp3_rites"
+        },
+        {
+          "id": "rp3_rites",
+          "speaker": null,
+          "text": "「……會停的那一班。」他說。這一班沒有編號，後面掛著冷藏車。它要開到盡頭，才會停。……對上了。",
+          "effects": [
+            {
+              "resonance": "wish_carried"
+            },
+            {
+              "set_flag": "p2c7_r2"
+            }
+          ],
+          "next": "board"
         }
       ]
     },
@@ -1081,6 +1786,76 @@
               }
             },
             {
+              "text": "聽一聽暖氣管",
+              "if": {
+                "all": [
+                  {
+                    "lineage": "forge"
+                  },
+                  {
+                    "not_flag": "p2c7_r3"
+                  }
+                ]
+              },
+              "next": "rp_forge"
+            },
+            {
+              "text": "跟管子旁邊的人換位子",
+              "if": {
+                "all": [
+                  {
+                    "lineage": "watch"
+                  },
+                  {
+                    "not_flag": "p2c7_r3"
+                  }
+                ]
+              },
+              "next": "rp_watch"
+            },
+            {
+              "text": "拿濕布裹住管口",
+              "if": {
+                "all": [
+                  {
+                    "lineage": "remedy"
+                  },
+                  {
+                    "not_flag": "p2c7_r3"
+                  }
+                ]
+              },
+              "next": "rp_remedy"
+            },
+            {
+              "text": "看看管子上的裂縫",
+              "if": {
+                "all": [
+                  {
+                    "lineage": "archive"
+                  },
+                  {
+                    "not_flag": "p2c7_r3"
+                  }
+                ]
+              },
+              "next": "rp_archive"
+            },
+            {
+              "text": "接住滑下來的紙袋",
+              "if": {
+                "all": [
+                  {
+                    "lineage": "rites"
+                  },
+                  {
+                    "not_flag": "p2c7_r3"
+                  }
+                ]
+              },
+              "next": "rp_rites"
+            },
+            {
               "text": "不用了",
               "next": "END"
             }
@@ -1133,6 +1908,88 @@
           "effects": [
             {
               "resonance": "mechanism_cracked"
+            },
+            {
+              "set_flag": "p2c7_r3"
+            }
+          ],
+          "next": "ask"
+        },
+        {
+          "id": "rp_forge",
+          "speaker": null,
+          "text": "管子裡咚、咚地響。是積在裡面的水，把氣頂得又急又猛。你找到最低的那一節，轉開底下的小塞子，放掉半杯水。水是甜的。",
+          "next": "rp2_forge"
+        },
+        {
+          "id": "rp2_forge",
+          "speaker": null,
+          "text": "你再聽。氣順了，不再一陣一陣往外噴。車廂裡的甜味，也跟著淡了一點。……對上了。",
+          "effects": [
+            {
+              "resonance": "thing_mended"
+            },
+            {
+              "set_flag": "p2c7_r3"
+            }
+          ],
+          "next": "ask"
+        },
+        {
+          "id": "rp_watch",
+          "speaker": null,
+          "text": "靠著管子的那個工人，頭已經垂到胸口了。你拍拍他，指了指後面的空位。他搖搖晃晃地換了過去。那個最靠近管子的位子，換你坐。……對上了。",
+          "effects": [
+            {
+              "resonance": "someone_shielded"
+            },
+            {
+              "set_flag": "p2c7_r3"
+            }
+          ],
+          "next": "ask"
+        },
+        {
+          "id": "rp_remedy",
+          "speaker": null,
+          "text": "你把濕布裹上去。做過一次，這次就知道什麼時候該換：布一燙手，味道就要回來了。換到第三條，車廂裡的甜味一直是淡的。……對上了。",
+          "effects": [
+            {
+              "resonance": "matter_turned"
+            },
+            {
+              "set_flag": "p2c7_r3"
+            }
+          ],
+          "next": "ask"
+        },
+        {
+          "id": "rp_archive",
+          "speaker": null,
+          "text": "管子裂了兩道縫。對著座位的那一道，你拿布條一圈一圈封死。對著車門的那一道，你讓它開著。……對上了。",
+          "effects": [
+            {
+              "resonance": "hazard_sealed"
+            },
+            {
+              "set_flag": "p2c7_r3"
+            }
+          ],
+          "next": "ask"
+        },
+        {
+          "id": "rp_rites",
+          "speaker": null,
+          "text": "一個工人睡沉了，膝上的紙袋往下滑。你在它落地以前接住了。袋口開著，裡面是一雙很小的新鞋，旁邊塞著一包還沒拆的糖。",
+          "next": "rp2_rites"
+        },
+        {
+          "id": "rp2_rites",
+          "speaker": null,
+          "text": "你把袋口摺了兩摺，卡進他的手臂和肚子中間。車子再怎麼晃，它都會在那裡。……對上了。",
+          "effects": [
+            {
+              "resonance": "wish_carried"
             },
             {
               "set_flag": "p2c7_r3"
@@ -1214,6 +2071,12 @@
             },
             {
               "if": {
+                "lineage": "trace"
+              },
+              "next": "rp_t0"
+            },
+            {
+              "if": {
                 "lineage": "dream"
               },
               "next": "rp_d0"
@@ -1223,9 +2086,39 @@
                 "lineage": "abacus"
               },
               "next": "rp_a0"
+            },
+            {
+              "if": {
+                "lineage": "forge"
+              },
+              "next": "rp_forge"
+            },
+            {
+              "if": {
+                "lineage": "watch"
+              },
+              "next": "rp_watch"
+            },
+            {
+              "if": {
+                "lineage": "remedy"
+              },
+              "next": "rp_remedy"
+            },
+            {
+              "if": {
+                "lineage": "archive"
+              },
+              "next": "rp_archive"
+            },
+            {
+              "if": {
+                "lineage": "rites"
+              },
+              "next": "rp_rites"
             }
           ],
-          "next": "rp_t0"
+          "next": "end"
         },
         {
           "id": "rp_t0",
@@ -1296,6 +2189,48 @@
                 "lineage": "trace"
               },
               "next": "end2"
+            },
+            {
+              "if": {
+                "lineage": "dream"
+              },
+              "next": "end1"
+            },
+            {
+              "if": {
+                "lineage": "abacus"
+              },
+              "next": "end1"
+            },
+            {
+              "if": {
+                "lineage": "forge"
+              },
+              "next": "end1"
+            },
+            {
+              "if": {
+                "lineage": "watch"
+              },
+              "next": "end1"
+            },
+            {
+              "if": {
+                "lineage": "remedy"
+              },
+              "next": "end1"
+            },
+            {
+              "if": {
+                "lineage": "archive"
+              },
+              "next": "end1"
+            },
+            {
+              "if": {
+                "lineage": "rites"
+              },
+              "next": "end1"
             }
           ],
           "next": "end1"
@@ -1311,6 +2246,112 @@
           "speaker": null,
           "text": "再往前，就是司爐室。",
           "next": "END"
+        },
+        {
+          "id": "rp_forge",
+          "speaker": null,
+          "text": "車廂裡悶著一團熱氣，動也不動。你順著窗子一扇一扇找過去，有一扇氣窗被油漆黏住了。你把縫刮開，往外一扳。",
+          "next": "rp2_forge"
+        },
+        {
+          "id": "rp2_forge",
+          "speaker": null,
+          "text": "冷風呼地灌了進來，就那麼一陣。帽子飛了，紙杯滿地滾，乘客打著哆嗦，一個接一個站了起來。……對上了。",
+          "effects": [
+            {
+              "resonance": "thing_mended"
+            },
+            {
+              "set_flag": "p2c7_r4"
+            }
+          ],
+          "next": "end"
+        },
+        {
+          "id": "rp_watch",
+          "speaker": null,
+          "text": "你走到最後一排，拍醒靠牆的那個人，請他去叫前面那一個。前面那一個，再去叫更前面的。",
+          "next": "rp2_watch"
+        },
+        {
+          "id": "rp2_watch",
+          "speaker": null,
+          "text": "一個叫一個，整節車廂都站了起來。你走在最後面，誰也沒有回頭看你。……對上了。",
+          "effects": [
+            {
+              "resonance": "someone_shielded"
+            },
+            {
+              "set_flag": "p2c7_r4"
+            }
+          ],
+          "next": "end"
+        },
+        {
+          "id": "rp_remedy",
+          "speaker": "{name}",
+          "text": "你的袖口，和那根管子裡的，是同一個味道。",
+          "next": "rp2_remedy"
+        },
+        {
+          "id": "rp2_remedy",
+          "speaker": null,
+          "text": "還撐著沒睡的幾個人聽見了，低頭聞了聞自己的杯子。一個杯子掉到地上，又一個。他們站起來，去搖旁邊的人：「醒醒，別喝了。」……對上了。",
+          "effects": [
+            {
+              "resonance": "poison_named"
+            },
+            {
+              "set_flag": "p2c7_r4"
+            }
+          ],
+          "next": "end"
+        },
+        {
+          "id": "rp_archive",
+          "speaker": null,
+          "text": "行李架上的工作包，每一個都縫著名牌。你從第一排開始念，念得很大聲，像上工點名一樣。",
+          "next": "rp2_archive"
+        },
+        {
+          "id": "rp2_archive",
+          "speaker": null,
+          "text": "「……有！」有人閉著眼睛就站了起來，站直了，才發現自己剛才睡著了。一聲接著一聲，整節車廂都在應。……對上了。",
+          "effects": [
+            {
+              "resonance": "record_kept"
+            },
+            {
+              "set_flag": "p2c7_r4"
+            }
+          ],
+          "next": "end"
+        },
+        {
+          "id": "rp_rites",
+          "speaker": null,
+          "text": "你沒有拿出車票。你走到第一排，彎下腰，問那個乘客：「你要在哪一站下車？」",
+          "next": "rp2_rites"
+        },
+        {
+          "id": "rp2_rites",
+          "speaker": null,
+          "text": "他皺著眉頭想，忽然坐直了。「……過了嗎？」你把掉在他腳邊的車票放回他手裡，扶他站到門邊，再去問下一個。",
+          "next": "rp3_rites"
+        },
+        {
+          "id": "rp3_rites",
+          "speaker": null,
+          "text": "問到第三個，後面的人自己就站了起來。整節車廂，全是要下車的人。……對上了。",
+          "effects": [
+            {
+              "resonance": "wish_carried"
+            },
+            {
+              "set_flag": "p2c7_r4"
+            }
+          ],
+          "next": "end"
         }
       ]
     },
@@ -1398,6 +2439,76 @@
               }
             },
             {
+              "text": "顧一下爐門",
+              "if": {
+                "all": [
+                  {
+                    "lineage": "forge"
+                  },
+                  {
+                    "not_flag": "p2c7_r5"
+                  }
+                ]
+              },
+              "next": "rp5_forge"
+            },
+            {
+              "text": "解開司爐的繩子",
+              "if": {
+                "all": [
+                  {
+                    "lineage": "watch"
+                  },
+                  {
+                    "not_flag": "p2c7_r5"
+                  }
+                ]
+              },
+              "next": "rp5_watch"
+            },
+            {
+              "text": "遞一杯清水給司爐",
+              "if": {
+                "all": [
+                  {
+                    "lineage": "remedy"
+                  },
+                  {
+                    "not_flag": "p2c7_r5"
+                  }
+                ]
+              },
+              "next": "rp5_remedy"
+            },
+            {
+              "text": "看看牆上刮出來的字",
+              "if": {
+                "all": [
+                  {
+                    "lineage": "archive"
+                  },
+                  {
+                    "not_flag": "p2c7_r5"
+                  }
+                ]
+              },
+              "next": "rp5_archive"
+            },
+            {
+              "text": "把牆上那行字念給司爐聽",
+              "if": {
+                "all": [
+                  {
+                    "lineage": "rites"
+                  },
+                  {
+                    "not_flag": "p2c7_r5"
+                  }
+                ]
+              },
+              "next": "rp5_rites"
+            },
+            {
               "text": "揭穿加煤的信徒",
               "next": "rp6_t0",
               "if": {
@@ -1438,6 +2549,76 @@
                   }
                 ]
               }
+            },
+            {
+              "text": "削一截木楔",
+              "if": {
+                "all": [
+                  {
+                    "lineage": "forge"
+                  },
+                  {
+                    "not_flag": "p2c7_r6"
+                  }
+                ]
+              },
+              "next": "rp6_forge"
+            },
+            {
+              "text": "把汽笛的拉繩繞過來",
+              "if": {
+                "all": [
+                  {
+                    "lineage": "watch"
+                  },
+                  {
+                    "not_flag": "p2c7_r6"
+                  }
+                ]
+              },
+              "next": "rp6_watch"
+            },
+            {
+              "text": "看看汽笛的管子",
+              "if": {
+                "all": [
+                  {
+                    "lineage": "remedy"
+                  },
+                  {
+                    "not_flag": "p2c7_r6"
+                  }
+                ]
+              },
+              "next": "rp6_remedy"
+            },
+            {
+              "text": "跟信徒要那個定時器",
+              "if": {
+                "all": [
+                  {
+                    "lineage": "archive"
+                  },
+                  {
+                    "not_flag": "p2c7_r6"
+                  }
+                ]
+              },
+              "next": "rp6_archive"
+            },
+            {
+              "text": "問信徒加煤以前做什麼",
+              "if": {
+                "all": [
+                  {
+                    "lineage": "rites"
+                  },
+                  {
+                    "not_flag": "p2c7_r6"
+                  }
+                ]
+              },
+              "next": "rp6_rites"
             },
             {
               "text": "不用了",
@@ -1558,6 +2739,218 @@
           "effects": [
             {
               "resonance": "mechanism_cracked"
+            },
+            {
+              "set_flag": "p2c7_r6"
+            }
+          ],
+          "next": "ask"
+        },
+        {
+          "id": "rp5_forge",
+          "speaker": null,
+          "text": "爐門的扣子快掉了，火舌一下一下往外舔，就在司爐的手邊。你先把風門收小，等爐子裡的火，從白的退成橘的。",
+          "next": "rp5x2_forge"
+        },
+        {
+          "id": "rp5x2_forge",
+          "speaker": null,
+          "text": "火一退，你才伸手把門扣牢，再把風門推回原來的地方。車子照樣跑得那麼快。……對上了。",
+          "effects": [
+            {
+              "resonance": "thing_mended"
+            },
+            {
+              "set_flag": "p2c7_r5"
+            }
+          ],
+          "next": "ask"
+        },
+        {
+          "id": "rp5_watch",
+          "speaker": null,
+          "text": "你解開司爐手上的繩子，自己往旁邊退了兩步，把爐門前面、他平常站的那塊地方讓出來。",
+          "next": "rp5x2_watch"
+        },
+        {
+          "id": "rp5x2_watch",
+          "speaker": null,
+          "text": "他甩了甩手，喘了幾口氣，自己站了回去。……對上了。",
+          "effects": [
+            {
+              "resonance": "someone_shielded"
+            },
+            {
+              "set_flag": "p2c7_r5"
+            }
+          ],
+          "next": "ask"
+        },
+        {
+          "id": "rp5_remedy",
+          "speaker": null,
+          "text": "你遞給司爐一杯清水。他漱了一口，吐到煤堆上，又漱了一口。嘴裡的茶味，總算沖掉了。",
+          "next": "rp5x2_remedy"
+        },
+        {
+          "id": "rp5x2_remedy",
+          "speaker": null,
+          "text": "他抹抹嘴，第一件事就是轉頭看爐子。「……火太大了。」他伸出手，自己把風門關小了一點。……對上了。",
+          "effects": [
+            {
+              "resonance": "matter_turned"
+            },
+            {
+              "set_flag": "p2c7_r5"
+            }
+          ],
+          "next": "ask"
+        },
+        {
+          "id": "rp5_archive",
+          "speaker": null,
+          "text": "牆上有一行鏟子刮出來的字，煤灰已經蓋掉了一半：「盡頭的信號室，有兩道鎖。」",
+          "next": "rp5x2_archive"
+        },
+        {
+          "id": "rp5x2_archive",
+          "speaker": null,
+          "text": "你把一把鏟子斜斜地架在字的上面。再落下來的煤灰，就從兩邊滑開。後面還有人要讀。……對上了。",
+          "effects": [
+            {
+              "resonance": "record_kept"
+            },
+            {
+              "set_flag": "p2c7_r5"
+            }
+          ],
+          "next": "ask"
+        },
+        {
+          "id": "rp5_rites",
+          "speaker": null,
+          "text": "司爐抬起下巴，指了指牆上。那裡有一行刮出來的字。你一個字一個字念給他聽：「盡頭的信號室，有兩道鎖。」",
+          "next": "rp5x2_rites"
+        },
+        {
+          "id": "rp5x2_rites",
+          "speaker": "{name}",
+          "text": "兩道，我們都會去開。",
+          "next": "rp5x3_rites"
+        },
+        {
+          "id": "rp5x3_rites",
+          "speaker": null,
+          "text": "他聽完，把脖子上擦汗的布解下來，塞進你手裡。「……那邊的鐵門很冰。拿著。」……對上了。",
+          "effects": [
+            {
+              "resonance": "wish_carried"
+            },
+            {
+              "set_flag": "p2c7_r5"
+            }
+          ],
+          "next": "ask"
+        },
+        {
+          "id": "rp6_forge",
+          "speaker": null,
+          "text": "你掰下一塊煤箱的木板，削成楔子，塞住汽笛的出口。氣在管子裡繞了一圈，沒有路走。你抽出來，在楔子上削了一道細溝，再塞回去。",
+          "next": "rp6x2_forge"
+        },
+        {
+          "id": "rp6x2_forge",
+          "speaker": null,
+          "text": "氣從細溝裡漏出來，噗、噗、噗，像一壺快要開的水。信徒去拉繩子，它也只會這樣叫。……對上了。",
+          "effects": [
+            {
+              "resonance": "thing_made"
+            },
+            {
+              "set_flag": "p2c7_r6"
+            }
+          ],
+          "next": "ask"
+        },
+        {
+          "id": "rp6_watch",
+          "speaker": null,
+          "text": "汽笛的拉繩就垂在信徒手邊。你把它拿過來，在自己的手腕上繞了兩圈，退到門邊站好。",
+          "next": "rp6x2_watch"
+        },
+        {
+          "id": "rp6x2_watch",
+          "speaker": null,
+          "text": "他看看繩子，又看看你，把手收了回去，繼續加煤。……對上了。",
+          "effects": [
+            {
+              "resonance": "ground_held"
+            },
+            {
+              "set_flag": "p2c7_r6"
+            }
+          ],
+          "next": "ask"
+        },
+        {
+          "id": "rp6_remedy",
+          "speaker": null,
+          "text": "管子裡全是等著要叫的蒸氣。你提起澆煤的水桶，從最上面慢慢淋下來。",
+          "next": "rp6x2_remedy"
+        },
+        {
+          "id": "rp6x2_remedy",
+          "speaker": null,
+          "text": "嘶的一聲，蒸氣變回了水。信徒伸手去拉繩子，汽笛口滴下幾滴水，一點聲音也沒有。……對上了。",
+          "effects": [
+            {
+              "resonance": "matter_turned"
+            },
+            {
+              "set_flag": "p2c7_r6"
+            }
+          ],
+          "next": "ask"
+        },
+        {
+          "id": "rp6_archive",
+          "speaker": null,
+          "text": "信徒的口袋裡，滴答滴答地響。你攤開一塊布，等在他面前。他看了你一眼，把定時器放了上去。",
+          "next": "rp6x2_archive"
+        },
+        {
+          "id": "rp6x2_archive",
+          "speaker": null,
+          "text": "你沒有去撥它，照原樣包起來，打好結。隔著布，還聽得見它在走。走到底，也只會在這塊布裡響一聲。……對上了。",
+          "effects": [
+            {
+              "resonance": "hazard_sealed"
+            },
+            {
+              "set_flag": "p2c7_r6"
+            }
+          ],
+          "next": "ask"
+        },
+        {
+          "id": "rp6_rites",
+          "speaker": "{name}",
+          "text": "加煤以前，你是做什麼的？",
+          "next": "rp6x2_rites"
+        },
+        {
+          "id": "rp6x2_rites",
+          "speaker": null,
+          "text": "他沒有停下來。你把他手裡的鏟子接過來，鏟了一鏟，送進爐子裡，又鏟了一鏟。",
+          "next": "rp6x3_rites"
+        },
+        {
+          "id": "rp6x3_rites",
+          "speaker": null,
+          "text": "他空著兩隻手，不知道要放在哪裡。鏟到第三下，他開口了。「……你讓我想一下。」……對上了。",
+          "effects": [
+            {
+              "resonance": "wish_carried"
             },
             {
               "set_flag": "p2c7_r6"
@@ -1762,6 +3155,12 @@
           "branches": [
             {
               "if": {
+                "lineage": "trace"
+              },
+              "next": "pt"
+            },
+            {
+              "if": {
                 "lineage": "dream"
               },
               "next": "pd"
@@ -1771,9 +3170,39 @@
                 "lineage": "abacus"
               },
               "next": "pa"
+            },
+            {
+              "if": {
+                "lineage": "forge"
+              },
+              "next": "p_forge"
+            },
+            {
+              "if": {
+                "lineage": "watch"
+              },
+              "next": "p_watch"
+            },
+            {
+              "if": {
+                "lineage": "remedy"
+              },
+              "next": "p_remedy"
+            },
+            {
+              "if": {
+                "lineage": "archive"
+              },
+              "next": "p_archive"
+            },
+            {
+              "if": {
+                "lineage": "rites"
+              },
+              "next": "p_rites"
             }
           ],
-          "next": "pt"
+          "next": "fail"
         },
         {
           "id": "pt",
@@ -1939,6 +3368,12 @@
           "branches": [
             {
               "if": {
+                "lineage": "trace"
+              },
+              "next": "ok_t"
+            },
+            {
+              "if": {
                 "lineage": "dream"
               },
               "next": "ok_d"
@@ -1948,9 +3383,39 @@
                 "lineage": "abacus"
               },
               "next": "ok_a"
+            },
+            {
+              "if": {
+                "lineage": "forge"
+              },
+              "next": "ok_forge"
+            },
+            {
+              "if": {
+                "lineage": "watch"
+              },
+              "next": "ok_watch"
+            },
+            {
+              "if": {
+                "lineage": "remedy"
+              },
+              "next": "ok_remedy"
+            },
+            {
+              "if": {
+                "lineage": "archive"
+              },
+              "next": "ok_archive"
+            },
+            {
+              "if": {
+                "lineage": "rites"
+              },
+              "next": "ok_rites"
             }
           ],
-          "next": "ok_t"
+          "next": "done"
         },
         {
           "id": "ok_t",
@@ -2008,6 +3473,201 @@
           "speaker": null,
           "text": "椅子還留著你的溫度。外面，火車還在開。",
           "next": "END"
+        },
+        {
+          "id": "p_forge",
+          "speaker": null,
+          "text": "鐘面上的指針，停在十一點五十九分。",
+          "effects": [
+            {
+              "set_flag": "p2c7_promote_tried"
+            },
+            {
+              "promote": {
+                "lineage": "forge",
+                "rank": 5
+              }
+            }
+          ],
+          "branches": [
+            {
+              "if": {
+                "not": {
+                  "rank_lte": 5
+                }
+              },
+              "next": "fail"
+            }
+          ],
+          "next": "p2_forge"
+        },
+        {
+          "id": "p2_forge",
+          "speaker": null,
+          "text": "喝完了，手裡卻多了一捲發條。它鬆開一點點，伸出兩隻鐵做的腳，在桌上走了兩步。你伸手要扶，它自己站穩了。",
+          "next": "forced"
+        },
+        {
+          "id": "ok_forge",
+          "speaker": null,
+          "text": "（晉升為驅械師。學會【召喚機兵】，也能用【遠端】讓做好的東西自己去開門。）",
+          "next": "done"
+        },
+        {
+          "id": "p_watch",
+          "speaker": null,
+          "text": "鐘面上的指針，停在十一點五十九分。",
+          "effects": [
+            {
+              "set_flag": "p2c7_promote_tried"
+            },
+            {
+              "promote": {
+                "lineage": "watch",
+                "rank": 5
+              }
+            }
+          ],
+          "branches": [
+            {
+              "if": {
+                "not": {
+                  "rank_lte": 5
+                }
+              },
+              "next": "fail"
+            }
+          ],
+          "next": "p2_watch"
+        },
+        {
+          "id": "p2_watch",
+          "speaker": null,
+          "text": "最後一口嚥下去，背後響了一聲，是磚頭放下來的聲音。再一塊，再一塊。等你回過頭，那裡是一整面牆。",
+          "next": "forced"
+        },
+        {
+          "id": "ok_watch",
+          "speaker": null,
+          "text": "（晉升為城牆。學會【守護結界】。）",
+          "next": "done"
+        },
+        {
+          "id": "p_remedy",
+          "speaker": null,
+          "text": "鐘面上的指針，停在十一點五十九分。",
+          "effects": [
+            {
+              "set_flag": "p2c7_promote_tried"
+            },
+            {
+              "promote": {
+                "lineage": "remedy",
+                "rank": 5
+              }
+            }
+          ],
+          "branches": [
+            {
+              "if": {
+                "not": {
+                  "rank_lte": 5
+                }
+              },
+              "next": "fail"
+            }
+          ],
+          "next": "p2_remedy"
+        },
+        {
+          "id": "p2_remedy",
+          "speaker": null,
+          "text": "杯子空了。你把兩隻手放到膝蓋上，什麼都沒有做。空空的杯底，自己長出一根一根透明的結晶，長得比杯口還高。",
+          "next": "forced"
+        },
+        {
+          "id": "ok_remedy",
+          "speaker": null,
+          "text": "（晉升為轉化者。學會【質變】，也能用【煉成】把手邊的東西變成用得上的東西。）",
+          "next": "done"
+        },
+        {
+          "id": "p_archive",
+          "speaker": null,
+          "text": "鐘面上的指針，停在十一點五十九分。",
+          "effects": [
+            {
+              "set_flag": "p2c7_promote_tried"
+            },
+            {
+              "promote": {
+                "lineage": "archive",
+                "rank": 5
+              }
+            }
+          ],
+          "branches": [
+            {
+              "if": {
+                "not": {
+                  "rank_lte": 5
+                }
+              },
+              "next": "fail"
+            }
+          ],
+          "next": "p2_archive"
+        },
+        {
+          "id": "p2_archive",
+          "speaker": null,
+          "text": "你放下杯子，手裡多了一把沒打齒的鑰匙。你拿它在半空中轉了半圈。鐘塔四面八方，同時喀了一聲。每一道看不見的鎖都停在那裡，等你說開，還是不開。",
+          "next": "forced"
+        },
+        {
+          "id": "ok_archive",
+          "speaker": null,
+          "text": "（晉升為禁庫看守。學會【禁閉】，也能用【禁庫】打開關起來的地方。）",
+          "next": "done"
+        },
+        {
+          "id": "p_rites",
+          "speaker": null,
+          "text": "鐘面上的指針，停在十一點五十九分。",
+          "effects": [
+            {
+              "set_flag": "p2c7_promote_tried"
+            },
+            {
+              "promote": {
+                "lineage": "rites",
+                "rank": 5
+              }
+            }
+          ],
+          "branches": [
+            {
+              "if": {
+                "not": {
+                  "rank_lte": 5
+                }
+              },
+              "next": "fail"
+            }
+          ],
+          "next": "p2_rites"
+        },
+        {
+          "id": "p2_rites",
+          "speaker": null,
+          "text": "磨薄的鞋底在杯子裡化開了。你站起來，走了一步。身後也響起了腳步聲，是很多人的。你慢下來，他們也慢下來，沒有一個人落在後面。",
+          "next": "forced"
+        },
+        {
+          "id": "ok_rites",
+          "speaker": null,
+          "text": "（晉升為歸途人。學會【長路】，也能用【讓路】帶著大家走過關著的門。）",
+          "next": "done"
         }
       ]
     },
@@ -2449,6 +4109,121 @@
       ]
     },
     {
+      "id": "dlg_p2c7_outer_drone",
+      "start": "t1",
+      "nodes": [
+        {
+          "id": "t1",
+          "speaker": null,
+          "text": "你把一個巴掌大的小東西放到地上，上好發條。它自己從門縫底下鑽了進去。",
+          "next": "t2"
+        },
+        {
+          "id": "t2",
+          "speaker": null,
+          "text": "你站在外面聽。細細的腳步聲，停了，又往上爬。喀。門閂從裡面撥開了。",
+          "effects": [
+            {
+              "set_flag": "p2c7_outer_open"
+            }
+          ],
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p2c7_outer_block",
+      "start": "t1",
+      "nodes": [
+        {
+          "id": "t1",
+          "speaker": null,
+          "text": "你推了推門，聽它卡在哪裡。裡面頂著一根斜木，木頭腳下，還墊著一塊石頭。換成是你，也會這樣頂。",
+          "next": "t2"
+        },
+        {
+          "id": "t2",
+          "speaker": null,
+          "text": "所以你知道該先抽哪一樣。你撿起打手掉的撬棍，從門底下伸進去，撥開石頭。斜木自己滑倒了，門跟著一鬆。",
+          "effects": [
+            {
+              "set_flag": "p2c7_outer_open"
+            }
+          ],
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p2c7_outer_craft",
+      "start": "t1",
+      "nodes": [
+        {
+          "id": "t1",
+          "speaker": null,
+          "text": "你刮下門邊的鐵屑，抓一點煤灰，再從地上抓一把鹽，全部塞進鎖孔裡，用手心捂住。",
+          "next": "t2"
+        },
+        {
+          "id": "t2",
+          "speaker": null,
+          "text": "鎖孔裡喀喀地響了起來。有東西在裡面長大，一點一點，把鎖芯頂了出來。",
+          "effects": [
+            {
+              "set_flag": "p2c7_outer_open"
+            }
+          ],
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p2c7_outer_vault",
+      "start": "t1",
+      "nodes": [
+        {
+          "id": "t1",
+          "speaker": null,
+          "text": "會上鎖的地方，關法都差不多：先推門閂，再落鎖，最後蓋上鎖孔的蓋子。",
+          "next": "t2"
+        },
+        {
+          "id": "t2",
+          "speaker": null,
+          "text": "你把手按在門上，倒過來走一遍。蓋子、鎖、門閂，一道等著一道，照順序開了。",
+          "effects": [
+            {
+              "set_flag": "p2c7_outer_open"
+            }
+          ],
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p2c7_outer_cortege",
+      "start": "t1",
+      "nodes": [
+        {
+          "id": "t1",
+          "speaker": null,
+          "text": "你走在最前面，腳步鬆鬆的，像剛下了班。後面的人自己跟了上來。到了門前，你沒有停。",
+          "next": "t2"
+        },
+        {
+          "id": "t2",
+          "speaker": null,
+          "text": "門閂從裡面拉開了。一個男人拎著外套走出來，側過身，讓你們先過，才往月台的那一頭走。門，就這樣開著。",
+          "effects": [
+            {
+              "set_flag": "p2c7_outer_open"
+            }
+          ],
+          "next": "END"
+        }
+      ]
+    },
+    {
       "id": "dlg_p2c7_outer_key",
       "start": "k1",
       "nodes": [
@@ -2598,6 +4373,121 @@
           "id": "e1",
           "speaker": null,
           "text": "門鎖連著差分機。你在心裡算了一遍齒輪的位置，撥動鎖孔裡的小齒輪。門開了。",
+          "effects": [
+            {
+              "set_flag": "p2c7_inner_open"
+            }
+          ],
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p2c7_inner_drone",
+      "start": "t1",
+      "nodes": [
+        {
+          "id": "t1",
+          "speaker": null,
+          "text": "銅牌底下有一道縫，剛好夠那個小東西側著身子過去。你把手背到身後，等著。",
+          "next": "t2"
+        },
+        {
+          "id": "t2",
+          "speaker": null,
+          "text": "門後響了三下：找到了、搭上了、使勁。門開了。它站在門檻上，發條剛好走完。",
+          "effects": [
+            {
+              "set_flag": "p2c7_inner_open"
+            }
+          ],
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p2c7_inner_block",
+      "start": "t1",
+      "nodes": [
+        {
+          "id": "t1",
+          "speaker": null,
+          "text": "這一道的頂法不一樣：門後拉著一條鐵鍊，勾在門框上。",
+          "next": "t2"
+        },
+        {
+          "id": "t2",
+          "speaker": null,
+          "text": "拉緊的東西，要往它那邊送。你把門用力往前推到底，鐵鍊一鬆，鉤子就自己掉了下來。",
+          "effects": [
+            {
+              "set_flag": "p2c7_inner_open"
+            }
+          ],
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p2c7_inner_craft",
+      "start": "t1",
+      "nodes": [
+        {
+          "id": "t1",
+          "speaker": null,
+          "text": "機器底下積著一灘舊機油。你沾了一點，和銅牌背面的銅鏽揉成一團，按進鎖孔裡。",
+          "next": "t2"
+        },
+        {
+          "id": "t2",
+          "speaker": null,
+          "text": "等它硬了，你捏住露在外面的那一截，輕輕一轉。門開了。剛做好的鑰匙，還是溫的。",
+          "effects": [
+            {
+              "set_flag": "p2c7_inner_open"
+            }
+          ],
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p2c7_inner_vault",
+      "start": "t1",
+      "nodes": [
+        {
+          "id": "t1",
+          "speaker": null,
+          "text": "這一次，你的手才按上去，門後的兩道閂就自己照順序退開了。先上面，再下面。",
+          "next": "t2"
+        },
+        {
+          "id": "t2",
+          "speaker": null,
+          "text": "你走了過去。等一下要走的時候，你也關得回去。",
+          "effects": [
+            {
+              "set_flag": "p2c7_inner_open"
+            }
+          ],
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_p2c7_inner_cortege",
+      "start": "t1",
+      "nodes": [
+        {
+          "id": "t1",
+          "speaker": null,
+          "text": "往頂樓的路很窄。你還是走在最前面，步子和剛才一樣，沒有快，也沒有慢。",
+          "next": "t2"
+        },
+        {
+          "id": "t2",
+          "speaker": null,
+          "text": "機器轉個不停，震得門板一直抖。你走到跟前，它往旁邊一讓，開了。你們一個接一個走了過去。",
           "effects": [
             {
               "set_flag": "p2c7_inner_open"

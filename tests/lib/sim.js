@@ -255,9 +255,11 @@ export class Sim {
   /** 【調查】：core 的 investigate 決定要依序播哪些對話（look 先播；鎖著時再試免費解法）；物件有 battle 時播完再開戰。 */
   investigate(objId) {
     const obj = this.faceObject(objId);
-    const r = investigate(obj, this.state, this.data);
+    let r = investigate(obj, this.state, this.data);
+    let rest = r.dialogues;
+    if (r.lookFirst) { this.play(r.dialogues[0]); r = investigate(obj, this.state, this.data); rest = r.lookFirst ? r.dialogues.slice(1) : []; } // 同 MapScene.lookThenUnlock
     this.state = r.state;
-    for (const id of r.dialogues) this.play(id);
+    for (const id of rest) this.play(id);
     if (r.battle) this.fight(r.battle);
     // 鐘塔之夢（同 MapScene.runDialogues）：look 之後問「入夢」（look 本身已經入夢時不問）；沒有 look 的夢客直接開聊天
     if (r.dream && !isDreamMap(this.map)) this.play(dreamChoiceDialogue(r.dream));
@@ -360,10 +362,51 @@ export function playPrologue(sim, route = 'key') {
   return sim;
 }
 
-/** 第一章：喝下靈劑 → 地下練習室與馬洛對練（教學戰）→ 補給、艾妲入隊 → 第一章完。 */
-export function playChapter1(sim) {
-  sim.choiceRules = ['喝下'];
-  sim.investigate('obj_cabinet');
+/** 同一段對話裡，從 from 沿 next／branches／choices 走到「效果符合 goal」的節點最少幾步（不看條件）；走不到是 Infinity。 */
+function stepsToEffect(dlg, from, goal) {
+  const nodes = new Map(dlg.nodes.map((n) => [n.id, n]));
+  const seen = new Set([from]);
+  let frontier = [from];
+  for (let d = 0; frontier.length; d++) {
+    const next = [];
+    for (const id of frontier) {
+      const n = nodes.get(id);
+      if (!n) continue;
+      if (goal(n.effects)) return d;
+      if ((n.choices ?? []).some((c) => goal(c.effects))) return d + 1;
+      for (const t of [n.next, ...(n.branches ?? []).map((b) => b.next), ...(n.choices ?? []).map((c) => c.next)]) {
+        if (t && !seen.has(t)) { seen.add(t); next.push(t); }
+      }
+    }
+    frontier = next;
+  }
+  return Infinity;
+}
+
+/**
+ * 第一章：喝下靈劑 → 地下練習室與馬洛對練（教學戰）→ 補給、艾妲入隊 → 第一章完。
+ * lineage：要喝哪一條譜系（藥櫃裡每個選項選「離 set_lineage 到這條譜系最近」的那一個，不看選項文字）；不給時照舊選「喝下」或第 0 個。
+ */
+export function playChapter1(sim, { lineage } = {}) {
+  const cabinet = sim.dialogues.get('dlg_cabinet');
+  if (lineage) {
+    const goal = (effects) => (effects ?? []).some((e) => e.set_lineage?.id === lineage);
+    const basePick = sim.pick;
+    sim.pick = (cur) => {
+      if (sim.dialoguesPlayed.at(-1) !== 'dlg_cabinet') return basePick.call(sim, cur);
+      const node = cabinet.nodes.find((n) => n.id === cur.id);
+      const vis = node.choices.filter((c) => c.if === undefined || evalCondition(c.if, sim.state, sim.data));
+      const dist = vis.map((c) => (goal(c.effects) ? 0 : stepsToEffect(cabinet, c.next, goal) + 1));
+      const best = dist.indexOf(Math.min(...dist));
+      if (!Number.isFinite(dist[best])) throw new Error(`藥櫃的節點「${cur.id}」走不到 ${lineage} 的 set_lineage`);
+      return best;
+    };
+    try { sim.investigate('obj_cabinet'); } finally { sim.pick = basePick; }
+    if (sim.state.lineage?.id !== lineage) throw new Error(`藥櫃喝到的是 ${sim.state.lineage?.id}，不是 ${lineage}`);
+  } else {
+    sim.choiceRules = ['喝下'];
+    sim.investigate('obj_cabinet');
+  }
   sim.choiceRules = [];
   sim.travelTo('training');
   sim.investigate('obj_marlo_train'); // 對練 → dlg_spar_after → goto 辦公室 → dlg_ch1_supply（補給、入隊、章末）

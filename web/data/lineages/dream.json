@@ -16,8 +16,17 @@
         "sp": 6,
         "will": 3
       },
+      "hero_stats": {
+        "hp": 26,
+        "sp": 10,
+        "will": 4,
+        "eva": 9
+      },
       "field_labels": {
         "dreamwalk": "探夢"
+      },
+      "field_empty": {
+        "dreamwalk": "你凝神探了一下，一無所獲"
       }
     },
     {
@@ -33,6 +42,26 @@
         "hp": 6,
         "sp": 6,
         "will": 3
+      },
+      "hero_stats": {
+        "hp": 8,
+        "sp": 6,
+        "atk": 1,
+        "will": 3
+      },
+      "potion": {
+        "materials": [
+          {
+            "item": "echo_moss",
+            "count": 2
+          },
+          {
+            "item": "pew_handkerchief",
+            "count": 1
+          }
+        ],
+        "resonance": 8,
+        "forced_collapse": 30
       },
       "field_labels": {
         "calm": "安撫"
@@ -51,6 +80,27 @@
         "hp": 6,
         "sp": 6,
         "will": 3
+      },
+      "hero_stats": {
+        "hp": 8,
+        "sp": 4,
+        "atk": 6,
+        "spd": 1,
+        "will": 3
+      },
+      "potion": {
+        "materials": [
+          {
+            "item": "shade_ink",
+            "count": 2
+          },
+          {
+            "item": "buckwheat_hull",
+            "count": 1
+          }
+        ],
+        "resonance": 12,
+        "forced_collapse": 35
       },
       "field_labels": {
         "memory": "取憶"
@@ -275,11 +325,12 @@
     }
   ],
   "show_resonance": true,
+  "weave_at": [
+    6,
+    3
+  ],
   "resonance_events": [
     "fear_soothed",
     "dream_mended"
-  ],
-  "weave_at": [
-    3
   ]
 }

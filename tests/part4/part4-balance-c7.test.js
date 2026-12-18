@@ -22,7 +22,7 @@ const WEAK_WIN = 0.98; const WEAK_FELL = 0.2;
 const EDGE_WIN = 0.6; const RANK2_NOOMEN = 0.3;
 const PAIRS = [['ada', 'herb'], ['ada', 'nara'], ['herb', 'nara']];
 const COOLDOWN = 3;
-const CAP = { silence: 1, sleep: 1, nightmare: 1 };
+const CAP = { silence: 1, sleep: 1, nightmare: 1, bind: 0 };
 const PROMOTED = { ada: 5, marlo: 4, herb: 6, nara: 5 };
 const swap = (st, p) => ({ ...st, party: [st.party[0], ...p.map((id) => ({ id, hp: null, sp: null }))] });
 const pct = (x) => `${(x * 100).toFixed(1)}%`;
@@ -38,8 +38,8 @@ const demoteToRank2 = (st) => {
 };
 
 export const STATS_C7 = {
-  chorus_misplaced: { hp: 480, sp: 999, atk: 15, def: 7, spd: 9, will: 40, eva: 0 },
-  chorus_misplaced_h: { hp: 340, sp: 999, atk: 12, def: 5, spd: 9, will: 40, eva: 0 },
+  chorus_misplaced: { hp: 480, sp: 999, atk: 14, def: 7, spd: 9, will: 40, eva: 0 },
+  chorus_misplaced_h: { hp: 340, sp: 999, atk: 11, def: 5, spd: 9, will: 40, eva: 0 },
   chorus_waned: { hp: 280, sp: 999, atk: 10, def: 4, spd: 9, will: 40, eva: 0 },
   lured_one: { hp: 50, sp: 999, atk: 1, def: 4, spd: 8, will: 10, eva: 0 },
   remnant_chanter: { hp: 58, sp: 999, atk: 12, def: 5, spd: 9, will: 8, eva: 3 },
@@ -54,7 +54,7 @@ export const SKILLS_C7 = {
   unlit_lamp: { cost: { sp: 1 }, target: 'enemy', effects: [{ type: 'status', status: 'confuse', chance: 100, turns: 2 }] },
   come_back_p4: { cost: { sp: 1 }, target: 'enemy_all', effects: [{ type: 'damage', power: 100 }, { type: 'collapse', amount: 2 }] },
   gap_beat: { cost: { sp: 1 }, target: 'self', effects: [{ type: 'debuff', stat: 'def', pct: 60, turns: 1 }] },
-  pull_to_end: { cost: { sp: 1 }, target: 'enemy', effects: [{ type: 'delayed_damage', power: 180, turns: 2 }] },
+  pull_to_end: { cost: { sp: 1 }, target: 'enemy', effects: [{ type: 'delayed_damage', power: 130, turns: 2 }] },
   tide_sound: { cost: { sp: 1 }, target: 'self', effects: [{ type: 'summon', enemy: 'lured_one', max: 1 }] },
   block_way: { cost: { sp: 1 }, target: 'self', effects: [{ type: 'buff', stat: 'def', pct: 50, turns: 3 }] },
   pull_to_water: { cost: { sp: 1 }, target: 'enemy', effects: [{ type: 'debuff', stat: 'spd', pct: 20, turns: 2 }] },
@@ -165,7 +165,7 @@ before(async () => {
   const m = (enc, st, runs, names) => Object.fromEntries(names.map((n) => [n, tally(enc, st, runs, () => pol[n], data, null, n)]));
 
   const skillDef = (d, id) => d.skills.find((x) => x.id === id);
-  const hurts = (d, id) => (skillDef(d, id)?.effects ?? []).some((e) => e.type === 'damage' || e.type === 'delayed_damage');
+  const hurts = (d, id) => (skillDef(d, id)?.effects ?? []).some((e) => e.type === 'damage' || e.type === 'delayed_damage' || e.type === 'dot');
   const hasDamage = (d, id) => (skillDef(d, id)?.effects ?? []).some((e) => e.type === 'damage');
   const predict = (bt, u, d, base) => { const fake = { ...bt, actor: u.uid }; const c = engine.commands(fake, d); return c ? base(fake, c, d) : null; };
   const top = (xs, score) => xs.reduce((a, u) => (a === null || score(u) > score(a) ? u : a), null);

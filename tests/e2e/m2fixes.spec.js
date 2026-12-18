@@ -340,7 +340,7 @@ test.describe('M2 修正（畫面層）', () => {
     });
     await loadSlot(g, 1);
     await g.waitScene('Map');
-    expect((await sl(page, () => window.__SL.hud())).resonance).toMatch(/^共鳴 \d+$/);
+    expect((await sl(page, () => window.__SL.hud())).resonance).toMatch(/^共鳴 \d+\/8$/); // 有下一階的靈劑時帶門檻
     await g.act('investigate');
     await g.waitDialogue();
     await g.finishDialogue();

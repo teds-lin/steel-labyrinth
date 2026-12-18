@@ -190,7 +190,7 @@ test.describe('M2 戰鬥', () => {
     expect((await sl(page, () => window.__SL.hud())).echo).not.toContain('∞');
     expect((await sl(page, () => window.__SL.hud())).abilityButton, '喝靈劑前：能力鍵是暫時的殘響').toBe('殘響');
     await g.useOn('obj_cabinet');
-    await g.finishDialogue([0]);
+    await g.finishDialogue([0, 0, 0]); // 第一排 → 第一瓶 → 喝下
     s = await g.st();
     expect(s.lineage).toMatchObject({ id: 'trace', rank: 9 });
     let hud = await sl(page, () => window.__SL.hud());

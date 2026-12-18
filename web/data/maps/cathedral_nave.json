@@ -175,13 +175,19 @@
         "solvable_by": [
           "alias",
           "mass_sleep",
-          "engine"
+          "engine",
+          "drone",
+          "craft",
+          "vault"
         ],
         "fallback": "item:vestry_key",
         "on_tag": {
           "alias": "dlg_p3c5_vestry_alias",
           "mass_sleep": "dlg_p3c5_vestry_sleep",
-          "engine": "dlg_p3c5_vestry_engine"
+          "engine": "dlg_p3c5_vestry_engine",
+          "drone": "dlg_p3c5_vestry_drone",
+          "craft": "dlg_p3c5_vestry_craft",
+          "vault": "dlg_p3c5_vestry_vault"
         },
         "on_item": "dlg_p3c5_vestry_key",
         "locked": "dlg_p3c5_vestry_locked"

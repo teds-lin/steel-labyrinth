@@ -2,6 +2,7 @@
 // 未知寫法一律丟錯，不可當成成立；先整棵檢查再求值，避免 any/all 短路藏住壞寫法。
 // M5：evalCondition(cond, state, data)。can_promote、resonance_gte 需要遊戲資料（譜系的 potion、resonance_events），沒有 data 時丟錯；其他條件不需要 data。
 import { canPromoteTo, resonanceTotal } from './promotion.js';
+import { learnedIds, startLineageOf } from './lineage.js';
 
 const isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 const isNonEmptyStr = (v) => typeof v === 'string' && v !== '';
@@ -14,6 +15,8 @@ const LEAF = Object.freeze(Object.assign(Object.create(null), {
   not_flag: isNonEmptyStr,
   item: isNonEmptyStr,
   lineage: isNonEmptyStr,
+  lineage_start: isNonEmptyStr, // 起始譜系（learned 的第一段）
+  lineage_learned: isNonEmptyStr, // 學過的譜系（learned 的任何一段）
   echo_gte: isNum,
   rank_lte: isNum,
   in_party: isNonEmptyStr,
@@ -63,6 +66,9 @@ function evalChecked(cond, state, data) {
     case 'item': { const n = own(state?.items, v); return typeof n === 'number' && n > 0; }
     case 'echo_gte': return (state?.echo?.charges ?? 0) >= v;
     case 'lineage': return state?.lineage?.id === v;
+    // 還沒有譜系、learned 是 null 時不成立；沒有 learned 的舊狀態當成只走過目前譜系（同 lineage.js 的 learnedOf）
+    case 'lineage_start': return startLineageOf(state?.lineage) === v;
+    case 'lineage_learned': return learnedIds(state?.lineage).includes(v);
     case 'rank_lte': return state?.lineage != null && isNum(state.lineage.rank) && state.lineage.rank <= v;
     case 'in_party': return Array.isArray(state?.party) && state.party.some((m) => m?.id === v);
     case 'ammo_gte': return (isNum(state?.ammo) ? state.ammo : 0) >= v;

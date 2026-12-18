@@ -314,14 +314,16 @@
           "mirror",
           "dreamroad",
           "engine",
-          "shadow"
+          "shadow",
+          "repair"
         ],
         "fallback": "item:watergate_key",
         "on_tag": {
           "mirror": "dlg_p4c2_gate_mirror",
           "dreamroad": "dlg_p4c2_gate_dreamroad",
           "engine": "dlg_p4c2_gate_engine",
-          "shadow": "dlg_p4c2_gate_shadow"
+          "shadow": "dlg_p4c2_gate_shadow",
+          "repair": "dlg_p4c2_gate_repair"
         },
         "on_item": "dlg_p4c2_gate_key",
         "locked": "dlg_p4c2_gate_locked"

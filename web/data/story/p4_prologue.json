@@ -195,7 +195,8 @@
                   "p3c7_vow_promise",
                   "p3c7_vow_keepers",
                   "p3c7_vow_bell",
-                  "p3c3_warden_left"
+                  "p3c3_warden_left",
+                  "p3c6_name_kept"
                 ],
                 "keep_items": [
                   "revolver",
@@ -705,6 +706,36 @@
                 "lineage": "abacus"
               },
               "next": "rp1_a0"
+            },
+            {
+              "if": {
+                "lineage": "forge"
+              },
+              "next": "rp1_forge"
+            },
+            {
+              "if": {
+                "lineage": "watch"
+              },
+              "next": "rp1_watch"
+            },
+            {
+              "if": {
+                "lineage": "remedy"
+              },
+              "next": "rp1_remedy"
+            },
+            {
+              "if": {
+                "lineage": "archive"
+              },
+              "next": "rp1_archive"
+            },
+            {
+              "if": {
+                "lineage": "rites"
+              },
+              "next": "rp1_rites"
             }
           ],
           "next": "e3"
@@ -815,6 +846,142 @@
           "speaker": null,
           "text": "裡面已經空了。拓本釘在牆上。",
           "next": "END"
+        },
+        {
+          "id": "rp1_forge",
+          "speaker": null,
+          "text": "值班表旁邊，鑰匙和便條擠成一堆，一張壓著一張。你把它們一樣一樣拿下來，重新排過。",
+          "next": "rp1x2_forge"
+        },
+        {
+          "id": "rp1x2_forge",
+          "speaker": null,
+          "text": "鑰匙掛到門邊，出門的人順手就拿得到。便條往下移，坐在桌邊的人也看得見。值班表旁邊，空出了一塊。",
+          "next": "rp1x3_forge"
+        },
+        {
+          "id": "rp1x3_forge",
+          "speaker": null,
+          "text": "艾妲把紙舉到那裡。窗口的光平平地照過紙面。十二格裡有幾格的記號，淡得幾乎看不見。",
+          "effects": [
+            {
+              "resonance": "thing_made"
+            },
+            {
+              "set_flag": "p4p_r1"
+            }
+          ],
+          "next": "e3"
+        },
+        {
+          "id": "rp1_watch",
+          "speaker": null,
+          "text": "你看了看窗子，先跟艾妲說：「這一扇，我關半邊。那一扇留著。」她點點頭。",
+          "next": "rp1x2_watch"
+        },
+        {
+          "id": "rp1x2_watch",
+          "speaker": null,
+          "text": "屋裡的人，坐在哪裡都看得到這張紙。街上有人走過這一扇，往裡面看了一眼，只看到半扇窗板。",
+          "next": "rp1x3_watch"
+        },
+        {
+          "id": "rp1x3_watch",
+          "speaker": null,
+          "text": "光只從一側照進來。十二格裡，有幾格的記號本來就淡，這樣一照，更淡了。",
+          "effects": [
+            {
+              "resonance": "ground_held"
+            },
+            {
+              "set_flag": "p4p_r1"
+            }
+          ],
+          "next": "e3"
+        },
+        {
+          "id": "rp1_remedy",
+          "speaker": null,
+          "text": "艾妲把紙翻過來，又翻回去。她的指尖全黑了。這張紙拿一次，就掉一點炭粉。",
+          "next": "rp1x2_remedy"
+        },
+        {
+          "id": "rp1x2_remedy",
+          "speaker": null,
+          "text": "你化開一點膠，含著細管，隔空吹成一層霧。等它乾了，艾妲拿手背碰了碰，手背是乾淨的。",
+          "next": "rp1x3_remedy"
+        },
+        {
+          "id": "rp1x3_remedy",
+          "speaker": null,
+          "text": "粉不掉了。十二格裡，有幾格還是一樣淡。不是掉的，是畫的時候就很輕。……對上了。",
+          "effects": [
+            {
+              "resonance": "matter_turned"
+            },
+            {
+              "set_flag": "p4p_r1"
+            }
+          ],
+          "next": "e3"
+        },
+        {
+          "id": "rp1_archive",
+          "speaker": null,
+          "text": "艾妲拿起炭筆。「十二格裡，有幾格淡得快看不見了。……要不要描清楚一點？」",
+          "next": "rp1x2_archive"
+        },
+        {
+          "id": "rp1x2_archive",
+          "speaker": null,
+          "text": "你把炭筆接過來，放回桌上。「先不要。描錯了，就分不出哪一筆是本來的。」",
+          "next": "rp1x3_archive"
+        },
+        {
+          "id": "rp1x3_archive",
+          "speaker": null,
+          "text": "你跟她說好：淡的，就讓它淡。對上哪一格，才寫哪一格。她把炭筆收進了抽屜。……對上了。",
+          "effects": [
+            {
+              "resonance": "hazard_sealed"
+            },
+            {
+              "set_flag": "p4p_r1"
+            }
+          ],
+          "next": "e3"
+        },
+        {
+          "id": "rp1_rites",
+          "speaker": "{name}",
+          "text": "天天都要看到它。你想釘在哪裡？",
+          "next": "rp1x2_rites"
+        },
+        {
+          "id": "rp1x2_rites",
+          "speaker": "艾妲",
+          "text": "……低一點。十二格裡，有幾格淡得快看不見了，要湊得很近。",
+          "next": "rp1x3_rites"
+        },
+        {
+          "id": "rp1x3_rites",
+          "speaker": null,
+          "text": "你把牆上那一塊清出來，挑了兩根沒有彎的釘子，擦掉桌上的炭粉。最後一樣，你交給她。",
+          "next": "rp1x4_rites"
+        },
+        {
+          "id": "rp1x4_rites",
+          "speaker": null,
+          "text": "艾妲拿起鐵鎚，回頭問：「娜拉，這麼高，你看得到嗎？」「看得到！……你不要小看我。」",
+          "effects": [
+            {
+              "resonance": "wish_carried"
+            },
+            {
+              "set_flag": "p4p_r1"
+            }
+          ],
+          "next": "e3"
         }
       ]
     },
@@ -843,6 +1010,36 @@
                 "lineage": "abacus"
               },
               "next": "ra"
+            },
+            {
+              "if": {
+                "lineage": "forge"
+              },
+              "next": "r_forge"
+            },
+            {
+              "if": {
+                "lineage": "watch"
+              },
+              "next": "r_watch"
+            },
+            {
+              "if": {
+                "lineage": "remedy"
+              },
+              "next": "r_remedy"
+            },
+            {
+              "if": {
+                "lineage": "archive"
+              },
+              "next": "r_archive"
+            },
+            {
+              "if": {
+                "lineage": "rites"
+              },
+              "next": "r_rites"
             }
           ],
           "next": "snap"
@@ -870,6 +1067,36 @@
           "speaker": null,
           "text": "＿＿＿＿，＿＿＿＿，＿＿＿＿＿",
           "next": "END"
+        },
+        {
+          "id": "r_forge",
+          "speaker": null,
+          "text": "十二格的小記號，是一筆一筆照著描的。最後那一格不是。那一格，是塗的。",
+          "next": "snap"
+        },
+        {
+          "id": "r_watch",
+          "speaker": null,
+          "text": "十二格，一格守著一個記號。塗黑的那一格旁邊，什麼也沒有。",
+          "next": "snap"
+        },
+        {
+          "id": "r_remedy",
+          "speaker": null,
+          "text": "定住以後，濃淡看得更清楚。濃的那幾格很濃，淡的那幾格，要湊到鼻子前面才看得到。",
+          "next": "snap"
+        },
+        {
+          "id": "r_archive",
+          "speaker": null,
+          "text": "描的人很老實。淡的地方，就照著淡，一筆都沒有替誰補上。",
+          "next": "snap"
+        },
+        {
+          "id": "r_rites",
+          "speaker": null,
+          "text": "有人把每一格都畫了。塗黑的那一格，也是一筆一筆塗的。",
+          "next": "snap"
         }
       ]
     },
@@ -1247,6 +1474,76 @@
               }
             },
             {
+              "text": "（看看繫船的繩子）",
+              "next": "rp2_forge",
+              "if": {
+                "all": [
+                  {
+                    "lineage": "forge"
+                  },
+                  {
+                    "not_flag": "p4p_r2"
+                  }
+                ]
+              }
+            },
+            {
+              "text": "（和他說好一件事）",
+              "next": "rp2_watch",
+              "if": {
+                "all": [
+                  {
+                    "lineage": "watch"
+                  },
+                  {
+                    "not_flag": "p4p_r2"
+                  }
+                ]
+              }
+            },
+            {
+              "text": "（看看樁子上的鹽痕）",
+              "next": "rp2_remedy",
+              "if": {
+                "all": [
+                  {
+                    "lineage": "remedy"
+                  },
+                  {
+                    "not_flag": "p4p_r2"
+                  }
+                ]
+              }
+            },
+            {
+              "text": "（把小刀借給他）",
+              "next": "rp2_archive",
+              "if": {
+                "all": [
+                  {
+                    "lineage": "archive"
+                  },
+                  {
+                    "not_flag": "p4p_r2"
+                  }
+                ]
+              }
+            },
+            {
+              "text": "「這艘船，叫什麼名字？」",
+              "next": "rp2_rites",
+              "if": {
+                "all": [
+                  {
+                    "lineage": "rites"
+                  },
+                  {
+                    "not_flag": "p4p_r2"
+                  }
+                ]
+              }
+            },
+            {
               "text": "（不打擾他）",
               "next": "END"
             }
@@ -1335,6 +1632,154 @@
             }
           ],
           "next": "END"
+        },
+        {
+          "id": "rp2_forge",
+          "speaker": null,
+          "text": "繫船的繩子上，舊的結一個接一個，隔得一樣長。",
+          "next": "rp2x2_forge"
+        },
+        {
+          "id": "rp2x2_forge",
+          "speaker": "漁夫",
+          "text": "每天晚上都要放一截，不然船會吊在樁上。……一夜比一夜遠。每一夜多放的，都一樣長。",
+          "next": "rp2x3_forge"
+        },
+        {
+          "id": "rp2x3_forge",
+          "speaker": null,
+          "text": "你把舊結一個一個解開，換成一個活的圈，套在樁上。「水走到哪裡，它就跟到哪裡。」",
+          "next": "rp2x4_forge"
+        },
+        {
+          "id": "rp2x4_forge",
+          "speaker": null,
+          "text": "漁夫扯了扯繩子，看著那個圈滑下去，又自己停住。「……那我今晚，可以不用守著它了。」他說。他還是站在那裡。",
+          "effects": [
+            {
+              "resonance": "thing_mended"
+            },
+            {
+              "set_flag": "p4p_r2"
+            }
+          ],
+          "next": "END"
+        },
+        {
+          "id": "rp2_watch",
+          "speaker": "漁夫",
+          "text": "昨天比前天遠，今天又比昨天遠。一夜一夜，多退的都一樣長。……哪一天要是一下子漲回來，怎麼辦？",
+          "next": "rp2x2_watch"
+        },
+        {
+          "id": "rp2x2_watch",
+          "speaker": "{name}",
+          "text": "往上跑。先顧人，船不要管。",
+          "next": "rp2x3_watch"
+        },
+        {
+          "id": "rp2x3_watch",
+          "speaker": null,
+          "text": "漁夫看了看船，又看了看自己的腳。「……我這輩子，沒有先跑過。」",
+          "next": "rp2x4_watch"
+        },
+        {
+          "id": "rp2x4_watch",
+          "speaker": null,
+          "text": "「那就先練一次。」你說。他往碼頭上退了幾步，回過頭，船還看得見。……對上了。",
+          "effects": [
+            {
+              "resonance": "ground_held"
+            },
+            {
+              "set_flag": "p4p_r2"
+            }
+          ],
+          "next": "END"
+        },
+        {
+          "id": "rp2_remedy",
+          "speaker": null,
+          "text": "樁子上一道一道，都是曬白的鹽。一夜一道，一夜退得比一夜遠，隔得一樣寬。最低的那一道，還是濕的。",
+          "next": "rp2x2_remedy"
+        },
+        {
+          "id": "rp2x2_remedy",
+          "speaker": null,
+          "text": "船擱在泥上，朝外的那一面已經乾得發白。再擱幾天，木頭就要裂了。",
+          "next": "rp2x3_remedy"
+        },
+        {
+          "id": "rp2x3_remedy",
+          "speaker": null,
+          "text": "你挖起船邊的濕泥，一條一條抹進船縫裡，再蓋上他帶來的麻袋。「白天，記得潑水。」",
+          "next": "rp2x4_remedy"
+        },
+        {
+          "id": "rp2x4_remedy",
+          "speaker": null,
+          "text": "漁夫蹲下來，學著你的樣子抹了一條。「……打了一輩子漁，第一次幫船擦藥。」",
+          "effects": [
+            {
+              "resonance": "matter_turned"
+            },
+            {
+              "set_flag": "p4p_r2"
+            }
+          ],
+          "next": "END"
+        },
+        {
+          "id": "rp2_archive",
+          "speaker": null,
+          "text": "漁夫指著樁子上的水痕，一道一道往下數。「大前天。前天。昨天。……一夜比一夜遠，隔得一樣寬。」",
+          "next": "rp2x2_archive"
+        },
+        {
+          "id": "rp2x2_archive",
+          "speaker": null,
+          "text": "今晚的那一道，還是濕的。你把小刀遞過去，刀柄朝著他。",
+          "next": "rp2x3_archive"
+        },
+        {
+          "id": "rp2x3_archive",
+          "speaker": null,
+          "text": "他蹲下去，自己刻了一刀。「明天要是沒有更低，我請你喝酒。」",
+          "effects": [
+            {
+              "resonance": "record_kept"
+            },
+            {
+              "set_flag": "p4p_r2"
+            }
+          ],
+          "next": "END"
+        },
+        {
+          "id": "rp2_rites",
+          "speaker": "漁夫",
+          "text": "……「大肚子」。我太太取的。她說它吃得多，跑得慢。",
+          "next": "rp2x2_rites"
+        },
+        {
+          "id": "rp2x2_rites",
+          "speaker": "漁夫",
+          "text": "潮一夜退得比一夜遠。每一夜多退的，都一樣長。……它躺在泥上，好幾天了。",
+          "next": "rp2x3_rites"
+        },
+        {
+          "id": "rp2x3_rites",
+          "speaker": null,
+          "text": "你繞到船尾，把蓋住船名的水草撥開。上面真的寫著「大肚子」。漁夫笑了一聲。「沒有騙你吧。」",
+          "effects": [
+            {
+              "resonance": "wish_carried"
+            },
+            {
+              "set_flag": "p4p_r2"
+            }
+          ],
+          "next": "END"
         }
       ]
     },
@@ -1375,6 +1820,36 @@
                 "lineage": "abacus"
               },
               "next": "rp3_a0"
+            },
+            {
+              "if": {
+                "lineage": "forge"
+              },
+              "next": "rp3_forge"
+            },
+            {
+              "if": {
+                "lineage": "watch"
+              },
+              "next": "rp3_watch"
+            },
+            {
+              "if": {
+                "lineage": "remedy"
+              },
+              "next": "rp3_remedy"
+            },
+            {
+              "if": {
+                "lineage": "archive"
+              },
+              "next": "rp3_archive"
+            },
+            {
+              "if": {
+                "lineage": "rites"
+              },
+              "next": "rp3_rites"
             }
           ],
           "next": "END"
@@ -1450,6 +1925,136 @@
           "effects": [
             {
               "resonance": "pattern_solved"
+            },
+            {
+              "set_flag": "p4p_r3"
+            }
+          ],
+          "next": "END"
+        },
+        {
+          "id": "rp3_forge",
+          "speaker": null,
+          "text": "你把碼頭上的跳板推下去。沒有濺起水。木板落在泥上，悶悶的。",
+          "next": "rp3x2_forge"
+        },
+        {
+          "id": "rp3x2_forge",
+          "speaker": null,
+          "text": "水退到沉堤外面去了。樁子底下只剩泥，露出一段路。",
+          "next": "rp3x3_forge"
+        },
+        {
+          "id": "rp3x3_forge",
+          "speaker": null,
+          "text": "你又拖來幾塊，一塊咬著一塊，從最後一根樁，鋪到踩得住的地方。先下去的人，不用拿腳去試。……對上了。",
+          "effects": [
+            {
+              "resonance": "thing_made"
+            },
+            {
+              "set_flag": "p4p_r3"
+            }
+          ],
+          "next": "END"
+        },
+        {
+          "id": "rp3_watch",
+          "speaker": null,
+          "text": "你拉過繫船的繩子，在最後兩根樁之間，橫著綁了一道。低頭一看，樁子底下沒有水，只有泥。",
+          "next": "rp3x2_watch"
+        },
+        {
+          "id": "rp3x2_watch",
+          "speaker": null,
+          "text": "水退到沉堤外面去了。泥上露出一段路，看不見通到哪裡。",
+          "next": "rp3x3_watch"
+        },
+        {
+          "id": "rp3x3_watch",
+          "speaker": null,
+          "text": "你走回碼頭口，跟歐文說：「今晚，就到繩子那裡。」他點點頭，又跟莉娜說了一次。",
+          "effects": [
+            {
+              "resonance": "ground_held"
+            },
+            {
+              "set_flag": "p4p_r3"
+            }
+          ],
+          "next": "END"
+        },
+        {
+          "id": "rp3_remedy",
+          "speaker": null,
+          "text": "從這裡看出去，一路都是泥。水退到沉堤外面去了。樁子底下，露出了一段路。",
+          "next": "rp3x2_remedy"
+        },
+        {
+          "id": "rp3x2_remedy",
+          "speaker": null,
+          "text": "路面滑得發亮。你回頭找了找，牆邊有一桶倒掉的炭渣。",
+          "next": "rp3x3_remedy"
+        },
+        {
+          "id": "rp3x3_remedy",
+          "speaker": null,
+          "text": "你撒了一層在最前面那一段，踩上去試了試。炭渣吃進泥裡，鞋底咬得住了。",
+          "effects": [
+            {
+              "resonance": "matter_turned"
+            },
+            {
+              "set_flag": "p4p_r3"
+            }
+          ],
+          "next": "END"
+        },
+        {
+          "id": "rp3_archive",
+          "speaker": null,
+          "text": "最後一根樁上，釘著一塊寫水深的木牌。平常泡在水裡的那半截，今晚是乾的。",
+          "next": "rp3x2_archive"
+        },
+        {
+          "id": "rp3x2_archive",
+          "speaker": null,
+          "text": "樁子底下只剩泥，露出一段路。水，退到沉堤外面去了。",
+          "next": "rp3x3_archive"
+        },
+        {
+          "id": "rp3x3_archive",
+          "speaker": null,
+          "text": "你拿粉筆，在原來的數字旁邊，寫上今晚的日期，和兩個字：「見底」。",
+          "effects": [
+            {
+              "resonance": "record_kept"
+            },
+            {
+              "set_flag": "p4p_r3"
+            }
+          ],
+          "next": "END"
+        },
+        {
+          "id": "rp3_rites",
+          "speaker": null,
+          "text": "最後一根樁的腳，纏著一截泡爛的舊繩。你蹲下來解，一圈一圈，解到最底下。底下不是水，是泥。",
+          "next": "rp3x2_rites"
+        },
+        {
+          "id": "rp3x2_rites",
+          "speaker": null,
+          "text": "水退到沉堤外面去了。泥上，露出一段路。",
+          "next": "rp3x3_rites"
+        },
+        {
+          "id": "rp3x3_rites",
+          "speaker": null,
+          "text": "你把舊繩拖上來，捲好，放在碼頭邊。不管誰第一個走下去，都不會被它絆倒。……對上了。",
+          "effects": [
+            {
+              "resonance": "remains_tended"
             },
             {
               "set_flag": "p4p_r3"
@@ -2119,6 +2724,36 @@
                 "lineage": "abacus"
               },
               "next": "rpb1_a0"
+            },
+            {
+              "if": {
+                "lineage": "forge"
+              },
+              "next": "rpb1_forge"
+            },
+            {
+              "if": {
+                "lineage": "watch"
+              },
+              "next": "rpb1_watch"
+            },
+            {
+              "if": {
+                "lineage": "remedy"
+              },
+              "next": "rpb1_remedy"
+            },
+            {
+              "if": {
+                "lineage": "archive"
+              },
+              "next": "rpb1_archive"
+            },
+            {
+              "if": {
+                "lineage": "rites"
+              },
+              "next": "rpb1_rites"
             }
           ],
           "next": "END"
@@ -2206,6 +2841,136 @@
           "effects": [
             {
               "resonance": "pattern_solved"
+            },
+            {
+              "set_flag": "p4p_r1"
+            }
+          ],
+          "next": "END"
+        },
+        {
+          "id": "rpb1_forge",
+          "speaker": null,
+          "text": "你一頁一頁往前翻。每天早上剛醒，第一件事都是坐在這裡寫。一天比一天，少一行。",
+          "next": "rpb1x2_forge"
+        },
+        {
+          "id": "rpb1x2_forge",
+          "speaker": null,
+          "text": "你把燈移近一點，椅子拉到一坐下就寫得到的地方，再拿一截線，把筆綁在本子旁邊。",
+          "next": "rpb1x3_forge"
+        },
+        {
+          "id": "rpb1x3_forge",
+          "speaker": null,
+          "text": "明天早上，不用找。坐下來，手邊就有。",
+          "effects": [
+            {
+              "resonance": "thing_made"
+            },
+            {
+              "set_flag": "p4p_r1"
+            }
+          ],
+          "next": "END"
+        },
+        {
+          "id": "rpb1_watch",
+          "speaker": null,
+          "text": "你往前翻。每一頁，都是早上第一件事寫的。",
+          "next": "rpb1x2_watch"
+        },
+        {
+          "id": "rpb1x2_watch",
+          "speaker": null,
+          "text": "一天比一天，少一行。",
+          "next": "rpb1x3_watch"
+        },
+        {
+          "id": "rpb1x3_watch",
+          "speaker": null,
+          "text": "今天，你先去開了門，才坐下來看。有人上樓，一抬頭，就知道你在做什麼。……對上了。",
+          "effects": [
+            {
+              "resonance": "ground_held"
+            },
+            {
+              "set_flag": "p4p_r1"
+            }
+          ],
+          "next": "END"
+        },
+        {
+          "id": "rpb1_remedy",
+          "speaker": null,
+          "text": "昨天那一頁，被杯子底下的水暈開了一行。你鋪上一點麵粉，蓋上布，拿手掌慢慢壓。",
+          "next": "rpb1x2_remedy"
+        },
+        {
+          "id": "rpb1x2_remedy",
+          "speaker": null,
+          "text": "紙不再往外暈了。糊掉的那一行，湊近了還認得出來：「早上起來，先寫日記。」往前對，每一天寫的都是同一句。",
+          "next": "rpb1x3_remedy"
+        },
+        {
+          "id": "rpb1x3_remedy",
+          "speaker": null,
+          "text": "行數，卻一天比一天少一行。那不是水弄掉的。你把杯子拿到窗台上，離本子遠一點。",
+          "effects": [
+            {
+              "resonance": "matter_turned"
+            },
+            {
+              "set_flag": "p4p_r1"
+            }
+          ],
+          "next": "END"
+        },
+        {
+          "id": "rpb1_archive",
+          "speaker": null,
+          "text": "每天一頁。每一頁的早上，第一件事都是「起來，寫日記」。往後翻，一天比一天，少一行。",
+          "next": "rpb1x2_archive"
+        },
+        {
+          "id": "rpb1x2_archive",
+          "speaker": null,
+          "text": "你把攤開的本子轉了一個方向，讓這一頁朝著門口。",
+          "next": "rpb1x3_archive"
+        },
+        {
+          "id": "rpb1x3_archive",
+          "speaker": null,
+          "text": "上樓的人站在門邊，不用進來，也看得見今天寫到哪裡。少一行，就是少一行。……對上了。",
+          "effects": [
+            {
+              "resonance": "record_kept"
+            },
+            {
+              "set_flag": "p4p_r1"
+            }
+          ],
+          "next": "END"
+        },
+        {
+          "id": "rpb1_rites",
+          "speaker": null,
+          "text": "昨天的最後一行寫著：「樓梯口的燈，要添油。」你下樓添了油，回來，把那一行劃掉。",
+          "next": "rpb1x2_rites"
+        },
+        {
+          "id": "rpb1x2_rites",
+          "speaker": null,
+          "text": "再往前翻。每天早上的第一件事，都是寫日記。一天比一天，少一行。",
+          "next": "rpb1x3_rites"
+        },
+        {
+          "id": "rpb1x3_rites",
+          "speaker": null,
+          "text": "劃掉的那一行上面，還有一行沒有劃：「窗簾的鉤子掉了。」你又站了起來。",
+          "effects": [
+            {
+              "resonance": "wish_carried"
             },
             {
               "set_flag": "p4p_r1"
@@ -2428,6 +3193,76 @@
               }
             },
             {
+              "text": "（看看攤車的輪子）",
+              "next": "rpb2_forge",
+              "if": {
+                "all": [
+                  {
+                    "lineage": "forge"
+                  },
+                  {
+                    "not_flag": "p4p_r2"
+                  }
+                ]
+              }
+            },
+            {
+              "text": "（和他打招呼）",
+              "next": "rpb2_watch",
+              "if": {
+                "all": [
+                  {
+                    "lineage": "watch"
+                  },
+                  {
+                    "not_flag": "p4p_r2"
+                  }
+                ]
+              }
+            },
+            {
+              "text": "（看看結塊的潤滑油）",
+              "next": "rpb2_remedy",
+              "if": {
+                "all": [
+                  {
+                    "lineage": "remedy"
+                  },
+                  {
+                    "not_flag": "p4p_r2"
+                  }
+                ]
+              }
+            },
+            {
+              "text": "（找木箱的鎖頭）",
+              "next": "rpb2_archive",
+              "if": {
+                "all": [
+                  {
+                    "lineage": "archive"
+                  },
+                  {
+                    "not_flag": "p4p_r2"
+                  }
+                ]
+              }
+            },
+            {
+              "text": "（幫他遞工具）",
+              "next": "rpb2_rites",
+              "if": {
+                "all": [
+                  {
+                    "lineage": "rites"
+                  },
+                  {
+                    "not_flag": "p4p_r2"
+                  }
+                ]
+              }
+            },
+            {
               "text": "（不打擾他）",
               "next": "END"
             }
@@ -2510,6 +3345,142 @@
           "effects": [
             {
               "resonance": "pattern_solved"
+            },
+            {
+              "set_flag": "p4p_r2"
+            }
+          ],
+          "next": "END"
+        },
+        {
+          "id": "rpb2_forge",
+          "speaker": null,
+          "text": "攤車的輪子歪了，老鐘匠推一步，它就往旁邊偏一步。你蹲下來，把輪軸扳正。",
+          "next": "rpb2x2_forge"
+        },
+        {
+          "id": "rpb2x2_forge",
+          "speaker": "老鐘匠",
+          "text": "又是你。起霧的晚上，你都會來。站一下就走，從來沒有上去過。",
+          "next": "rpb2x3_forge"
+        },
+        {
+          "id": "rpb2x3_forge",
+          "speaker": null,
+          "text": "你讓輪子空轉了一圈。老鐘匠輕輕一推，車就直直往前走，他反倒追了兩步。「……欸。」",
+          "effects": [
+            {
+              "resonance": "thing_mended"
+            },
+            {
+              "set_flag": "p4p_r2"
+            }
+          ],
+          "next": "END"
+        },
+        {
+          "id": "rpb2_watch",
+          "speaker": null,
+          "text": "老鐘匠拿螺絲起子往前一指。「你的位子在那邊。起霧的晚上，你都站那一塊。站一下就走，從來不上去。」",
+          "next": "rpb2x2_watch"
+        },
+        {
+          "id": "rpb2x2_watch",
+          "speaker": null,
+          "text": "你走過去，站上那塊石頭。抬頭看，屋簷遮住了窗口。從樓上，也看不到這裡。",
+          "next": "rpb2x3_watch"
+        },
+        {
+          "id": "rpb2x3_watch",
+          "speaker": null,
+          "text": "你往旁邊挪了一步。街燈照得到你的鞋子，也看得見樓上那盞小燈。",
+          "effects": [
+            {
+              "resonance": "ground_held"
+            },
+            {
+              "set_flag": "p4p_r2"
+            }
+          ],
+          "next": "END"
+        },
+        {
+          "id": "rpb2_remedy",
+          "speaker": null,
+          "text": "天冷，潤滑油在瓶子裡結成一塊，倒不出來。你從攤上的小燈借了幾滴燈油，滴進去，搖一搖。",
+          "next": "rpb2x2_remedy"
+        },
+        {
+          "id": "rpb2x2_remedy",
+          "speaker": null,
+          "text": "油又會流了。老鐘匠把工具一支一支擦過，話也跟著多了起來。",
+          "next": "rpb2x3_remedy"
+        },
+        {
+          "id": "rpb2x3_remedy",
+          "speaker": "老鐘匠",
+          "text": "起霧的晚上，你都來。站一下就走，一次也沒有上去過。……你這個人，是不是也凍住了？",
+          "effects": [
+            {
+              "resonance": "matter_turned"
+            },
+            {
+              "set_flag": "p4p_r2"
+            }
+          ],
+          "next": "END"
+        },
+        {
+          "id": "rpb2_archive",
+          "speaker": null,
+          "text": "收攤的木箱開著一邊，鎖頭不見了。「不急。」老鐘匠說。「起霧的晚上，我都晚一點收。」",
+          "next": "rpb2x2_archive"
+        },
+        {
+          "id": "rpb2x2_archive",
+          "speaker": "老鐘匠",
+          "text": "有個人每次都來。站一下就走，從來不上去。等他走了，我才蓋箱。",
+          "next": "rpb2x3_archive"
+        },
+        {
+          "id": "rpb2x3_archive",
+          "speaker": null,
+          "text": "他說的時候，看著你。你在攤車底下找到鎖頭，連鑰匙一起，放到他手上。",
+          "next": "rpb2x4_archive"
+        },
+        {
+          "id": "rpb2x4_archive",
+          "speaker": null,
+          "text": "他掂了掂，又放回攤子上。「人還沒走嘛。不急。」",
+          "effects": [
+            {
+              "resonance": "hazard_sealed"
+            },
+            {
+              "set_flag": "p4p_r2"
+            }
+          ],
+          "next": "END"
+        },
+        {
+          "id": "rpb2_rites",
+          "speaker": "老鐘匠",
+          "text": "今天要上去嗎？……起霧的晚上，你都來。站一下就走，從來沒有上去過。",
+          "next": "rpb2x2_rites"
+        },
+        {
+          "id": "rpb2x2_rites",
+          "speaker": null,
+          "text": "你搖搖頭，把攤子上的工具拿起來擦乾淨，照大小，一支一支遞給他。",
+          "next": "rpb2x3_rites"
+        },
+        {
+          "id": "rpb2x3_rites",
+          "speaker": null,
+          "text": "他接一支，收一支。「好。下次起霧，我再問一次。」……對上了。",
+          "effects": [
+            {
+              "resonance": "wish_carried"
             },
             {
               "set_flag": "p4p_r2"
@@ -2766,6 +3737,36 @@
                 "lineage": "abacus"
               },
               "next": "rpb3_a0"
+            },
+            {
+              "if": {
+                "lineage": "forge"
+              },
+              "next": "rpb3_forge"
+            },
+            {
+              "if": {
+                "lineage": "watch"
+              },
+              "next": "rpb3_watch"
+            },
+            {
+              "if": {
+                "lineage": "remedy"
+              },
+              "next": "rpb3_remedy"
+            },
+            {
+              "if": {
+                "lineage": "archive"
+              },
+              "next": "rpb3_archive"
+            },
+            {
+              "if": {
+                "lineage": "rites"
+              },
+              "next": "rpb3_rites"
             }
           ],
           "next": "kend"
@@ -2864,6 +3865,136 @@
             }
           ],
           "next": "END"
+        },
+        {
+          "id": "rpb3_forge",
+          "speaker": null,
+          "text": "窗台邊上，有兩個手掌撐過的印子。有人在這裡站了一夜，聽見一個聲音，寫一個字。",
+          "next": "rpb3x2_forge"
+        },
+        {
+          "id": "rpb3x2_forge",
+          "speaker": null,
+          "text": "字一團一團的。團和團之間，看不出哪一個在前面。",
+          "next": "rpb3x3_forge"
+        },
+        {
+          "id": "rpb3x3_forge",
+          "speaker": null,
+          "text": "你照著手印的高度，在牆上畫了一道線。那裡要釘一塊擱手的木板，今晚站著的人用得到。……對上了。",
+          "effects": [
+            {
+              "resonance": "thing_made"
+            },
+            {
+              "set_flag": "p4p_r3"
+            }
+          ],
+          "next": "kend"
+        },
+        {
+          "id": "rpb3_watch",
+          "speaker": null,
+          "text": "地板上有一雙乾掉的泥腳印，走到窗前就停了。整夜，都沒有換過位置。",
+          "next": "rpb3x2_watch"
+        },
+        {
+          "id": "rpb3x2_watch",
+          "speaker": null,
+          "text": "站在那裡的人，聽見一個聲音，就寫一個字。一團一團的，沒有哪一團排在前面。",
+          "next": "rpb3x3_watch"
+        },
+        {
+          "id": "rpb3x3_watch",
+          "speaker": null,
+          "text": "你走到樓梯口，點了一盞燈，放在那裡。樓下的人一看，就知道你起來了。",
+          "effects": [
+            {
+              "resonance": "ground_held"
+            },
+            {
+              "set_flag": "p4p_r3"
+            }
+          ],
+          "next": "kend"
+        },
+        {
+          "id": "rpb3_remedy",
+          "speaker": null,
+          "text": "你呵得慢一點。字一團一團，分開浮了出來。一個聲音，一個字。先寫哪一個，看不出來。",
+          "next": "rpb3x2_remedy"
+        },
+        {
+          "id": "rpb3x2_remedy",
+          "speaker": null,
+          "text": "站在這裡聽的人，寫得很急。玻璃上本來就有油印，字和油印混在一起，哪一筆是哪一筆，都分不清了。",
+          "next": "rpb3x3_remedy"
+        },
+        {
+          "id": "rpb3x3_remedy",
+          "speaker": null,
+          "text": "你倒了一點醋在布上，把旁邊那一格玻璃擦乾淨。今晚要是再寫，字就只是字。……對上了。",
+          "effects": [
+            {
+              "resonance": "matter_turned"
+            },
+            {
+              "set_flag": "p4p_r3"
+            }
+          ],
+          "next": "kend"
+        },
+        {
+          "id": "rpb3_archive",
+          "speaker": null,
+          "text": "字一團一團的，沒有先後。昨晚站在這裡的人，聽見一個聲音，寫一個字，就這樣留在玻璃上。",
+          "next": "rpb3x2_archive"
+        },
+        {
+          "id": "rpb3x2_archive",
+          "speaker": null,
+          "text": "哪一個先，哪一個後，他都沒有寫。",
+          "next": "rpb3x3_archive"
+        },
+        {
+          "id": "rpb3x3_archive",
+          "speaker": null,
+          "text": "你把窗簾拉下一半。太陽曬得到的那一邊，先遮起來。",
+          "effects": [
+            {
+              "resonance": "hazard_sealed"
+            },
+            {
+              "set_flag": "p4p_r3"
+            }
+          ],
+          "next": "kend"
+        },
+        {
+          "id": "rpb3_rites",
+          "speaker": null,
+          "text": "你看完一個，等霧散了，再呵一口氣，看下一個。認不出來的，也看完。",
+          "next": "rpb3x2_rites"
+        },
+        {
+          "id": "rpb3x2_rites",
+          "speaker": null,
+          "text": "站在這裡的人，聽見一個聲音，就寫一個字。沒有哪一個說，它要排在前面。",
+          "next": "rpb3x3_rites"
+        },
+        {
+          "id": "rpb3x3_rites",
+          "speaker": null,
+          "text": "昨晚留下來的，你從左上角看到右下角，一個都沒有跳過。看完了，才去倒今天的第一杯水。",
+          "effects": [
+            {
+              "resonance": "remains_tended"
+            },
+            {
+              "set_flag": "p4p_r3"
+            }
+          ],
+          "next": "kend"
         }
       ]
     }

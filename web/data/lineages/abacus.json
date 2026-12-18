@@ -1,5 +1,9 @@
 {
   "id": "abacus",
+  "weave_at": [
+    6,
+    3
+  ],
   "source": "mirror",
   "nature": "讓一切可以預測",
   "show_resonance": true,
@@ -21,8 +25,17 @@
         "sp": 6,
         "will": 2
       },
+      "hero_stats": {
+        "hp": 28,
+        "sp": 10,
+        "will": 4,
+        "eva": 23
+      },
       "field_labels": {
         "cipher": "拆解"
+      },
+      "field_empty": {
+        "cipher": "你算了一遍，沒有頭緒"
       }
     },
     {
@@ -37,6 +50,25 @@
       "stats": {
         "sp": 4,
         "spd": 1
+      },
+      "hero_stats": {
+        "hp": 12,
+        "sp": 6,
+        "will": 3
+      },
+      "potion": {
+        "materials": [
+          {
+            "item": "echo_moss",
+            "count": 2
+          },
+          {
+            "item": "service_sheet",
+            "count": 1
+          }
+        ],
+        "resonance": 8,
+        "forced_collapse": 30
       },
       "field_labels": {
         "patrol": "推演"
@@ -55,6 +87,26 @@
         "hp": 4,
         "sp": 4,
         "will": 2
+      },
+      "hero_stats": {
+        "hp": 20,
+        "sp": 4,
+        "spd": 1,
+        "will": 3
+      },
+      "potion": {
+        "materials": [
+          {
+            "item": "shade_ink",
+            "count": 2
+          },
+          {
+            "item": "counting_bead",
+            "count": 1
+          }
+        ],
+        "resonance": 12,
+        "forced_collapse": 35
       },
       "field_labels": {
         "gamble": "賭局"
@@ -273,8 +325,5 @@
         "forced_collapse": 45
       }
     }
-  ],
-  "weave_at": [
-    3
   ]
 }

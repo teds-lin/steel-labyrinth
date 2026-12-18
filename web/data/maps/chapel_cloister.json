@@ -49,11 +49,25 @@
       "lock": {
         "flag": "ch4_side_open",
         "solvable_by": [
-          "voice"
+          "voice",
+          "dreamwalk",
+          "cipher",
+          "repair",
+          "dark",
+          "identify",
+          "archive",
+          "autopsy"
         ],
         "fallback": "item:chapel_pass",
         "on_tag": {
-          "voice": "dlg_ch4_side_voice"
+          "voice": "dlg_ch4_side_voice",
+          "dreamwalk": "dlg_ch4_side_dreamwalk",
+          "cipher": "dlg_ch4_side_cipher",
+          "repair": "dlg_ch4_side_repair",
+          "dark": "dlg_ch4_side_dark",
+          "identify": "dlg_ch4_side_identify",
+          "archive": "dlg_ch4_side_archive",
+          "autopsy": "dlg_ch4_side_autopsy"
         },
         "on_item": "dlg_ch4_side_pass",
         "locked": "dlg_ch4_side_locked"

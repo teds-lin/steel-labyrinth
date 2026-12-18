@@ -12,6 +12,13 @@ export const isBossEncounter = (data, encId) => {
   return !!enc && enc.can_flee !== true && enc.on_lose !== 'continue';
 };
 
+/**
+ * 敵人對這種狀態免疫（資料的 status_turns_max 是 0；畫面顯示「沒有效果」）。玩家放過一次就知道，合理策略不再對它放。
+ * 合理策略從第一回合就不放，是刻意的近似：玩家第一次打可能先白放一次（少一個回合與那一招的靈力），量出來的結果略偏樂觀；不另外量「第一次照放」的版本。
+ * 目前只有終部最終戰的 Boss 對定身免疫；其他狀態、其他敵人都不受影響。
+ */
+export const immuneTo = (data, unit, status) => findIn(data?.enemies, unit?.id)?.status_turns_max?.[status] === 0;
+
 /** 重擊＝威力 ≥ 130% 的傷害技能（預兆看到它要打自己時，改成防禦）。 */
 const isHeavy = (data, skillId) => {
   const s = findIn(data.skills, skillId);
@@ -37,7 +44,7 @@ export const SMART = Object.freeze({
  * 4. Boss 戰：主角先預兆（Boss 醒著、意圖還沒揭露、迴避增益沒在身上、靈力夠時；useOmen 時），有子彈就開槍；
  *    艾妲對沒睡著的 Boss 催眠（保留鎮魂的靈力）。一般戰不開槍（子彈留給 Boss）、不放催眠。
  * 5. 其他：攻擊生命比例最低的敵人。
- * M5（useLineage，預設開）：Boss 戰時老賀伯【查閱】、馬洛在隊友生命低於一半時【嘲諷】、換影者【影縛】Boss。
+ * M5（useLineage，預設開）：Boss 戰時老賀伯【查閱】、馬洛在隊友生命低於一半時【嘲諷】、換影者【影縛】Boss（Boss 對定身免疫時不放，immuneTo）。
  * 禁聲中消耗靈力的技能不能用（commands 給 usable false），會自動落到普攻。
  */
 export function makeSmartPolicy({ useItems = true, useOmen = true, useHypnosis = true, useLineage = true, focusAdds = false, reserveSp = SMART.adaReserveSp } = {}) {
@@ -93,8 +100,8 @@ export function makeSmartPolicy({ useItems = true, useOmen = true, useHypnosis =
         return { type: 'skill', skill: 'attack', target: t.uid };
       }
       if (skill('shoot')) return { type: 'skill', skill: 'shoot', target: bossUnit.uid };
-      // 換影者：【影縛】定住 Boss（還沒被縛住、靈力留著下一次預兆時）
-      if (useLineage && skill('shadow_bind') && !hasStatus(bossUnit, 'bind') && !hasStatus(bossUnit, 'sleep') && actor.sp - 7 >= 4) {
+      // 換影者：【影縛】定住 Boss（還沒被縛住、靈力留著下一次預兆時；Boss 對定身免疫時不放）
+      if (useLineage && skill('shadow_bind') && !hasStatus(bossUnit, 'bind') && !hasStatus(bossUnit, 'sleep') && !immuneTo(data, bossUnit, 'bind') && actor.sp - 7 >= 4) {
         return { type: 'skill', skill: 'shadow_bind', target: bossUnit.uid };
       }
       // focusAdds（M5）：只在有小怪時催眠 Boss（趁 Boss 睡著清小怪）；單獨的 Boss 不催眠（打一下就醒，不划算）

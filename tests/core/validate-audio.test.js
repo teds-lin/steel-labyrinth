@@ -74,8 +74,14 @@ describe('正式資料的聲音配置（計畫 §1.2／§1.3）', () => {
     }
   });
   it('不能逃跑的戰鬥（練習戰除外）都用 Boss 曲；其他戰鬥用預設', () => {
-    for (const e of load().encounters) {
-      const boss = e.can_flee === false && e.id !== 'enc_sparring';
+    // 練習戰用 id 明確標出（第一章的教學對練 enc_sparring 與依譜系的 enc_sparring_<id>），不用 on_lose 推斷：
+    // 以後劇情上一定輸、寫成 on_lose: continue 的 Boss 戰照樣要用 Boss 曲
+    const sparring = (e) => e.id === 'enc_sparring' || e.id.startsWith('enc_sparring_');
+    const encs = load().encounters;
+    expect(encs.filter(sparring).length).toBeGreaterThan(0);
+    for (const e of encs.filter(sparring)) expect(e.on_lose, `${e.id} 是練習戰，輸了也繼續`).toBe('continue');
+    for (const e of encs) {
+      const boss = e.can_flee === false && !sparring(e);
       // 特別的 Boss 戰可以用 bgm_boss2
       if (boss) expect(['bgm_boss', 'bgm_boss2'], e.id).toContain(e.bgm);
       else expect(e.bgm, e.id).toBeUndefined();

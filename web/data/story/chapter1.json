@@ -490,7 +490,7 @@
           "id": "c1",
           "speaker": null,
           "text": "老賀伯拿著鑰匙走過來，打開藥櫃。玻璃門後排著幾支貼了封條的藥瓶。",
-          "next": "c2"
+          "next": "shelf"
         },
         {
           "id": "c2",
@@ -502,7 +502,12 @@
           "id": "c3",
           "speaker": "老賀伯",
           "text": "其他的跟你不相合，喝了只會更糟。接得住你那份殘響的，只有這一劑。",
-          "next": "c4"
+          "next": "c4",
+          "effects": [
+            {
+              "set_flag": "ch1_cabinet_heard_one"
+            }
+          ]
         },
         {
           "id": "c4",
@@ -630,6 +635,1188 @@
           "next": "END"
         },
         {
+          "id": "shelf",
+          "speaker": null,
+          "text": "藥瓶分成三排，每一支都貼著封條。",
+          "choices": [
+            {
+              "text": "最上面那一排",
+              "next": "row1"
+            },
+            {
+              "text": "中間那一排",
+              "next": "row2"
+            },
+            {
+              "text": "最下面那一排",
+              "next": "row3"
+            },
+            {
+              "text": "再想想",
+              "next": "w1"
+            }
+          ]
+        },
+        {
+          "id": "row1",
+          "speaker": null,
+          "text": "最上面那一排。",
+          "choices": [
+            {
+              "text": "微微發亮的那一瓶",
+              "next": "hold_trace"
+            },
+            {
+              "text": "擋在其他瓶子前面的那一瓶",
+              "next": "hold_watch"
+            },
+            {
+              "text": "封蠟發黑的那一瓶",
+              "next": "hold_rites"
+            },
+            {
+              "text": "返回",
+              "next": "shelf"
+            }
+          ]
+        },
+        {
+          "id": "row2",
+          "speaker": null,
+          "text": "中間那一排。",
+          "choices": [
+            {
+              "text": "瓶口繫著褪色緞帶的那一瓶",
+              "next": "hold_dream"
+            },
+            {
+              "text": "封蠟封了三層的那一瓶",
+              "next": "hold_archive"
+            },
+            {
+              "text": "液體分成兩層的那一瓶",
+              "next": "hold_remedy"
+            },
+            {
+              "text": "返回",
+              "next": "shelf"
+            }
+          ]
+        },
+        {
+          "id": "row3",
+          "speaker": null,
+          "text": "最下面那一排。",
+          "choices": [
+            {
+              "text": "瓶頸纏著一圈銅絲的那一瓶",
+              "next": "hold_forge"
+            },
+            {
+              "text": "瓶身刻著一排刻度的那一瓶",
+              "next": "hold_abacus"
+            },
+            {
+              "text": "返回",
+              "next": "shelf"
+            }
+          ]
+        },
+        {
+          "id": "hold_trace",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "flag": "ch1_cabinet_browsed"
+              },
+              "next": "hold_trace2"
+            }
+          ],
+          "next": "c2"
+        },
+        {
+          "id": "hold_trace2",
+          "speaker": null,
+          "text": "你握住那一瓶。瓶身泛著一層淡淡的光，摸起來是溫的。",
+          "next": "c4"
+        },
+        {
+          "id": "hold_dream",
+          "speaker": null,
+          "text": "你握住那一瓶。瓶裡的顏色混濁，像一池被攪渾的水，底下有什麼在慢慢翻身。",
+          "effects": [
+            {
+              "set_flag": "ch1_cabinet_browsed"
+            }
+          ],
+          "next": "hold_dream2"
+        },
+        {
+          "id": "hold_dream2",
+          "speaker": null,
+          "text": "一瞬間，辦公室變得很軟。沙發扶手上留著好幾個午後打盹的凹痕，每一個凹痕裡，都還沉著一角沒做完的夢。",
+          "next": "seal_dream"
+        },
+        {
+          "id": "seal_dream",
+          "speaker": null,
+          "text": "封條上，有人用鉛筆寫了一行字：「怕的時候，有人陪著，會好一點。」",
+          "next": "name_dream"
+        },
+        {
+          "id": "name_dream",
+          "speaker": "老賀伯",
+          "text": "「入夢者」。走得進別人的夢，也就接得住別人的怕。",
+          "next": "ask_dream"
+        },
+        {
+          "id": "ask_dream",
+          "speaker": null,
+          "text": "要怎麼做？",
+          "choices": [
+            {
+              "text": "喝下",
+              "next": "dream_k1"
+            },
+            {
+              "text": "放回去",
+              "next": "shelf"
+            }
+          ]
+        },
+        {
+          "id": "dream_k1",
+          "speaker": null,
+          "text": "你拔開封蠟。靈劑沒什麼味道，嚥下去之後，耳朵裡嗡的一聲，像隔壁房間有人說了一句夢話。",
+          "next": "dream_k2"
+        },
+        {
+          "id": "dream_k2",
+          "speaker": null,
+          "text": "眼皮沉了一下。房間裡每個人的呼吸都慢了半拍，像隔著一層水傳過來。",
+          "next": "dream_k5"
+        },
+        {
+          "id": "dream_k5",
+          "speaker": null,
+          "text": "眼角的銀光閃了兩下，熄了。它沒有穩下來，是悄悄退了下去，像一盞被人吹熄的燈。",
+          "effects": [
+            {
+              "set_lineage": {
+                "id": "dream",
+                "rank": 9
+              }
+            },
+            {
+              "set_flag": "drank_potion"
+            },
+            {
+              "clear_echo": true
+            },
+            {
+              "collapse": 5
+            }
+          ],
+          "next": "dream_hq"
+        },
+        {
+          "id": "dream_hq",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "flag": "ch1_cabinet_heard_one"
+              },
+              "next": "dream_hb"
+            }
+          ],
+          "next": "dream_r"
+        },
+        {
+          "id": "dream_hb",
+          "speaker": null,
+          "text": "老賀伯看了你一眼，伸手把櫃門關上，什麼也沒說。",
+          "next": "dream_r"
+        },
+        {
+          "id": "dream_r",
+          "speaker": "{name}",
+          "text": "（你慢慢吐了一口氣。艾妲一直攥著茶杯的手，也跟著鬆開了。……對上了。）",
+          "effects": [
+            {
+              "resonance": "fear_soothed"
+            }
+          ],
+          "next": "dream_x1"
+        },
+        {
+          "id": "dream_x1",
+          "speaker": null,
+          "text": "沙發扶手上最淺的那個凹痕裡，還留著一角剛做不久的夢：一壺快要泡過頭的茶，和窗外一直沒散的霧。",
+          "next": "dream_x2"
+        },
+        {
+          "id": "dream_x2",
+          "speaker": "艾妲",
+          "text": "……那是我昨天下午打盹時做的夢。你也看得見別人的夢了？",
+          "next": "dream_x3"
+        },
+        {
+          "id": "dream_x3",
+          "speaker": null,
+          "text": "她愣了一下，接著笑了，像在霧裡遇見一個走同一條路的人。",
+          "next": "dream_k6"
+        },
+        {
+          "id": "dream_k6",
+          "speaker": null,
+          "text": "（你成為「入夢者」。【殘響】熄滅了，之後改用【探夢】，沒有次數限制。現在是階 9。）",
+          "next": "dream_k7"
+        },
+        {
+          "id": "dream_k7",
+          "speaker": "老賀伯",
+          "text": "剛喝下去，崩解多少會往上跳一點。那是靈劑裡殘留的雜音。",
+          "next": "dream_k8"
+        },
+        {
+          "id": "dream_k8",
+          "speaker": "老賀伯",
+          "text": "記住：照著譜系的本性做事，它就會安分。反著來，對不上的地方會刮出聲音，越刮越響。",
+          "next": "dream_k9"
+        },
+        {
+          "id": "dream_k9",
+          "speaker": "{name}",
+          "text": "入夢者的本性是什麼？",
+          "next": "dream_k10"
+        },
+        {
+          "id": "dream_k10",
+          "speaker": "馬洛",
+          "text": "撫平恐懼。拿謊話哄人、把別人的心事晾著不接、用假話替人蓋住害怕——都會讓你付出代價。",
+          "next": "dream_k11"
+        },
+        {
+          "id": "dream_k11",
+          "speaker": "{name}",
+          "text": "……我還沒弄明白自己在怕什麼。不過，也許這樣剛好。",
+          "next": "dream_k12"
+        },
+        {
+          "id": "dream_k12",
+          "speaker": "馬洛",
+          "text": "那就下樓吧。讓人睡著不難，難的是在挨打的時候，手還穩得住。",
+          "next": "k13"
+        },
+        {
+          "id": "hold_abacus",
+          "speaker": null,
+          "text": "你握住那一瓶。刻度旁的液面混濁，卻停得一動也不動。",
+          "effects": [
+            {
+              "set_flag": "ch1_cabinet_browsed"
+            }
+          ],
+          "next": "hold_abacus2"
+        },
+        {
+          "id": "hold_abacus2",
+          "speaker": null,
+          "text": "一瞬間，辦公室變成了一張表：書架七層、檔案照年份排、老賀伯的算盤珠停在第三檔。暖氣管每隔一陣就滴一滴水。",
+          "next": "seal_abacus"
+        },
+        {
+          "id": "seal_abacus",
+          "speaker": null,
+          "text": "封條上，有人用工整的小字寫著：「算到第三步，我才敢走第一步。」",
+          "next": "name_abacus"
+        },
+        {
+          "id": "name_abacus",
+          "speaker": "老賀伯",
+          "text": "「算籌師」。算得出東西怎麼動，也就算得出下一步會發生什麼。",
+          "next": "ask_abacus"
+        },
+        {
+          "id": "ask_abacus",
+          "speaker": null,
+          "text": "要怎麼做？",
+          "choices": [
+            {
+              "text": "喝下",
+              "next": "abacus_k1"
+            },
+            {
+              "text": "放回去",
+              "next": "shelf"
+            }
+          ]
+        },
+        {
+          "id": "abacus_k1",
+          "speaker": null,
+          "text": "你拔開封蠟。靈劑沒有味道。滑過喉嚨時，你數著它走了幾秒。",
+          "next": "abacus_k2"
+        },
+        {
+          "id": "abacus_k2",
+          "speaker": null,
+          "text": "世界忽然排得整整齊齊。窗框的角度、地板的接縫、老賀伯翻帳本的速度，每一樣都是一個數。",
+          "next": "abacus_k5"
+        },
+        {
+          "id": "abacus_k5",
+          "speaker": null,
+          "text": "眼角的銀光跳了一下，熄了。它沒有穩下來，是悄悄退了下去，像算盤珠被撥回原位。",
+          "effects": [
+            {
+              "set_lineage": {
+                "id": "abacus",
+                "rank": 9
+              }
+            },
+            {
+              "set_flag": "drank_potion"
+            },
+            {
+              "clear_echo": true
+            },
+            {
+              "collapse": 5
+            }
+          ],
+          "next": "abacus_hq"
+        },
+        {
+          "id": "abacus_hq",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "flag": "ch1_cabinet_heard_one"
+              },
+              "next": "abacus_hb"
+            }
+          ],
+          "next": "abacus_r"
+        },
+        {
+          "id": "abacus_hb",
+          "speaker": null,
+          "text": "老賀伯看了你一眼，伸手把櫃門關上，什麼也沒說。",
+          "next": "abacus_r"
+        },
+        {
+          "id": "abacus_r",
+          "speaker": "{name}",
+          "text": "（老賀伯撥算盤的拍子、暖氣管滴水的拍子，忽然在你腦中對齊了。……對上了。）",
+          "effects": [
+            {
+              "resonance": "pattern_solved"
+            }
+          ],
+          "next": "abacus_k6"
+        },
+        {
+          "id": "abacus_k6",
+          "speaker": null,
+          "text": "（你成為「算籌師」。【殘響】熄滅了，之後改用【拆解】，沒有次數限制。現在是階 9。）",
+          "next": "abacus_k7"
+        },
+        {
+          "id": "abacus_k7",
+          "speaker": "老賀伯",
+          "text": "剛喝下去，崩解多少會往上跳一點。那是靈劑裡殘留的雜音。",
+          "next": "abacus_k8"
+        },
+        {
+          "id": "abacus_k8",
+          "speaker": "老賀伯",
+          "text": "記住：照著譜系的本性做事，它就會安分。反著來，對不上的地方會刮出聲音，越刮越響。",
+          "next": "abacus_k9"
+        },
+        {
+          "id": "abacus_k9",
+          "speaker": "{name}",
+          "text": "算籌師的本性是什麼？",
+          "next": "abacus_k10"
+        },
+        {
+          "id": "abacus_k10",
+          "speaker": "馬洛",
+          "text": "讓一切可以預測。含糊帶過、把該攤開的事往後拖、記一筆假帳——都會讓你付出代價。",
+          "next": "abacus_k11"
+        },
+        {
+          "id": "abacus_k11",
+          "speaker": "{name}",
+          "text": "……手上一個昨天的數字都沒有，就要開始預測明天了。",
+          "next": "abacus_k12"
+        },
+        {
+          "id": "abacus_k12",
+          "speaker": "馬洛",
+          "text": "那就下樓吧。算得再準，拳頭過來的時候也只有一眨眼。",
+          "next": "k13"
+        },
+        {
+          "id": "hold_forge",
+          "speaker": null,
+          "text": "你握住那一瓶。混濁的液體裡，沉著一點像鐵屑的東西。",
+          "effects": [
+            {
+              "set_flag": "ch1_cabinet_browsed"
+            }
+          ],
+          "next": "hold_forge2"
+        },
+        {
+          "id": "hold_forge2",
+          "speaker": null,
+          "text": "一瞬間，辦公室裡每一樣東西都在告訴你哪裡鬆了：門軸缺油，茶几的一隻腳墊著折起來的紙，暖氣管的接頭在滲水。",
+          "next": "seal_forge"
+        },
+        {
+          "id": "seal_forge",
+          "speaker": null,
+          "text": "封條上，有人用炭筆寫得很用力：「壞了，就修好它。」",
+          "next": "name_forge"
+        },
+        {
+          "id": "name_forge",
+          "speaker": "老賀伯",
+          "text": "「鍛造者」。修得好壞掉的東西，也就做得出還沒有的東西。",
+          "next": "ask_forge"
+        },
+        {
+          "id": "ask_forge",
+          "speaker": null,
+          "text": "要怎麼做？",
+          "choices": [
+            {
+              "text": "喝下",
+              "next": "forge_k1"
+            },
+            {
+              "text": "放回去",
+              "next": "shelf"
+            }
+          ]
+        },
+        {
+          "id": "forge_k1",
+          "speaker": null,
+          "text": "你拔開封蠟。靈劑燙口，像剛從爐子邊端下來。",
+          "next": "forge_k2"
+        },
+        {
+          "id": "forge_k2",
+          "speaker": null,
+          "text": "手指忽然癢了起來。你想把手邊每一樣東西拆開，看看裡面是怎麼咬合的。",
+          "next": "forge_k5"
+        },
+        {
+          "id": "forge_k5",
+          "speaker": null,
+          "text": "眼角的銀光閃了閃，熄了。它沒有穩下來，是悄悄退了下去，像爐火關小之後剩下的餘溫。",
+          "effects": [
+            {
+              "set_lineage": {
+                "id": "forge",
+                "rank": 9
+              }
+            },
+            {
+              "set_flag": "drank_potion"
+            },
+            {
+              "clear_echo": true
+            },
+            {
+              "collapse": 5
+            }
+          ],
+          "next": "forge_hq"
+        },
+        {
+          "id": "forge_hq",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "flag": "ch1_cabinet_heard_one"
+              },
+              "next": "forge_hb"
+            }
+          ],
+          "next": "forge_r"
+        },
+        {
+          "id": "forge_hb",
+          "speaker": null,
+          "text": "老賀伯看了你一眼，伸手把櫃門關上，什麼也沒說。",
+          "next": "forge_r"
+        },
+        {
+          "id": "forge_r",
+          "speaker": "{name}",
+          "text": "（藥櫃玻璃門的門扣歪了一邊。你順手把它扳正，掩上門試了試，扣得嚴嚴實實。……對上了。）",
+          "effects": [
+            {
+              "resonance": "thing_mended"
+            }
+          ],
+          "next": "forge_k6"
+        },
+        {
+          "id": "forge_k6",
+          "speaker": null,
+          "text": "（你成為「修補匠」，走上了鍛造者這條譜系。【殘響】熄滅了，改用【修理】，沒有次數限制。現在是階 9。）",
+          "next": "forge_k7"
+        },
+        {
+          "id": "forge_k7",
+          "speaker": "老賀伯",
+          "text": "剛喝下去，崩解多少會往上跳一點。那是靈劑裡殘留的雜音。",
+          "next": "forge_k8"
+        },
+        {
+          "id": "forge_k8",
+          "speaker": "老賀伯",
+          "text": "記住：照著譜系的本性做事，它就會安分。反著來，對不上的地方會刮出聲音，越刮越響。",
+          "next": "forge_k9"
+        },
+        {
+          "id": "forge_k9",
+          "speaker": "{name}",
+          "text": "鍛造者的本性是什麼？",
+          "next": "forge_k10"
+        },
+        {
+          "id": "forge_k10",
+          "speaker": "馬洛",
+          "text": "創造有用的東西。拿含糊話搪塞、碰過的東西說成原封不動、只交出一半的實話——都會讓你付出代價。",
+          "next": "forge_k11"
+        },
+        {
+          "id": "forge_k11",
+          "speaker": "{name}",
+          "text": "……我自己還是一堆沒拼好的零件，就先學怎麼修別人的東西。",
+          "next": "forge_k12"
+        },
+        {
+          "id": "forge_k12",
+          "speaker": "馬洛",
+          "text": "那就下樓吧。東西壞了能修，人倒了可不一定。先學會怎麼不被打壞。",
+          "next": "k13"
+        },
+        {
+          "id": "hold_watch",
+          "speaker": null,
+          "text": "你握住那一瓶。它比看起來沉，混濁的顏色全壓在瓶底。",
+          "effects": [
+            {
+              "set_flag": "ch1_cabinet_browsed"
+            }
+          ],
+          "next": "hold_watch2"
+        },
+        {
+          "id": "hold_watch2",
+          "speaker": null,
+          "text": "一瞬間，你知道了辦公室裡每一處暗角：書架後面、櫃檯底下、門邊那一小塊陰影。也知道了，現在站在你身後的是誰。",
+          "next": "seal_watch"
+        },
+        {
+          "id": "seal_watch",
+          "speaker": null,
+          "text": "封條上，有人用鋼筆寫了一行字：「身後有人，就別退。」",
+          "next": "name_watch"
+        },
+        {
+          "id": "name_watch",
+          "speaker": "老賀伯",
+          "text": "「殿後者」。看得見暗處的動靜，也就守得住身後的人。",
+          "next": "ask_watch"
+        },
+        {
+          "id": "ask_watch",
+          "speaker": null,
+          "text": "要怎麼做？",
+          "choices": [
+            {
+              "text": "喝下",
+              "next": "watch_k1"
+            },
+            {
+              "text": "放回去",
+              "next": "shelf"
+            }
+          ]
+        },
+        {
+          "id": "watch_k1",
+          "speaker": null,
+          "text": "你拔開封蠟。靈劑很沉，像一口氣嚥下了一塊鐵。",
+          "next": "watch_k2"
+        },
+        {
+          "id": "watch_k2",
+          "speaker": null,
+          "text": "背後忽然涼了一下。你不用回頭，就知道誰站在你身後、站得多近。",
+          "next": "watch_k5"
+        },
+        {
+          "id": "watch_k5",
+          "speaker": null,
+          "text": "眼角的銀光閃了一下，熄了。它沒有穩下來，是悄悄退了下去，像有人在你背後輕輕帶上了門。",
+          "effects": [
+            {
+              "set_lineage": {
+                "id": "watch",
+                "rank": 9
+              }
+            },
+            {
+              "set_flag": "drank_potion"
+            },
+            {
+              "clear_echo": true
+            },
+            {
+              "collapse": 5
+            }
+          ],
+          "next": "watch_hq"
+        },
+        {
+          "id": "watch_hq",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "flag": "ch1_cabinet_heard_one"
+              },
+              "next": "watch_hb"
+            }
+          ],
+          "next": "watch_r"
+        },
+        {
+          "id": "watch_hb",
+          "speaker": null,
+          "text": "老賀伯看了你一眼，伸手把櫃門關上，什麼也沒說。",
+          "next": "watch_r"
+        },
+        {
+          "id": "watch_r",
+          "speaker": "{name}",
+          "text": "（你腳下一晃，手卻先伸了出去，把湊過來的艾妲擋在櫃角外面。……對上了。）",
+          "effects": [
+            {
+              "resonance": "someone_shielded"
+            }
+          ],
+          "next": "watch_k6"
+        },
+        {
+          "id": "watch_k6",
+          "speaker": null,
+          "text": "（你成為「哨衛」，走上了殿後者這條譜系。【殘響】熄滅了，改用【夜視】，沒有次數限制。現在是階 9。）",
+          "next": "watch_k7"
+        },
+        {
+          "id": "watch_k7",
+          "speaker": "老賀伯",
+          "text": "剛喝下去，崩解多少會往上跳一點。那是靈劑裡殘留的雜音。",
+          "next": "watch_k8"
+        },
+        {
+          "id": "watch_k8",
+          "speaker": "老賀伯",
+          "text": "記住：照著譜系的本性做事，它就會安分。反著來，對不上的地方會刮出聲音，越刮越響。",
+          "next": "watch_k9"
+        },
+        {
+          "id": "watch_k9",
+          "speaker": "{name}",
+          "text": "殿後者的本性是什麼？",
+          "next": "watch_k10"
+        },
+        {
+          "id": "watch_k10",
+          "speaker": "馬洛",
+          "text": "守住身後的人。報假平安、在該站出來的時候往後退、把自己人交出去——都會讓你付出代價。",
+          "next": "watch_k11"
+        },
+        {
+          "id": "watch_k11",
+          "speaker": "{name}",
+          "text": "……自己身後是什麼，我一點也不記得。這樣的人，要去守最後面。",
+          "next": "watch_k12"
+        },
+        {
+          "id": "watch_k12",
+          "speaker": "馬洛",
+          "text": "那就下樓吧。站在最後面的人，什麼都得接著。你得先學會接得住。",
+          "next": "k13"
+        },
+        {
+          "id": "hold_remedy",
+          "speaker": null,
+          "text": "你握住那一瓶。上層清、下層濁，晃一晃，又慢慢分開。",
+          "effects": [
+            {
+              "set_flag": "ch1_cabinet_browsed"
+            }
+          ],
+          "next": "hold_remedy2"
+        },
+        {
+          "id": "hold_remedy2",
+          "speaker": null,
+          "text": "一瞬間，辦公室的氣味一層一層分開了：紅茶、舊紙、槍油、暖氣管的鐵鏽，還有櫃檯後面那瓶擦眼鏡用的酒精。",
+          "next": "seal_remedy"
+        },
+        {
+          "id": "seal_remedy",
+          "speaker": null,
+          "text": "封條上，有人用細筆寫了一行字：「認清它是什麼之前，我從不急著動它。」",
+          "next": "name_remedy"
+        },
+        {
+          "id": "name_remedy",
+          "speaker": "老賀伯",
+          "text": "「調劑師」。認得出東西是什麼做的，也就能把它變成別的東西。",
+          "next": "ask_remedy"
+        },
+        {
+          "id": "ask_remedy",
+          "speaker": null,
+          "text": "要怎麼做？",
+          "choices": [
+            {
+              "text": "喝下",
+              "next": "remedy_k1"
+            },
+            {
+              "text": "放回去",
+              "next": "shelf"
+            }
+          ]
+        },
+        {
+          "id": "remedy_k1",
+          "speaker": null,
+          "text": "你拔開瓶塞。靈劑先苦後澀，在舌頭上一層一層化開。",
+          "next": "remedy_k2"
+        },
+        {
+          "id": "remedy_k2",
+          "speaker": null,
+          "text": "鼻子忽然變得很靈。你分得出紅茶裡泡了幾片葉子，也分得出空氣裡哪一點是霧、哪一點是煤煙。",
+          "next": "remedy_k5"
+        },
+        {
+          "id": "remedy_k5",
+          "speaker": null,
+          "text": "眼角的銀光閃了兩下，熄了。它沒有穩下來，是悄悄退了下去，像一滴墨在水裡散開。",
+          "effects": [
+            {
+              "set_lineage": {
+                "id": "remedy",
+                "rank": 9
+              }
+            },
+            {
+              "set_flag": "drank_potion"
+            },
+            {
+              "clear_echo": true
+            },
+            {
+              "collapse": 5
+            }
+          ],
+          "next": "remedy_hq"
+        },
+        {
+          "id": "remedy_hq",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "flag": "ch1_cabinet_heard_one"
+              },
+              "next": "remedy_hb"
+            }
+          ],
+          "next": "remedy_r"
+        },
+        {
+          "id": "remedy_hb",
+          "speaker": null,
+          "text": "老賀伯看了你一眼，伸手把櫃門關上，什麼也沒說。",
+          "next": "remedy_r"
+        },
+        {
+          "id": "remedy_r",
+          "speaker": "{name}",
+          "text": "（舌根那股苦味轉了一圈，化成一點回甘。……對上了。）",
+          "effects": [
+            {
+              "resonance": "matter_turned"
+            }
+          ],
+          "next": "remedy_k6"
+        },
+        {
+          "id": "remedy_k6",
+          "speaker": null,
+          "text": "（你成為「調劑師」。【殘響】熄滅了，之後改用【辨識】，沒有次數限制。現在是階 9。）",
+          "next": "remedy_k7"
+        },
+        {
+          "id": "remedy_k7",
+          "speaker": "老賀伯",
+          "text": "剛喝下去，崩解多少會往上跳一點。那是靈劑裡殘留的雜音。",
+          "next": "remedy_k8"
+        },
+        {
+          "id": "remedy_k8",
+          "speaker": "老賀伯",
+          "text": "記住：照著譜系的本性做事，它就會安分。反著來，對不上的地方會刮出聲音，越刮越響。",
+          "next": "remedy_k9"
+        },
+        {
+          "id": "remedy_k9",
+          "speaker": "{name}",
+          "text": "調劑師的本性是什麼？",
+          "next": "remedy_k10"
+        },
+        {
+          "id": "remedy_k10",
+          "speaker": "馬洛",
+          "text": "轉化物質。把假話摻進回答、把該處理的事擱著放涼、交出一份摻了假的東西——都會讓你付出代價。",
+          "next": "remedy_k11"
+        },
+        {
+          "id": "remedy_k11",
+          "speaker": "{name}",
+          "text": "……先學著分辨東西是什麼做的。自己的事，等記起來再說。",
+          "next": "remedy_k12"
+        },
+        {
+          "id": "remedy_k12",
+          "speaker": "馬洛",
+          "text": "那就下樓吧。能替人治傷是好事，但先得撐得到治傷的時候。",
+          "next": "k13"
+        },
+        {
+          "id": "hold_archive",
+          "speaker": null,
+          "text": "你握住那一瓶。三層封蠟一層壓著一層，封得一絲縫都沒有。",
+          "effects": [
+            {
+              "set_flag": "ch1_cabinet_browsed"
+            }
+          ],
+          "next": "hold_archive2"
+        },
+        {
+          "id": "hold_archive2",
+          "speaker": null,
+          "text": "一瞬間，辦公室裡的紙全都有了順序：哪一本檔案多久沒被翻過，哪一張紙條是最後釘上布告欄的，櫃檯那本帳簿哪一頁折過角。",
+          "next": "seal_archive"
+        },
+        {
+          "id": "seal_archive",
+          "speaker": null,
+          "text": "封條上，有人用規規矩矩的字寫著：「原來是什麼樣子，我就留它什麼樣子。」",
+          "next": "name_archive"
+        },
+        {
+          "id": "name_archive",
+          "speaker": "老賀伯",
+          "text": "「封存者」。找得到紙上留下的事，也就留得住事情原來的樣子。",
+          "next": "ask_archive"
+        },
+        {
+          "id": "ask_archive",
+          "speaker": null,
+          "text": "要怎麼做？",
+          "choices": [
+            {
+              "text": "喝下",
+              "next": "archive_k1"
+            },
+            {
+              "text": "放回去",
+              "next": "shelf"
+            }
+          ]
+        },
+        {
+          "id": "archive_k1",
+          "speaker": null,
+          "text": "你拔開封蠟。三層蠟剝了三次，靈劑冷得像放了很多年。",
+          "next": "archive_k2"
+        },
+        {
+          "id": "archive_k2",
+          "speaker": null,
+          "text": "腦中忽然清楚得出奇。剛才的每一句話、每個人站的位置，都整整齊齊收進了某個抽屜。",
+          "next": "archive_k5"
+        },
+        {
+          "id": "archive_k5",
+          "speaker": null,
+          "text": "眼角的銀光閃了一下，熄了。它沒有穩下來，是悄悄退了下去，像一頁紙被夾回書裡。",
+          "effects": [
+            {
+              "set_lineage": {
+                "id": "archive",
+                "rank": 9
+              }
+            },
+            {
+              "set_flag": "drank_potion"
+            },
+            {
+              "clear_echo": true
+            },
+            {
+              "collapse": 5
+            }
+          ],
+          "next": "archive_hq"
+        },
+        {
+          "id": "archive_hq",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "flag": "ch1_cabinet_heard_one"
+              },
+              "next": "archive_hb"
+            }
+          ],
+          "next": "archive_r"
+        },
+        {
+          "id": "archive_hb",
+          "speaker": null,
+          "text": "老賀伯看了你一眼，伸手把櫃門關上，什麼也沒說。",
+          "next": "archive_r"
+        },
+        {
+          "id": "archive_r",
+          "speaker": "{name}",
+          "text": "（藥櫃空出了一格。你找來一張空白標籤，寫上今天的日期，貼在玻璃門上、正對著那一格的位置。……對上了。）",
+          "effects": [
+            {
+              "resonance": "record_kept"
+            }
+          ],
+          "next": "archive_k6"
+        },
+        {
+          "id": "archive_k6",
+          "speaker": null,
+          "text": "（你成為「檔案員」，走上了封存者這條譜系。【殘響】熄滅了，改用【檔案】，沒有次數限制。現在是階 9。）",
+          "next": "archive_k7"
+        },
+        {
+          "id": "archive_k7",
+          "speaker": "老賀伯",
+          "text": "剛喝下去，崩解多少會往上跳一點。那是靈劑裡殘留的雜音。",
+          "next": "archive_k8"
+        },
+        {
+          "id": "archive_k8",
+          "speaker": "老賀伯",
+          "text": "記住：照著譜系的本性做事，它就會安分。反著來，對不上的地方會刮出聲音，越刮越響。",
+          "next": "archive_k9"
+        },
+        {
+          "id": "archive_k9",
+          "speaker": "{name}",
+          "text": "封存者的本性是什麼？",
+          "next": "archive_k10"
+        },
+        {
+          "id": "archive_k10",
+          "speaker": "馬洛",
+          "text": "讓事物保持原樣。改寫發生過的事、把讀過的東西說成沒翻開過、讓假的版本留進紀錄——都會讓你付出代價。",
+          "next": "archive_k11"
+        },
+        {
+          "id": "archive_k11",
+          "speaker": "{name}",
+          "text": "……要留住別人原樣的人，自己原來是什麼樣子，倒先忘了。",
+          "next": "archive_k12"
+        },
+        {
+          "id": "archive_k12",
+          "speaker": "馬洛",
+          "text": "那就下樓吧。紀錄翻得再快，也得先站得住，才翻得到下一頁。",
+          "next": "k13"
+        },
+        {
+          "id": "hold_rites",
+          "speaker": null,
+          "text": "你握住那一瓶。封蠟發黑，摸起來是涼的。",
+          "effects": [
+            {
+              "set_flag": "ch1_cabinet_browsed"
+            }
+          ],
+          "next": "hold_rites2"
+        },
+        {
+          "id": "hold_rites2",
+          "speaker": null,
+          "text": "一瞬間，你看得出辦公室裡每一樣舊東西用了多久、還能再用多久：磨薄的地毯、補過的沙發、老賀伯那支換過好幾次筆尖的鋼筆。",
+          "next": "seal_rites"
+        },
+        {
+          "id": "seal_rites",
+          "speaker": null,
+          "text": "封條上，有人用沾水筆一筆一畫寫著：「走了的人，也要走得體面。」",
+          "next": "name_rites"
+        },
+        {
+          "id": "name_rites",
+          "speaker": "老賀伯",
+          "text": "「渡亡者」。看得出人是怎麼走的，也就辦得好他們的後事。",
+          "next": "ask_rites"
+        },
+        {
+          "id": "ask_rites",
+          "speaker": null,
+          "text": "要怎麼做？",
+          "choices": [
+            {
+              "text": "喝下",
+              "next": "rites_k1"
+            },
+            {
+              "text": "放回去",
+              "next": "shelf"
+            }
+          ]
+        },
+        {
+          "id": "rites_k1",
+          "speaker": null,
+          "text": "你拔開封蠟。靈劑涼涼的，帶著一點泥土和舊布的味道。",
+          "next": "rites_k2"
+        },
+        {
+          "id": "rites_k2",
+          "speaker": null,
+          "text": "心跳慢了下來。你的手也跟著穩了，穩得像在撫平一件衣服的領口。",
+          "next": "rites_k5"
+        },
+        {
+          "id": "rites_k5",
+          "speaker": null,
+          "text": "眼角的銀光閃了一下，熄了。它沒有穩下來，是悄悄退了下去，像一片葉子落在泥土上。",
+          "effects": [
+            {
+              "set_lineage": {
+                "id": "rites",
+                "rank": 9
+              }
+            },
+            {
+              "set_flag": "drank_potion"
+            },
+            {
+              "clear_echo": true
+            },
+            {
+              "collapse": 5
+            }
+          ],
+          "next": "rites_hq"
+        },
+        {
+          "id": "rites_hq",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "flag": "ch1_cabinet_heard_one"
+              },
+              "next": "rites_hb"
+            }
+          ],
+          "next": "rites_r"
+        },
+        {
+          "id": "rites_hb",
+          "speaker": null,
+          "text": "老賀伯看了你一眼，伸手把櫃門關上，什麼也沒說。",
+          "next": "rites_r"
+        },
+        {
+          "id": "rites_r",
+          "speaker": "{name}",
+          "text": "（你把封條上那行字小心撕下來，折好，收進口袋。這句話，值得收著。……對上了。）",
+          "effects": [
+            {
+              "resonance": "wish_carried"
+            }
+          ],
+          "next": "rites_k6"
+        },
+        {
+          "id": "rites_k6",
+          "speaker": null,
+          "text": "（你成為「送葬人」，走上了渡亡者這條譜系。【殘響】熄滅了，改用【驗屍】，沒有次數限制。現在是階 9。）",
+          "next": "rites_k7"
+        },
+        {
+          "id": "rites_k7",
+          "speaker": "老賀伯",
+          "text": "剛喝下去，崩解多少會往上跳一點。那是靈劑裡殘留的雜音。",
+          "next": "rites_k8"
+        },
+        {
+          "id": "rites_k8",
+          "speaker": "老賀伯",
+          "text": "記住：照著譜系的本性做事，它就會安分。反著來，對不上的地方會刮出聲音，越刮越響。",
+          "next": "rites_k9"
+        },
+        {
+          "id": "rites_k9",
+          "speaker": "{name}",
+          "text": "渡亡者的本性是什麼？",
+          "next": "rites_k10"
+        },
+        {
+          "id": "rites_k10",
+          "speaker": "馬洛",
+          "text": "讓死者安息。把發生過的事埋掉當作沒有、看過的推說一眼也沒看、後事只辦一半就交差——都會讓你付出代價。",
+          "next": "rites_k11"
+        },
+        {
+          "id": "rites_k11",
+          "speaker": "{name}",
+          "text": "……自己的事還記不全，就要先學著把別人的事辦完。",
+          "next": "rites_k12"
+        },
+        {
+          "id": "rites_k12",
+          "speaker": "馬洛",
+          "text": "那就下樓吧。替人辦後事的人，自己得先好好活著。",
+          "next": "k13"
+        },
+        {
           "id": "done",
           "speaker": null,
           "text": "藥櫃裡空了一格。那個位置上的東西，現在在你的身體裡。",
@@ -651,12 +1838,109 @@
           "id": "t2",
           "speaker": null,
           "text": "馬洛脫掉大衣，捲起袖子，站在軟墊中央。",
-          "next": "t3"
+          "next": "t3sw"
         },
         {
           "id": "t3",
           "speaker": "馬洛",
           "text": "過來吧。讓我看看讀痕者的眼睛，在挨揍的時候還管不管用。",
+          "next": "END"
+        },
+        {
+          "id": "t3sw",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "lineage": "trace"
+              },
+              "next": "t3"
+            },
+            {
+              "if": {
+                "lineage": "dream"
+              },
+              "next": "t3_dream"
+            },
+            {
+              "if": {
+                "lineage": "abacus"
+              },
+              "next": "t3_abacus"
+            },
+            {
+              "if": {
+                "lineage": "forge"
+              },
+              "next": "t3_forge"
+            },
+            {
+              "if": {
+                "lineage": "watch"
+              },
+              "next": "t3_watch"
+            },
+            {
+              "if": {
+                "lineage": "remedy"
+              },
+              "next": "t3_remedy"
+            },
+            {
+              "if": {
+                "lineage": "archive"
+              },
+              "next": "t3_archive"
+            },
+            {
+              "if": {
+                "lineage": "rites"
+              },
+              "next": "t3_rites"
+            }
+          ],
+          "next": "END"
+        },
+        {
+          "id": "t3_dream",
+          "speaker": "馬洛",
+          "text": "過來吧。讓我看看入夢者的本事，挨揍的時候還用不用得出來。",
+          "next": "END"
+        },
+        {
+          "id": "t3_abacus",
+          "speaker": "馬洛",
+          "text": "過來吧。讓我看看算籌師的腦袋，挨揍的時候還算不算得清楚。",
+          "next": "END"
+        },
+        {
+          "id": "t3_forge",
+          "speaker": "馬洛",
+          "text": "過來吧。讓我看看鍛造者的手，挨揍的時候還穩不穩。",
+          "next": "END"
+        },
+        {
+          "id": "t3_watch",
+          "speaker": "馬洛",
+          "text": "過來吧。讓我看看你挨揍的時候，站不站得住。",
+          "next": "END"
+        },
+        {
+          "id": "t3_remedy",
+          "speaker": "馬洛",
+          "text": "過來吧。讓我看看調劑師挨了揍，手還調不調得準。",
+          "next": "END"
+        },
+        {
+          "id": "t3_archive",
+          "speaker": "馬洛",
+          "text": "過來吧。讓我看看封存者的記性，挨揍的時候還管不管用。",
+          "next": "END"
+        },
+        {
+          "id": "t3_rites",
+          "speaker": "馬洛",
+          "text": "過來吧。讓我看看渡亡者的定性，挨揍的時候還沉不沉得住。",
           "next": "END"
         }
       ]
@@ -681,8 +1965,63 @@
     },
     {
       "id": "dlg_dummy_echo",
-      "start": "e1",
+      "start": "e0",
       "nodes": [
+        {
+          "id": "e0",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "lineage_learned": "trace"
+              },
+              "next": "e1"
+            },
+            {
+              "if": {
+                "lineage": "dream"
+              },
+              "next": "e1_dream"
+            },
+            {
+              "if": {
+                "lineage": "abacus"
+              },
+              "next": "e1_abacus"
+            },
+            {
+              "if": {
+                "lineage": "forge"
+              },
+              "next": "e1_forge"
+            },
+            {
+              "if": {
+                "lineage": "watch"
+              },
+              "next": "e1_watch"
+            },
+            {
+              "if": {
+                "lineage": "remedy"
+              },
+              "next": "e1_remedy"
+            },
+            {
+              "if": {
+                "lineage": "archive"
+              },
+              "next": "e1_archive"
+            },
+            {
+              "if": {
+                "lineage": "rites"
+              },
+              "next": "e1_rites"
+            }
+          ],
+          "next": "e2"
+        },
         {
           "id": "e1",
           "speaker": null,
@@ -699,12 +2038,151 @@
           "id": "e3",
           "speaker": null,
           "text": "每一道深深的刀痕旁，都有一道淺淺的痕跡。那是後來的人，照著前人的位置練的。",
-          "next": "e4"
+          "next": "e4sw"
         },
         {
           "id": "e4",
           "speaker": "{name}",
           "text": "（回溯不用付出代價了。看到的東西，倒是不一定輕鬆。）",
+          "next": "END"
+        },
+        {
+          "id": "e1_dream",
+          "speaker": null,
+          "text": "你把手貼在木人樁上。樁身裡沉著一層挨打前一刻的緊張——很多人在這裡怕過，也都站住了。",
+          "next": "e2"
+        },
+        {
+          "id": "e1_abacus",
+          "speaker": null,
+          "text": "你把手放在木人樁上，順著刀痕數過去：深的一道、淺的一道，一組一組，間距分毫不差。",
+          "next": "e2"
+        },
+        {
+          "id": "e1_forge",
+          "speaker": null,
+          "text": "你敲了敲木人樁中間那圈鐵條箍。箍得很牢，箍的人懂得力道會往哪裡走。",
+          "next": "e2"
+        },
+        {
+          "id": "e1_watch",
+          "speaker": null,
+          "text": "你蹲下來看木人樁前面的軟墊。上頭磨出兩個腳印形的凹槽：站在這裡的人，從來不往後退。",
+          "next": "e2"
+        },
+        {
+          "id": "e1_remedy",
+          "speaker": null,
+          "text": "你湊近木人樁的裂縫。木屑、槍油、鐵鏽，一層壓著一層，分得出新舊。",
+          "next": "e2"
+        },
+        {
+          "id": "e1_archive",
+          "speaker": null,
+          "text": "你繞到木人樁後面。樁腳刻著一排排日期，像一本沒人收走的練習紀錄。",
+          "next": "e2"
+        },
+        {
+          "id": "e1_rites",
+          "speaker": null,
+          "text": "你把手放在木人樁上，一道一道摸過那些傷。都是舊傷，沒有一道是新的。",
+          "next": "e2"
+        },
+        {
+          "id": "e4sw",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "lineage_learned": "trace"
+              },
+              "next": "e4"
+            },
+            {
+              "if": {
+                "lineage": "dream"
+              },
+              "next": "e4_dream"
+            },
+            {
+              "if": {
+                "lineage": "abacus"
+              },
+              "next": "e4_abacus"
+            },
+            {
+              "if": {
+                "lineage": "forge"
+              },
+              "next": "e4_forge"
+            },
+            {
+              "if": {
+                "lineage": "watch"
+              },
+              "next": "e4_watch"
+            },
+            {
+              "if": {
+                "lineage": "remedy"
+              },
+              "next": "e4_remedy"
+            },
+            {
+              "if": {
+                "lineage": "archive"
+              },
+              "next": "e4_archive"
+            },
+            {
+              "if": {
+                "lineage": "rites"
+              },
+              "next": "e4_rites"
+            }
+          ],
+          "next": "END"
+        },
+        {
+          "id": "e4_dream",
+          "speaker": "{name}",
+          "text": "（深的旁邊都有淺的，沒有人是一個人在練。……這一點，倒是讓人安心。）",
+          "next": "END"
+        },
+        {
+          "id": "e4_abacus",
+          "speaker": "{name}",
+          "text": "（照著前人的位置練。這種規律，算起來很踏實。）",
+          "next": "END"
+        },
+        {
+          "id": "e4_forge",
+          "speaker": "{name}",
+          "text": "（壞了就箍起來，箍了接著打。這東西，大概還能再撐好幾年。）",
+          "next": "END"
+        },
+        {
+          "id": "e4_watch",
+          "speaker": "{name}",
+          "text": "（一個接一個站在同一個位置。……後來的人，都有前面的人替他站過。）",
+          "next": "END"
+        },
+        {
+          "id": "e4_remedy",
+          "speaker": "{name}",
+          "text": "（每一層都是一段日子。這東西被打了很多年，也被照顧了很多年。）",
+          "next": "END"
+        },
+        {
+          "id": "e4_archive",
+          "speaker": "{name}",
+          "text": "（日期一直刻到最近。這份紀錄，還有人在續寫。）",
+          "next": "END"
+        },
+        {
+          "id": "e4_rites",
+          "speaker": "{name}",
+          "text": "（舊傷層層疊疊，前面的人練完，後面的人接著練。它還好好立著。）",
           "next": "END"
         }
       ]
@@ -798,7 +2276,7 @@
           "id": "s2",
           "speaker": "馬洛",
           "text": "先從最基本的開始。選「攻擊」，往我身上招呼。",
-          "next": "s3"
+          "next": "s3sw"
         },
         {
           "id": "s3",
@@ -807,6 +2285,138 @@
           "effects": [
             {
               "battle": "enc_sparring"
+            }
+          ],
+          "next": "END"
+        },
+        {
+          "id": "s3sw",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "lineage": "trace"
+              },
+              "next": "s3"
+            },
+            {
+              "if": {
+                "lineage": "dream"
+              },
+              "next": "s3_dream"
+            },
+            {
+              "if": {
+                "lineage": "abacus"
+              },
+              "next": "s3_abacus"
+            },
+            {
+              "if": {
+                "lineage": "forge"
+              },
+              "next": "s3_forge"
+            },
+            {
+              "if": {
+                "lineage": "watch"
+              },
+              "next": "s3_watch"
+            },
+            {
+              "if": {
+                "lineage": "remedy"
+              },
+              "next": "s3_remedy"
+            },
+            {
+              "if": {
+                "lineage": "archive"
+              },
+              "next": "s3_archive"
+            },
+            {
+              "if": {
+                "lineage": "rites"
+              },
+              "next": "s3_rites"
+            }
+          ],
+          "next": "END"
+        },
+        {
+          "id": "s3_dream",
+          "speaker": "馬洛",
+          "text": "打不倒我也沒關係。今天要學的，是怎麼讓對手先停手。來吧。",
+          "effects": [
+            {
+              "battle": "enc_sparring_dream"
+            }
+          ],
+          "next": "END"
+        },
+        {
+          "id": "s3_abacus",
+          "speaker": "馬洛",
+          "text": "打不倒我也沒關係。今天要學的，是先算、再出手。來吧。",
+          "effects": [
+            {
+              "battle": "enc_sparring_abacus"
+            }
+          ],
+          "next": "END"
+        },
+        {
+          "id": "s3_forge",
+          "speaker": "馬洛",
+          "text": "打不倒我也沒關係。今天要學的，是先把自己弄牢。來吧。",
+          "effects": [
+            {
+              "battle": "enc_sparring_forge"
+            }
+          ],
+          "next": "END"
+        },
+        {
+          "id": "s3_watch",
+          "speaker": "馬洛",
+          "text": "打不倒我也沒關係。今天要學的，是怎麼站著不倒。來吧。",
+          "effects": [
+            {
+              "battle": "enc_sparring_watch"
+            }
+          ],
+          "next": "END"
+        },
+        {
+          "id": "s3_remedy",
+          "speaker": "馬洛",
+          "text": "打不倒我也沒關係。今天要學的，是挨了打之後，怎麼把自己調回來。來吧。",
+          "effects": [
+            {
+              "battle": "enc_sparring_remedy"
+            }
+          ],
+          "next": "END"
+        },
+        {
+          "id": "s3_archive",
+          "speaker": "馬洛",
+          "text": "打不倒我也沒關係。今天要學的，是先看清楚，再決定。來吧。",
+          "effects": [
+            {
+              "battle": "enc_sparring_archive"
+            }
+          ],
+          "next": "END"
+        },
+        {
+          "id": "s3_rites",
+          "speaker": "馬洛",
+          "text": "打不倒我也沒關係。今天要學的，是不慌。來吧。",
+          "effects": [
+            {
+              "battle": "enc_sparring_rites"
             }
           ],
           "next": "END"
@@ -856,6 +2466,132 @@
       ]
     },
     {
+      "id": "dlg_tut_dream",
+      "start": "t1",
+      "nodes": [
+        {
+          "id": "t1",
+          "speaker": "馬洛",
+          "text": "我要認真了。你那一路的本事，是讓人睡著——在我出重手之前，用「催眠」讓我閉上眼。",
+          "next": "t2"
+        },
+        {
+          "id": "t2",
+          "speaker": "馬洛",
+          "text": "睡著的人挨了打會醒，可是醒過來那一下會特別痛。想清楚第一下打哪裡。",
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_tut_abacus",
+      "start": "t1",
+      "nodes": [
+        {
+          "id": "t1",
+          "speaker": "馬洛",
+          "text": "我把架子撐起來了，普通的拳頭打不痛我。用「弱點計算」算算看，哪裡最鬆。",
+          "next": "t2"
+        },
+        {
+          "id": "t2",
+          "speaker": "馬洛",
+          "text": "算出來了，就往那裡打。先算、再打，這個順序別弄反。",
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_tut_forge",
+      "start": "t1",
+      "nodes": [
+        {
+          "id": "t1",
+          "speaker": "馬洛",
+          "text": "接下來我會一直招呼你。用「修補」先把你身上鬆掉的地方弄牢，普通的拳頭就不痛了。",
+          "next": "t2"
+        },
+        {
+          "id": "t2",
+          "speaker": "馬洛",
+          "text": "修好的東西也會鬆。修補過幾回合會退，記得再補一次。",
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_tut_watch",
+      "start": "t1",
+      "nodes": [
+        {
+          "id": "t1",
+          "speaker": "馬洛",
+          "text": "我會越來越快。你那一路先學的不是打，是站在原地不被打中——用「警戒」。",
+          "next": "t2"
+        },
+        {
+          "id": "t2",
+          "speaker": "馬洛",
+          "text": "警戒的時候，你會比我快，也比較躲得開。先站穩，再還手。",
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_tut_remedy",
+      "start": "t1",
+      "nodes": [
+        {
+          "id": "t1",
+          "speaker": "馬洛",
+          "text": "受了傷，就自己調一劑。用「投藥」——你那一路，傷是自己治的。",
+          "next": "t2"
+        },
+        {
+          "id": "t2",
+          "speaker": "馬洛",
+          "text": "別等傷重了才想起來。腿還穩的時候就先回一口氣，才打得下去。",
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_tut_archive",
+      "start": "t1",
+      "nodes": [
+        {
+          "id": "t1",
+          "speaker": "馬洛",
+          "text": "我出過的每一招，都有紀錄。用「查閱」翻翻看，我下一招是什麼。",
+          "next": "t2"
+        },
+        {
+          "id": "t2",
+          "speaker": "馬洛",
+          "text": "看清楚下一招，也看得出破綻。查閱會消耗靈力，別亂用。",
+          "next": "END"
+        }
+      ]
+    },
+    {
+      "id": "dlg_tut_rites",
+      "start": "t1",
+      "nodes": [
+        {
+          "id": "t1",
+          "speaker": "馬洛",
+          "text": "我會越打越急。你那一路不慌——用「安息」，先把我的勁壓下去。",
+          "next": "t2"
+        },
+        {
+          "id": "t2",
+          "speaker": "馬洛",
+          "text": "我下手輕了，你也比較沉得住氣。不慌不忙，再找機會還手。",
+          "next": "END"
+        }
+      ]
+    },
+    {
       "id": "dlg_tut_guard",
       "start": "t1",
       "nodes": [
@@ -881,7 +2617,7 @@
           "id": "p1",
           "speaker": null,
           "text": "馬洛退後一步，放下雙手。他的呼吸一點都沒亂。",
-          "next": "p2"
+          "next": "p2sw"
         },
         {
           "id": "p2",
@@ -915,6 +2651,145 @@
             }
           ],
           "next": "END"
+        },
+        {
+          "id": "p2sw",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "lineage": "trace"
+              },
+              "next": "p2"
+            },
+            {
+              "if": {
+                "lineage": "dream"
+              },
+              "next": "p2_dream"
+            },
+            {
+              "if": {
+                "lineage": "abacus"
+              },
+              "next": "p2_abacus"
+            },
+            {
+              "if": {
+                "lineage": "forge"
+              },
+              "next": "p2_forge"
+            },
+            {
+              "if": {
+                "lineage": "watch"
+              },
+              "next": "p2_watch"
+            },
+            {
+              "if": {
+                "lineage": "remedy"
+              },
+              "next": "p2_remedy"
+            },
+            {
+              "if": {
+                "lineage": "archive"
+              },
+              "next": "p2_archive"
+            },
+            {
+              "if": {
+                "lineage": "rites"
+              },
+              "next": "p2_rites"
+            }
+          ],
+          "next": "p4"
+        },
+        {
+          "id": "p2_dream",
+          "speaker": "馬洛",
+          "text": "夠了。輸贏不重要，你讓我閉過一次眼，這才是重點。",
+          "next": "p3_dream"
+        },
+        {
+          "id": "p3_dream",
+          "speaker": "馬洛",
+          "text": "記住剛才的感覺：先讓對手停下來，再動手。入夢者靠的不是力氣，是讓人放下拳頭。",
+          "next": "p4"
+        },
+        {
+          "id": "p2_abacus",
+          "speaker": "馬洛",
+          "text": "夠了。輸贏不重要，你沒有亂打，這才是重點。",
+          "next": "p3_abacus"
+        },
+        {
+          "id": "p3_abacus",
+          "speaker": "馬洛",
+          "text": "記住剛才的感覺：先算，再動手。算籌師靠的不是力氣，是知道下一拳該往哪裡去。",
+          "next": "p4"
+        },
+        {
+          "id": "p2_forge",
+          "speaker": "馬洛",
+          "text": "夠了。輸贏不重要，你沒有散掉，這才是重點。",
+          "next": "p3_forge"
+        },
+        {
+          "id": "p3_forge",
+          "speaker": "馬洛",
+          "text": "記住剛才的感覺：先把自己弄牢，再還手。鍛造者靠的不是力氣，是手上的東西不會在要緊的時候壞掉。",
+          "next": "p4"
+        },
+        {
+          "id": "p2_watch",
+          "speaker": "馬洛",
+          "text": "夠了。輸贏不重要，你一步都沒退，這才是重點。",
+          "next": "p3_watch"
+        },
+        {
+          "id": "p3_watch",
+          "speaker": "馬洛",
+          "text": "站過來。……不用我教，你本來就會站。",
+          "next": "p4"
+        },
+        {
+          "id": "p2_remedy",
+          "speaker": "馬洛",
+          "text": "夠了。輸贏不重要，你挨了打還記得照料自己，這才是重點。",
+          "next": "p3_remedy"
+        },
+        {
+          "id": "p3_remedy",
+          "speaker": "馬洛",
+          "text": "記住剛才的感覺：先顧住自己，再動手。調劑師靠的不是力氣，是知道什麼時候該停下來調一劑。",
+          "next": "p4"
+        },
+        {
+          "id": "p2_archive",
+          "speaker": "馬洛",
+          "text": "夠了。輸贏不重要，你看得出我下一招，這才是重點。",
+          "next": "p3_archive"
+        },
+        {
+          "id": "p3_archive",
+          "speaker": "馬洛",
+          "text": "記住剛才的感覺：先翻紀錄，再動手。封存者靠的不是力氣，是記得對手做過什麼。",
+          "next": "p4"
+        },
+        {
+          "id": "p2_rites",
+          "speaker": "馬洛",
+          "text": "夠了。輸贏不重要，你沒有慌，這才是重點。",
+          "next": "p3_rites"
+        },
+        {
+          "id": "p3_rites",
+          "speaker": "馬洛",
+          "text": "記住剛才的感覺：心先定下來，再動手。渡亡者靠的不是力氣，是把場面穩住。",
+          "next": "p4"
         }
       ]
     },
@@ -1113,12 +2988,109 @@
           "id": "s18",
           "speaker": "馬洛",
           "text": "明天一早出發。{name}，這是你的第一個案子。",
-          "next": "s19"
+          "next": "s19sw"
         },
         {
           "id": "s19",
           "speaker": "馬洛",
           "text": "用你的眼睛去看。那些痕跡，會告訴你別人不肯說的事。",
+          "next": "s20"
+        },
+        {
+          "id": "s19sw",
+          "speaker": null,
+          "branches": [
+            {
+              "if": {
+                "lineage": "trace"
+              },
+              "next": "s19"
+            },
+            {
+              "if": {
+                "lineage": "dream"
+              },
+              "next": "s19_dream"
+            },
+            {
+              "if": {
+                "lineage": "abacus"
+              },
+              "next": "s19_abacus"
+            },
+            {
+              "if": {
+                "lineage": "forge"
+              },
+              "next": "s19_forge"
+            },
+            {
+              "if": {
+                "lineage": "watch"
+              },
+              "next": "s19_watch"
+            },
+            {
+              "if": {
+                "lineage": "remedy"
+              },
+              "next": "s19_remedy"
+            },
+            {
+              "if": {
+                "lineage": "archive"
+              },
+              "next": "s19_archive"
+            },
+            {
+              "if": {
+                "lineage": "rites"
+              },
+              "next": "s19_rites"
+            }
+          ],
+          "next": "s20"
+        },
+        {
+          "id": "s19_dream",
+          "speaker": "馬洛",
+          "text": "失蹤的人背後，都有夜裡睡得很淺的家人。先接住他們的怕，他們才說得出口。",
+          "next": "s20"
+        },
+        {
+          "id": "s19_abacus",
+          "speaker": "馬洛",
+          "text": "三個人、同一個碼頭、半個月。這種事不會是巧合，去把規律找出來。",
+          "next": "s20"
+        },
+        {
+          "id": "s19_forge",
+          "speaker": "馬洛",
+          "text": "碼頭上的東西不會說謊。壞掉的、被動過手腳的，都會告訴你發生了什麼。",
+          "next": "s20"
+        },
+        {
+          "id": "s19_watch",
+          "speaker": "馬洛",
+          "text": "碼頭夜裡很暗。看清楚暗處有什麼，也看清楚誰站在你身後。",
+          "next": "s20"
+        },
+        {
+          "id": "s19_remedy",
+          "speaker": "馬洛",
+          "text": "河水、泥巴、霧。碼頭上的每一樣東西，都留著自己的味道。去把它們認出來。",
+          "next": "s20"
+        },
+        {
+          "id": "s19_archive",
+          "speaker": "馬洛",
+          "text": "去找紙上留下的東西。貨單、班表、簽收簿——人會說謊，紀錄比較難。",
+          "next": "s20"
+        },
+        {
+          "id": "s19_rites",
+          "speaker": "馬洛",
+          "text": "去看那三個人碰過的東西。這半個月碼頭上發生過什麼，那些東西都記得。",
           "next": "s20"
         },
         {

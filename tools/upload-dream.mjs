@@ -26,8 +26,17 @@ export const DEFAULTS = {
   lexiconPath: join(DESIGN, 'dream', 'lexicon.json'),
   storyDir: join(REPO_ROOT, 'web', 'data', 'story'),
 };
-/** D1 單一 SQL 敘述的長度上限是 100 KB。 */
-export const MAX_STATEMENT_BYTES = 100 * 1024;
+/** D1 單一 SQL 敘述的長度上限是 100,000 bytes（Cloudflare D1 limits 的 100 KB 是十進位，不是 102,400）；量整條敘述的 UTF-8 bytes，不是逐行。 */
+export const MAX_STATEMENT_BYTES = 100_000;
+/** 到這個長度就提醒（還能上傳，但快滿了）。 */
+export const WARN_STATEMENT_BYTES = 97_000;
+/** 一條敘述的長度：超過上限丟錯；到提醒線回傳一句提醒，否則回傳 null。label 只放夢客 id 或資料表名稱，不放內容。 */
+export function statementSizeWarning(statement, label) {
+  const bytes = Buffer.byteLength(statement, 'utf8');
+  const n = (x) => x.toLocaleString('en-US');
+  if (bytes > MAX_STATEMENT_BYTES) throw new Error(`${label} 的 SQL 敘述 ${n(bytes)} bytes，超過 D1 的單一敘述上限 100 KB（${n(MAX_STATEMENT_BYTES)} bytes；人設或詞表太大）`);
+  return bytes >= WARN_STATEMENT_BYTES ? `${label} 的 SQL 敘述 ${n(bytes)} bytes，快到 D1 的單一敘述上限（${n(MAX_STATEMENT_BYTES)} bytes）` : null;
+}
 const ID_RE = /^[a-z0-9_]{1,32}$/;
 const PERSONA_FIELDS = ['id', 'name', 'persona', 'speech_examples', 'knowledge', 'deflect_topics', 'leak_markers', 'boundaries'];
 /** 選填欄位：knowledge_reset_at（章節 id 陣列）——知識卡與迴避主題從這些章節重新起算（worker/src/dream.js 的 chapterWindow）。 */
@@ -154,15 +163,19 @@ export function readScripted(storyDir, opts = {}) {
   return out;
 }
 
-/** story 檔依章節順序排好（opts.chapters → 上一層 manifest.json 的 chapters → 檔名）。 */
+/** 章節順序：opts.chapters → storyDir 上一層 manifest.json 的 chapters → null（不知道）。 */
+function chapterOrder(storyDir, opts = {}) {
+  if (Array.isArray(opts.chapters)) return opts.chapters;
+  try {
+    const m = JSON.parse(readFileSync(join(storyDir, '..', 'manifest.json'), 'utf8'));
+    if (Array.isArray(m?.chapters)) return m.chapters;
+  } catch { /* 沒有 manifest */ }
+  return null;
+}
+
+/** story 檔依章節順序排好（chapterOrder；不知道順序時依檔名）。 */
 function storiesInOrder(storyDir, opts = {}) {
-  let chapters = Array.isArray(opts.chapters) ? opts.chapters : null;
-  if (!chapters) {
-    try {
-      const m = JSON.parse(readFileSync(join(storyDir, '..', 'manifest.json'), 'utf8'));
-      if (Array.isArray(m?.chapters)) chapters = m.chapters;
-    } catch { /* 沒有 manifest：依檔名 */ }
-  }
+  const chapters = chapterOrder(storyDir, opts);
   const stories = readdirSync(storyDir).filter((x) => x.endsWith('.json')).sort()
     .map((f) => ({ f, story: JSON.parse(readFileSync(join(storyDir, f), 'utf8')) }));
   const rank = (s) => {
@@ -189,6 +202,27 @@ export function readScriptedByChapter(storyDir, opts = {}) {
       if (!out.has(g.id)) out.set(g.id, {});
       out.get(g.id)[chapter] = isObj(g.scripted) ? g.scripted : {};
     }
+  }
+  return out;
+}
+
+/**
+ * 每章的預寫台詞只留有變的：和前一份一模一樣、又在同一個起算範圍（knowledge_reset_at）裡的不存。人設那一條 SQL 敘述有長度上限，重複的台詞佔掉不少。
+ * Worker 的 scriptedLine 找不到當章時，本來就會在同一個起算範圍裡往前找最近的一份，所以讀出來的台詞不變；重設點之後的第一份一定留著。
+ * 不知道章節順序、或重設點不在清單裡，就原樣回傳（算不準範圍，不省）。
+ */
+export function slimScripted(byChapter, { chapters = null, resetAt = [] } = {}) {
+  const at = (ch) => chapters.indexOf(ch);
+  if (!Array.isArray(chapters) || !resetAt.every((r) => at(r) >= 0)) return byChapter;
+  const out = {};
+  let last = null;
+  for (const [chapter, sc] of Object.entries(byChapter)) {
+    const i = at(chapter);
+    const from = Math.max(0, ...resetAt.map(at).filter((r) => r <= i));
+    const text = JSON.stringify(sc);
+    if (i >= 0 && last && last.i < i && last.from === from && last.text === text) continue;
+    out[chapter] = sc;
+    last = i >= 0 ? { i, from, text } : null;
   }
   return out;
 }
@@ -225,11 +259,12 @@ export function readBlocklist(path) {
 
 const sqlStr = (s) => `'${String(s).replace(/'/g, "''")}'`;
 
-/** 產生 SQL：先 upsert 全部夢客與詞表，再刪除這次沒有上傳的舊夢客（不會有空窗）。回傳 { sql, guests }。 */
+/** 產生 SQL：先 upsert 全部夢客與詞表，再刪除這次沒有上傳的舊夢客（不會有空窗）。回傳 { sql, guests, warnings }（warnings：快到長度上限的敘述）。 */
 export function buildDreamSql({ personasDir = DEFAULTS.personasDir, lexiconPath = DEFAULTS.lexiconPath, blocklistPath = null, storyDir = DEFAULTS.storyDir, chapters = null, now = Math.floor(Date.now() / 1000) } = {}) {
   const personas = readPersonas(personasDir);
   if (personas.length === 0) throw new Error(`${personasDir} 裡沒有任何人設（*.json）`);
   const blocklist = readBlocklist(blocklistPath ?? join(dirname(resolve(personasDir)), 'blocklist.json'));
+  const order = chapterOrder(storyDir, chapters ? { chapters } : {});
   const byChapter = readScriptedByChapter(storyDir, chapters ? { chapters } : {});
   const lexicon = readLexicon(lexiconPath);
   const statements = [];
@@ -237,15 +272,15 @@ export function buildDreamSql({ personasDir = DEFAULTS.personasDir, lexiconPath 
     const all = byChapter.get(p.id);
     if (!all || Object.keys(all).length === 0) throw new Error(`夢客 ${p.id} 在 ${storyDir} 找不到預寫台詞（guests[].scripted）`);
     const clean = (sc) => Object.fromEntries(Object.entries(sc).filter(([, v]) => strArray(v)));
-    const scripted_by_chapter = {};
+    const every = {};
     for (const [chapter, sc] of Object.entries(all)) {
       for (const k of SCRIPTED_REQUIRED) {
         if (!strArray(sc[k])) throw new Error(`夢客 ${p.id} 在 ${chapter} 的預寫台詞缺 ${k}（必須是至少一句的字串陣列）`);
       }
-      scripted_by_chapter[chapter] = clean(sc);
+      every[chapter] = clean(sc);
     }
-    // scripted：章節順序最早的一份（舊版 Worker 與找不到章節時的預設）；scripted_by_chapter：每章一份，Worker 依玩家章節取用
-    const data = { ...p, scripted: Object.values(scripted_by_chapter)[0], scripted_by_chapter };
+    // scripted：章節順序最早的一份（舊版 Worker 與找不到章節時的預設）；scripted_by_chapter：每章一份、只留有變的，Worker 依玩家章節取用
+    const data = { ...p, scripted: Object.values(every)[0], scripted_by_chapter: slimScripted(every, { chapters: order, resetAt: p.knowledge_reset_at ?? [] }) };
     statements.push(`INSERT INTO dream_personas (id, data, updated_at) VALUES (${sqlStr(p.id)}, ${sqlStr(JSON.stringify(data))}, ${now})
   ON CONFLICT (id) DO UPDATE SET data = excluded.data, updated_at = excluded.updated_at;`);
   }
@@ -257,12 +292,10 @@ export function buildDreamSql({ personasDir = DEFAULTS.personasDir, lexiconPath 
   const blockText = JSON.stringify(blocklist);
   statements.push(`INSERT INTO dream_blocklist (id, data, sha256, updated_at) VALUES ('main', ${sqlStr(blockText)}, ${sqlStr(createHash('sha256').update(blockText).digest('hex'))}, ${now})
   ON CONFLICT (id) DO UPDATE SET data = excluded.data, sha256 = excluded.sha256, updated_at = excluded.updated_at;`);
-  for (const st of statements) {
-    const bytes = Buffer.byteLength(st, 'utf8');
-    if (bytes > MAX_STATEMENT_BYTES) throw new Error(`有一條 SQL 敘述 ${bytes} bytes，超過 D1 的單一敘述上限 100 KB（人設或詞表太大）`);
-  }
+  const labels = [...personas.map(({ persona }) => `夢客 ${persona.id}`), '刪除舊夢客', '詞表', '拒絕清單'];
+  const warnings = statements.map((st, i) => statementSizeWarning(st, labels[i])).filter(Boolean);
   const header = `-- 由 tools/upload-dream.mjs 產生（${new Date(now * 1000).toISOString()}）。含私有的人設、詞表與拒絕清單：不可放進公開 repo。\n-- 詞表內容 sha256 ${lexSha}；來源 lexicon.yaml sha256 ${lexicon.source_sha256}\n`;
-  return { sql: `${header}${statements.join('\n')}\n`, guests: personas.map(({ persona }) => persona.id) };
+  return { sql: `${header}${statements.join('\n')}\n`, guests: personas.map(({ persona }) => persona.id), warnings };
 }
 
 function parseArgs(argv) {
@@ -287,7 +320,8 @@ function main() {
   try {
     const a = parseArgs(process.argv.slice(2));
     assertOutsideRepo(a.out, 'SQL（含人設、詞表與拒絕清單）');
-    const { sql, guests } = buildDreamSql(a);
+    const { sql, guests, warnings } = buildDreamSql(a);
+    for (const w of warnings) console.warn(`⚠ ${w}`);
     mkdirSync(dirname(resolve(a.out)), { recursive: true });
     writeFileSync(a.out, sql);
     console.log(`已寫出 ${a.out}：夢客 ${guests.join('、')}`);

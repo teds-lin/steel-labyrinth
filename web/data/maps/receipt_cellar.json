@@ -122,14 +122,22 @@
           "mirror",
           "dreamroad",
           "engine",
-          "shadow"
+          "shadow",
+          "drone",
+          "block",
+          "craft",
+          "vault"
         ],
         "fallback": "item:cellar_ledger_key",
         "on_tag": {
           "mirror": "dlg_p3c2_door_mirror",
           "dreamroad": "dlg_p3c2_door_dreamroad",
           "engine": "dlg_p3c2_door_engine",
-          "shadow": "dlg_p3c2_door_shadow"
+          "shadow": "dlg_p3c2_door_shadow",
+          "drone": "dlg_p3c2_door_drone",
+          "block": "dlg_p3c2_door_block",
+          "craft": "dlg_p3c2_door_craft",
+          "vault": "dlg_p3c2_door_vault"
         },
         "on_item": "dlg_p3c2_door_key",
         "locked": "dlg_p3c2_door_locked"

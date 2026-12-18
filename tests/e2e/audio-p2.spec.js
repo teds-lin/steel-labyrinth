@@ -90,12 +90,12 @@ test.describe('M6 P2 探索音效', () => {
     expect((await g.st()).items.attic_key).toBe(1);
     expect(await since(page, n, EXPLORE)).toEqual(['map_investigate', 'item_get']);
 
-    // 帶著鑰匙調查門：同一下就開鎖，只響開鎖（門）音，調查音讓位（不疊兩聲）
+    // 帶著鑰匙調查門：先響調查音、播門還關著的描述，播完才開鎖、響開鎖（門）音，兩聲不會疊在一起
     n = await mark(page);
     await g.useOn('obj_door');
     await g.finishDialogue();
     expect((await g.st()).flags.door_open).toBe(true);
-    expect(await since(page, n, EXPLORE)).toEqual(['map_door']);
+    expect(await since(page, n, EXPLORE)).toEqual(['map_investigate', 'map_door']);
 
     // 走出門到走廊：換地圖音
     n = await mark(page);

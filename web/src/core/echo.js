@@ -1,6 +1,8 @@
 // 殘響（序章的暫時能力）：提供 trace 標籤，用一次扣一次，並使崩解 +5。
 
 export const ECHO_TAG = 'trace';
+/** 讀痕者的譜系 id（和殘響的標籤同名）：學過它的主角，調查鍵維持「回溯」（state.js 的 abilityTag）。 */
+export const TRACE_LINEAGE = 'trace';
 export const ECHO_COLLAPSE_COST = 5;
 export const COLLAPSE_MIN = 0;
 export const COLLAPSE_MAX = 100;

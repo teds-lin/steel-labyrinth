@@ -18,7 +18,7 @@ function fixture() {
     },
     tiles: [{ id: 'floor', solid: false }],
     items: [{ id: 'coin', name: '銅幣' }],
-    lineages: [{ id: 'trace', ranks: [{ rank: 9, name: '甲' }] }],
+    lineages: [{ id: 'trace', ranks: [{ rank: 9, name: '甲', field: ['trace'] }] }], // 起點存檔帶讀痕者：階 9 要有 trace（調查鍵）
     characters: [char('hero'), char('ada'), char('marlo'), char('herb')],
     skills: [{ id: 'attack', name: '攻擊', target: 'enemy', effects: [{ type: 'damage', power: 100 }] }],
     maps: [room('office'), room('office2'), room('dorm')],

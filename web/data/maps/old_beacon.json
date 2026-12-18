@@ -259,7 +259,12 @@
           "mirror",
           "dreamroad",
           "engine",
-          "shadow"
+          "shadow",
+          "original_form",
+          "former_post",
+          "blend_ratio",
+          "shelf_index",
+          "whereabouts"
         ],
         "fallback": "item:beacon_store_key",
         "on_tag": {
@@ -267,7 +272,12 @@
           "mirror": "dlg_p4c6_store_mirror",
           "dreamroad": "dlg_p4c6_store_dreamroad",
           "engine": "dlg_p4c6_store_engine",
-          "shadow": "dlg_p4c6_store_shadow"
+          "shadow": "dlg_p4c6_store_shadow",
+          "original_form": "dlg_p4c6_store_original_form",
+          "former_post": "dlg_p4c6_store_former_post",
+          "blend_ratio": "dlg_p4c6_store_blend_ratio",
+          "shelf_index": "dlg_p4c6_store_shelf_index",
+          "whereabouts": "dlg_p4c6_store_whereabouts"
         },
         "on_item": "dlg_p4c6_store_key",
         "locked": "dlg_p4c6_store_locked"

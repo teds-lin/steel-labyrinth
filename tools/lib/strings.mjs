@@ -27,9 +27,11 @@ export function collectStrings(bundle) {
     add(file, 'nature', lin.nature);
     for (const r of arr(lin.ranks)) {
       add(file, `ranks.${r?.rank}.name`, r?.name); // 選單顯示「借聲者（階 8）」
-      // M5 整合：探索標籤的顯示名稱
-      const labels = r?.field_labels !== null && typeof r?.field_labels === 'object' ? r.field_labels : {};
-      for (const [tag, label] of Object.entries(labels)) add(file, `ranks.${r?.rank}.field_labels.${tag}`, label);
+      // M5 整合：探索標籤的顯示名稱；field_empty 是調查鍵沒找到東西時的提示
+      for (const key of ['field_labels', 'field_empty']) {
+        const map = r?.[key] !== null && typeof r?.[key] === 'object' ? r[key] : {};
+        for (const [tag, text] of Object.entries(map)) add(file, `ranks.${r?.rank}.${key}.${tag}`, text);
+      }
     }
   }
   for (const c of arr(bundle.characters)) add('characters.json', `${c.id}.name`, c.name);

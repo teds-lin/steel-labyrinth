@@ -145,11 +145,17 @@
       "lock": {
         "flag": "p2c4_fence_open",
         "solvable_by": [
-          "shadow"
+          "shadow",
+          "repair",
+          "force",
+          "dissolve"
         ],
         "fallback": "item:yard_office_key",
         "on_tag": {
-          "shadow": "dlg_p2c4_fence_shadow"
+          "shadow": "dlg_p2c4_fence_shadow",
+          "repair": "dlg_p2c4_fence_repair",
+          "force": "dlg_p2c4_fence_force",
+          "dissolve": "dlg_p2c4_fence_dissolve"
         },
         "on_item": "dlg_p2c4_fence_key",
         "locked": "dlg_p2c4_fence_locked"

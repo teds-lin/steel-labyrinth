@@ -5,7 +5,9 @@ import { availableTrades } from '../core/trade.js';
 import { endingsOf, resolveEnding } from '../core/ending.js';
 import { END } from '../core/dialogue.js';
 import { fill } from '../core/name.js';
-import { characterLineage } from '../core/stats.js';
+import { characterLineage, lineageSegments } from '../core/stats.js';
+import { entryFieldTags } from '../core/lineage.js';
+import { hasEntrySense, lineageFieldTags } from '../core/state.js';
 
 const isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 const arr = (v) => (Array.isArray(v) ? v : []);
@@ -17,18 +19,90 @@ const countOf = (state, id) => {
 };
 const rankDef = (data, lineageId, rank) => arr(findById(data?.lineages, lineageId)?.ranks).find((r) => isObj(r) && r.rank === rank) ?? null;
 
+const labelIn = (lin, tag) => {
+  for (const r of arr(lin?.ranks)) {
+    const labels = isObj(r?.field_labels) ? r.field_labels : null;
+    if (labels && Object.hasOwn(labels, tag) && typeof labels[tag] === 'string' && labels[tag] !== '') return labels[tag];
+  }
+  return undefined;
+};
+
 /**
  * 探索標籤的顯示名稱（HUD、晉升演出、解鎖提示）：資料提供（lineages 的 rank.field_labels，例如 { "voice": "借聲" }），
  * 沒有提供就照標籤 id 顯示。
+ * lineageId（選填）：先找這條譜系的名稱（同一個標籤在兩條譜系各有名稱時，顯示這一條的），找不到再照譜系順序找第一個。
  */
-export function fieldTagLabel(tag, data) {
+export function fieldTagLabel(tag, data, lineageId) {
+  if (typeof lineageId === 'string') {
+    const own = labelIn(findById(data?.lineages, lineageId), tag);
+    if (own !== undefined) return own;
+  }
   for (const lin of arr(data?.lineages)) {
-    for (const r of arr(lin?.ranks)) {
-      const labels = isObj(r?.field_labels) ? r.field_labels : null;
-      if (labels && Object.hasOwn(labels, tag) && typeof labels[tag] === 'string' && labels[tag] !== '') return labels[tag];
-    }
+    const label = labelIn(lin, tag);
+    if (label !== undefined) return label;
   }
   return String(tag);
+}
+
+const labelOf = (r, tag) => {
+  const labels = isObj(r?.field_labels) ? r.field_labels : null;
+  return labels && Object.hasOwn(labels, tag) && typeof labels[tag] === 'string' && labels[tag] !== '' ? labels[tag] : undefined;
+};
+
+/**
+ * 主角實際學過的區間：直接用引擎的判斷（stats.js 的 lineageSegments＝reachedRanksOf 的區間、state.js 的 hasEntrySense＝入門感官），
+ * learned 每一段取 from～to（不是物件的段落略過）；沒有 learned 的舊狀態當成目前譜系 9～目前階位。
+ * sense：入門感官適用時（直接看 learned 本身），第二段起每一段另外拿到那條譜系階 9 的探索標籤。
+ */
+function learnedSpans(lin) {
+  if (!isObj(lin) || typeof lin.id !== 'string') return [];
+  const sense = hasEntrySense(lin.learned);
+  return lineageSegments(lin).flatMap((seg, i) => (isObj(seg) ? [{ id: seg.id, from: seg.from, to: seg.to, sense: sense && i > 0 }] : []));
+}
+
+/** 這一段給不給這個標籤；給的話回 { label }（已到達的階位裡最高的那一階的名稱，入門感官用階 9 的；都沒有名稱時 label 是 undefined），不給回 null。 */
+function spanTag(span, tag, data) {
+  const ranks = arr(findById(data?.lineages, span.id)?.ranks).filter((r) => isObj(r) && Number.isInteger(r.rank));
+  const reached = ranks.filter((r) => r.rank >= span.to && r.rank <= span.from);
+  const viaRank = reached.some((r) => arr(r.field).includes(tag));
+  const viaSense = span.sense && entryFieldTags({ ranks }).includes(tag);
+  if (!viaRank && !viaSense) return null;
+  const named = reached.filter((r) => labelOf(r, tag) !== undefined).sort((a, b) => a.rank - b.rank)[0];
+  const r9 = ranks.find((r) => r.rank === 9);
+  return { label: named ? labelOf(named, tag) : (viaSense ? labelOf(r9, tag) : undefined) };
+}
+
+/** 依「目前譜系那幾段優先，其餘照學過的順序倒著找」找第一段給這個標籤的；回 { span, label } 或 null。 */
+function tagSource(tag, state, data) {
+  const lin = state?.lineage;
+  const spans = learnedSpans(lin);
+  const order = [...spans.filter((x) => x.id === lin?.id).reverse(), ...spans.filter((x) => x.id !== lin?.id).reverse()];
+  for (const span of order) {
+    const hit = spanTag(span, tag, data);
+    if (hit) return { span, label: hit.label };
+  }
+  return null;
+}
+
+/**
+ * 探索標籤是哪一條譜系給的：只看主角實際學過的區間（learnedSpans）。目前譜系給的就是它；
+ * 否則學過的譜系裡最後一條給的；都沒有（例如序章的暫時殘響）時是目前譜系；還沒有譜系時 null。
+ * 目前只給測試與診斷用（畫面一律用 heroTagLabel，不要拿它的結果再去查名稱）。
+ */
+export function tagSourceLineage(tag, state, data) {
+  const lin = state?.lineage;
+  if (!isObj(lin) || typeof lin.id !== 'string') return null;
+  return tagSource(tag, state, data)?.span.id ?? lin.id;
+}
+
+/**
+ * 主角身上這個探索標籤的顯示名稱（HUD 的調查鍵、解鎖提示）：給這個標籤的那一段裡，已到達的最高階有名稱的那一階的 field_labels；
+ * 沒有就照 fieldTagLabel（那條譜系的名稱，再退回全域）。
+ */
+export function heroTagLabel(tag, state, data) {
+  const src = tagSource(tag, state, data);
+  if (src?.label !== undefined) return src.label;
+  return fieldTagLabel(tag, data, src?.span.id ?? (typeof state?.lineage?.id === 'string' ? state.lineage.id : undefined));
 }
 
 // ---------- 晉升 ----------
@@ -85,13 +159,22 @@ export function promotionFxView(before, after, data) {
   if (!p) return null;
   const def = rankDef(data, p.lineage, p.rank);
   const name = typeof def?.name === 'string' ? def.name : `階 ${p.rank}`;
-  const abilities = arr(def?.field).map((t) => fieldTagLabel(t, data));
+  const tags = arr(def?.field);
+  // 晉升前就有的標籤：名稱和畫面同一套規則（heroTagLabel，晉升後的狀態）；名稱變了寫成「進一步成為」，不寫成獲得新能力
+  const held = new Set(lineageFieldTags(before, data));
+  // 新的標籤：先用這一階自己的名稱
+  const abilities = tags.map((t) => (held.has(t) ? heroTagLabel(t, after, data) : labelOf(def, t) ?? fieldTagLabel(t, data, p.lineage)));
+  const renamed = tags.map((t, i) => {
+    if (!held.has(t)) return null;
+    const old = heroTagLabel(t, before, data);
+    return old !== abilities[i] ? old : null;
+  });
   const skills = arr(def?.skills).map((id) => findById(data?.skills, id)?.name ?? id);
   const collapse = Number.isInteger(after.collapse) ? after.collapse : 0;
   const collapseGain = Math.max(0, collapse - (Number.isInteger(before.collapse) ? before.collapse : 0));
   const forced = p.forced === true;
   const lines = [
-    ...abilities.map((a) => `獲得探索能力【${a}】`),
+    ...abilities.map((a, i) => (renamed[i] !== null ? `【${renamed[i]}】進一步成為【${a}】` : `獲得探索能力【${a}】`)),
     ...skills.map((s) => `新技能：${s}`),
   ];
   if (forced) lines.push(`崩解 +${collapseGain}（目前 ${collapse}／100）`);
@@ -209,8 +292,11 @@ export function resumeScene(state, data) {
   return { scene: 'Map' };
 }
 
-/** 標題畫面的操作說明。能力鍵在喝下靈劑前叫「殘響」、之後叫「回溯」，兩個都寫出來；M 鍵切換全部靜音（M6）。 */
-export const TITLE_KEY_HINT = '方向鍵／WASD 移動　空白鍵 調查　E 殘響／回溯　Esc 選單　M 靜音';
+/**
+ * 標題畫面的操作說明。能力鍵（調查鍵）在喝下靈劑前叫「殘響」、之後依譜系換名（讀痕者是「回溯」），
+ * 所以寫成「殘響／譜系能力」，不寫死任何一條譜系的名稱；M 鍵切換全部靜音（M6）。
+ */
+export const TITLE_KEY_HINT = '方向鍵／WASD 移動　空白鍵 調查　E 殘響／譜系能力　Esc 選單　M 靜音';
 
 /** 標題畫面底部的版本名稱：取自 manifest.title_footer（例如「第一部　霧中鐘聲」），沒有就不顯示。 */
 export function titleFooter(data) {

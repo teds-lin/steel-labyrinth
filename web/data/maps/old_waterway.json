@@ -272,14 +272,22 @@
           "mirror",
           "dreamroad",
           "engine",
-          "shadow"
+          "shadow",
+          "drone",
+          "block",
+          "craft",
+          "vault"
         ],
         "fallback": "item:waterway_gate_key",
         "on_tag": {
           "mirror": "dlg_p3c3_gate_mirror",
           "dreamroad": "dlg_p3c3_gate_dreamroad",
           "engine": "dlg_p3c3_gate_engine",
-          "shadow": "dlg_p3c3_gate_shadow"
+          "shadow": "dlg_p3c3_gate_shadow",
+          "drone": "dlg_p3c3_gate_drone",
+          "block": "dlg_p3c3_gate_block",
+          "craft": "dlg_p3c3_gate_craft",
+          "vault": "dlg_p3c3_gate_vault"
         },
         "on_item": "dlg_p3c3_gate_key",
         "locked": "dlg_p3c3_gate_locked"

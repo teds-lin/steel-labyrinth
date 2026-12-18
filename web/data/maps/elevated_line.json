@@ -98,11 +98,17 @@
       "lock": {
         "flag": "p2c2_grate_open",
         "solvable_by": [
-          "shadow"
+          "shadow",
+          "repair",
+          "force",
+          "dissolve"
         ],
         "fallback": "item:grate_key",
         "on_tag": {
-          "shadow": "dlg_p2c2_grate_shadow"
+          "shadow": "dlg_p2c2_grate_shadow",
+          "repair": "dlg_p2c2_grate_repair",
+          "force": "dlg_p2c2_grate_force",
+          "dissolve": "dlg_p2c2_grate_dissolve"
         },
         "on_item": "dlg_p2c2_grate_key",
         "locked": "dlg_p2c2_grate_locked"

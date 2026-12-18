@@ -63,6 +63,39 @@ const MAX_WORLDS = 20000;
 // 勝利旗標照樣寫在 on_win，可逃跑的遭遇逃跑後挑戰還在。
 const QUEUE_REPEAT_LIMIT = 64;
 
+/**
+ * 四個整數一組的集合（開放定址的雜湊表），記「走過的狀態」用：狀態的每個部分都先編號，比對只比四個整數。
+ * clear 只換一個世代編號，不重新配置（一次檢查要清十幾萬次）。
+ */
+class TupleSet {
+  constructor() { this.cap = 1024; this.data = new Int32Array(this.cap * 5); this.gen = 1; this.size = 0; }
+
+  clear() { this.gen += 1; this.size = 0; }
+
+  /** 加入一組；回傳是不是新的。 */
+  add(a, b, c, d) {
+    if (this.size * 2 >= this.cap) this.grow();
+    const { data, gen } = this;
+    let h = Math.imul(a, 0x9e3779b1) ^ Math.imul(b, 0x85ebca6b) ^ Math.imul(c, 0xc2b2ae35) ^ Math.imul(d, 0x27d4eb2f);
+    h = Math.imul(h ^ (h >>> 15), 0x2c1b3c6d);
+    for (let i = (h ^ (h >>> 13)) & (this.cap - 1); ; i = (i + 1) & (this.cap - 1)) {
+      const p = i * 5;
+      if (data[p] !== gen) {
+        data[p] = gen; data[p + 1] = a; data[p + 2] = b; data[p + 3] = c; data[p + 4] = d;
+        this.size += 1;
+        return true;
+      }
+      if (data[p + 1] === a && data[p + 2] === b && data[p + 3] === c && data[p + 4] === d) return false;
+    }
+  }
+
+  grow() {
+    const { data: old, gen, cap } = this;
+    this.cap = cap * 2; this.data = new Int32Array(this.cap * 5); this.gen = 1; this.size = 0;
+    for (let p = 0; p < old.length; p += 5) if (old[p] === gen) this.add(old[p + 1], old[p + 2], old[p + 3], old[p + 4]);
+  }
+}
+
 /** 對話的所有效果（節點與選項）。 */
 const dialogueEffects = (dlg) => arr(dlg?.nodes).flatMap((n) => (isObj(n) ? [...arr(n.effects), ...arr(n.choices).flatMap((c) => (isObj(c) ? arr(c.effects) : []))] : [])).filter(isObj);
 
@@ -128,8 +161,6 @@ export function partyOverflow(bundle) {
   // ['d', 對話]、['D', 結局對話]（resolve_ending 挑中的）、['e', 遭遇]、['i', 道具]、['g', 地圖, 對話或 null]（goto）、
   // ['n', 地圖]（enter_dream）、['r']（resolve_ending）、['S', [...]]（流程結束時留下的待處理，集合）、
   // ['$']（runPending：把目前的待處理整批取出來處理，處理完再取，直到沒有）
-  const DRAIN = Object.freeze(['$']);
-  const isDrain = (t) => t[0] === '$';
   /** 一個效果寫進待處理的事（沒有作用的 goto、enter_dream、wake 不寫：之後不會播任何對話）。 */
   const tasksOf = (e) => {
     if (!isObj(e)) return [];
@@ -278,45 +309,177 @@ export function partyOverflow(bundle) {
   const globalFree = [...units.keys()].filter((u) => ((u.startsWith('e:') && mapRefs.has(u.slice(2))) || u.startsWith('i:')) && relevant(u));
 
   // ---- 世界 ----
-  // pend：還沒處理的待處理（同 state.pending）。只有遭遇（沒有 on_win.dialogue）與道具會在流程結束時留下，等下一段對話播完才處理
-  // 用 JSON 編碼：id 含逗號、直線也不會讓兩個不同的世界撞成同一個 key（例如隊伍 ['a,b'] 與 ['a','b']）
-  const keyOf = (w) => JSON.stringify([w.party, w.flags, w.mask, w.ending, w.pend]);
-  const mk = (party, flags, mask, ending = null, pend = []) => ({ party: [...party].sort(), flags: [...flags].sort(), mask, ending, pend });
+  // 世界＝{ s（處境：隊伍、旗標、結局）, mask, pend（還沒處理的待處理，同 state.pending）, key }。
+  // pend 只有遭遇（沒有 on_win.dialogue）與道具會在流程結束時留下，等下一段對話播完才處理。
+  //
+  // 編號（只影響速度，走過的狀態、先後順序、狀態數都和直接比對內容相同）：隊伍、旗標、處境、待處理的事、串列，同樣的內容只建一個物件，
+  // 帶著編號；比對狀態只比編號，套用效果、串接串列的結果記在物件上重複使用。
+  // 編號時用 JSON 編碼比對內容：id 含逗號、直線也不會讓兩個不同的世界撞在一起（例如隊伍 ['a,b'] 與 ['a','b']）。
+  /** 字串陣列的編號池：同樣的內容（順序也相同）回傳同一個 { id, list, has }。 */
+  const listPool = () => {
+    const pool = new Map();
+    return (list) => {
+      const k = JSON.stringify(list);
+      let x = pool.get(k);
+      if (!x) { x = { id: pool.size, list, has: new Set(list) }; pool.set(k, x); }
+      return x;
+    };
+  };
+  const partyPool = listPool();
+  const flagsPool = listPool();
+  const situations = new Map();
+  /** 處境：party、flags 是編號池裡的物件；dup＝隊伍有重複的 id（只有起點的預設存檔寫錯時才會），套用效果時會去掉。 */
+  const situation = (party, flags, ending) => {
+    const k = JSON.stringify([party.id, flags.id, ending]);
+    let s = situations.get(k);
+    if (!s) { s = { id: situations.size, party, flags, ending, dup: party.has.size !== party.list.length, byEnding: new Map() }; situations.set(k, s); }
+    return s;
+  };
+  const mkSit = (party, flags, ending = null) => situation(partyPool([...party].sort()), flagsPool([...flags].sort()), ending);
+  const withEnding = (s, ending) => {
+    if (s.ending === ending) return s;
+    let x = s.byEnding.get(ending);
+    if (!x) { x = situation(s.party, s.flags, ending); s.byEnding.set(ending, x); }
+    return x;
+  };
   let worst = null;
   const notePeak = (party) => {
     if (party.length + 1 > MAX_PARTY && (!worst || party.length > worst.length)) worst = [...party].sort();
   };
 
-  /** 三值條件：true／false／null（不確定）。 */
-  const ev = (c, w) => {
-    if (!isObj(c)) return null;
+  // ---- 待處理的事與串列（編號） ----
+  // 一件事＝{ kind, a, b, json, cid, …}，對應 tasksOf 的 [kind, a, b]；cid 是內容（JSON）的編號。
+  // goto 的地圖寫錯（不是字串）時，不同的值可能有相同的 JSON（例如 undefined 與 null）：物件分開（錯誤訊息照原樣），cid 相同（算同一件事）。
+  const taskPool = new Map();
+  const taskCids = new Map();
+  const cidOf = (pool, k) => { let n = pool.get(k); if (n === undefined) { n = pool.size; pool.set(k, n); } return n; };
+  let taskCount = 0;
+  const newTask = (raw, parts = null) => {
+    const json = JSON.stringify(raw);
+    const t = { n: taskCount, kind: raw[0], a: raw[1], b: raw[2], json, cid: cidOf(taskCids, json), parts, one: null, seqs: null };
+    taskCount += 1;
+    return t;
+  };
+  const task = (raw) => {
+    let byA = taskPool.get(raw[0]);
+    if (!byA) { byA = new Map(); taskPool.set(raw[0], byA); }
+    let byB = byA.get(raw[1]);
+    if (!byB) { byB = new Map(); byA.set(raw[1], byB); }
+    let t = byB.get(raw[2]);
+    if (!t) { t = newTask(raw); byB.set(raw[2], t); }
+    return t;
+  };
+  const DRAIN = task(['$']);
+  const lists = new Map();
+  const listCids = new Map();
+  /** 一串事（依序）；同樣的內容回傳同一個 { items, len, cid }。 */
+  const listOf = (items) => {
+    const k = items.map((t) => t.n).join();
+    let l = lists.get(k);
+    if (!l) { l = { items, len: items.length, cid: cidOf(listCids, items.map((t) => t.cid).join()), rest: null, sealed: null, left: null, cats: new Map() }; lists.set(k, l); }
+    return l;
+  };
+  const NIL = listOf([]);
+  const one = (t) => { t.one ??= listOf([t]); return t.one; };
+  /** 去掉第一件。 */
+  const restOf = (l) => { l.rest ??= listOf(l.items.slice(1)); return l.rest; };
+  /** 兩串接起來。 */
+  const cat = (a, b) => {
+    if (!a.len) return b;
+    if (!b.len) return a;
+    let l = a.cats.get(b);
+    if (!l) { l = listOf([...a.items, ...b.items]); a.cats.set(b, l); }
+    return l;
+  };
+  /** 對話播完要做 runPending（K 前面加一個 ['$']）。連續兩個 ['$'] 和一個相同（前一個取到沒有才結束，後一個一定取不到），只留一個。 */
+  const sealed = (K) => { K.sealed ??= K.len && K.items[0] === DRAIN ? K : listOf([DRAIN, ...K.items]); return K.sealed; };
+  const setTasks = new Map();
+  /** 流程結束時留下的待處理 ['S', [...]]。 */
+  const setTask = (parts) => {
+    const k = parts.map((t) => t.n).join();
+    let t = setTasks.get(k);
+    if (!t) { t = newTask(['S', parts.map((x) => JSON.parse(x.json))], parts); setTasks.set(k, t); }
+    return t;
+  };
+  /** 流程結束時留下的待處理 → 排序過、不重複的集合（攤平之前留下的集合；假設 C）；沒有就是空的。 */
+  const leftover = (pend) => {
+    if (!pend.len) return pend;
+    if (!pend.left) {
+      const all = new Map();
+      for (const t of pend.items) for (const x of t.kind === 'S' ? t.parts : [t]) all.set(x.json, x);
+      pend.left = one(setTask([...all.keys()].sort().map((k) => all.get(k))));
+    }
+    return pend.left;
+  };
+
+  const mkWorld = (s, mask, pend = NIL) => ({ s, mask, pend, key: `${s.id},${mask},${pend.cid}` });
+
+  /** 三值條件：把條件編成函式（處境 → true／false／null（不確定））。每個條件物件只編一次。 */
+  const UNSURE = () => null;
+  const conds = new Map();
+  const buildCond = (c) => {
     const keys = Object.keys(c);
-    if (keys.length !== 1) return null;
+    if (keys.length !== 1) return UNSURE;
     const [k] = keys;
     const v = c[k];
     switch (k) {
-      case 'flag': return tracked.has(v) ? w.flags.includes(v) : null;
-      case 'not_flag': return tracked.has(v) ? !w.flags.includes(v) : null;
-      case 'in_party': return v === HERO_ID ? true : w.party.includes(v);
-      case 'ending': return w.ending === null ? null : w.ending === v; // 判定過結局（或起點帶著結局）才知道
-      case 'all': { const r = arr(v).map((x) => ev(x, w)); return r.includes(false) ? false : r.every((x) => x === true) ? true : null; }
-      case 'any': { const r = arr(v).map((x) => ev(x, w)); return r.includes(true) ? true : r.every((x) => x === false) ? false : null; }
-      case 'not': { const r = ev(v, w); return r === null ? null : !r; }
-      default: return null;
+      case 'flag': return tracked.has(v) ? (s) => s.flags.has.has(v) : UNSURE;
+      case 'not_flag': return tracked.has(v) ? (s) => !s.flags.has.has(v) : UNSURE;
+      case 'in_party': return v === HERO_ID ? () => true : (s) => s.party.has.has(v);
+      case 'ending': return (s) => (s.ending === null ? null : s.ending === v); // 判定過結局（或起點帶著結局）才知道
+      case 'all': case 'any': {
+        const subs = arr(v).map(condOf);
+        const stop = k === 'any'; // all：有一個 false 就是 false；any：有一個 true 就是 true
+        return (s) => {
+          let res = !stop;
+          for (const f of subs) { const r = f(s); if (r === stop) return stop; if (r === null) res = null; }
+          return res;
+        };
+      }
+      case 'not': { const f = condOf(v); return f === UNSURE ? UNSURE : (s) => { const r = f(s); return r === null ? null : !r; }; }
+      default: return UNSURE;
     }
   };
+  const condOf = (c) => {
+    if (!isObj(c)) return UNSURE;
+    let f = conds.get(c);
+    if (!f) { f = buildCond(c); conds.set(c, f); }
+    return f;
+  };
 
+  // 效果陣列（節點、選項、遭遇、道具）整理成 { ops（會改變隊伍、旗標的效果）, tasks（寫進待處理的事）, ce（chapter_end 的值）, memo }
+  const cePool = listPool();
+  const NO_CE = cePool([]);
+  const NO_FX = { ops: [], tasks: NIL, ce: [], memo: null };
+  const effectSets = new Map();
+  const fxOf = (effects) => {
+    if (!Array.isArray(effects) || !effects.length) return NO_FX;
+    let fx = effectSets.get(effects);
+    if (!fx) {
+      const list = effects.filter(isObj);
+      fx = {
+        ops: list.filter((e) => isStr(e.join_party) || isStr(e.leave_party) || Array.isArray(e.set_party) || (isStr(e.set_flag) && tracked.has(e.set_flag))
+          || (isStr(e.clear_flag) && tracked.has(e.clear_flag)) || (isObj(e.begin_part) && isStr(e.begin_part.id))),
+        tasks: listOf(list.flatMap(tasksOf).map(task)),
+        ce: list.map((e) => e.chapter_end).filter(isStr),
+        memo: new Map(),
+      };
+      effectSets.set(effects, fx);
+    }
+    return fx;
+  };
   /**
-   * 套用效果：回傳 { w（待處理的事接在 w.pend 後面）, ce（這些效果裡 chapter_end 的值） }。
-   * chapter_end 只在對話裡算（inDialogue）：遊戲只在對話播完時偵測章末，遭遇、道具的 chapter_end 偵測不到（validate 擋）。
+   * 套用效果之後的處境（待處理的事 fx.tasks 由呼叫的一方接在 pend 後面）。
+   * fx.ce（chapter_end）只在對話裡算：遊戲只在對話播完時偵測章末，遭遇、道具的 chapter_end 偵測不到（validate 擋）。
+   * 同一組效果套在同一個處境的結果記起來重複使用；最多人數（notePeak）第一次就記過，重複記不會改變結果。
    */
-  const apply = (effects, w, inDialogue) => {
-    const party = new Set(w.party);
-    const flags = new Set(w.flags);
-    const pend = [...w.pend];
-    const ce = [];
-    for (const e of arr(effects)) {
-      if (!isObj(e)) continue;
+  const apply = (fx, s) => {
+    if (!fx.ops.length && !s.dup) return s;
+    const hit = fx.memo?.get(s);
+    if (hit) return hit;
+    const party = new Set(s.party.list);
+    const flags = new Set(s.flags.list);
+    for (const e of fx.ops) {
       if (isStr(e.join_party) && e.join_party !== HERO_ID) { party.add(e.join_party); notePeak([...party]); }
       if (isStr(e.leave_party)) party.delete(e.leave_party);
       if (Array.isArray(e.set_party)) { party.clear(); for (const id of e.set_party) if (isStr(id) && id !== HERO_ID) party.add(id); notePeak([...party]); }
@@ -327,214 +490,241 @@ export function partyOverflow(bundle) {
         for (const f of [...flags]) if (!keep.has(f) && !f.startsWith('part_begun:')) flags.delete(f);
         flags.add(`part_begun:${e.begin_part.id}`);
       }
-      if (inDialogue && isStr(e.chapter_end)) ce.push(e.chapter_end);
-      pend.push(...tasksOf(e));
     }
-    return { w: mk(party, flags, w.mask, w.ending, pend), ce };
-  };
-
-  const taskName = (t) => {
-    switch (t?.[0]) {
-      case 'd': case 'D': return `對話 ${t[1]}`;
-      case 'e': return `遭遇 ${t[1]}`;
-      case 'i': return `道具 ${t[1]}`;
-      case 'g': return `goto 地圖 ${t[1]}${t[2] === null ? '' : ` 對話 ${t[2]}`}`;
-      case 'n': return `enter_dream 地圖 ${t[1]}`;
-      case 'r': return 'resolve_ending';
-      case 'S': return t[1].map(taskName).join('、');
-      default: return '接續';
-    }
-  };
-  /** 等待中的事（待處理 w.pend＋還沒處理完的各批 K）裡同一件事排太多次就停（接續形成循環，例如遭遇贏了之後的對話又接回同一個遭遇）。 */
-  const checkRepeat = (src, w, K) => {
-    if (w.pend.length + K.length <= QUEUE_REPEAT_LIMIT) return;
-    const count = new Map();
-    for (const list of [w.pend, K]) {
-      for (const t of list) {
-        if (isDrain(t)) continue;
-        const k = JSON.stringify(t);
-        const n = (count.get(k) ?? 0) + 1;
-        if (n > QUEUE_REPEAT_LIMIT) throw new Error(`隊伍上限檢查：${taskName(src)} 的接續形成循環（等待中的接續裡，${taskName(t)} 超過 ${QUEUE_REPEAT_LIMIT} 次；檢查節點的 next、goto、wake、battle、on_win 是否接回自己）`);
-        count.set(k, n);
-      }
-    }
-  };
-  /** 流程結束時留下的待處理 → 排序過、不重複的集合（攤平之前留下的集合；假設 C）；沒有就是空的。 */
-  const leftover = (pend) => {
-    if (!pend.length) return pend;
-    const all = new Map();
-    for (const t of pend) for (const x of t[0] === 'S' ? t[1] : [t]) all.set(JSON.stringify(x), x);
-    return [['S', [...all.keys()].sort().map((k) => all.get(k))]];
-  };
-  /** 對話播完要做 runPending（K 前面加一個 ['$']）。連續兩個 ['$'] 和一個相同（前一個取到沒有才結束，後一個一定取不到），只留一個。 */
-  const sealed = (K) => (K.length && isDrain(K[0]) ? K : [DRAIN, ...K]);
-
-  /**
-   * 播一段對話（只有對話本身，不含之後的 runPending）：回傳所有可能的 { w（效果套用後；pend 只有這段對話留下的待處理）,
-   *   ce（播過的 chapter_end 的值，排序、不重複；是不是章末由呼叫的一方依目前章節判斷，所以記起來的結果和章節無關） }。
-   * 對話怎麼走只看隊伍、旗標、結局，和外面還有什麼待處理無關，所以同一個世界播同一段對話的結果記起來重複使用（不含 mask、pend）。
-   * 節點 effects → branches（依序比對）／choices（條件不是「一定不成立」的都可以選）。
-   */
-  const bodyMemo = new Map();
-  const body = (dlgId, w0) => {
-    const mk0 = JSON.stringify([dlgId, w0.party, w0.flags, w0.ending]);
-    const hit = bodyMemo.get(mk0);
-    if (hit) return hit;
-    const out = new Map();
-    const d = dialogues.get(dlgId);
-    const nodes = new Map();
-    for (const n of arr(d?.nodes)) if (isObj(n) && isStr(n.id)) nodes.set(n.id, n); // 同 dialogue.js（new Map）：重複的 id 取最後一個（validate 本來就擋）
-    const src = ['d', dlgId];
-    const seen = new Set();
-    const stack = [{ node: d.start, ci: null, w: mk(w0.party, w0.flags, 0, w0.ending), ce: [] }];
-    const done = (s) => { const k = JSON.stringify([keyOf(s.w), s.ce]); if (!out.has(k)) out.set(k, { w: s.w, ce: s.ce }); };
-    const addCe = (a, b) => (b.length ? [...new Set([...a, ...b])].sort() : a);
-    const push = (s) => { checkRepeat(src, s.w, []); stack.push(s); };
-    while (stack.length) {
-      const st = stack.pop();
-      // 狀態的 key：一次 JSON 編碼（位置用欄位記，不拼成字串再解析：id 含冒號、任何符號都不會混淆）
-      const sk = JSON.stringify([st.node, st.ci, st.w.party, st.w.flags, st.w.ending, st.w.pend, st.ce]);
-      if (seen.has(sk)) continue;
-      seen.add(sk);
-      if (seen.size > MAX_WORLDS * 10) throw new Error('隊伍上限檢查：狀態太多');
-      const node = nodes.get(st.node);
-      if (!node) { done(st); continue; }
-      const goNext = (next, s) => {
-        if (next === 'END' || !isStr(next)) done(s);
-        else push({ ...s, node: next, ci: null });
-      };
-      if (st.ci !== null) {
-        const c = arr(node.choices)[st.ci];
-        const r = apply(c?.effects, st.w, true);
-        goNext(c?.next, { ...st, w: r.w, ce: addCe(st.ce, r.ce) });
-        continue;
-      }
-      const r = apply(node.effects, st.w, true);
-      const s = { ...st, w: r.w, ce: addCe(st.ce, r.ce) };
-      if (Array.isArray(node.choices) && node.choices.length) {
-        node.choices.forEach((c, i) => {
-          if (isObj(c) && (c.if === undefined || ev(c.if, s.w) !== false)) push({ ...s, ci: i });
-        });
-        continue;
-      }
-      let fallthrough = true;
-      for (const b of arr(node.branches)) {
-        if (!isObj(b)) continue;
-        const t = ev(b.if, s.w);
-        if (t === false) continue;
-        goNext(b.next, s);
-        if (t === true) { fallthrough = false; break; }
-      }
-      if (fallthrough) goNext(node.next, s);
-    }
-    const res = [...out.values()];
-    bodyMemo.set(mk0, res);
+    const res = mkSit(party, flags, s.ending);
+    fx.memo?.set(s, res);
     return res;
   };
 
+  const taskName = (t) => {
+    switch (t?.kind) {
+      case 'd': case 'D': return `對話 ${t.a}`;
+      case 'e': return `遭遇 ${t.a}`;
+      case 'i': return `道具 ${t.a}`;
+      case 'g': return `goto 地圖 ${t.a}${t.b === null ? '' : ` 對話 ${t.b}`}`;
+      case 'n': return `enter_dream 地圖 ${t.a}`;
+      case 'r': return 'resolve_ending';
+      case 'S': return t.parts.map(taskName).join('、');
+      default: return '接續';
+    }
+  };
+  /** 等待中的事（待處理 pend＋還沒處理完的各批 K）裡同一件事排太多次就停（接續形成循環，例如遭遇贏了之後的對話又接回同一個遭遇）。 */
+  const checkRepeat = (src, pend, K) => {
+    if (pend.len + K.len <= QUEUE_REPEAT_LIMIT) return;
+    const count = new Map();
+    for (const list of [pend.items, K.items]) {
+      for (const t of list) {
+        if (t === DRAIN) continue;
+        const n = (count.get(t.cid) ?? 0) + 1;
+        if (n > QUEUE_REPEAT_LIMIT) throw new Error(`隊伍上限檢查：${taskName(src)} 的接續形成循環（等待中的接續裡，${taskName(t)} 超過 ${QUEUE_REPEAT_LIMIT} 次；檢查節點的 next、goto、wake、battle、on_win 是否接回自己）`);
+        count.set(t.cid, n);
+      }
+    }
+  };
+
   /**
-   * 從世界 w 依序處理 K0（task 串列）。ch：目前章節（resolve_ending 用這一章的 endings）。回傳 { ends: 世界[], exits: 世界[] }。
+   * 把一段對話整理成「位置」：節點、選項各一個 { n（編號）, fx, next（下一個位置；null＝對話結束）, choices, branches }。
+   * 指到不存在的節點也是一個位置（missing）：走到那裡對話就結束。
+   */
+  const compiled = new Map();
+  const compile = (dlgId) => {
+    let c = compiled.get(dlgId);
+    if (c) return c;
+    const d = dialogues.get(dlgId);
+    const nodes = new Map();
+    for (const n of arr(d?.nodes)) if (isObj(n) && isStr(n.id)) nodes.set(n.id, n); // 同 dialogue.js（new Map）：重複的 id 取最後一個（validate 本來就擋）
+    const places = new Map();
+    let count = 0;
+    const newPlace = (fields) => { const p = { n: count, missing: false, fx: NO_FX, next: null, choices: null, branches: null, ...fields }; count += 1; return p; };
+    const placeOf = (id) => {
+      let p = places.get(id);
+      if (!p) { p = newPlace({ missing: !nodes.has(id) }); places.set(id, p); }
+      return p;
+    };
+    const to = (next) => (next === 'END' || !isStr(next) ? null : placeOf(next));
+    const start = placeOf(d.start);
+    for (const [id, node] of nodes) {
+      const p = placeOf(id);
+      p.fx = fxOf(node.effects);
+      if (Array.isArray(node.choices) && node.choices.length) {
+        p.choices = node.choices.filter(isObj).map((x) => ({ cond: x.if === undefined ? UNSURE : condOf(x.if), at: newPlace({ fx: fxOf(x.effects), next: to(x.next) }) }));
+        continue;
+      }
+      p.next = to(node.next);
+      p.branches = arr(node.branches).filter(isObj).map((b) => ({ cond: condOf(b.if), next: to(b.next) }));
+    }
+    c = { start, src: task(['d', dlgId]), memo: new Map() };
+    compiled.set(dlgId, c);
+    return c;
+  };
+
+  const bodySeen = new TupleSet(); // 走過的狀態、結果、run 走過的狀態（每次開始時清空，重複使用）
+  const bodyOut = new TupleSet();
+  const runSeen = new TupleSet();
+  /**
+   * 播一段對話（只有對話本身，不含之後的 runPending）：回傳所有可能的 { s（效果套用後的處境）, pend（這段對話留下的待處理）,
+   *   ce（播過的 chapter_end 的值，排序、不重複；是不是章末由呼叫的一方依目前章節判斷，所以記起來的結果和章節無關） }。
+   * 對話怎麼走只看隊伍、旗標、結局，和外面還有什麼待處理無關，所以同一個處境播同一段對話的結果記起來重複使用。
+   * 節點 effects → branches（依序比對）／choices（條件不是「一定不成立」的都可以選）。
+   */
+  const body = (dlgId, s0) => {
+    const { start, src, memo } = compile(dlgId);
+    const hit = memo.get(s0);
+    if (hit) return hit;
+    const out = [];
+    bodySeen.clear();
+    bodyOut.clear();
+    const stack = [{ at: start, s: s0, pend: NIL, ce: NO_CE }];
+    const addCe = (a, b) => (b.length ? cePool([...new Set([...a.list, ...b])].sort()) : a);
+    const push = (at, s, pend, ce) => { checkRepeat(src, pend, NIL); stack.push({ at, s, pend, ce }); };
+    /** 往下一個位置走；null＝對話結束，記下結果 */
+    const goNext = (at, s, pend, ce) => {
+      if (at !== null) push(at, s, pend, ce);
+      else if (bodyOut.add(s.id, pend.cid, ce.id, 0)) out.push({ s, pend, ce });
+    };
+    while (stack.length) {
+      const st = stack.pop();
+      const { at } = st;
+      if (!bodySeen.add(at.n, st.s.id, st.pend.cid, st.ce.id)) continue;
+      if (bodySeen.size > MAX_WORLDS * 10) throw new Error('隊伍上限檢查：狀態太多');
+      if (at.missing) { goNext(null, st.s, st.pend, st.ce); continue; }
+      const s = apply(at.fx, st.s);
+      const pend = cat(st.pend, at.fx.tasks);
+      const ce = addCe(st.ce, at.fx.ce);
+      if (at.choices) {
+        for (const c of at.choices) if (c.cond(s) !== false) push(c.at, s, pend, ce);
+        continue;
+      }
+      let fallthrough = true;
+      if (at.branches) {
+        for (const b of at.branches) {
+          const t = b.cond(s);
+          if (t === false) continue;
+          goNext(b.next, s, pend, ce);
+          if (t === true) { fallthrough = false; break; }
+        }
+      }
+      if (fallthrough) goNext(at.next, s, pend, ce);
+    }
+    memo.set(s0, out);
+    return out;
+  };
+
+  /** 每一章 resolve_ending 要依序看的結局：{ cond, id, play（結局對話） }。 */
+  const endingsCache = new Map();
+  const endingRules = (ch) => {
+    let r = endingsCache.get(ch);
+    if (!r) {
+      r = endingsFor(ch).map((e) => ({ cond: e.if === undefined ? () => true : condOf(e.if), id: isStr(e.id) ? e.id : null, play: isStr(e.dialogue) ? one(task(['D', e.dialogue])) : NIL }));
+      endingsCache.set(ch, r);
+    }
+    return r;
+  };
+
+  /**
+   * 從世界 w0 依序處理 K0（task 串列）。ch：目前章節（resolve_ending 用這一章的 endings）。回傳 { ends: 世界[], exits: 世界[] }。
    * 和遊戲（MapScene）的對應：
-   * - runDialogue(d)＝['d', d]：播對話（效果的待處理接在 w.pend 後面），播完若章末 → exits（剩下的待處理清掉，之後都不執行）；
-   *   否則 runPending＝['$']：w.pend 整批取出、接在 K 最前面，後面再一個 ['$']（這批處理完再取一次，直到取不到）。
+   * - runDialogue(d)＝['d', d]：播對話（效果的待處理接在 pend 後面），播完若章末 → exits（剩下的待處理清掉，之後都不執行）；
+   *   否則 runPending＝['$']：pend 整批取出、接在 K 最前面，後面再一個 ['$']（這批處理完再取一次，直到取不到）。
    * - K 就是 runPending 巢狀呼叫的「各批剩下的項目」由內到外接起來（中間以 ['$'] 分隔），所以同一段對話的接續依序處理，
    *   接續裡又播的對話先處理完自己的（深度優先），才回到外層這一批剩下的。
-   * - 遭遇：可逃跑的也可能什麼都沒有；贏了先套 on_win.effects（待處理接在 w.pend 後面），有 on_win.dialogue 才接著播
-   *   （它播完的 runPending 會連同 on_win.effects 留下的一起取走）；沒有的話留在 w.pend，外層這一批剩下的先跑。
-   *   w.pend 不空時另外走「重新挑戰」：w.pend 先清空再套 on_win（假設區 D）。
+   * - 遭遇：可逃跑的也可能什麼都沒有；贏了先套 on_win.effects（待處理接在 pend 後面），有 on_win.dialogue 才接著播
+   *   （它播完的 runPending 會連同 on_win.effects 留下的一起取走）；沒有的話留在 pend，外層這一批剩下的先跑。
+   *   pend 不空時另外走「重新挑戰」：pend 先清空再套 on_win（假設區 D）。
    * - goto：先播 on_enter（第一次進入才有：不知道是不是第一次，兩種都走）再播 goto.dialogue；enter_dream：on_enter（同樣兩種）。
    * - resolve_ending：依 ending.js 的挑法分岔（見 'r'）。
-   * - K 處理完（流程結束）時 w.pend 可能還有東西（遭遇、道具留下的），存成集合 ['S', [...]] 留在世界裡等下一個入口（假設 C）；
+   * - K 處理完（流程結束）時 pend 可能還有東西（遭遇、道具留下的），存成集合 ['S', [...]] 留在世界裡等下一個入口（假設 C）；
    *   取出時 ['S', …] 分岔成「先處理其中一個，其餘的集合留在原處」。存檔一律把 pending 寫成 null，所以也加上清掉的那個世界（存檔再讀檔）。
    */
   const run = (K0, w0, ch) => {
+    const { mask } = w0;
     const ends = new Map();
     const exits = new Map();
-    const seen = new Set();
-    const stack = [{ w: w0, K: K0 }];
-    const push = (st, src) => { checkRepeat(src, st.w, st.K); stack.push(st); };
+    runSeen.clear();
+    const stack = [{ s: w0.s, pend: w0.pend, K: K0 }];
+    const put = (map, s, pend) => { const x = mkWorld(s, mask, pend); map.set(x.key, x); };
+    const push = (src, s, pend, K) => { checkRepeat(src, pend, K); stack.push({ s, pend, K }); };
     while (stack.length) {
-      const st = stack.pop();
-      const { w, K } = st;
-      const sk = JSON.stringify([w.party, w.flags, w.mask, w.ending, w.pend, K]);
-      if (seen.has(sk)) continue;
-      seen.add(sk);
-      if (seen.size > MAX_WORLDS * 10) throw new Error('隊伍上限檢查：狀態太多');
-      if (!K.length) {
+      const { s, pend, K } = stack.pop();
+      if (!runSeen.add(s.id, pend.cid, K.cid, 0)) continue;
+      if (runSeen.size > MAX_WORLDS * 10) throw new Error('隊伍上限檢查：狀態太多');
+      if (!K.len) {
         // 流程結束時留下的待處理（假設 C）：存成排序過、不重複的集合 ['S', [...]]，取出時再分岔「下一個處理哪一個」
-        const x = mk(w.party, w.flags, w.mask, w.ending, leftover(w.pend));
-        ends.set(keyOf(x), x);
-        if (w.pend.length) { const y = mk(w.party, w.flags, w.mask, w.ending); ends.set(keyOf(y), y); }
+        put(ends, s, leftover(pend));
+        if (pend.len) put(ends, s, NIL);
         continue;
       }
-      const t = K[0];
-      const rest = K.slice(1);
-      switch (t[0]) {
+      const t = K.items[0];
+      const rest = restOf(K);
+      switch (t.kind) {
         case '$': // runPending：取出待處理整批處理，處理完再取
-          if (!w.pend.length) stack.push({ w, K: rest });
-          else push({ w: mk(w.party, w.flags, w.mask, w.ending), K: [...w.pend, ...sealed(rest)] }, w.pend[0]);
+          if (!pend.len) stack.push({ s, pend, K: rest });
+          else push(pend.items[0], s, NIL, cat(pend, sealed(rest)));
           break;
         case 'd': case 'D': {
-          const d = dialogues.get(t[1]);
-          if (!d || !isStr(d.start)) { stack.push({ w, K: sealed(rest) }); break; }
+          const d = dialogues.get(t.a);
+          if (!d || !isStr(d.start)) { stack.push({ s, pend, K: sealed(rest) }); break; }
           // 不經判定走進結局對話：遊戲的結局不會變，但模型不知道這時是哪一個（記成不確定），不會誤剪掉任何一條路
-          const wIn = t[0] === 'd' && endingDlgSet.has(t[1]) ? mk(w.party, w.flags, w.mask, null, w.pend) : w;
-          for (const o of body(d.id, wIn)) {
+          const sIn = t.kind === 'd' && endingDlgSet.has(t.a) ? withEnding(s, null) : s;
+          for (const o of body(t.a, sIn)) {
             // 章末：只有目前章節的 chapter_end 算（遊戲比對 chapter_done 的 before 快照；已經結束過的章節重複寫入不算）
-            if (o.ce.includes(ch)) { const x = mk(o.w.party, o.w.flags, w.mask, o.w.ending); exits.set(keyOf(x), x); continue; }
-            push({ w: mk(o.w.party, o.w.flags, w.mask, o.w.ending, [...w.pend, ...o.w.pend]), K: sealed(rest) }, t);
+            if (o.ce.has.has(ch)) put(exits, o.s, NIL);
+            else push(t, o.s, cat(pend, o.pend), sealed(rest));
           }
           break;
         }
         case 'e': {
-          const enc = encounters.get(t[1]);
-          if (!enc) { stack.push({ w, K: rest }); break; }
-          if (enc.can_flee === true) stack.push({ w, K: rest }); // 逃跑：沒有劇情
-          const next = isStr(enc.on_win?.dialogue) ? [['d', enc.on_win.dialogue], ...rest] : rest;
-          const r = apply(enc.on_win?.effects, w, false);
-          push({ w: r.w, K: next }, t);
+          const enc = encounters.get(t.a);
+          if (!enc) { stack.push({ s, pend, K: rest }); break; }
+          if (enc.can_flee === true) stack.push({ s, pend, K: rest }); // 逃跑：沒有劇情
+          const next = isStr(enc.on_win?.dialogue) ? cat(one(task(['d', enc.on_win.dialogue])), rest) : rest;
+          const fx = fxOf(enc.on_win?.effects);
+          const won = apply(fx, s);
+          push(t, won, cat(pend, fx.tasks), next);
           // 輸了「重新挑戰」：prepareRetry 把 pending 清成 null，打贏後外層各批照跑（假設 D）
-          if (w.pend.length) push({ w: apply(enc.on_win?.effects, mk(w.party, w.flags, w.mask, w.ending), false).w, K: next }, t);
+          if (pend.len) push(t, won, fx.tasks, next);
           break;
         }
         case 'S': // 流程結束時留下的待處理（集合）：每一個都可能是下一個，其餘的留在原處
-          t[1].forEach((x, i) => {
-            const others = t[1].filter((_, j) => j !== i);
-            push({ w, K: [x, ...(others.length ? [['S', others]] : []), ...rest] }, x);
+          t.parts.forEach((x, i) => {
+            const others = t.parts.filter((_, j) => j !== i);
+            push(x, s, pend, listOf([x, ...(others.length ? [setTask(others)] : []), ...rest.items]));
           });
           break;
         case 'i': {
-          const r = apply(itemById.get(t[1])?.field_effects, w, false);
-          push({ w: r.w, K: rest }, t);
+          const fx = fxOf(itemById.get(t.a)?.field_effects);
+          push(t, apply(fx, s), cat(pend, fx.tasks), rest);
           break;
         }
         case 'g': case 'n': { // 進入地圖：on_enter（第一次進入才有）、goto 的對話（去掉重複，同 doGoto 的 new Set）
-          const oe = onEnterOf(t[1]);
-          const own = t[0] === 'g' && isStr(t[2]) ? t[2] : null;
-          const seqs = [[...new Set([oe, own].filter(isStr))], own === null ? [] : [own]];
-          for (const seq of oe === null ? seqs.slice(1) : seqs) push({ w, K: [...seq.map((x) => ['d', x]), ...rest] }, t);
+          if (!t.seqs) {
+            const oe = onEnterOf(t.a);
+            const own = t.kind === 'g' && isStr(t.b) ? t.b : null;
+            t.seqs = [...(oe === null ? [] : [[oe, own]]), [own]].map(seqOf);
+          }
+          for (const seq of t.seqs) push(t, s, pend, cat(seq, rest));
           break;
         }
         case 'r': { // resolve_ending：依序看這一章的 endings，確定成立→取它並停止；不確定→也可能（繼續看下一個）；確定不成立→跳過
           let decided = false;
-          for (const e of endingsFor(ch)) {
-            const c = e.if === undefined ? true : ev(e.if, w);
+          for (const e of endingRules(ch)) {
+            const c = e.cond(s);
             if (c === false) continue;
-            push({ w: mk(w.party, w.flags, w.mask, isStr(e.id) ? e.id : null, w.pend), K: isStr(e.dialogue) ? [['D', e.dialogue], ...rest] : rest }, t);
+            push(t, withEnding(s, e.id), pend, cat(e.play, rest));
             if (c === true) { decided = true; break; }
           }
-          if (!decided) stack.push({ w, K: rest }); // 沒有成立的結局：遊戲判定失敗，什麼都不做
+          if (!decided) stack.push({ s, pend, K: rest }); // 沒有成立的結局：遊戲判定失敗，什麼都不做
           break;
         }
         default:
-          stack.push({ w, K: rest });
+          stack.push({ s, pend, K: rest });
       }
     }
     return { ends: [...ends.values()], exits: [...exits.values()] };
   };
 
   // ---- 開場（進入地圖後依序播的對話；on_enter 只在第一次進入時播）----
-  const seqOf = (xs) => [...new Set(xs.filter(isStr))].map((x) => ['d', x]);
+  const seqOf = (xs) => listOf([...new Set(xs.filter(isStr))].map((x) => task(['d', x])));
   /** continue 的一個去處：先 on_enter 再 continue 的對話（ChapterEndScene.continueNext）。不知道是不是第一次進入，兩種都走。 */
   const contTasks = (c) => {
     const oe = onEnterOf(c.map);
@@ -549,11 +739,11 @@ export function partyOverflow(bundle) {
    */
   const openingsFor = (s, w) => {
     const cont = s?.end_screen?.continue;
-    if (!isObj(cont)) return [[]]; // 沒有 continue：下一章沒有開場對話，世界照樣帶過去
+    if (!isObj(cont)) return [NIL]; // 沒有 continue：下一章沒有開場對話，世界照樣帶過去
     const out = [];
     for (const a of arr(cont.alt)) {
       if (!isObj(a)) continue;
-      const t = ev(a.if, w);
+      const t = condOf(a.if)(w.s);
       if (t === false) continue;
       out.push(...contTasks(a));
       if (t === true) return out;
@@ -576,7 +766,7 @@ export function partyOverflow(bundle) {
   const hasPartyAny = (u) => [...closureOf(u)].some(hasParty);
   const replayOf = (i) => [...units.keys()].filter((u) => u.startsWith('d:') && mapRefs.has(u.slice(2)) && order.indexOf(fileOf.get(u.slice(2))) < i
     && order.indexOf(fileOf.get(u.slice(2))) >= 0 && relevant(u) && !hasPartyAny(u));
-  const startUnits = (a) => startTasks(a, null).map((t) => `d:${t[1]}`);
+  const startUnits = (a) => startTasks(a, null).items.map((t) => `d:${t.a}`);
   const liveFrom = new Array(order.length + 1).fill(null);
   liveFrom[order.length] = new Set();
   // 世界的結局同樣只在這一章或之後還會被讀（ending 條件）時才留著；讀不到的記成不確定，同樣的隊伍不會因為結局不同而分裂
@@ -611,7 +801,7 @@ export function partyOverflow(bundle) {
   const liveFlags = (flags, i) => flags.filter((f) => f.startsWith('part_begun:') || liveFrom[i].has(f));
 
   // carry：上一章結束時的世界與這一章可能的開場（continue 與 alt 都可能，取聯集）
-  let carry = [{ w: mk([], [], 0), openings: [startTasks(bundle.manifest?.start, null)] }];
+  let carry = [{ w: mkWorld(mkSit([], []), 0), openings: [startTasks(bundle.manifest?.start, null)] }];
   for (const [ci, ch] of order.entries()) {
     // 其他起點：從這一章開始的預設存檔（隊友、追蹤中的旗標）
     for (const a of altStarts.filter((x) => x.chapter === ch)) {
@@ -619,41 +809,41 @@ export function partyOverflow(bundle) {
       const flags = Object.entries(isObj(st.flags) ? st.flags : {}).filter(([f, v]) => v === true && tracked.has(f)).map(([f]) => f);
       const party = arr(st.party).filter((id) => isStr(id) && id !== HERO_ID);
       notePeak(party);
-      carry.push({ w: mk(party, flags, 0, isStr(st.ending) ? st.ending : null), openings: [startTasks(a, st.flags)] });
+      carry.push({ w: mkWorld(mkSit(party, flags, isStr(st.ending) ? st.ending : null), 0), openings: [startTasks(a, st.flags)] });
     }
     const free = freeOf(ch);
-    const replayHere = replay[ci];
     const required = free.filter(partyRelevant);
     const bit = new Map(required.map((u, i) => [u, 2 ** i]));
     const full = 2 ** required.length - 1;
+    // 每個世界都要試的入口：單元 d:／e:／i: → task ['d'／'e'／'i', id]
+    const entries = [...free, ...replay[ci], ...globalFree].map((u) => ({ K: one(task([u[0], u.slice(2)])), bit: bit.get(u) ?? 0 }));
     const all = new Map();
     const exits = new Map();
     const queue = [];
-    const add = (w) => { const k = keyOf(w); if (!all.has(k)) { all.set(k, w); queue.push(w); } };
-    const addExit = (w) => { if ((w.mask & full) === full) { const x = mk(w.party, w.flags, 0, w.ending); exits.set(keyOf(x), x); } };
+    const add = (w) => { if (!all.has(w.key)) { all.set(w.key, w); queue.push(w); } };
+    const addExit = (w) => { if ((w.mask & full) === full) { const x = mkWorld(w.s, 0); exits.set(x.key, x); } };
     const starts = new Map();
     for (const { w, openings } of carry) {
-      const start = mk(w.party, liveFlags(w.flags, ci), 0, endingLive[ci] ? w.ending : null, w.pend);
-      const k = `${keyOf(start)}|${JSON.stringify(openings)}`; // 兩段都是 JSON（自帶邊界），id 含「|」也不會混淆
+      const start = mkWorld(mkSit(w.s.party.list, liveFlags(w.s.flags.list, ci), endingLive[ci] ? w.s.ending : null), 0, w.pend);
+      const k = `${start.key}|${openings.map((o) => o.cid).join()}`;
       if (!starts.has(k)) starts.set(k, { start, openings });
     }
     for (const { start, openings } of starts.values()) {
       for (const o of openings) { const r = run(o, start, ch); r.ends.forEach(add); r.exits.forEach(addExit); }
     }
-    const entryTask = (u) => [[u[0], u.slice(2)]]; // 單元 d:／e:／i: → task ['d'／'e'／'i', id]
-    while (queue.length) {
+    for (let at = 0; at < queue.length; at += 1) {
       if (all.size > MAX_WORLDS) throw new Error('隊伍上限檢查：可能的隊伍狀態太多');
-      const w = queue.shift();
-      for (const u of [...free, ...replayHere, ...globalFree]) {
-        const r = run(entryTask(u), { ...w, mask: w.mask | (bit.get(u) ?? 0) }, ch);
+      const w = queue[at];
+      for (const e of entries) {
+        const r = run(e.K, { ...w, mask: w.mask | e.bit }, ch);
         r.ends.forEach(add);
         r.exits.forEach(addExit);
       }
       // 留下的待處理也可能被不影響世界的對話（上面略過的自由入口、出口的 on_enter…）播完時取走：直接處理
-      if (w.pend.length) { const r = run([DRAIN], w, ch); r.ends.forEach(add); r.exits.forEach(addExit); }
+      if (w.pend.len) { const r = run(one(DRAIN), w, ch); r.ends.forEach(add); r.exits.forEach(addExit); }
     }
     const story = stories.find((s) => s.id === ch);
-    carry = (exits.size ? [...exits.values()] : [...all.values()].map((w) => mk(w.party, w.flags, 0, w.ending, w.pend))).map((w) => ({ w, openings: openingsFor(story, w) }));
+    carry = (exits.size ? [...exits.values()] : [...all.values()].map((w) => mkWorld(w.s, 0, w.pend))).map((w) => ({ w, openings: openingsFor(story, w) }));
   }
   return worst;
 }

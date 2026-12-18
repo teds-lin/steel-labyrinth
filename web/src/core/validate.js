@@ -5,8 +5,9 @@
 import { checkCondition, DATA_CONDITIONS } from './conditions.js';
 import { checkEffect, partBegunFlag } from './effects.js';
 import { DIRS } from './grid.js';
-import { ECHO_TAG } from './echo.js';
-import { STAT_KEYS, HERO_ID, MAX_PARTY } from './stats.js';
+import { ECHO_TAG, TRACE_LINEAGE } from './echo.js';
+import { FIRST_RANK, entryFieldTag, LINEAGE_FLAG_RE } from './lineage.js';
+import { STAT_KEYS, HERO_ID, MAX_PARTY, rankStatsFor } from './stats.js';
 import { checkBattleEffect } from './battle/effects.js';
 import { checkBattleCondition } from './battle/ai.js';
 import { BATTLE_STATUSES, UNTIL_ACTION } from './battle/statcalc.js';
@@ -146,7 +147,7 @@ function run(bundle, errors, box = null, { partyFlow = true } = {}) {
   const guests = new Map(); // 夢客 id → { guest, file }
   arr(bundle.story).forEach((story) => { if (isObj(story) && isStr(story.id)) checkGuests(story, guests, errors); });
 
-  const ctx = { errors, tiles, items, maps, dialogues, lineages, storyIds, characters, skills, enemies, encounters, guests, storyById: new Map(), free: null, endingIds: new Map() };
+  const ctx = { errors, tiles, items, maps, dialogues, lineages, storyIds, characters, skills, enemies, encounters, guests, storyById: new Map(), free: null, endingIds: new Map(), nodeMaps: new Map() };
   // M8 交織：哪些譜系用 set_lineage 取得、哪些只靠交織到達（交織進來的最高階位）；所有譜系的共鳴事件
   ctx.lineageEntry = scanLineageEntries(bundle);
   ctx.bundle = bundle;
@@ -154,6 +155,8 @@ function run(bundle, errors, box = null, { partyFlow = true } = {}) {
   ctx.resonanceEvents = [...lineages.values()].some((l) => Array.isArray(l.resonance_events))
     ? new Set([...lineages.values()].flatMap((l) => arr(l.resonance_events))) : null;
   checkWeaveCounts(lineages, errors);
+  checkHeroEntryTags(ctx);
+  checkReservedFlags(bundle, errors);
   ctx.free = analyzeFree(bundle, ctx);
   if (box) box.ctx = ctx;
 
@@ -334,15 +337,15 @@ function checkLineage(lin, errors, ctx) {
       else for (const sk of r.skills) if (!isStr(sk) || !ctx.skills.has(sk)) errors.push(`${where} 的 skills 引用不存在的技能「${q(sk)}」`);
     }
     if (r.stats !== undefined) checkStatBlock(r.stats, `${where} 的 stats`, errors, { partial: true });
+    if (r.hero_stats !== undefined) checkStatBlock(r.hero_stats, `${where} 的 hero_stats`, errors, { partial: true }); // 主角專用的成長（隊友讀 stats）
     if (r.potion !== undefined) checkPotion(r.potion, where, ctx);
-    // M5 整合：探索標籤的顯示名稱（畫面讀資料，沒有就顯示標籤 id）
-    if (r.field_labels !== undefined) {
-      if (!isObj(r.field_labels)) errors.push(`${where} 的 field_labels 必須是物件（{ 標籤: 顯示名稱 }）`);
-      else {
-        for (const [tag, label] of Object.entries(r.field_labels)) {
-          if (!arr(r.field).includes(tag)) errors.push(`${where} 的 field_labels 有「${tag}」，但這個階位的 field 沒有這個標籤`);
-          if (!(typeof label === 'string' && label.trim() !== '')) errors.push(`${where} 的 field_labels.${tag} 必須是非空字串`);
-        }
+    // M5 整合：field_labels 是探索標籤的顯示名稱（畫面讀資料，沒有就顯示標籤 id）；field_empty 是調查鍵沒找到東西時的提示
+    for (const [key, what] of [['field_labels', '顯示名稱'], ['field_empty', '沒找到東西的提示']]) {
+      if (r[key] === undefined) continue;
+      if (!isObj(r[key])) { errors.push(`${where} 的 ${key} 必須是物件（{ 標籤: ${what} }）`); continue; }
+      for (const [tag, text] of Object.entries(r[key])) {
+        if (!arr(r.field).includes(tag)) errors.push(`${where} 的 ${key} 有「${tag}」，但這個階位的 field 沒有這個標籤`);
+        if (!(typeof text === 'string' && text.trim() !== '')) errors.push(`${where} 的 ${key}.${tag} 必須是非空字串`);
       }
     }
   });
@@ -389,21 +392,35 @@ function checkPotionMaterialsFree(ctx) {
   const { free } = ctx;
   // M9 跨部交接：交接之後的初始世界裡每條譜系目前階位以下各階（之後還要晉升的）的材料，必須在這一段（含保留的道具）拿得到
   // later：同一條線之後各段拿得到的也算（後面幾部才開放的階位，材料在後面幾部拿得到即可）
-  const chain = (segs, label) => segs.map((sg, i) => ({ sg, label, later: new Set(segs.slice(i + 1).flatMap((x) => [...x.items])) }));
-  const segLabeled = [...chain(arr(free.segments), 'manifest.json：主線'), ...arr(free.alts).flatMap((a) => chain(arr(a.segments), a.label))];
+  const chain = (segs, label, alt = false, from = -1) => segs.map((sg, i) => ({ sg, label, alt, from, later: new Set(segs.slice(i + 1).flatMap((x) => [...x.items])) }));
+  const segLabeled = [...chain(arr(free.segments), 'manifest.json：主線'), ...arr(free.alts).flatMap((a) => chain(arr(a.segments), a.label, true, a.from))];
+  // 其他起點（存檔帶著固定的譜系）只會留在原本的譜系，或交織到同一源流：和它走得到的譜系都不同源流的，這個起點一輩子不會喝到，不查。
+  // 判斷只看源流、不看材料：同源流的交織缺材料時照樣要報。起點還沒有譜系的、沒有寫 source 的、主線的（每一種開局都要走得完）一律照查
+  const sourceOf = (id) => ctx.lineages.get(id)?.source;
+  const neverHere = (sg, id) => sg.lineages.size > 0 && !sg.lineages.has(id) && isStr(sourceOf(id)) && [...sg.lineages.keys()].every((x) => isStr(sourceOf(x)) && sourceOf(x) !== sourceOf(id));
+  // 同源流的也一樣：從這個起點那一章到這一段為止，沒有任何交織會換到那一條，就一輩子不會喝到。有交織、只是材料拿不到的照樣要報；
+  // 起點還沒有譜系的、沒有寫 source 的、主線的照舊一律照查
+  const neverWoven = (sg, id, woven) => sg.lineages.size > 0 && !sg.lineages.has(id) && isStr(sourceOf(id)) && !woven.has(id);
   // 最保守的情況：玩家在交接時還停在取得譜系時的階位（之前的晉升可能沒喝、喝失敗）；交接之後才取得（交織）的譜系也算
-  for (const { sg, label, later } of segLabeled) {
+  for (const { sg, label, later, alt, from } of segLabeled) {
     // 交接之後實際出現的晉升、交織（交織的材料在這一段拿不到時，目標譜系根本不會出現在 sg.lineages，要另外看效果）
     const b = ctx.bpChapter?.get(sg.id) ?? Infinity;
     const nb = Math.min(Infinity, ...[...(ctx.bpChapter?.values() ?? [])].filter((x) => x > b));
     const promos = [];
+    const woven = new Set(); // 從這個起點那一章到這一段為止，交織會換到的譜系
     for (const [dId, { dlg, story }] of ctx.dialogues) {
       const ci = ctx.chIdx(story);
-      if (!sg.dialogues.has(dId) && !(ci >= b && ci < nb)) continue;
-      for (const n of arr(dlg.nodes)) for (const e of [...arr(n?.effects), ...arr(n?.choices).flatMap((c) => arr(c?.effects))]) if (isObj(e) && isObj(e.promote)) promos.push(e.promote);
+      const here = sg.dialogues.has(dId) || (ci >= b && ci < nb);
+      if (!here && !(alt && ci >= from && ci < nb)) continue;
+      for (const n of arr(dlg.nodes)) for (const e of [...arr(n?.effects), ...arr(n?.choices).flatMap((c) => arr(c?.effects))]) {
+        if (!isObj(e) || !isObj(e.promote)) continue;
+        if (here) promos.push(e.promote);
+        if (e.promote.weave) woven.add(e.promote.lineage);
+      }
     }
     const reportedP = new Set();
     for (const p of promos) {
+      if (alt && (neverHere(sg, p.lineage) || neverWoven(sg, p.lineage, woven))) continue;
       const r = arr(ctx.lineages.get(p.lineage)?.ranks).find((x) => isObj(x) && x.rank === p.rank);
       for (const m of arr(r?.potion?.materials)) {
         const k = `${p.lineage}|${p.rank}|${m?.item}`;
@@ -604,7 +621,8 @@ const isFreeSkill = (sk) => !isObj(sk.cost) || Object.values(sk.cost).every((v) 
 
 /**
  * 規格補充 2 第 10 條：角色在任何已開放階位的能力值都必須合法（hp、spd ≥ 1，其他 ≥ 0）。
- * 主角：沒有譜系、以及每個譜系的每個階位；隊友：自己譜系的每個階位。能力值＝base＋該階位以上（rank ≥）各階的 stats。
+ * 主角：沒有譜系、以及每個譜系的每個階位；隊友：自己譜系的每個階位。能力值＝base＋該階位以上（rank ≥）各階的 stats
+ * （主角讀到有 hero_stats 的階位時用 hero_stats，同 deriveStats）。
  */
 function checkRankStats(c, where, ctx) {
   if (!isObj(c.base)) return;
@@ -622,8 +640,9 @@ function checkRankStats(c, where, ctx) {
     for (const key of STAT_KEYS) st[key] = isNum(c.base[key]) ? c.base[key] : 0;
     if (k.lin) {
       for (const r of arr(k.lin.ranks)) {
-        if (!isObj(r) || !Number.isInteger(r.rank) || r.rank < k.rank || !isObj(r.stats)) continue;
-        for (const key of STAT_KEYS) if (isNum(r.stats[key])) st[key] += r.stats[key];
+        const add = isObj(r) ? rankStatsFor(r, c.id) : undefined; // 主角有 hero_stats 時讀它，隊友讀 stats
+        if (!isObj(r) || !Number.isInteger(r.rank) || r.rank < k.rank || !isObj(add)) continue;
+        for (const key of STAT_KEYS) if (isNum(add[key])) st[key] += add[key];
       }
     }
     const label = k.lin ? `譜系「${k.lin.id}」rank ${k.rank} 時` : k.label;
@@ -1060,6 +1079,7 @@ const fallbackItemOf = (lock) => {
  * 免費世界＝殘響 0；譜系只有「已證明能免費喝下」的（第二階段才有）；flags／items 是目前已證明能免費取得的集合。
  * - flag／item：在集合裡才可能成立。
  * - echo_gte：值 ≤ 0 才成立（殘響 0）；lineage／rank_lte：已喝下的譜系／階位才成立。
+ * - lineage_start／lineage_learned：已喝下的譜系才成立（不分起點與先後）。
  * - in_party：主角，或已證明能免費加入的隊友；ammo_gte：值 ≤ 0，或已證明能免費拿到子彈。
  * - not_flag／not：一律視為可能成立（避免誤報；旗標可能根本沒設）。
  * - any：任一子條件可能成立；all：每個子條件都可能成立。
@@ -1078,6 +1098,9 @@ function maybeTrue(cond, world) {
     case 'not': return !(world.sure && isObj(v) && Object.keys(v).length === 1 && isStr(v.flag) && world.sure.has(v.flag)); // 交接之後 part_begun:* 一定成立
     case 'echo_gte': return typeof v === 'number' && v <= 0;
     case 'lineage': return world.lineages.has(v);
+    // 起始譜系、學過的譜系：合併的世界分不出起點與先後，已取得的譜系都當作可能成立（偏寬，不會誤報）
+    case 'lineage_start': return world.lineages.has(v);
+    case 'lineage_learned': return world.lineages.has(v);
     case 'rank_lte': return typeof v === 'number' && [...world.lineages.values()].some((r) => r <= v);
     case 'in_party': return v === HERO_ID || world.party.has(v);
     case 'ammo_gte': return typeof v === 'number' && (v <= 0 || world.ammo);
@@ -1115,6 +1138,7 @@ function impossibleAfter(cond, sure) {
 
 // defs：譜系定義（ctx.lineages），can_promote／promote 查 potion 用；resonance／collapse：是否已收集到會增加共鳴／崩解的效果。
 // lineageFrom：每條譜系是從哪一階起算的（set_lineage＝9 以上全部；交織＝交織的階位），之後的同譜系晉升沿用，不會連帶拿到更低階的標籤。
+//   交織另外給新譜系階 9 的探索標籤（入門感官：執行時只給起點不是讀痕者的存檔；合併的世界分不出起點，一律給，偏寬、不會誤報）。
 // lineageEntry：取得這條譜系時的階位（最保守的情況：之後的晉升都沒喝）；跨部交接之後檢查晉升材料用
 const newWorld = (ctx) => ({ flags: new Set(), items: new Set(), party: new Set(), ammo: false, lineages: new Map(), lineageFrom: new Map(), lineageEntry: new Map(), tags: new Set(), defs: ctx.lineages, resonance: false, collapse: false });
 const cloneWorld = (w) => ({ sure: new Set(w.sure ?? []), flags: new Set(w.flags), items: new Set(w.items), party: new Set(w.party), ammo: w.ammo, lineages: new Map(w.lineages), lineageFrom: new Map(w.lineageFrom), lineageEntry: new Map(w.lineageEntry ?? []), tags: new Set(w.tags), defs: w.defs, resonance: w.resonance, collapse: w.collapse });
@@ -1145,8 +1169,19 @@ function weavable(world, targetId, rank) {
 
 /**
  * 喝下 { id, rank }：記下譜系與階位，並加入已達到階位的 field 標籤。回傳是否有變化。
- * g.from（選填）：交織時新譜系只從交織的階位開始（只加 rank ≤ from 的標籤，不會連帶拿到新譜系 9～7 的標籤）。
+ * g.from（選填）：交織時新譜系只從交織的階位開始（只加 rank ≤ from 的標籤，不會連帶拿到新譜系 8、7 的標籤）；
+ * 另外加新譜系階 9 的標籤（入門感官，見 lineageFrom 的說明）。
  */
+/**
+ * 世界裡有沒有「非讀痕者的起點」而且和 source 同源流：set_lineage 或起點存檔取得（lineageFrom 是 Infinity）、不是讀痕者的譜系。
+ * 執行時入門感官只給起點不是讀痕者的存檔；全部從讀痕者起步的資料（目前的公開資料）交織時一律不給，和執行時一致。
+ * 有非讀痕者起點時，合併的世界分不出這次交織是哪個起點，一律給（偏寬）。
+ */
+function entryStartIn(world, source) {
+  if (!isStr(source)) return false;
+  return [...world.lineageFrom].some(([id, f]) => f === Infinity && id !== TRACE_LINEAGE && world.defs.get(id)?.source === source);
+}
+
 function grantLineage(world, g, ctx) {
   const def = ctx.lineages.get(g.id);
   if (!def || !Number.isInteger(g.rank)) return false;
@@ -1159,11 +1194,46 @@ function grantLineage(world, g, ctx) {
   const from = Number.isInteger(g.from) ? g.from : (g.promote ? (world.lineageFrom.get(g.id) ?? Infinity) : Infinity);
   const prevFrom = world.lineageFrom.get(g.id);
   if (prevFrom === undefined || from > prevFrom) { world.lineageFrom.set(g.id, from); changed = true; }
+  // 交織：另外給階 9 的入門標籤，但只在世界裡有同源流、非讀痕者的起點時（執行時讀痕者起點交織不給，見 entryStartIn）
+  const woven = Number.isInteger(g.from) && entryStartIn(world, def.source);
   for (const r of arr(def.ranks)) {
-    if (!isObj(r) || !Number.isInteger(r.rank) || r.rank < g.rank || r.rank > from) continue;
+    if (!isObj(r) || !Number.isInteger(r.rank) || !((r.rank >= g.rank && r.rank <= from) || (woven && r.rank === FIRST_RANK))) continue;
     for (const t of arr(r.field)) if (isStr(t) && !world.tags.has(t)) { world.tags.add(t); changed = true; }
   }
   return changed;
+}
+
+/**
+ * 調查鍵在這個世界裡能不能用（物件的 echo 對話算不算入口）：有 trace（讀痕者，或交織成讀痕者的入門感官），
+ * 或某條已取得的譜系階 9 有探索標籤而且已經拿到（沒學過讀痕者的調查鍵用目前譜系的入門標籤，免費）。
+ */
+const keyUsable = (world, ctx) => world.tags.has(ECHO_TAG)
+  || [...world.lineages.keys()].some((id) => { const t = entryFieldTag(ctx.lineages.get(id)); return t !== undefined && world.tags.has(t); });
+
+/**
+ * 免費可達性（explore）每一輪重來時，各種效果要不要再算一次：
+ * - 'once'：收過一次就夠。再收一次一定沒有作用——只往世界、地圖、入口加固定的東西，或 explore 根本不看它。
+ * - 'dest'：同 'once'，但目的地是含 begin_part 的開場時每輪都要算（目的地圖算不算這一段，看當時交接過了沒）。
+ * - 'each'：每輪都要算。結果看當時的世界（材料、條件、譜系）、會打遭遇，或同一輪裡執行的先後有差別。
+ * 沒列在這裡的一律當成 'each'：忘了歸類只會變慢，不會漏算。拿不準就寫 'each'。
+ */
+export const EFFECT_REPEAT = Object.freeze({
+  set_flag: 'once', give_item: 'once', join_party: 'once', set_party: 'once', give_ammo: 'once', resonance: 'once', collapse: 'once',
+  enter_dream: 'once', wake: 'once',
+  clear_flag: 'once', take_item: 'once', leave_party: 'once', use_echo: 'once', clear_echo: 'once', heal_party: 'once', promote_ally: 'once', open_chat: 'once', mark_playtime_base: 'once', // explore 不看
+  goto: 'dest', chapter_end: 'dest',
+  battle: 'each', open_trade: 'each', promote: 'each', set_lineage: 'each', ensure_rank: 'each', resolve_ending: 'each', begin_part: 'each',
+});
+/** 效果 name 的歸類；沒列的是 'each'。 */
+export const effectRepeat = (name) => (has(EFFECT_REPEAT, name) ? EFFECT_REPEAT[name] : 'each');
+/** 章末 continue 的目的地（預設與 alt） */
+const continueDests = (story) => { const c = isObj(story?.end_screen) ? story.end_screen.continue : undefined; return isObj(c) ? [c, ...arr(c.alt).filter(isObj)] : []; };
+
+/** 對話的節點表（id → 節點，重複的 id 取最後一個）；每段對話只建一次，存在 ctx.nodeMaps。 */
+function nodesOf(dlg, ctx) {
+  let nodes = ctx.nodeMaps.get(dlg);
+  if (!nodes) { nodes = new Map(dlg.nodes.filter((n) => isObj(n) && isStr(n.id)).map((n) => [n.id, n])); ctx.nodeMaps.set(dlg, nodes); }
+  return nodes;
 }
 
 /**
@@ -1172,13 +1242,19 @@ function grantLineage(world, g, ctx) {
  *   可見（if 可能成立）物件的 look、battle 與 lock.locked；lock 的 on_item 只有在「fallback 道具已在集合中」時才算，
  *   同時把 lock.flag 加入旗標集合。
  * - lineageActive（喝下靈劑之後的階段）：world.tags 裡的標籤可以免費解開 solvable_by 含該標籤的 lock（走 on_tag），
- *   有 trace 時物件的【殘響】對話也免費。
+ *   調查鍵能用時（keyUsable：有 trace，或已取得的譜系的入門標籤）物件的【殘響】對話也免費。
  * - 出口 requires 可能成立 → 目的地圖可達；goto、chapter_end 對應章節的 end_screen.continue → 目的地圖可達，其 dialogue 在該地圖播放。
  * - 遭遇（battle 效果、物件／觸發點的 battle）假設打得贏：on_win.effects 與 on_win.dialogue 算入（在觸發它的地圖播放）。
  *   戰鬥中 phases 的 dialogue 不算（不保證會觸發）。
  * - 對話內沿 next／branches／choices 走；branch／choice 的 if 要可能成立才走；帶 use_echo 的節點或選項不往下走、不算它的效果。
  * - 收集 set_flag／give_item／join_party／set_party／give_ammo；set_lineage 記成 grant（第一階段不生效，第二階段立即生效）。
  * 物件 echo（第一階段）與 lock.on_tag（沒有對應的免費標籤時）不算入口；沒人引用的孤兒對話不算。
+ *
+ * 每一輪都從頭走全部的入口，直到一整輪沒有變化。世界只增不減，條件只會從不成立變成可能成立，所以同一段對話在同一張地圖上重走時，
+ * 只要上次不成立的條件現在還是不成立，走的路就完全一樣，途中大部分的效果也早就收過（再收一次沒有作用）。
+ * 所以走過一次就依序記下「不成立的條件」與「每一輪都要再算一次的效果」（log），之後照著 log 重來（replay），不必再走一遍節點；
+ * 途中某個條件變成可能成立時才從頭重走，而且在那個條件之前只走路、不收效果（replay 已經照順序算過），
+ * 結果和每一輪都重走完全相同（包括加入的先後順序，錯誤清單的順序靠它）。
  */
 function explore(ctx, { world, startMaps, entries, lineageActive, tradeDefs = null, ensureIds = null }) {
   const maps = new Set(startMaps.filter((m) => ctx.maps.has(m)));
@@ -1190,20 +1266,22 @@ function explore(ctx, { world, startMaps, entries, lineageActive, tradeDefs = nu
   const crossKeys = new Set();
   const costly = (effects) => arr(effects).some((e) => has(e, 'use_echo'));
   let changed = true;
+  let version = 0; // 世界每變一次加 1：沒變過就不必重新判斷條件
+  const touch = () => { changed = true; version += 1; };
   const addEntry = (dlg, map, resume = null) => {
     const key = `${dlg}@${map}${resume ? `#${resume.node}` : ''}`;
     if (!isStr(dlg) || entKeys.has(key)) return;
     entKeys.add(key);
     ents.push({ dlg, map, resume });
-    changed = true;
+    touch();
   };
   for (const e of entries) addEntry(e.dlg, e.map, e.resume ?? null);
   /** 節點效果裡第一個還沒執行過（這個世界沒有 part_begun 記號）的 begin_part 的位置；沒有回 -1 */
   const bpIndex = (effects) => arr(effects).findIndex((e) => isObj(e) && has(e, 'begin_part') && isObj(e.begin_part) && isStr(e.begin_part.id) && !world.flags.has(partBegunFlag(e.begin_part.id)));
   /** 對話含還沒執行過的 begin_part（接續到這段對話時，目的地圖屬於下一段，這一段不加入） */
   const pendingBp = (dlgId) => arr(ctx.bpByDialogue?.get(dlgId)).some((id) => !world.flags.has(partBegunFlag(id)));
-  const addMap = (id) => { if (ctx.maps.has(id) && !maps.has(id)) { maps.add(id); changed = true; } };
-  const addFlag = (f) => { if (isStr(f) && !world.flags.has(f)) { world.flags.add(f); changed = true; } };
+  const addMap = (id) => { if (ctx.maps.has(id) && !maps.has(id)) { maps.add(id); touch(); } };
+  const addFlag = (f) => { if (isStr(f) && !world.flags.has(f)) { world.flags.add(f); touch(); } };
   const addDest = (d) => {
     if (!isObj(d) || !isStr(d.map) || !ctx.maps.has(d.map)) return;
     if (!(d.dialogue !== undefined && pendingBp(d.dialogue))) addMap(d.map);
@@ -1212,43 +1290,53 @@ function explore(ctx, { world, startMaps, entries, lineageActive, tradeDefs = nu
 
   let walked;
   let encWalked;
+  const records = new Map(); // 走過的對話 → { dlg, map, idx, log, version（log 裡的條件都確認過不成立的那個世界；−1＝要重新判斷） }
+  let log = null; // 目前走的對話的 log；null＝不記
+  /** goto、chapter_end 的目的地 */
+  const destsOf = (k, v) => (k === 'goto' ? [v] : continueDests(ctx.storyById.get(v))).filter(isObj);
+  /** 這個效果每一輪都要再算一次嗎（見 EFFECT_REPEAT） */
+  const recollect = (e) => Object.keys(e).some((k) => {
+    const rule = effectRepeat(k);
+    return rule === 'dest' ? destsOf(k, e[k]).some((d) => ctx.bpByDialogue.has(d.dialogue)) : rule !== 'once';
+  });
   const collect = (effects, mapCtx, dlgId) => {
     for (const e of arr(effects)) {
       if (!isObj(e)) continue;
-      if (has(e, 'give_item') && isStr(e.give_item) && !world.items.has(e.give_item)) { world.items.add(e.give_item); changed = true; }
+      if (log && recollect(e)) log.push({ effect: e, dlgId });
+      if (has(e, 'give_item') && isStr(e.give_item) && !world.items.has(e.give_item)) { world.items.add(e.give_item); touch(); }
       if (has(e, 'set_flag')) addFlag(e.set_flag);
-      if (has(e, 'join_party') && isStr(e.join_party) && !world.party.has(e.join_party)) { world.party.add(e.join_party); changed = true; }
+      if (has(e, 'join_party') && isStr(e.join_party) && !world.party.has(e.join_party)) { world.party.add(e.join_party); touch(); }
       // M8：一次換整隊的隊友也可能在隊上（只加不刪，同離隊不移除的保守模型）
-      for (const id of has(e, 'set_party') ? arr(e.set_party) : []) if (isStr(id) && !world.party.has(id)) { world.party.add(id); changed = true; }
-      if (has(e, 'give_ammo') && !world.ammo) { world.ammo = true; changed = true; }
-      if (has(e, 'resonance') && !world.resonance) { world.resonance = true; changed = true; }
-      if (has(e, 'collapse') && typeof e.collapse === 'number' && e.collapse > 0 && !world.collapse) { world.collapse = true; changed = true; }
+      for (const id of has(e, 'set_party') ? arr(e.set_party) : []) if (isStr(id) && !world.party.has(id)) { world.party.add(id); touch(); }
+      if (has(e, 'give_ammo') && !world.ammo) { world.ammo = true; touch(); }
+      if (has(e, 'resonance') && !world.resonance) { world.resonance = true; touch(); }
+      if (has(e, 'collapse') && typeof e.collapse === 'number' && e.collapse > 0 && !world.collapse) { world.collapse = true; touch(); }
       // M5 晉升：喝下靈劑之後的階段，材料都能免費取得時才算晉升（新階位的 field 標籤隨之免費）；硬喝會增加崩解
       const weave = isObj(e.promote) && e.promote.weave === true;
       if (has(e, 'promote') && isObj(e.promote) && lineageActive
         && (weave ? weavable(world, e.promote.lineage, e.promote.rank) : promotable(world, e.promote.lineage, e.promote.rank))) {
         // 交織：新譜系只從交織的階位開始（from＝rank）；同譜系晉升：沿用這條譜系起算的階位（lineageFrom）
-        if (grantLineage(world, { id: e.promote.lineage, rank: e.promote.rank, from: weave ? e.promote.rank : undefined, promote: true }, ctx)) changed = true;
+        if (grantLineage(world, { id: e.promote.lineage, rank: e.promote.rank, from: weave ? e.promote.rank : undefined, promote: true }, ctx)) touch();
         const fc = arr(ctx.lineages.get(e.promote.lineage)?.ranks).find((r) => isObj(r) && r.rank === e.promote.rank)?.potion?.forced_collapse;
-        if (typeof fc === 'number' && fc > 0 && !world.collapse) { world.collapse = true; changed = true; }
+        if (typeof fc === 'number' && fc > 0 && !world.collapse) { world.collapse = true; touch(); }
       }
       // M5 交換：開啟交換介面後，if 可能成立、give 都能免費取得的交換，get 也算免費取得
       if (has(e, 'open_trade')) {
         for (const t of arr(tradeDefs ? tradeDefs(e.open_trade) : ctx.guests.get(e.open_trade)?.defs).flatMap((d) => arr(d.guest.trades))) { // 各章的交換表都算（跨部交接時只算這一段用得到的定義）
           if (!isObj(t) || !maybe(t.if, world) || !arr(t.give).every((g) => isObj(g) && world.items.has(g.item))) continue;
-          for (const g of arr(t.get)) if (isObj(g) && isStr(g.item) && !world.items.has(g.item)) { world.items.add(g.item); changed = true; }
+          for (const g of arr(t.get)) if (isObj(g) && isStr(g.item) && !world.items.has(g.item)) { world.items.add(g.item); touch(); }
         }
       }
       if (has(e, 'set_lineage') && isObj(e.set_lineage)) {
         const g = { id: e.set_lineage.id, rank: e.set_lineage.rank, map: mapCtx, dlg: dlgId };
         const key = `${g.id}:${g.rank}@${g.map}:${g.dlg}`;
         if (!grantKeys.has(key)) { grantKeys.add(key); grants.push(g); }
-        if (lineageActive && grantLineage(world, g, ctx)) changed = true;
+        if (lineageActive && grantLineage(world, g, ctx)) touch();
       }
       // 防禦性補階：目前的每條譜系補到 v（保證的階位：之後的晉升材料從這一階起算）
       if (has(e, 'ensure_rank') && Number.isInteger(e.ensure_rank) && lineageActive) {
         for (const id of [...world.lineages.keys()].filter((x) => !ensureIds || ensureIds.has(x))) { // 只補交接時已有的譜系（之後才取得的不算）
-          if (grantLineage(world, { id, rank: e.ensure_rank, promote: true }, ctx)) changed = true;
+          if (grantLineage(world, { id, rank: e.ensure_rank, promote: true }, ctx)) touch();
           const en = world.lineageEntry.get(id);
           if (en === undefined || en > e.ensure_rank) world.lineageEntry.set(id, e.ensure_rank);
         }
@@ -1280,10 +1368,27 @@ function explore(ctx, { world, startMaps, entries, lineageActive, tradeDefs = nu
     encWalked.add(key);
     // M5：敵人的技能會增加崩解 → collapse_gte 可能成立
     if (!world.collapse && arr(enc.enemies).some((eid) => arr(ctx.enemies.get(eid)?.skills).some((sid) => arr(ctx.skills.get(sid)?.effects)
-      .some((x) => isObj(x) && x.type === 'collapse' && typeof x.amount === 'number' && x.amount > 0)))) { world.collapse = true; changed = true; }
+      .some((x) => isObj(x) && x.type === 'collapse' && typeof x.amount === 'number' && x.amount > 0)))) { world.collapse = true; touch(); }
     const onWin = isObj(enc.on_win) ? enc.on_win : {};
+    const outer = log;
+    log = null; // 遭遇每一輪都會重走，它的效果不記進外層對話的 log
     collect(onWin.effects, mapCtx, isStr(onWin.dialogue) ? onWin.dialogue : null);
     walk(onWin.dialogue, mapCtx);
+    log = outer;
+  };
+  /**
+   * 照 rec 的 log 重來。回傳 -1＝做完了，和重走一遍相同；否則是 log 的位置：那個條件現在可能成立了，要從頭重走
+   * （在它之前的條件照樣不成立、效果已經在這裡算過）。
+   */
+  const replay = (rec) => {
+    const from = version;
+    for (let i = 0; i < rec.log.length; i += 1) {
+      const x = rec.log[i];
+      if (x.effect) collect([x.effect], rec.map, x.dlgId);
+      else if (version !== rec.version && maybeTrue(x.cond, world)) return i;
+    }
+    rec.version = version === from ? version : -1;
+    return -1;
   };
   // resume＝{ node, idx }：從某個節點的第 idx 個效果之後接著走（跨部交接的下一段，從 begin_part 之後開始）
   const walk = (id, mapCtx, resume = null) => {
@@ -1291,15 +1396,48 @@ function explore(ctx, { world, startMaps, entries, lineageActive, tradeDefs = nu
     const key = `${id}@${mapCtx}${resume ? `#${resume.node}` : ''}`;
     if (!dlg || !Array.isArray(dlg.nodes) || walked.has(key)) return;
     walked.add(key);
-    const nodes = new Map(dlg.nodes.filter((n) => isObj(n) && isStr(n.id)).map((n) => [n.id, n]));
+    if (ctx.bpByDialogue.has(id)) { walkNodes(dlg, id, mapCtx, resume); return; } // 含 begin_part：停在哪裡看當時交接過了沒，每一輪都重走
+    let rec = records.get(key);
+    let redo = [];
+    if (rec && rec.dlg === dlg && rec.map === mapCtx && rec.idx === resume?.idx) {
+      const at = replay(rec);
+      if (at < 0) return;
+      redo = rec.log.slice(0, at + 1);
+    }
+    const from = version;
+    const outer = log;
+    log = redo.slice(0, -1);
+    rec = { dlg, map: mapCtx, idx: resume?.idx, log, version: -1 };
+    records.set(key, rec);
+    walkNodes(dlg, id, mapCtx, resume, redo.filter((x) => !x.effect).map((x) => x.cond));
+    log = outer;
+    if (!redo.length && version === from) rec.version = version;
+  };
+  // redo：重走時，依序是 replay 判斷過不成立的條件；最後一個現在可能成立。走到最後一個之前只走路，不判斷、不收效果
+  const walkNodes = (dlg, id, mapCtx, resume, redo = []) => {
+    const nodes = nodesOf(dlg, ctx);
+    let used = 0;
+    const gather = (effects) => { if (used >= redo.length) collect(effects, mapCtx, id); };
+    /** 條件可能成立嗎；不成立的記進 log */
+    const passes = (cond) => {
+      if (cond === undefined) return true;
+      if (used < redo.length) {
+        if (cond !== redo[used]) return true; // 上次成立的照樣成立
+        used += 1;
+        return used === redo.length;
+      }
+      if (maybeTrue(cond, world)) return true;
+      log?.push({ cond });
+      return false;
+    };
     const seen = new Set();
     const stack = [];
     const succ = (n) => {
       if (isStr(n.next)) stack.push(n.next);
-      for (const b of arr(n.branches)) if (isObj(b) && isStr(b.next) && maybe(b.if, world)) stack.push(b.next);
+      for (const b of arr(n.branches)) if (isObj(b) && isStr(b.next) && passes(b.if)) stack.push(b.next);
       for (const c of arr(n.choices)) {
-        if (!isObj(c) || costly(c.effects) || !maybe(c.if, world)) continue;
-        collect(c.effects, mapCtx, id);
+        if (!isObj(c) || costly(c.effects) || !passes(c.if)) continue;
+        gather(c.effects);
         if (isStr(c.next)) stack.push(c.next);
       }
     };
@@ -1307,7 +1445,7 @@ function explore(ctx, { world, startMaps, entries, lineageActive, tradeDefs = nu
       const n = nodes.get(resume.node);
       if (!n) return;
       seen.add(resume.node);
-      collect(arr(n.effects).slice(resume.idx + 1), mapCtx, id);
+      gather(arr(n.effects).slice(resume.idx + 1));
       succ(n);
     } else stack.push(dlg.start);
     while (stack.length) {
@@ -1324,7 +1462,7 @@ function explore(ctx, { world, startMaps, entries, lineageActive, tradeDefs = nu
         if (!crossKeys.has(ck)) { crossKeys.add(ck); crossings.push({ bp, dlg: id, node: nid, idx: bi, map: mapCtx }); }
         continue;
       }
-      collect(n.effects, mapCtx, id);
+      gather(n.effects);
       succ(n);
     }
   };
@@ -1352,7 +1490,7 @@ function explore(ctx, { world, startMaps, entries, lineageActive, tradeDefs = nu
         walk(obj.look, mapId);
         walkEncounter(obj.battle, mapId);
         if (isObj(obj.dream) && isStr(obj.dream.map) && maybe(obj.dream.if, world)) addMap(obj.dream.map); // 入夢選項
-        if (lineageActive && world.tags.has(ECHO_TAG)) walk(obj.echo, mapId);
+        if (lineageActive && keyUsable(world, ctx)) walk(obj.echo, mapId);
         if (!isObj(obj.lock)) continue;
         walk(obj.lock.locked, mapId);
         const fb = fallbackItemOf(obj.lock);
@@ -1507,7 +1645,7 @@ function analyzeFree(bundle, ctx) {
     const nextB = Math.min(Infinity, ...[...ctx.bpChapter.values()].filter((x) => x > ac));
     const altDefs = Number.isFinite(nextB) ? (gid) => arr(ctx.guests.get(gid)?.defs).filter((d) => ctx.defChapter(d) < nextB) : null;
     const r = explore(ctx, { world, startMaps: cutAt(a.dialogue) ? [] : [a.map], entries: isStr(a.dialogue) ? [{ dlg: a.dialogue, map: a.map }] : [], lineageActive, tradeDefs: altDefs });
-    out.alts.push({ sure: world.sure, label: `manifest.json：alt_starts[${i}]（${a.id}）`, items: r.world.items, maps: r.maps, tags: r.world.tags, lineages: r.world.lineages, flags: r.world.flags, segments: segmentsAfter([r], r.world, ctx) });
+    out.alts.push({ sure: world.sure, from: ac, label: `manifest.json：alt_starts[${i}]（${a.id}）`, items: r.world.items, maps: r.maps, tags: r.world.tags, lineages: r.world.lineages, flags: r.world.flags, segments: segmentsAfter([r], r.world, ctx) });
     for (const f of r.world.flags) out.flagsBefore.add(f);
   }
   return out;
@@ -1988,7 +2126,7 @@ function checkCond(cond, where, ctx, opts = {}) {
   for (const e of errs) ctx.errors.push(`${where}：${e}`);
   if (errs.length === 0) {
     for (const id of conditionRefs(cond, 'item')) if (!ctx.items.has(id)) ctx.errors.push(`${where}：條件引用不存在的道具「${id}」`);
-    for (const id of conditionRefs(cond, 'lineage')) if (!ctx.lineages.has(id)) ctx.errors.push(`${where}：條件引用不存在的譜系「${id}」`);
+    for (const k of ['lineage', 'lineage_start', 'lineage_learned']) for (const id of conditionRefs(cond, k)) if (!ctx.lineages.has(id)) ctx.errors.push(`${where}：條件引用不存在的譜系「${id}」`);
     for (const id of conditionRefs(cond, 'ending')) if (!ctx.allEndings?.has(id)) ctx.errors.push(`${where}：條件 ending 引用不存在的結局「${id}」`);
     for (const id of conditionRefs(cond, 'in_party')) if (id !== HERO_ID && !ctx.characters.has(id)) ctx.errors.push(`${where}：條件 in_party 引用不存在的角色「${id}」`);
     for (const v of conditionValues(cond, 'can_promote')) {
@@ -2129,6 +2267,55 @@ function scanLineageEntries(bundle) {
 /** 譜系 id 在階位 rank 有沒有可能已經是目前譜系（set_lineage 取得，或交織進來的階位 ≥ rank）。 */
 function canBeAt(id, rank, ctx) {
   return ctx.lineageEntry.set.has(id) || (ctx.lineageEntry.weave.get(id) ?? -Infinity) >= rank;
+}
+
+/**
+ * 主角喝得到的譜系（set_lineage 取得、交織進來、起點存檔帶的）階 9 要有探索標籤：沒學過讀痕者時，
+ * 調查鍵用目前譜系階 9 的第一個標籤，沒有標籤就沒有調查鍵。只是隊友的譜系不檢查。
+ * 讀痕者階 9 的第一個標籤必須是 trace（讀痕者的調查鍵是 trace；名稱沒寫時畫面用預設的「回溯」，提示用原句，所以不要求 field_labels、field_empty）。
+ * 其他譜系的第一個標籤要有 field_labels（調查鍵的名稱）與 field_empty（沒找到東西時的提示；漏寫會顯示讀痕者的那一句）。
+ * 這兩項只在資料有用顯示名稱（任何一條譜系寫了 field_labels）時檢查：
+ * 正式資料都有；引擎測試的小資料多半沒有名稱，它們測的是別的規則（沒有 field_labels 的資料，畫面一律顯示標籤 id）。
+ */
+function checkHeroEntryTags(ctx) {
+  const labeled = [...ctx.lineages.values()].some((l) => arr(l?.ranks).some((r) => isObj(r) && r.field_labels !== undefined));
+  const ids = new Set([...ctx.lineageEntry.set, ...ctx.lineageEntry.weave.keys(),
+    ...arr(ctx.bundle?.manifest?.alt_starts).map((a) => a?.state?.lineage?.id).filter(isStr)]);
+  for (const id of ids) {
+    const def = ctx.lineages.get(id);
+    const r9 = arr(def?.ranks).find((r) => isObj(r) && r.rank === FIRST_RANK);
+    if (!r9) continue; // 譜系不存在、沒有階 9：另有檢查
+    const tag = entryFieldTag(def);
+    const where = `lineages/${id}.json：譜系「${id}」的階 9`;
+    if (tag === undefined) ctx.errors.push(`${where} 沒有探索標籤（field）；主角喝得到這條譜系，調查鍵要用階 9 的第一個探索標籤`);
+    else if (id === TRACE_LINEAGE) { if (tag !== ECHO_TAG) ctx.errors.push(`${where} 第一個探索標籤是「${tag}」，要是 ${ECHO_TAG}（讀痕者的調查鍵是 ${ECHO_TAG}）`); }
+    else if (labeled) {
+      const has = (m) => isObj(m) && Object.hasOwn(m, tag) && isStr(m[tag]) && m[tag].trim() !== '';
+      if (!has(r9.field_labels)) ctx.errors.push(`${where} 沒有 field_labels.${tag}（調查鍵的名稱）；主角喝得到這條譜系，沒學過讀痕者時調查鍵用這個名稱`);
+      if (!has(r9.field_empty)) ctx.errors.push(`${where} 沒有 field_empty.${tag}（調查鍵沒找到東西時的提示）；主角喝得到這條譜系，沒有寫的話會顯示讀痕者的那一句`);
+    }
+  }
+}
+
+/** 效果 set_flag／clear_flag、條件 flag／not_flag、鎖的 flag、起點存檔的旗標、保留清單（keep_flags、omit_flags）裡的保留名稱。 */
+function checkReservedFlags(bundle, errors) {
+  const seen = new Set();
+  const report = (f, where) => { const k = `${where}|${f}`; if (seen.has(k)) return; seen.add(k); errors.push(`${where}：保留的旗標名稱「${f}」（lin_start_、lin_now_ 開頭的旗標在送給夢客時依譜系自動加上，劇本不可以設、清或讀）`); };
+  const walk = (v, where) => {
+    if (Array.isArray(v)) { v.forEach((x) => walk(x, where)); return; }
+    if (!isObj(v)) return;
+    for (const k of ['set_flag', 'clear_flag', 'flag', 'not_flag']) if (isStr(v[k]) && LINEAGE_FLAG_RE.test(v[k])) report(v[k], where);
+    for (const k of ['keep_flags', 'omit_flags']) for (const f of arr(v[k])) if (isStr(f) && LINEAGE_FLAG_RE.test(f)) report(f, where);
+    for (const x of Object.values(v)) walk(x, where);
+  };
+  for (const st of arr(bundle?.story)) walk(st, `story/${isObj(st) ? st.id : '?'}.json`);
+  for (const m of arr(bundle?.maps)) walk(m, `maps/${isObj(m) ? m.id : '?'}.json`);
+  walk(bundle?.items, 'items.json');
+  walk(bundle?.encounters, 'encounters.json');
+  for (const [i, a] of arr(bundle?.manifest?.alt_starts).entries()) {
+    walk(a, `manifest.json：alt_starts[${i}]`);
+    for (const f of Object.keys(isObj(a?.state?.flags) ? a.state.flags : {})) if (LINEAGE_FLAG_RE.test(f)) report(f, `manifest.json：alt_starts[${i}]`);
+  }
 }
 
 /** 同一源流可以交織的階位最多 3 個（learned 最多 4 段，見 lineage.js 的 MAX_LEARNED）。 */

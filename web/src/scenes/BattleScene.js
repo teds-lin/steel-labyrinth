@@ -18,7 +18,7 @@ import { UNTIL_ACTION } from '../core/battle/statcalc.js';
 import { standingParty } from '../core/battle/units.js';
 import { battleSpriteKey, battleSpriteSize, bgKey, spriteKey, BG_H } from '../textures.js';
 import {
-  unitLabels, shortLabel, formatIntent, revealedIntent, describe, costText, reasonText, rewardLines, STATUS_NAMES, STAT_NAMES, OUTCOME_TITLE, statusPages, STATUS_PAGE_MS, delayedPart,
+  unitLabels, shortLabel, formatIntent, revealedIntent, describe, costText, reasonText, rewardLines, STATUS_NAMES, STAT_NAMES, OUTCOME_TITLE, statusPages, STATUS_PAGE_MS, delayedPart, dotParts,
   commandPrompt, skillSub, itemSub, helpText, HELP_BOX, listLayout, menuTitle, shouldFocusFirst, subWithHint,
 } from '../battle-view.js';
 
@@ -247,6 +247,7 @@ export class BattleScene extends Phaser.Scene {
     }
     const owed = delayedPart(u); // M9 延遲結算的傷害
     if (owed) parts.push(owed);
+    parts.push(...dotParts(u)); // 持續傷害：灼燒、中毒（剩下的回合數）
     return parts;
   }
 
@@ -578,6 +579,12 @@ export class BattleScene extends Phaser.Scene {
         this.refreshAll();
         await this.wait(320);
         return;
+      case 'dot': // 持續傷害上身：種類浮在目標上（保留舊的那一筆只更新訊息）
+        if (!ev.kept) this.floatText(ev.target, STATUS_NAMES[ev.kind] ?? ev.kind, '#e0a060', 15);
+        this.setMessage(msg);
+        this.refreshAll();
+        await this.wait(320);
+        return;
       case 'delayed_full':
         this.floatText(ev.target, '已滿', '#d0d4d8', 15);
         this.setMessage(msg);
@@ -616,6 +623,7 @@ export class BattleScene extends Phaser.Scene {
         return;
       }
       case 'nightmare':
+      case 'dot_hit': // 持續傷害每回合扣血：同延遲傷害到期
       case 'delayed_settled': // 一次全部結算的延遲傷害：同到期
       case 'delayed_hit': { // M9 延遲結算的傷害到期：和噩夢一樣不經過 damage 事件，要自己更新生命
         const d = this.disp[ev.uid];

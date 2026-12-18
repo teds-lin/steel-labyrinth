@@ -121,6 +121,6 @@ describe('M 鍵提示', () => {
   });
   it('標題畫面的操作說明補上 M 鍵', () => {
     expect(TITLE_KEY_HINT).toContain('M 靜音');
-    expect(TITLE_KEY_HINT).toContain('E 殘響／回溯');
+    expect(TITLE_KEY_HINT).toContain('E 殘響／譜系能力'); // 能力鍵喝靈劑之後依譜系換名（title-footer.test.js）
   });
 });

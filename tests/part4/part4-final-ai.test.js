@@ -31,7 +31,7 @@ const BEATS_W = ['give_up_p4', 'attack', 'come_back_p4', 'gap_beat'];
 const beatsOf = (id) => (id === 'chorus_waned' ? BEATS_W : BEATS);
 const CALL = 'tide_sound'; const PULL = 'pull_to_end'; const ADD = 'lured_one';
 const CHORUS_SKILLS = [...BEATS, CALL, PULL];
-const CAP = { silence: 1, sleep: 1, nightmare: 1 };
+const CAP = { silence: 1, sleep: 1, nightmare: 1, bind: 0 };
 const N = 40;
 const PARTY = { chorus_misplaced: ['ada', 'nara'], chorus_misplaced_h: ['ada', 'herb'], chorus_waned: ['herb', 'nara'] };
 const PAIRS = [['ada', 'herb'], ['ada', 'nara'], ['herb', 'nara']];
@@ -100,7 +100,7 @@ function staticProblems(d) {
   else {
     if (Object.hasOwn(a, 'status_turns_max')) out.push(`${ADD} status_turns_max`);
     const own = [...new Set([...(a.skills ?? []), ...(a.ai ?? []).map((r) => r.skill)])];
-    if (own.some((s) => effectsOf(d, s).some((x) => x.type === 'damage' || x.type === 'delayed_damage' || x.type === 'collapse' || x.type === 'summon'))) out.push(`${ADD} hurts`);
+    if (own.some((s) => effectsOf(d, s).some((x) => x.type === 'damage' || x.type === 'delayed_damage' || x.type === 'dot' || x.type === 'collapse' || x.type === 'summon'))) out.push(`${ADD} hurts`);
     if (!(a.ai ?? []).some((r) => r.if === undefined && r.skill === 'guard')) out.push(`${ADD} free guard`);
     if ((a.ai ?? []).some((r) => r.skill === 'attack')) out.push(`${ADD} attack`);
   }
@@ -234,13 +234,25 @@ function silenceProblems(d, id) {
 function skipProblems(d, id, eng = E) {
   const out = [];
   const beats = beatsOf(id);
-  for (const st of ['sleep', 'bind']) {
-    const b = poised(start(d, id), id, 1, beats[0]);
+
+  const noBindCap = structuredClone(d);
+  delete enemy(noBindCap, id).status_turns_max?.bind;
+  for (const [st, dd] of [['sleep', d], ['bind', noBindCap]]) {
+    const b = poised(start(dd, id), id, 1, beats[0]);
     const uid = bossOf(b, id).uid;
-    const r = E.applyBattleEffect(b, { type: 'status', status: st, chance: 100, turns: 1 }, 'p0', uid, d);
-    const run = runActions(d, r.battle, uid, 2, eng);
+    const r = E.applyBattleEffect(b, { type: 'status', status: st, chance: 100, turns: 1 }, 'p0', uid, dd);
+    const run = runActions(dd, r.battle, uid, 2, eng);
     const skips = run.log.filter((e) => e.type === `${st}_skip` && e.uid === uid).length;
     if (skips !== 1 || !same(run.actions, [beats[0], beats[1]])) out.push(`${id} ${st} skips=${skips} ${run.actions}`);
+  }
+  {
+    const b = poised(start(d, id), id, 1, beats[0]);
+    const uid = bossOf(b, id).uid;
+    const r = E.applyBattleEffect(b, { type: 'status', status: 'bind', chance: 100, turns: 1 }, 'p0', uid, d);
+    if (!same(r.log, [{ type: 'status_immune', source: 'p0', target: uid, status: 'bind' }])) out.push(`${id} 定身（實際資料）應該沒有效果：${JSON.stringify(r.log)}`);
+    const run = runActions(d, r.battle, uid, 2, eng);
+    const skips = run.log.filter((e) => e.type === 'bind_skip' && e.uid === uid).length;
+    if (skips !== 0 || !same(run.actions, [beats[0], beats[1]])) out.push(`${id} 定身（實際資料）skips=${skips} ${run.actions}`);
   }
   return out;
 }
@@ -373,7 +385,7 @@ for (const id of FULL) {
   });
 }
 for (const id of BOSSES) {
-  test(`決策層：${id} 中禁聲換掉耗靈力的那一拍、下一個意圖是下一拍；睡眠、定身被跳過的回合不推進`, () => {
+  test(`決策層：${id} 中禁聲換掉耗靈力的那一拍、下一個意圖是下一拍；睡眠、定身被跳過的回合不推進（定身用拿掉上限的複本）；實際資料定身沒有效果`, () => {
     assert.deepEqual(silenceProblems(data, id), []);
     assert.deepEqual(skipProblems(data, id), []);
   });

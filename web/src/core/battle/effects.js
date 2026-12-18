@@ -29,6 +29,10 @@ export const NIGHTMARE_CAP = 12;
 /** M9 延遲結算的傷害：每個目標最多幾筆、最多延後幾回合。 */
 export const DELAYED_MAX = 3;
 export const DELAYED_TURNS_MAX = 3;
+/** 持續傷害（dot 積木）：種類（灼燒、中毒，規則完全相同）、最多幾回合、power 上限。扣血時依這個順序。 */
+export const DOT_KINDS = Object.freeze(['burn', 'poison']);
+export const DOT_TURNS_MAX = 5;
+export const DOT_POWER_MAX = 100;
 /** 這些積木一次行動只作用一次（不分目標）；其他積木逐一作用在每個目標上。 */
 export const ONCE_PER_ACTION = Object.freeze(['collapse', 'summon']);
 
@@ -48,7 +52,13 @@ const SPEC = Object.freeze(Object.assign(Object.create(null), {
   debuff: { stat: [true, (v) => MOD_STATS.includes(v)], pct: [false, posNum], amount: [false, posInt], turns: [true, posInt] },
   // cancel_intent（只用在 sleep）：施加睡眠時取消目標敵人已決定的下一步，醒來時重新決定（DATA-FORMAT「戰鬥機制（續）」）
   status: { status: [true, (v) => BATTLE_STATUSES.includes(v)], chance: [false, (v) => isNum(v) && v > 0 && v <= 100], turns: [true, posInt], cancel_intent: [false, (v) => v === true] },
-  cure: { status: [true, (v) => BATTLE_STATUSES.includes(v)] }, // M8：解除指定狀態（例如解除禁聲的道具）
+  cure: { status: [true, (v) => BATTLE_STATUSES.includes(v) || DOT_KINDS.includes(v)] }, // M8：解除指定狀態（例如解除禁聲的道具）；也可以解除持續傷害
+  // 持續傷害：施放時算好每回合的量（不取亂數），目標之後每次輪到時扣（DATA-FORMAT「持續傷害與主角能力值」）
+  dot: {
+    kind: [true, (v) => DOT_KINDS.includes(v)],
+    power: [true, (v) => isNum(v) && v >= 1 && v <= DOT_POWER_MAX],
+    turns: [true, (v) => Number.isInteger(v) && v >= 1 && v <= DOT_TURNS_MAX],
+  },
   reveal_intent: {},
   collapse: { amount: [true, nonZeroInt] },
   summon: { enemy: [true, (v) => typeof v === 'string' && v !== ''], max: [true, posInt] },
@@ -107,6 +117,9 @@ export function hitChance(attacker, target) {
   return Math.min(100, Math.max(0, 100 - effectiveStat(target, 'eva')));
 }
 
+/** 持續傷害每回合的量：施放者 atk（含增益）× power ÷ 100，不看防禦；round，最少 1。 */
+export const dotAmount = (atk, power) => Math.max(1, Math.round((atk * power) / 100));
+
 /** 異常狀態機率（%）：對敵對陣營＝chance × 50 ÷ (50＋目標 will)；對自己／同陣營不減免。 */
 export function statusChance(base, source, target) {
   if (source.side === target.side) return base;
@@ -163,6 +176,7 @@ export function defeat(draft, unit, data, log) {
   unit.revealed = false;
   delete unit.intentCancelled; // 睡眠取消的下一步：倒下就沒有要醒來重新決定的事
   delete unit.delayed; // M9：還沒結算的延遲傷害一併清掉
+  delete unit.dot; // 還沒扣完的持續傷害一併清掉
   // M9：敵人的 defeat_text（取代「X倒下了」）跟著事件帶出去，畫面不必再查回敵人 id
   const dt = unit.side === 'enemy' && Array.isArray(data?.enemies) ? data.enemies.find((x) => isObj(x) && x.id === unit.id)?.defeat_text : undefined;
   log.push({ type: 'defeated', uid: unit.uid, ...(typeof dt === 'string' && dt.trim() ? { defeat_text: dt } : {}) });
@@ -209,6 +223,33 @@ export function settleDelayed(draft, u, data, log, { now = false } = {}) {
 }
 
 /**
+ * 持續傷害：u 輪到時（engine 的 proceed，狀態遞減與延遲傷害之後），依 DOT_KINDS 的順序各扣一次，回合數 −1，歸 0 的移除（送 expire）。
+ * 不看防禦與閃避、不會叫醒睡眠、不取亂數。敵人比照延遲傷害：沒倒時照常進入階段；打倒時先觸發 on_kill 階段再倒下（倒下會清掉還沒扣的）。
+ */
+export function tickDots(draft, u, data, log) {
+  if (!isObj(u.dot)) return;
+  for (const kind of DOT_KINDS) {
+    const d = u.dot?.[kind];
+    if (!isObj(d)) continue;
+    if (!Number.isFinite(d.amount)) { delete u.dot[kind]; continue; } // 寫壞的一筆（記憶體中的狀態被程式寫錯）：拿掉，不扣血
+    u.hp = Math.max(0, u.hp - d.amount);
+    log.push({ type: 'dot_hit', uid: u.uid, kind, amount: d.amount, hp: u.hp });
+    if (u.hp === 0) {
+      if (u.side === 'enemy') checkPhases(draft, u, data, log, { onKill: true });
+      defeat(draft, u, data, log);
+      return;
+    }
+    d.turns -= 1;
+    if (d.turns <= 0) {
+      delete u.dot[kind];
+      log.push({ type: 'expire', uid: u.uid, kind: 'dot', key: kind });
+    }
+    if (u.side === 'enemy') checkPhases(draft, u, data, log);
+  }
+  if (isObj(u.dot) && Object.keys(u.dot).length === 0) delete u.dot;
+}
+
+/**
  * 敵人資料的 status_turns_max：敵對陣營施加的狀態回合數上限（0＝不會中）。沒有限制時回 undefined。
  * 敵人自己或同陣營施加的、我方角色身上的都不受限制。
  */
@@ -222,6 +263,7 @@ function statusCap(data, source, target, status) {
  * 在 draft 上就地套用一個積木（engine 內部用）。sourceUid 是施放者；targetUid 是這個積木的目標
  * （collapse／summon 不看目標）。戰鬥已結束時不做任何事。
  * opts.foreseen：這是被預兆揭露的敵人意圖 → 對我方的傷害、崩解增加量 × FORESEEN_MULT（事件帶 foreseen: true）。
+ * opts.quietCureNone：cure 解除不到時不送 cure_none（一招解除多種狀態時由 engine 彙總成一筆）。
  */
 export function applyEffectMut(draft, effect, sourceUid, targetUid, data, log, opts = {}) {
   const errs = checkBattleEffect(effect);
@@ -291,6 +333,16 @@ export function applyEffectMut(draft, effect, sourceUid, targetUid, data, log, o
       log.push({ type: 'delayed_set', source: source.uid, target: target.uid, amount, turns: effect.turns, ...(crit ? { crit: true } : {}) });
       return;
     }
+    case 'dot': {
+      // 每回合的量在施加時算好（不取亂數、不看防禦、預兆不減半）；同一種整筆擇一（同增減益）：量較大的留下，一樣大時回合取較長
+      const fresh = { amount: dotAmount(effectiveStat(source, 'atk'), effect.power), turns: effect.turns };
+      const old = target.dot?.[effect.kind];
+      const keepOld = isObj(old) && (old.amount > fresh.amount || (old.amount === fresh.amount && old.turns > fresh.turns));
+      const keep = keepOld ? old : fresh;
+      target.dot = { ...(isObj(target.dot) ? target.dot : {}), [effect.kind]: { amount: keep.amount, turns: keep.turns } };
+      log.push({ type: 'dot', source: source.uid, target: target.uid, kind: effect.kind, amount: keep.amount, turns: keep.turns, ...(keepOld ? { kept: true } : {}) });
+      return;
+    }
     case 'heal': {
       const want = Object.hasOwn(effect, 'pct') ? Math.round((target.stats.hp * effect.pct) / 100) : effect.amount;
       const before = target.hp;
@@ -358,8 +410,18 @@ export function applyEffectMut(draft, effect, sourceUid, targetUid, data, log, o
       return;
     }
     case 'cure': {
+      if (DOT_KINDS.includes(effect.status)) { // 持續傷害
+        if (!isObj(target.dot?.[effect.status])) {
+          if (opts.quietCureNone !== true) log.push({ type: 'cure_none', source: source.uid, target: target.uid, status: effect.status });
+          return;
+        }
+        delete target.dot[effect.status];
+        if (Object.keys(target.dot).length === 0) delete target.dot;
+        log.push({ type: 'cure', source: source.uid, target: target.uid, status: effect.status });
+        return;
+      }
       if (!Object.hasOwn(target.status, effect.status)) {
-        log.push({ type: 'cure_none', source: source.uid, target: target.uid, status: effect.status });
+        if (opts.quietCureNone !== true) log.push({ type: 'cure_none', source: source.uid, target: target.uid, status: effect.status });
         return;
       }
       delete target.status[effect.status];

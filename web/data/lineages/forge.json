@@ -2,10 +2,15 @@
   "id": "forge",
   "source": "forge",
   "nature": "創造有用的東西",
+  "show_resonance": true,
+  "resonance_events": [
+    "thing_mended",
+    "thing_made"
+  ],
   "ranks": [
     {
       "rank": 9,
-      "name": "學徒工匠",
+      "name": "修補匠",
       "field": [
         "repair"
       ],
@@ -16,8 +21,18 @@
         "hp": 6,
         "def": 1
       },
+      "hero_stats": {
+        "hp": 30,
+        "sp": 10,
+        "will": 4,
+        "def": 1,
+        "eva": 25
+      },
       "field_labels": {
         "repair": "修理"
+      },
+      "field_empty": {
+        "repair": "你端詳了一陣，沒看出門道"
       }
     },
     {
@@ -34,8 +49,70 @@
         "atk": 2,
         "def": 1
       },
+      "hero_stats": {
+        "hp": 8,
+        "sp": 6,
+        "will": 3
+      },
+      "potion": {
+        "materials": [
+          {
+            "item": "brass_washer",
+            "count": 2
+          },
+          {
+            "item": "candlestand_rivet",
+            "count": 1
+          }
+        ],
+        "resonance": 8,
+        "forced_collapse": 30
+      },
       "field_labels": {
         "build": "架橋"
+      }
+    },
+    {
+      "rank": 6,
+      "name": "鍋爐師",
+      "field": [
+        "steam"
+      ],
+      "skills": [
+        "steam_burst"
+      ],
+      "stats": {
+        "hp": 8,
+        "atk": 3,
+        "def": 1,
+        "sp": 4
+      },
+      "hero_stats": {
+        "hp": 8,
+        "sp": 6,
+        "atk": 1,
+        "will": 3
+      },
+      "potion": {
+        "materials": [
+          {
+            "item": "quench_oil",
+            "count": 1
+          },
+          {
+            "item": "signal_glass",
+            "count": 1
+          },
+          {
+            "item": "steam_pipe_joint",
+            "count": 1
+          }
+        ],
+        "resonance": 16,
+        "forced_collapse": 40
+      },
+      "field_labels": {
+        "steam": "調壓"
       }
     },
     {
@@ -53,27 +130,28 @@
         "def": 2,
         "sp": 4
       },
-      "field_labels": {
-        "machine": "機關"
-      }
-    },
-    {
-      "rank": 6,
-      "name": "蒸汽術士",
-      "field": [
-        "steam"
-      ],
-      "skills": [
-        "steam_burst"
-      ],
-      "stats": {
+      "hero_stats": {
         "hp": 8,
-        "atk": 3,
-        "def": 1,
-        "sp": 4
+        "sp": 4,
+        "spd": 1,
+        "will": 3
+      },
+      "potion": {
+        "materials": [
+          {
+            "item": "mask_clasp",
+            "count": 2
+          },
+          {
+            "item": "iron_paperweight",
+            "count": 1
+          }
+        ],
+        "resonance": 12,
+        "forced_collapse": 35
       },
       "field_labels": {
-        "steam": "調壓"
+        "machine": "機關"
       }
     },
     {
@@ -91,9 +169,216 @@
         "def": 2,
         "sp": 4
       },
+      "hero_stats": {
+        "hp": 20,
+        "sp": 6,
+        "spd": 1,
+        "will": 3,
+        "def": 1
+      },
+      "potion": {
+        "materials": [
+          {
+            "item": "bell_shard",
+            "count": 1
+          },
+          {
+            "item": "night_wax",
+            "count": 1
+          },
+          {
+            "item": "wound_mainspring",
+            "count": 1
+          }
+        ],
+        "resonance": 13,
+        "forced_collapse": 45
+      },
       "field_labels": {
         "drone": "遠端"
       }
+    },
+    {
+      "rank": 4,
+      "name": "鐵心者",
+      "field": [],
+      "skills": [
+        "steel_skin"
+      ],
+      "stats": {
+        "hp": 10,
+        "sp": 6,
+        "atk": 2,
+        "def": 2
+      },
+      "hero_stats": {
+        "hp": 10,
+        "sp": 6,
+        "atk": 1,
+        "will": 3
+      },
+      "potion": {
+        "materials": [
+          {
+            "item": "blank_draft",
+            "count": 1
+          },
+          {
+            "item": "lamp_wick",
+            "count": 1
+          },
+          {
+            "item": "dawn_oath",
+            "count": 1
+          },
+          {
+            "item": "hinge_pin",
+            "count": 1
+          }
+        ],
+        "resonance": 16,
+        "forced_collapse": 40
+      }
+    },
+    {
+      "rank": 3,
+      "name": "巨構師",
+      "field": [
+        "maze"
+      ],
+      "skills": [
+        "grand_build"
+      ],
+      "stats": {
+        "hp": 12,
+        "sp": 8,
+        "atk": 3,
+        "def": 2
+      },
+      "hero_stats": {
+        "hp": 12,
+        "sp": 8,
+        "spd": 1,
+        "will": 4
+      },
+      "potion": {
+        "materials": [
+          {
+            "item": "stone_dust",
+            "count": 1
+          },
+          {
+            "item": "bell_rope_fiber",
+            "count": 1
+          },
+          {
+            "item": "night_oath",
+            "count": 1
+          },
+          {
+            "item": "stele_cramp",
+            "count": 1
+          }
+        ],
+        "resonance": 13,
+        "forced_collapse": 45
+      },
+      "field_labels": {
+        "maze": "改建"
+      }
+    },
+    {
+      "rank": 2,
+      "name": "巨械都",
+      "field": [
+        "original_form"
+      ],
+      "skills": [
+        "tenon_jam"
+      ],
+      "stats": {
+        "hp": 12,
+        "sp": 8,
+        "atk": 3,
+        "def": 2
+      },
+      "hero_stats": {
+        "hp": 12,
+        "sp": 8,
+        "atk": 1,
+        "will": 4
+      },
+      "potion": {
+        "materials": [
+          {
+            "item": "black_lamp_dregs",
+            "count": 1
+          },
+          {
+            "item": "drowned_doorplate",
+            "count": 1
+          },
+          {
+            "item": "waterline_salt",
+            "count": 1
+          },
+          {
+            "item": "pole_ferrule",
+            "count": 1
+          }
+        ],
+        "resonance": 16,
+        "forced_collapse": 40
+      },
+      "field_labels": {
+        "original_form": "原樣"
+      }
+    },
+    {
+      "rank": 1,
+      "name": "鋼鐵之母",
+      "field": [],
+      "skills": [
+        "pour_cast"
+      ],
+      "stats": {
+        "hp": 14,
+        "sp": 8,
+        "atk": 4,
+        "def": 2
+      },
+      "hero_stats": {
+        "hp": 14,
+        "sp": 8,
+        "spd": 1,
+        "will": 5
+      },
+      "potion": {
+        "materials": [
+          {
+            "item": "hook_rust",
+            "count": 1
+          },
+          {
+            "item": "beacon_chip",
+            "count": 1
+          },
+          {
+            "item": "unfinished_oath",
+            "count": 1
+          },
+          {
+            "item": "keel_plate",
+            "count": 1
+          }
+        ],
+        "resonance": 13,
+        "forced_collapse": 45
+      }
     }
+  ],
+  "weave_at": [
+    6,
+    3
   ]
 }

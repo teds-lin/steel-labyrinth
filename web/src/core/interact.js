@@ -1,14 +1,30 @@
 // 與物件互動：面前目標、【調查】、【殘響】、解鎖（DATA-FORMAT「lock」與「探索標籤」）。
 import { DIRS, objectsAt, isUnlocked } from './grid.js';
 import { ECHO_TAG, hasEcho, spendEcho, echoCharges } from './echo.js';
-import { availableFieldTags, lineageFieldTags } from './state.js';
+import { availableFieldTags, lineageFieldTags, abilityTag } from './state.js';
+import { FIRST_RANK } from './lineage.js';
 import { evalCondition } from './conditions.js';
 import { isDreamMap, dreamTarget } from './dream.js';
 
+/** 調查鍵沒找到東西時的提示：學過讀痕者、序章的暫時殘響，以及資料沒有寫 field_empty 時用這一句（見 emptyMessage）。 */
 export const NO_TRACE_MESSAGE = '沒有殘留痕跡';
 export const NO_CHARGE_MESSAGE = '殘響次數已用盡';
 /** 【調查】面前沒有東西（或物件沒有任何可看的內容）時的提示。 */
 export const NOTHING_HERE_MESSAGE = '這裡沒什麼特別的';
+
+/**
+ * 調查鍵沒找到東西時的提示（面前沒有物件、物件沒有 echo 對話、調查鍵解不開的鎖，三種情況同一句）。
+ * 調查鍵是 trace（學過讀痕者、序章的暫時殘響）→「沒有殘留痕跡」；其他 → 目前譜系階 9 的 field_empty[調查鍵的標籤]
+ * （和 abilityTag 查的是同一條譜系，提示一定對得上按鍵名稱），資料沒寫就退回「沒有殘留痕跡」。
+ */
+export function emptyMessage(state, data) {
+  const tag = abilityTag(state, data);
+  if (tag === ECHO_TAG) return NO_TRACE_MESSAGE;
+  const def = (data?.lineages ?? []).find((l) => l?.id === state.lineage.id);
+  const texts = (def?.ranks ?? []).find((r) => r?.rank === FIRST_RANK)?.field_empty;
+  const text = ownStr(texts, tag);
+  return text !== null && text.trim() !== '' ? text : NO_TRACE_MESSAGE;
+}
 
 /** 解析 lock.fallback；目前只支援 item:<id>。 */
 export function parseFallback(fallback) {
@@ -89,40 +105,46 @@ export function tryUnlock(obj, state, data, opts = {}) {
   return { state: next, dialogue: lock.on_item ?? null, unlocked: true, via: 'item', item: pick.item };
 }
 
-/** 譜系本身是否已提供 trace（此時【殘響】免費）。 */
-const traceIsFree = (state, data) => lineageFieldTags(state, data).includes(ECHO_TAG);
+/** 調查鍵的標籤（state.js 的 abilityTag）是不是譜系本身已提供（此時【殘響】／調查鍵免費、不限次數）。 */
+const keyIsFree = (tag, state, data) => lineageFieldTags(state, data).includes(tag);
 
-/** HUD 用：{ free:譜系已提供 trace, charges:剩餘暫時殘響次數, usable:現在按【殘響】有沒有用 }。 */
+/**
+ * HUD 用：{ free:譜系已提供調查鍵的標籤, charges:剩餘暫時殘響次數, usable:現在按調查鍵有沒有用, tag:調查鍵的標籤 }。
+ * tag 是 trace 時調查鍵叫「回溯」（學過讀痕者），其他依目前譜系（畫面用 field_labels 顯示名稱）。
+ */
 export function echoAvailable(state, data) {
-  const free = traceIsFree(state, data);
+  const tag = abilityTag(state, data);
+  const free = keyIsFree(tag, state, data);
   const charges = echoCharges(state);
-  return { free, charges, usable: free || charges > 0 };
+  return { free, charges, usable: free || charges > 0, tag };
 }
 
 /**
- * 【殘響】：echo(obj, state, data)
- * - 譜系已提供 trace → 免費（不扣次數、不加崩解）。
+ * 【殘響】（調查鍵）：echo(obj, state, data)。調查鍵的標籤 K 由 abilityTag 決定：學過讀痕者是 trace，
+ * 沒學過的是目前譜系階 9 的探索標籤，還沒有譜系時是暫時殘響的 trace。
+ * - 譜系已提供 K → 免費（不扣次數、不加崩解）。
  * - 否則次數為 0 → NO_CHARGE_MESSAGE，不改 state。
- * - 對尚未解開、且 solvable_by 含 trace 的 lock 物件 → 以 trace 標籤解開（暫時殘響時扣 1 次）。
+ * - 對尚未解開、且 solvable_by 含 K 的 lock 物件 → 以 K 解開（暫時殘響時扣 1 次）。
  * - 物件有 echo 對話 → 回傳該對話（暫時殘響時扣 1 次）。
- * - 否則 →「沒有殘留痕跡」，不扣次數。
- * - M5：鎖不吃 trace，但譜系提供的其他免費標籤（voice、shadow）解得開 → 以那個標籤解開（最先判斷；不扣次數、不加崩解、
+ * - 否則 → emptyMessage（學過讀痕者「沒有殘留痕跡」，其他依譜系），不扣次數。
+ * - M5：鎖不吃 K，但譜系提供的其他免費標籤（voice、shadow）解得開 → 以那個標籤解開（最先判斷；不扣次數、不加崩解、
  *   不用道具）。回傳值一律帶 unlock：這次解開了鎖時為 { via:'tag', tag }，否則 null。
  */
 export function echo(obj, state, data) {
-  // M5：鎖不吃 trace、但譜系提供的其他免費標籤（voice、shadow…）解得開 → 直接用那個標籤（不用道具、不花代價、不看殘響次數）
-  if (obj.lock && !isUnlocked(obj, state) && !(obj.lock.solvable_by ?? []).includes(ECHO_TAG)) {
+  const key = abilityTag(state, data);
+  // M5：鎖不吃調查鍵的標籤、但譜系提供的其他免費標籤（voice、shadow…）解得開 → 直接用那個標籤（不用道具、不花代價、不看殘響次數）
+  if (obj.lock && !isUnlocked(obj, state) && !(obj.lock.solvable_by ?? []).includes(key)) {
     const r = tryUnlock(obj, state, data, { method: 'tag', allowCost: false });
     if (r.unlocked) return { ...r, unlock: { via: 'tag', tag: r.tag } };
   }
-  const free = traceIsFree(state, data);
+  const free = keyIsFree(key, state, data);
   if (!free && !hasEcho(state)) return { state, dialogue: null, message: NO_CHARGE_MESSAGE, unlock: null };
-  if (obj.lock && !isUnlocked(obj, state) && (obj.lock.solvable_by ?? []).includes(ECHO_TAG)) {
-    const r = tryUnlock(obj, state, data, { method: 'tag', tag: ECHO_TAG, allowCost: true });
-    return { ...r, unlock: r.unlocked ? { via: 'tag', tag: ECHO_TAG } : null };
+  if (obj.lock && !isUnlocked(obj, state) && (obj.lock.solvable_by ?? []).includes(key)) {
+    const r = tryUnlock(obj, state, data, { method: 'tag', tag: key, allowCost: true });
+    return { ...r, unlock: r.unlocked ? { via: 'tag', tag: key } : null };
   }
   if (typeof obj.echo === 'string') return { state: free ? state : spendEcho(state), dialogue: obj.echo, unlock: null };
-  return { state, dialogue: null, message: NO_TRACE_MESSAGE, unlock: null };
+  return { state, dialogue: null, message: emptyMessage(state, data), unlock: null };
 }
 
 /**
@@ -136,8 +158,8 @@ export function echo(obj, state, data) {
  * - 物件有 battle（遭遇 id）時回傳值多一個 battle 鍵：畫面播完 dialogues 後開戰。
  * - 現實地圖的 dream 物件（dream.if 成立）多一個 dream 鍵 { map, spawn }：畫面播完後問「入夢」。
  * - 夢客物件多一個 guest 鍵（夢客 id）。
- * 注意：回傳的 state 已含解鎖旗標；look 對話若以 lock.flag 分歧，解鎖成功那一輪會看到「已開」分支，
- *   內容請改用 on_tag／on_item 對話自己設的旗標分歧（序章用 door_seen_open）。
+ * 注意：回傳的 state 已含解鎖旗標。這一次才解開、又有 look 時多一個 lookFirst: true：呼叫端要先用原本的 state 播 dialogues[0]（look），
+ *   播完再套用解鎖、播其餘對話（畫面是 MapScene.lookThenUnlock），以 lock.flag 分歧的 look 才會說「鎖著」。
  */
 export function investigate(obj, state, data) {
   const out = investigateInner(obj, state, data);
@@ -160,5 +182,6 @@ function investigateInner(obj, state, data) {
   const r = tryUnlock(obj, state, data, { allowCost: false });
   const dialogues = [lookId, r.dialogue].filter((d) => typeof d === 'string');
   const unlock = r.unlocked ? { via: r.via, tag: r.via === 'tag' ? r.tag : null } : null;
-  return { state: r.state, dialogues, unlocked: r.unlocked, unlock };
+  // 這一次才解開、又有 look：look 要在還沒開的狀態播（不然會先說「門開著」才開鎖），播完再套用 state
+  return { state: r.state, dialogues, unlocked: r.unlocked, unlock, ...(r.unlocked && lookId ? { lookFirst: true } : {}) };
 }

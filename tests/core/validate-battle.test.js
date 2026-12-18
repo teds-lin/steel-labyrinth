@@ -328,6 +328,18 @@ describe('規格補充 2 第 10 條：validate 新增', () => {
     expectError(mut((x) => { find(x, 'lineages', 'dream').ranks[1].stats = { hp: -50 }; }), /角色「ada」.*dream.*rank 8.*hp/);
     expectError(mut((x) => { find(x, 'lineages', 'dream').ranks[0].stats = { will: -30 }; }), /角色「ada」.*rank 8.*will/);
   });
+  it('主角專用的 hero_stats：格式照 stats 檢查；能力值合法性對主角看 hero_stats、對隊友看 stats', () => {
+    expectError(mut((x) => { find(x, 'lineages', 'dream').ranks[1].hero_stats = { hp: 'x' }; }), /dream.*rank 8 hero_stats\.hp 必須是數字/);
+    expectError(mut((x) => { find(x, 'lineages', 'dream').ranks[1].hero_stats = { luck: 1 }; }), /dream.*rank 8 的 hero_stats 有不認得的能力值「luck」/);
+    // 主角的成長寫壞：只報主角，隊友（艾妲讀 stats）不報
+    const heroBad = mut((x) => { find(x, 'lineages', 'dream').ranks[1].hero_stats = { hp: -100 }; });
+    expectError(heroBad, /主角.*dream.*rank 8.*hp/);
+    noErrorLike(heroBad, /角色「ada」.*hp/);
+    // 隊友的成長寫壞、主角另有合法的 hero_stats：只報隊友
+    const allyBad = mut((x) => { const r = find(x, 'lineages', 'dream').ranks[1]; r.stats = { hp: -100 }; r.hero_stats = { hp: 1 }; });
+    expectError(allyBad, /角色「ada」.*dream.*rank 8.*hp/);
+    noErrorLike(allyBad, /主角.*dream.*hp/);
+  });
   it('遭遇最多 3 名敵人', () => {
     expectError(mut((x) => { find(x, 'encounters', 'enc_two').enemies = ['fogwalker', 'fogwalker', 'fogwalker', 'fogwalker']; }), /遭遇「enc_two」.*最多 3/);
   });

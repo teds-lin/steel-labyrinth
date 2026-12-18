@@ -1,6 +1,7 @@
 // 夢客自由交談的客戶端邏輯（純邏輯，不碰 Phaser／DOM）：輸入整理、送給伺服器的歷史、結果整理、夢境通行證。
 // 規格：docs/API.md「鐘塔之夢（M4）」。通行證只存在記憶體（不寫 localStorage），重新整理後要重新驗證。
 import { waitText } from './sync.js';
+import { startLineageOf, LINEAGE_FLAG_RE } from '../core/lineage.js';
 
 export const MAX_INPUT_CHARS = 120;
 export const MAX_HISTORY = 6;
@@ -63,15 +64,26 @@ export const MAX_DREAM_FLAGS = 800;
 const DREAM_FLAG_RE = /^[a-z0-9_]{1,64}$/;
 /** flags 的 JSON 預算（伺服器的請求上限是 24KB，要留空間給 history 與輸入）。 */
 export const MAX_DREAM_FLAGS_BYTES = 12 * 1024;
+/** 送出時衍生的譜系旗標：lin_start_<起始譜系>、lin_now_<目前譜系>（不寫進存檔；存檔旗標裡同樣開頭的一律不送）。 */
+/** 衍生的譜系旗標：[lin_start_<learned[0]>, lin_now_<目前>]；還沒有譜系時空的；名稱不合法的不送。 */
+function lineageFlags(lin) {
+  if (!isObj(lin)) return [];
+  const start = startLineageOf(lin);
+  return [start === null ? null : `lin_start_${start}`, typeof lin.id === 'string' ? `lin_now_${lin.id}` : null]
+    .filter((k) => k !== null && DREAM_FLAG_RE.test(k));
+}
+
 /**
  * 目前的遊戲旗標 → 聊天時送給伺服器的名稱清單（伺服器依夢客人設的條件卡挑選「這一刻的狀況」）。
  * 只送值為 true、名稱是小寫英數底線的旗標（引擎自動記的 enter:地圖 不送），排序、截在個數與位元組上限內。
+ * 最前面是由 state.lineage 衍生的 lin_start_<起始譜系>、lin_now_<目前譜系>（不會被上限截掉；同時只有一個 lin_now_*）；
+ * 存檔旗標裡 lin_start_、lin_now_ 開頭的不送，以衍生的為準。
  */
 export function flagsForDream(state) {
   const f = state && typeof state.flags === 'object' && state.flags !== null && !Array.isArray(state.flags) ? state.flags : {};
   const out = [];
   let bytes = 2;
-  for (const k of Object.keys(f).filter((x) => f[x] === true && DREAM_FLAG_RE.test(x)).sort()) {
+  for (const k of [...lineageFlags(state?.lineage), ...Object.keys(f).filter((x) => f[x] === true && DREAM_FLAG_RE.test(x) && !LINEAGE_FLAG_RE.test(x)).sort()]) {
     if (out.length >= MAX_DREAM_FLAGS || bytes + k.length + 3 > MAX_DREAM_FLAGS_BYTES) break;
     out.push(k);
     bytes += k.length + 3;

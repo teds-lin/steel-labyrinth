@@ -5,6 +5,8 @@ import { join } from 'node:path';
 
 /** 資料裡會拿來當標題顯示的欄位（地名、章節名、結局名、角色與夢客名、途徑階名等）。 */
 const TITLE_KEYS = new Set(['name', 'title', 'label', 'subtitle', 'rank_name']);
+/** 值都拿來當標題顯示的對照表（key 是程式 id）：譜系的 field_labels（調查鍵、解鎖提示的探索標籤名稱）。 */
+const LABEL_MAPS = new Set(['field_labels']);
 
 const ASCII = Array.from({ length: 0x7e - 0x20 + 1 }, (_, i) => String.fromCharCode(0x20 + i)).join('');
 const PUNCT = '、。，：；！？「」『』（）・—…～《》〈〉＋－×＝％／０１２３４５６７８９　';
@@ -22,7 +24,13 @@ function collectData(o, key, out) {
   } else if (Array.isArray(o)) {
     for (const x of o) collectData(x, key, out);
   } else if (o && typeof o === 'object') {
-    for (const [k, v] of Object.entries(o)) collectData(v, k, out);
+    for (const [k, v] of Object.entries(o)) {
+      if (LABEL_MAPS.has(k) && v && typeof v === 'object' && !Array.isArray(v)) {
+        for (const x of Object.values(v)) if (typeof x === 'string') out.push(x);
+        continue;
+      }
+      collectData(v, k, out);
+    }
   }
 }
 

@@ -115,6 +115,13 @@ describe('revisitFlags：先拿掉 omit_flags 再交給 flagsForDream', () => {
     expect(JSON.stringify(kept).length).toBeLessThanOrEqual(MAX_DREAM_FLAGS_BYTES);
     expect(kept).toEqual(flagsForDream({ flags: Object.fromEntries(others.map((k) => [k, true])) }));
   });
+  it('帶上起始譜系與目前譜系的衍生旗標（排在最前面；omit_flags 拿不掉）', () => {
+    const lineage = { id: 'abacus', rank: 3, learned: [{ id: 'trace', from: 9, to: 4 }, { id: 'abacus', from: 3, to: 3 }] };
+    const s = cleared({ lineage });
+    expect(revisitFlags(s, { omit_flags: ['pick_x', 'lin_now_abacus'] })).toEqual(['lin_start_trace', 'lin_now_abacus', 'saw_y']);
+    expect(revisitFlags(s, {})).toEqual(flagsForDream(s));
+    expect(revisitContext(revisitFor('ch_b', s, data()), s).flags).toEqual(['lin_start_trace', 'lin_now_abacus', 'saw_y']);
+  });
   it('狀態壞掉 → 空陣列', () => {
     expect(revisitFlags(null, { omit_flags: ['x'] })).toEqual([]);
     expect(revisitFlags({ flags: 'x' }, null)).toEqual([]);

@@ -650,6 +650,69 @@ describe('validate：跨部交接（第六輪審查補的規則）', () => {
   });
 });
 
+describe('validate：其他起點交接之後的晉升材料，只查這個起點可能走到的譜系', () => {
+  const POT = (item) => ({ materials: [{ item, count: 1 }], resonance: 1, forced_collapse: 40 });
+  const START = 'manifest\\.json：alt_starts\\[0\\]（pal）：跨部交接（begin_part「pb」）之後的';
+  // 開局可以選 trace（甲源流）、dream（甲源流）、forge、watch（乙源流）；另一個起點固定是 trace。後一部依目前的譜系給各自的材料，各自晉升；晉升桌上同源流可以互換
+  // weave: false：晉升桌上不能互換，材料也只給目前那一條
+  const make = ({ drop = [], weave = true } = {}) => {
+    const b = fixture(); const all = ['trace', 'dream', 'forge', 'watch']; const mat = (l) => `mat_${l}`;
+    b.items.push(...all.map((l) => ({ id: mat(l), name: mat(l) })));
+    b.lineages = all.map((id) => ({ id, source: id === 'trace' || id === 'dream' ? 's1' : 's2', weave_at: [8], ranks: [{ rank: 9, name: '甲' }, { rank: 8, name: '乙', potion: POT(mat(id)) }], resonance_events: [`ev_${id}`] }));
+    const start = dlg(b, 'dlg_start').nodes[0]; const keep = start.effects.filter((e) => !e.set_lineage && !e.resonance); delete start.effects;
+    dlg(b, 'dlg_start').nodes = [{ id: 'n1', text: '選一瓶。', choices: all.map((l) => ({ text: l, effects: [{ set_lineage: { id: l, rank: 9 } }], next: 'n2' })) }, { id: 'n2', text: '醒來。', effects: keep, next: 'END' }];
+    const give = (l) => ({ id: `g_${l}`, text: '拿到了。', effects: drop.includes(l) ? [] : [{ give_item: mat(l) }], next: 'ask' });
+    const kin = { trace: 'dream', dream: 'trace', forge: 'watch', watch: 'forge' }; const giveBoth = (l) => ({ ...give(l), effects: (weave ? [l, kin[l]] : [l]).filter((x) => !drop.includes(x)).map((x) => ({ give_item: mat(x) })) });
+    dlg(b, 'dlg_desk').start = 'sw';
+    dlg(b, 'dlg_desk').nodes = [{ id: 'sw', branches: all.map((l) => ({ if: { lineage: l }, next: `g_${l}` })), next: 'END' }, ...all.map(giveBoth),
+      { id: 'ask', text: '喝哪一瓶？', choices: [...all.flatMap((l) => [{ text: `留在${l}`, if: { lineage: l }, effects: [{ promote: { lineage: l, rank: 8 } }], next: 'out' }, ...(weave ? [{ text: `換到${kin[l]}`, if: { lineage: l }, effects: [{ promote: { lineage: kin[l], rank: 8, weave: true } }], next: 'out' }] : [])]), { text: '先不喝', next: 'out' }] },
+      { id: 'out', text: '走吧。', effects: [{ give_item: 'new_key' }, { goto: { map: 'vault', spawn: 'default' } }], next: 'END' }];
+    b.manifest.alt_starts = [{ id: 'pal', label: '從前一部開始', chapter: 'pa_end', map: 'office', spawn: 'default', dialogue: 'dlg_alt', state: { lineage: { id: 'trace', rank: 9 }, flags: { pa_end_good: true } } }];
+    story(b, 'pa_end').dialogues.push(one('dlg_alt', '醒來。', { effects: [{ chapter_end: 'pa_end' }] }));
+    return b;
+  };
+  const material = (b) => errsOf(b).filter((e) => /potion 材料/.test(e));
+  it('材料照目前的譜系給、每條都齊全 → 沒有錯誤（起點不會變成別的源流，不要求它拿得到）', () => expect(material(make())).toEqual([]));
+  for (const l of ['forge', 'watch', 'trace', 'dream']) it(`少給 ${l} 的材料：主線照樣報`, () => expectError(make({ drop: [l] }), new RegExp(`主線：跨部交接（begin_part「pb」）之後的(晉升|交織)（譜系「${l}」rank 8）的 potion 材料「mat_${l}」在這一段拿不到`)));
+  it('從這個起點換得過去的譜系（同源流）缺材料 → 照樣報；換不過去的只在主線報', () => {
+    expectError(make({ drop: ['dream'] }), new RegExp(`${START}(晉升|交織)（譜系「dream」rank 8）的 potion 材料「mat_dream」`));
+    expect(material(make({ drop: ['forge'] })).filter((e) => e.includes('（pal）'))).toEqual([]);
+  });
+  it('起點還沒有譜系：以後喝哪一瓶都有可能，照舊要查', () => {
+    const b = make({ drop: ['forge'] }); delete b.manifest.alt_starts[0].state.lineage;
+    expectError(b, new RegExp(`${START}(晉升|交織)（譜系「forge」rank 8）`));
+  });
+  it('譜系沒有寫 source：看不出換不換得過去，照舊要查', () => {
+    const b = make({ drop: ['forge'] }); delete b.lineages.find((x) => x.id === 'forge').source;
+    expectError(b, new RegExp(`${START}(晉升|交織)（譜系「forge」rank 8）`));
+  });
+  describe('交接之後沒有任何交織：固定譜系的起點換不到同源流的另一條', () => {
+    it('材料照目前的譜系給、每條都齊全 → 沒有錯誤（不要求這個起點拿得到另一條的材料）', () => expect(material(make({ weave: false }))).toEqual([]));
+    for (const l of ['forge', 'watch', 'trace', 'dream']) it(`少給 ${l} 的材料：主線照樣報；這個起點只報它自己那一條`, () => {
+      const b = make({ weave: false, drop: [l] }); expectError(b, new RegExp(`主線：跨部交接（begin_part「pb」）之後的晉升（譜系「${l}」rank 8）的 potion 材料「mat_${l}」在這一段拿不到`));
+      expect(material(b).some((e) => e.includes('（pal）'))).toBe(l === 'trace');
+    });
+    it('桌上還有一個選項換得過去、只是材料沒有人給 → 照樣報', () => {
+      const b = make({ weave: false, drop: ['dream'] }); dlg(b, 'dlg_desk').nodes.find((n) => n.id === 'ask').choices.unshift({ text: '換到dream', if: { lineage: 'trace' }, effects: [{ promote: { lineage: 'dream', rank: 8, weave: true } }], next: 'out' });
+      expectError(b, new RegExp(`${START}(晉升|交織)（譜系「dream」rank 8）的 potion 材料「mat_dream」`));
+    });
+    it('換得過去的那個選項在交接之前（起點那一章）→ 以後可能已經換過，照樣報', () => {
+      const b = make({ weave: false, drop: ['dream'] }); dlg(b, 'dlg_alt').nodes = [{ id: 'n1', text: '換嗎？', choices: [{ text: '換到dream', if: { lineage: 'trace' }, effects: [{ promote: { lineage: 'dream', rank: 8, weave: true } }], next: 'n2' }, { text: '不換', next: 'n2' }] }, { id: 'n2', text: '醒來。', effects: [{ chapter_end: 'pa_end' }], next: 'END' }];
+      expectError(b, new RegExp(`${START}(晉升|交織)（譜系「dream」rank 8）的 potion 材料「mat_dream」`));
+    });
+    it('起點還沒有譜系 → 照舊要查', () => {
+      const b = make({ weave: false, drop: ['dream'] }); delete b.manifest.alt_starts[0].state.lineage; expectError(b, new RegExp(`${START}晉升（譜系「dream」rank 8）`));
+    });
+    it('主線：開局選不到、也換不過去的譜系，照舊要查（只有固定譜系的其他起點才略過）', () => {
+      const b = make({ weave: false, drop: ['dream'] }); const n1 = dlg(b, 'dlg_start').nodes[0]; n1.choices = n1.choices.filter((c) => c.text !== 'dream');
+      expectError(b, /主線：跨部交接（begin_part「pb」）之後的晉升（譜系「dream」rank 8）的 potion 材料「mat_dream」/); expect(material(b).filter((x) => x.includes('（pal）'))).toEqual([]);
+    });
+    it('那條譜系沒有寫 source → 照舊要查', () => {
+      const b = make({ weave: false, drop: ['dream'] }); delete b.lineages.find((x) => x.id === 'dream').source; expectError(b, new RegExp(`${START}晉升（譜系「dream」rank 8）`));
+    });
+  });
+});
+
 describe('validate：防禦性補階（ensure_rank）', () => {
   const POT = (item) => ({ materials: [{ item, count: 1 }], resonance: 1, forced_collapse: 40 });
   const fiveRanks = (b) => { // trace 9～5：階 8～6 的材料只在前一部、階 5 的在後一部

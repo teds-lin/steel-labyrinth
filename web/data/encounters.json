@@ -17,6 +17,125 @@
     "on_lose": "continue"
   },
   {
+    "id": "enc_sparring_dream",
+    "enemies": [
+      "sparring_marlo_dream"
+    ],
+    "bg": "training_room",
+    "can_flee": false,
+    "on_win": {
+      "effects": [
+        {
+          "set_flag": "sparred"
+        }
+      ],
+      "dialogue": "dlg_spar_after"
+    },
+    "on_lose": "continue"
+  },
+  {
+    "id": "enc_sparring_abacus",
+    "enemies": [
+      "sparring_marlo_abacus"
+    ],
+    "bg": "training_room",
+    "can_flee": false,
+    "on_win": {
+      "effects": [
+        {
+          "set_flag": "sparred"
+        }
+      ],
+      "dialogue": "dlg_spar_after"
+    },
+    "on_lose": "continue"
+  },
+  {
+    "id": "enc_sparring_forge",
+    "enemies": [
+      "sparring_marlo_forge"
+    ],
+    "bg": "training_room",
+    "can_flee": false,
+    "on_win": {
+      "effects": [
+        {
+          "set_flag": "sparred"
+        }
+      ],
+      "dialogue": "dlg_spar_after"
+    },
+    "on_lose": "continue"
+  },
+  {
+    "id": "enc_sparring_watch",
+    "enemies": [
+      "sparring_marlo_watch"
+    ],
+    "bg": "training_room",
+    "can_flee": false,
+    "on_win": {
+      "effects": [
+        {
+          "set_flag": "sparred"
+        }
+      ],
+      "dialogue": "dlg_spar_after"
+    },
+    "on_lose": "continue"
+  },
+  {
+    "id": "enc_sparring_remedy",
+    "enemies": [
+      "sparring_marlo_remedy"
+    ],
+    "bg": "training_room",
+    "can_flee": false,
+    "on_win": {
+      "effects": [
+        {
+          "set_flag": "sparred"
+        }
+      ],
+      "dialogue": "dlg_spar_after"
+    },
+    "on_lose": "continue"
+  },
+  {
+    "id": "enc_sparring_archive",
+    "enemies": [
+      "sparring_marlo_archive"
+    ],
+    "bg": "training_room",
+    "can_flee": false,
+    "on_win": {
+      "effects": [
+        {
+          "set_flag": "sparred"
+        }
+      ],
+      "dialogue": "dlg_spar_after"
+    },
+    "on_lose": "continue"
+  },
+  {
+    "id": "enc_sparring_rites",
+    "enemies": [
+      "sparring_marlo_rites"
+    ],
+    "bg": "training_room",
+    "can_flee": false,
+    "on_win": {
+      "effects": [
+        {
+          "set_flag": "sparred"
+        }
+      ],
+      "dialogue": "dlg_spar_after"
+    },
+    "on_lose": "continue"
+  },
+  {
     "id": "enc_dock_1",
     "enemies": [
       "fogwalker"

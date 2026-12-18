@@ -43,12 +43,13 @@ export function revisitFor(chapterId, state, data) {
 /**
  * 重訪時送出的旗標：先從 state.flags 拿掉 omit_flags，再交給 flagsForDream 排序與截斷
  * （先過濾再截斷：拿掉的旗標不佔名額，也不會因為截斷位置不同而漏掉別的旗標）。結局 id 不在旗標裡，不會送出。
+ * 譜系衍生的 lin_start_*、lin_now_*（flagsForDream 依 state.lineage 產生）一起帶上，omit_flags 拿不掉。
  */
 export function revisitFlags(state, revisit) {
   const flags = isObj(state?.flags) ? state.flags : {};
   const omit = new Set(isStrList(revisit?.omit_flags) ? revisit.omit_flags : []);
   const kept = Object.fromEntries(Object.entries(flags).filter(([k]) => !omit.has(k)));
-  return flagsForDream({ flags: kept });
+  return flagsForDream({ flags: kept, lineage: isObj(state) ? state.lineage : null });
 }
 
 /** 重訪的交談情境（啟動交談畫面時傳入）：章節固定是 revisit.chapter，旗標是 revisitFlags。凍結。 */
@@ -78,7 +79,7 @@ export function chatGuestState(context, state) {
 
 /**
  * 旗標快照的短雜湊（8 位十六進位，FNV-1a 32 位元；不是加密用途）：每個名稱後面接 \0 再算，["ab"] 和 ["a","b"] 不同。
- * flags 是 revisitFlags 的結果（已排序）。
+ * flags 是 revisitFlags 的結果：順序固定（最前面是譜系的 lin_start_*、lin_now_*，其餘排序過），同一份存檔每次算出來都一樣。
  */
 export function flagsDigest(flags) {
   let h = 0x811c9dc5;

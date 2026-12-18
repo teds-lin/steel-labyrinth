@@ -6,7 +6,7 @@ import { applyEffect } from '../../web/src/core/effects.js';
 import { applyTrade } from '../../web/src/core/trade.js';
 import {
   promotionProgress, promotionFxView, promoteFailedDialogue, tradeRows, tradeConfirm, tradeDoneText,
-  endingScreen, resumeScene, fieldTagLabel,
+  endingScreen, resumeScene, fieldTagLabel, tagSourceLineage, heroTagLabel,
 } from '../../web/src/ui/m5-view.js';
 
 const data = loadDir(M5_FIXTURE_DIR);
@@ -230,5 +230,219 @@ describe('fieldTagLabel', () => {
     const { loadDir: ld, WEB_DATA_DIR } = await import('./load-fixture.js');
     const web = ld(WEB_DATA_DIR);
     expect(['trace', 'voice', 'shadow'].map((t) => fieldTagLabel(t, web))).toEqual(['回溯', '借聲', '換影']);
+  });
+});
+
+describe('fieldTagLabel：指定譜系時先找那條譜系的名稱（同一個標籤在兩條譜系各有名稱）', () => {
+  // a 的階 9 與 b 的階 3 都有 gate，名稱不同；全域查的時候 a 在前面
+  const two = { lineages: [
+    { id: 'a', ranks: [{ rank: 9, field: ['gate'], field_labels: { gate: '甲門' } }, { rank: 8, field: ['seal'] }] },
+    { id: 'b', ranks: [{ rank: 9, field: ['seal'], field_labels: { seal: '乙封' } }, { rank: 3, field: ['gate'], field_labels: { gate: '乙門' } }] },
+  ] };
+  it('指定譜系有名稱就用它的；沒指定照舊取第一條有名稱的', () => {
+    expect(fieldTagLabel('gate', two, 'b')).toBe('乙門');
+    expect(fieldTagLabel('gate', two, 'a')).toBe('甲門');
+    expect(fieldTagLabel('gate', two)).toBe('甲門');
+  });
+  it('指定的譜系沒有這個標籤的名稱、或譜系不存在：退回全域', () => {
+    expect(fieldTagLabel('seal', two, 'a')).toBe('乙封');
+    expect(fieldTagLabel('gate', two, 'zzz')).toBe('甲門');
+    expect(fieldTagLabel('zzz', two, 'b')).toBe('zzz');
+    expect(fieldTagLabel('gate', two, null)).toBe('甲門');
+  });
+  it('tagSourceLineage：目前譜系有這個標籤就是它；否則學過的譜系裡最後一條有的；都沒有時是目前譜系；還沒有譜系是 null', () => {
+    const lin = { id: 'b', rank: 3, learned: [{ id: 'a', from: 9, to: 4 }, { id: 'b', from: 3, to: 3 }] };
+    expect(tagSourceLineage('gate', { lineage: lin }, two)).toBe('b');
+    expect(tagSourceLineage('seal', { lineage: { id: 'a', rank: 8 } }, two)).toBe('a');
+    expect(tagSourceLineage('seal', { lineage: { id: 'b', rank: 3, learned: [{ id: 'a', from: 9, to: 4 }, { id: 'b', from: 3, to: 3 }] } }, two)).toBe('b');
+    expect(tagSourceLineage('gate', { lineage: { id: 'a', rank: 9 } }, two)).toBe('a');
+    expect(tagSourceLineage('zzz', { lineage: lin }, two)).toBe('b');
+    expect(tagSourceLineage('gate', { lineage: { id: 'b', rank: 9, learned: [{ id: 'b', from: 9, to: 9 }] } }, two)).toBe('b'); // 沒有人給：退回目前譜系
+    expect(tagSourceLineage('gate', { lineage: null }, two)).toBeNull();
+    expect(tagSourceLineage('gate', {}, two)).toBeNull();
+  });
+  it('tagSourceLineage：目前譜系沒有、學過的譜系有 → 學過的那一條', () => {
+    const three = { lineages: [...two.lineages, { id: 'c', ranks: [{ rank: 9, field: ['look'] }] }] };
+    const lin = { id: 'c', rank: 6, learned: [{ id: 'a', from: 9, to: 7 }, { id: 'c', from: 6, to: 6 }] };
+    expect(tagSourceLineage('gate', { lineage: lin }, three)).toBe('a');
+  });
+  it('晉升演出：探索能力的名稱用晉升的那條譜系', () => {
+    const before = { pending: [], collapse: 0 };
+    const after = { pending: [{ type: 'promoted', lineage: 'b', rank: 3 }], collapse: 0 };
+    expect(promotionFxView(before, after, two).abilities).toEqual(['乙門']);
+    const afterA = { pending: [{ type: 'promoted', lineage: 'a', rank: 9 }], collapse: 0 };
+    expect(promotionFxView(before, afterA, two).abilities).toEqual(['甲門']);
+  });
+  it('正式資料：讀痕者的每個探索標籤，指定讀痕者和不指定的名稱完全相同（只學讀痕者時畫面不變）', async () => {
+    const { loadDir: ld, WEB_DATA_DIR } = await import('./load-fixture.js');
+    const web = ld(WEB_DATA_DIR);
+    const trace = web.lineages.find((l) => l.id === 'trace');
+    const tags = [...new Set(trace.ranks.flatMap((r) => r.field ?? []))];
+    expect(tags.length).toBeGreaterThan(3);
+    for (const t of tags) expect(fieldTagLabel(t, web, 'trace'), t).toBe(fieldTagLabel(t, web));
+  });
+  it('正式資料：兩條譜系共用的標籤（例如 maze），各自有名稱時各顯示各的', async () => {
+    const { loadDir: ld, WEB_DATA_DIR } = await import('./load-fixture.js');
+    const web = ld(WEB_DATA_DIR);
+    const own = (id, tag) => web.lineages.find((l) => l.id === id)?.ranks.map((r) => r.field_labels?.[tag]).find((x) => typeof x === 'string' && x !== '');
+    const shared = [];
+    for (const l of web.lineages) for (const r of l.ranks) for (const t of Object.keys(r.field_labels ?? {})) shared.push([l.id, t]);
+    const pairs = shared.filter(([id, t]) => shared.some(([id2, t2]) => t2 === t && id2 !== id && own(id2, t) !== own(id, t)));
+    expect(pairs.length).toBeGreaterThan(0);
+    for (const [id, t] of pairs) expect(fieldTagLabel(t, web, id), `${id} ${t}`).toBe(own(id, t));
+  });
+});
+
+describe('探索標籤的名稱只看主角實際學過的區間（learned 的 from～to，和引擎的 reachedRanksOf、入門感官同一套判斷）', () => {
+  // x、y 同時有 q：x 在階 8，y 在階 5；w 的 force 在階 8、7 各有名稱
+  const d = { lineages: [
+    { id: 'x', ranks: [{ rank: 9, field: ['p'], field_labels: { p: '甲' } }, { rank: 8, field: ['q'], field_labels: { q: '甲八' } }, { rank: 7, field: [] }] },
+    { id: 'y', ranks: [{ rank: 9, field: ['r'], field_labels: { r: '乙' } }, { rank: 6, field: [] }, { rank: 5, field: ['q'], field_labels: { q: '乙五' } }] },
+    { id: 'w', ranks: [{ rank: 9, field: ['dk'], field_labels: { dk: '丙' } }, { rank: 8, field: ['fc'], field_labels: { fc: '丙八' } }, { rank: 7, field: ['fc'], field_labels: { fc: '丙七' } }, { rank: 6, field: [] }] },
+  ] };
+  it('學過的譜系在沒學到的階才有這個標籤：不算它給的', () => {
+    // x 學到 7（拿到 q），交織成 y 階 6（y 的 q 在階 5，還沒到）
+    const s6 = { lineage: { id: 'y', rank: 6, learned: [{ id: 'x', from: 9, to: 7 }, { id: 'y', from: 6, to: 6 }] } };
+    expect(tagSourceLineage('q', s6, d)).toBe('x');
+    expect(heroTagLabel('q', s6, d)).toBe('甲八');
+    // y 晉升到 5 之後換成 y 給的
+    const s5 = { lineage: { id: 'y', rank: 5, learned: [{ id: 'x', from: 9, to: 7 }, { id: 'y', from: 6, to: 5 }] } };
+    expect(tagSourceLineage('q', s5, d)).toBe('y');
+    expect(heroTagLabel('q', s5, d)).toBe('乙五');
+    // x 只學到 9（q 在階 8 沒學到）：沒有人給，退回目前譜系
+    const s9 = { lineage: { id: 'y', rank: 6, learned: [{ id: 'x', from: 9, to: 9 }, { id: 'y', from: 6, to: 6 }] } };
+    expect(tagSourceLineage('q', s9, d)).toBe('y');
+  });
+  it('入門感官：起點不是讀痕者、交織過的主角，新譜系階 9 的標籤算那條譜系給的，名稱用階 9 的', () => {
+    const s = { lineage: { id: 'y', rank: 6, learned: [{ id: 'x', from: 9, to: 7 }, { id: 'y', from: 6, to: 6 }] } };
+    expect(tagSourceLineage('r', s, d)).toBe('y');
+    expect(heroTagLabel('r', s, d)).toBe('乙');
+    // 起點是讀痕者時沒有入門感官
+    const t = { lineages: [{ id: 'trace', ranks: [{ rank: 9, field: ['p'] }, { rank: 8, field: [] }] }, d.lineages[1]] };
+    const st = { lineage: { id: 'y', rank: 6, learned: [{ id: 'trace', from: 9, to: 8 }, { id: 'y', from: 6, to: 6 }] } };
+    expect(tagSourceLineage('r', st, t)).toBe('y'); // 沒有人給，退回目前譜系
+    expect(heroTagLabel('r', st, t)).toBe('乙'); // 退回那條譜系的名稱
+  });
+  it('同一條譜系同一個標籤在兩階各有名稱：取已到達的最高階', () => {
+    expect(heroTagLabel('fc', { lineage: { id: 'w', rank: 8 } }, d)).toBe('丙八');
+    expect(heroTagLabel('fc', { lineage: { id: 'w', rank: 7 } }, d)).toBe('丙七');
+    expect(heroTagLabel('fc', { lineage: { id: 'w', rank: 6, learned: [{ id: 'w', from: 9, to: 6 }] } }, d)).toBe('丙七');
+    expect(fieldTagLabel('fc', d, 'w')).toBe('丙八'); // 不看階位時照舊取第一個
+  });
+  it('晉升演出：先用那一階自己的名稱，再用那條譜系的，最後退回全域', () => {
+    const fx = (lineage, rank) => promotionFxView({ pending: [], collapse: 0 }, { pending: [{ type: 'promoted', lineage, rank }], collapse: 0 }, d).abilities;
+    expect(fx('w', 7)).toEqual(['丙七']);
+    expect(fx('w', 8)).toEqual(['丙八']);
+    const noOwn = { lineages: [d.lineages[2], { id: 'v', ranks: [{ rank: 9, field: ['fc'] }] }] };
+    const fx2 = promotionFxView({ pending: [], collapse: 0 }, { pending: [{ type: 'promoted', lineage: 'v', rank: 9 }], collapse: 0 }, noOwn).abilities;
+    expect(fx2).toEqual(['丙八']);
+  });
+  it('learned 畸形時和引擎一致：不是陣列 → 當成目前譜系 9～目前階位；learned[0] 不是物件 → 沒有入門感官；最後一段照 learned 的 to，不看 lineage.rank', async () => {
+    const { reachedRanksOf } = await import('../../web/src/core/stats.js');
+    const { lineageFieldTags } = await import('../../web/src/core/state.js');
+    // 不是陣列：和沒有 learned 一樣
+    const bad = { lineage: { id: 'w', rank: 7, learned: 'oops' } };
+    expect(reachedRanksOf(bad.lineage, d).map((r) => r.rank)).toEqual([9, 8, 7]);
+    expect(heroTagLabel('fc', bad, d)).toBe('丙七');
+    // learned[0] 不是物件：引擎不給入門感官（不是先濾掉再判斷）。r 在 y 階 9（入門感官）與 x 階 8 都有，各自的名稱不同
+    const dr = { lineages: [{ id: 'x', ranks: [{ rank: 9, field: ['p'] }, { rank: 8, field: ['r'], field_labels: { r: '甲r' } }, { rank: 7, field: [] }] }, d.lineages[1]] };
+    const holed = { lineage: { id: 'y', rank: 6, learned: [null, { id: 'x', from: 9, to: 7 }, { id: 'y', from: 6, to: 6 }] } };
+    expect(lineageFieldTags(holed, dr)).toContain('r'); // x 階 8 給的
+    expect(heroTagLabel('r', holed, dr)).toBe('甲r');
+    const ok = { lineage: { id: 'y', rank: 6, learned: [{ id: 'x', from: 9, to: 7 }, { id: 'y', from: 6, to: 6 }] } };
+    expect(heroTagLabel('r', ok, dr)).toBe('乙'); // 對照：正常的 learned 有入門感官，目前譜系優先
+    // 只有一段、起點不是讀痕者：沒有入門感官
+    expect(heroTagLabel('r', { lineage: { id: 'x', rank: 7, learned: [{ id: 'x', from: 9, to: 7 }] } }, dr)).toBe('甲r');
+    // 最後一段的 to 落後 lineage.rank：照 learned（和 reachedRanksOf 一樣只算到階 8）
+    const lag = { lineage: { id: 'w', rank: 7, learned: [{ id: 'w', from: 9, to: 8 }] } };
+    expect(reachedRanksOf(lag.lineage, d).map((r) => r.rank)).toEqual([9, 8]);
+    expect(heroTagLabel('fc', lag, d)).toBe('丙八');
+    // 段落不是物件、id 不是字串：略過，不丟錯
+    expect(heroTagLabel('fc', { lineage: { id: 'w', rank: 7, learned: [7, { id: 3 }, { id: 'w', from: 9, to: 7 }] } }, d)).toBe('丙七');
+  });
+  it('晉升演出：晉升前已經有這個標籤、只是名稱變了 → 寫成「進一步成為」，不寫成獲得新能力；名稱沒變或新的標籤照舊', () => {
+    const before = { lineage: { id: 'w', rank: 8, learned: [{ id: 'w', from: 9, to: 8 }] }, pending: [], collapse: 0 };
+    const after = { lineage: { id: 'w', rank: 7, learned: [{ id: 'w', from: 9, to: 7 }] }, pending: [{ type: 'promoted', lineage: 'w', rank: 7 }], collapse: 0 };
+    const v = promotionFxView(before, after, d);
+    expect(v.abilities).toEqual(['丙七']);
+    expect(v.lines).toEqual(['【丙八】進一步成為【丙七】']);
+    // 名稱相同的重複標籤：照舊
+    const same = { lineages: [{ id: 'w', ranks: [{ rank: 9, field: [] }, { rank: 8, field: ['fc'], field_labels: { fc: '同' } }, { rank: 7, field: ['fc', 'nw'], field_labels: { fc: '同', nw: '新' } }] }] };
+    expect(promotionFxView(before, after, same).lines).toEqual(['獲得探索能力【同】', '獲得探索能力【新】']);
+    // 晉升前沒有這個標籤（還沒有譜系的狀態）：照舊
+    expect(promotionFxView({ pending: [], collapse: 0 }, after, d).lines).toEqual(['獲得探索能力【丙七】']);
+  });
+  it('晉升演出的換名用和畫面同一套規則：低階再列同一個標籤但沒有名稱時，不會倒退成較高階的舊名稱', () => {
+    // 階 8 叫【甲】、階 7 叫【乙】、階 5 再列一次但沒有名稱：畫面在階 5 仍然是【乙】
+    const g = { lineages: [{ id: 'g', ranks: [{ rank: 9, field: [] }, { rank: 8, field: ['t'], field_labels: { t: '甲' } }, { rank: 7, field: ['t'], field_labels: { t: '乙' } }, { rank: 6, field: [] }, { rank: 5, field: ['t'] }] }] };
+    const st = (rank, pending = []) => ({ lineage: { id: 'g', rank, learned: [{ id: 'g', from: 9, to: rank }] }, pending, collapse: 0 });
+    expect(heroTagLabel('t', st(5), g)).toBe('乙');
+    const v = promotionFxView(st(6), st(5, [{ type: 'promoted', lineage: 'g', rank: 5 }]), g);
+    expect(v.lines.join('\n')).not.toMatch(/進一步成為【甲】/);
+    expect(v.lines.join('\n')).not.toMatch(/【甲】/);
+    expect(v.abilities).toEqual(['乙']);
+    // 階 8 → 7 照舊是換名
+    expect(promotionFxView(st(8), st(7, [{ type: 'promoted', lineage: 'g', rank: 7 }]), g).lines).toEqual(['【甲】進一步成為【乙】']);
+  });
+  it('晉升演出（正式資料）：同一條譜系相鄰兩階對同一個標籤各給一個名稱的地方，寫成「進一步成為」；讀痕者每一階的演出和舊規則逐字相同', async () => {
+    const { loadDir: ld, WEB_DATA_DIR } = await import('./load-fixture.js');
+    const web = ld(WEB_DATA_DIR);
+    const prom = (id, from, to, learned) => promotionFxView(
+      { lineage: { id, rank: from, ...(learned ? { learned: [{ id, from: 9, to: from }] } : {}) }, pending: [], collapse: 0 },
+      { lineage: { id, rank: to, ...(learned ? { learned: [{ id, from: 9, to }] } : {}) }, pending: [{ type: 'promoted', lineage: id, rank: to }], collapse: 0 }, web);
+    // 從資料找：r＋1 階與 r 階都有這個標籤、名稱不同
+    const renames = web.lineages.flatMap((l) => l.ranks.flatMap((r) => (r.field ?? []).map((t) => {
+      const up = l.ranks.find((x) => x.rank === r.rank + 1);
+      const a = up?.field_labels?.[t]; const b = r.field_labels?.[t];
+      return (up?.field ?? []).includes(t) && typeof a === 'string' && typeof b === 'string' && a !== b ? { id: l.id, rank: r.rank, a, b } : null;
+    }).filter(Boolean)));
+    expect(renames.length).toBeGreaterThan(0);
+    for (const x of renames) {
+      const lines = prom(x.id, x.rank + 1, x.rank, true).lines;
+      expect(lines, `${x.id} ${x.rank}`).toContain(`【${x.a}】進一步成為【${x.b}】`);
+      expect(lines, `${x.id} ${x.rank}`).not.toContain(`獲得探索能力【${x.b}】`);
+    }
+    const trace = web.lineages.find((l) => l.id === 'trace');
+    let n = 0;
+    for (const r of trace.ranks.filter((x) => x.rank <= 8)) {
+      // 舊規則：這一階的每個標籤都寫「獲得探索能力」、每個技能寫「新技能」
+      const old = [...(r.field ?? []).map((t) => `獲得探索能力【${r.field_labels?.[t] ?? fieldTagLabel(t, web, 'trace')}】`), ...(r.skills ?? []).map((sid) => `新技能：${web.skills.find((s) => s.id === sid)?.name ?? sid}`)];
+      for (const learned of [true, false]) { expect(prom('trace', r.rank + 1, r.rank, learned).lines, `trace ${r.rank}`).toEqual(old); n++; }
+    }
+    expect(n).toBe(16);
+  });
+  it('反向：讀痕者排在最後時，指定讀痕者仍然是讀痕者自己的名稱', async () => {
+    const fake = { lineages: [{ id: 'o', ranks: [{ rank: 9, field: ['k'], field_labels: { k: '他' } }] }, { id: 'trace', ranks: [{ rank: 9, field: ['k'], field_labels: { k: '回' } }] }] };
+    expect(fieldTagLabel('k', fake, 'trace')).toBe('回');
+    expect(heroTagLabel('k', { lineage: { id: 'trace', rank: 9 } }, fake)).toBe('回');
+    expect(fieldTagLabel('k', fake)).toBe('他');
+    const { loadDir: ld, WEB_DATA_DIR } = await import('./load-fixture.js');
+    const web = ld(WEB_DATA_DIR);
+    const last = { ...web, lineages: [...web.lineages.filter((l) => l.id !== 'trace'), web.lineages.find((l) => l.id === 'trace')] };
+    const trace = last.lineages.at(-1);
+    for (const r of trace.ranks) for (const t of r.field ?? []) {
+      const own = r.field_labels?.[t];
+      if (typeof own !== 'string') continue;
+      expect(fieldTagLabel(t, last, 'trace'), t).toBe(own);
+      expect(heroTagLabel(t, { lineage: { id: 'trace', rank: r.rank } }, last), t).toBe(own);
+    }
+  });
+  it('正式資料：只學讀痕者時（每一階、有沒有 learned），調查鍵、解鎖提示、晉升演出的名稱都和照譜系順序查的舊規則相同', async () => {
+    const { loadDir: ld, WEB_DATA_DIR } = await import('./load-fixture.js');
+    const web = ld(WEB_DATA_DIR);
+    const { abilityButtonLabel } = await import('../../web/src/ui/hud.js');
+    const trace = web.lineages.find((l) => l.id === 'trace');
+    const tags = [...new Set([...trace.ranks.flatMap((r) => r.field ?? []), ...web.lineages.flatMap((l) => l.ranks.flatMap((r) => r.field ?? []))])];
+    let n = 0;
+    for (const r of trace.ranks) {
+      for (const lineage of [{ id: 'trace', rank: r.rank }, { id: 'trace', rank: r.rank, learned: [{ id: 'trace', from: 9, to: r.rank }] }]) {
+        const st = { lineage };
+        for (const t of tags) { expect(heroTagLabel(t, st, web), `${r.rank} ${t}`).toBe(fieldTagLabel(t, web)); n++; }
+        expect(abilityButtonLabel({ free: true, tag: 'trace' }, web, st)).toBe(abilityButtonLabel({ free: true, tag: 'trace' }, web));
+      }
+      const fx = promotionFxView({ pending: [], collapse: 0 }, { pending: [{ type: 'promoted', lineage: 'trace', rank: r.rank }], collapse: 0 }, web);
+      expect(fx.abilities).toEqual((r.field ?? []).map((t) => fieldTagLabel(t, web)));
+    }
+    expect(n).toBeGreaterThan(50);
   });
 });

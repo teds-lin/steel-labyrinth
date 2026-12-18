@@ -30,8 +30,65 @@ describe('調查：解鎖時回報用了哪個探索標籤', () => {
   });
   it('用道具解開時 unlock 為 null（不是標籤）', () => {
     const r = investigateFacing(room, voiceDoor({ items: { old_key: 1 } }), data);
+    expect(r.lookFirst).toBe(false); // 這道門沒有 look
+    const seen = { ...room, objects: room.objects.map((o) => (o.x === 7 && o.y === 1 ? { ...o, look: 'dlg_any' } : o)) };
+    const first = investigateFacing(seen, voiceDoor({ items: { old_key: 1 } }), data);
+    expect([first.lookFirst, first.dialogues[0]]).toEqual([true, 'dlg_any']); // 這一次才解開：先在還沒開的狀態播 look
+    expect(investigateFacing(seen, first.state, data).lookFirst).toBe(false); // 早就開著
     expect(r.state.flags.fx5_voice_open).toBe(true);
     expect(r.unlock).toBeNull();
+  });
+});
+
+describe('調查：用調查鍵自己的標籤解鎖（回溯照舊播演出，其他譜系不播）', () => {
+  // 沒有 look、也沒有給 on_tag 的鎖：解開之後沒有任何對話，提示只看「有沒有用標籤解開」
+  const lockOf = (lock = {}) => ({ id: 'obj_gate', x: 3, y: 2, solid: true, lock: { flag: 'gate_open', solvable_by: ['trace', 'gaze', 'push'], fallback: 'item:old_key', locked: 'dlg_locked', ...lock } });
+  const mapOf = (obj) => ({ ...room, objects: [obj] });
+  const withLin = { ...data, lineages: [...data.lineages, { id: 'lin_x', source: 'mirror', ranks: [
+    { rank: 9, name: '甲', field: ['gaze'], field_labels: { gaze: '凝視' } }, { rank: 8, name: '乙', field: ['push'], field_labels: { push: '推門' } },
+  ] }] };
+  const TRACE = { id: 'trace', rank: 9, learned: [{ id: 'trace', from: 9, to: 9 }] };
+  const OTHER = { id: 'lin_x', rank: 9, learned: [{ id: 'lin_x', from: 9, to: 9 }] };
+  const OTHER8 = { id: 'lin_x', rank: 8, learned: [{ id: 'lin_x', from: 9, to: 8 }] };
+  const TO_TRACE = { id: 'trace', rank: 8, learned: [{ id: 'lin_x', from: 9, to: 9 }, { id: 'trace', from: 8, to: 8 }] };
+  const press = (obj, lineage, o = {}) => investigateFacing(mapOf(obj), at(2, 2, 'right', { lineage, ...o }), withLin);
+
+  it('沒學過讀痕者用自己的調查鍵標籤解開 → unlock 是 null（不跳「【標籤名】發動」），對話照播', () => {
+    const r = press(lockOf({ on_tag: { gaze: 'dlg_gaze' } }), OTHER);
+    expect(r.state.flags.gate_open).toBe(true);
+    expect(r.dialogues).toEqual(['dlg_gaze']);
+    expect(r.unlock).toBeNull();
+    expect(r.message).toBeNull();
+  });
+  it('讀痕者（含交織後學過讀痕者）用 trace 解開 → 照舊 { tag: trace }', () => {
+    for (const l of [TRACE, { id: 'trace', rank: 9 }, TO_TRACE]) {
+      const r = press(lockOf({ solvable_by: ['trace'], on_tag: { trace: 'dlg_trace' } }), l);
+      expect(r.state.flags.gate_open, JSON.stringify(l)).toBe(true);
+      expect(r.unlock).toEqual({ tag: 'trace' });
+    }
+  });
+  it('學過讀痕者以後，原本譜系的入門標籤不是調查鍵 → 照舊回傳', () => {
+    expect(press(lockOf({ solvable_by: ['gaze'] }), TO_TRACE).unlock).toEqual({ tag: 'gaze' });
+  });
+  it('沒學過讀痕者用調查鍵以外的標籤解開 → 照舊回傳', () => {
+    expect(press(lockOf({ solvable_by: ['push'] }), OTHER8).unlock).toEqual({ tag: 'push' });
+  });
+  it('剛用標籤解開、沒有任何對話：不可以說「這裡沒什麼特別的」（unlock 濾成 null 也一樣）', () => {
+    for (const l of [TRACE, OTHER]) {
+      const r = press(lockOf(), l);
+      expect(r.state.flags.gate_open, l.id).toBe(true);
+      expect(r.dialogues).toEqual([]);
+      expect(r.message, l.id).not.toBe(NOTHING_HERE_MESSAGE);
+      expect(r.message, l.id).toBeNull();
+    }
+  });
+  it('沒有 look、早就開著的鎖再調查 → 讀痕者與其他譜系都照舊「這裡沒什麼特別的」', () => {
+    for (const l of [TRACE, OTHER, TO_TRACE]) {
+      const r = press(lockOf(), l, { flags: { gate_open: true } });
+      expect(r.dialogues).toEqual([]);
+      expect(r.unlock).toBeNull();
+      expect(r.message, l.id).toBe(NOTHING_HERE_MESSAGE);
+    }
   });
 });
 

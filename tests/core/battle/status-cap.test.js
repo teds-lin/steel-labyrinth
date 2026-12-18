@@ -43,6 +43,16 @@ describe('status_turns_max：敵對陣營施加時限制回合數', () => {
     const plain = applyBattleEffect(battle(), st('taunt', 3, 50), 'p0', 'e0', dataWith());
     expect(plain.battle.rng).not.toEqual(b.rng);
   });
+  it('定身上限 0：不擲骰、送 status_immune（畫面「對○○沒有效果」）、不會被跳過行動；其他狀態照常', () => {
+    const b = battle();
+    const cap = { silence: 1, sleep: 1, bind: 0 };
+    const r = applyBattleEffect(b, st('bind', 2, 80), 'p0', 'e0', dataWith(cap));
+    expect(r.log).toEqual([{ type: 'status_immune', source: 'p0', target: 'e0', status: 'bind' }]);
+    expect(byUid(r.battle, 'e0').status.bind).toBeUndefined();
+    expect(r.battle.rng).toEqual(b.rng);
+    const s = applyBattleEffect(battle(), st('silence', 3), 'p0', 'e0', dataWith(cap));
+    expect(s.log).toEqual([{ type: 'status', source: 'p0', target: 'e0', status: 'silence', turns: 1 }]);
+  });
   it('噩夢上限 0：只有 status_immune，沒有 status_no_effect', () => {
     const r = applyBattleEffect(battle(), st('nightmare', 2), 'p0', 'e0', dataWith({ nightmare: 0 }));
     expect(r.log).toEqual([{ type: 'status_immune', source: 'p0', target: 'e0', status: 'nightmare' }]);

@@ -43,7 +43,7 @@ export class UIScene extends Phaser.Scene {
   get map() { return this.scene.get('Map'); }
 
   // ---------- HUD ----------
-  // 第一列：地圖名稱｜殘響（或「回溯 ∞」）；第二列：子彈、共鳴｜崩解；第三列：隊伍生命（精簡）。
+  // 第一列：地圖名稱｜殘響（或調查鍵「回溯 ∞」；沒學過讀痕者時依目前譜系換名）；第二列：子彈、共鳴｜崩解；第三列：隊伍生命（精簡）。
   buildHud() {
     const g = this.add.graphics().setDepth(10);
     g.fillStyle(0x0d1015, 0.92);
@@ -70,7 +70,7 @@ export class UIScene extends Phaser.Scene {
     this.inDream = isDreamMap(session.mapById(s.location?.map));
     const nameColor = this.inDream ? '#c8d8ff' : '#f0d2a0';
     if (this.mapName.style.color !== nameColor) this.mapName.setColor(nameColor); // setColor 每次都會重畫，顏色沒變就跳過
-    // 殘響：依 core 的 echoAvailable（譜系提供 trace 時免費）；數值異常時由 echoHud 防呆
+    // 殘響：依 core 的 echoAvailable（譜系提供調查鍵的標籤時免費）；數值異常時由 echoHud 防呆
     let view;
     try {
       view = echoAvailable(s, session.data);
@@ -78,8 +78,9 @@ export class UIScene extends Phaser.Scene {
       console.warn('echoAvailable 失敗，HUD 改用 state 數值', e);
       view = { free: false, charges: s.echo?.charges };
     }
-    this.echoView = echoHud({ free: view?.free, charges: view?.charges, max: session.data?.manifest?.start?.echo_charges ?? 0 });
-    this.abilityButton?.label.setText(abilityButtonLabel(view, session.data));
+    const keyLabel = abilityButtonLabel(view, session.data, s); // 調查鍵的名稱：HUD 與觸控按鍵一致；和解鎖提示同一條規則（heroTagLabel）
+    this.echoView = echoHud({ free: view?.free, charges: view?.charges, max: session.data?.manifest?.start?.echo_charges ?? 0, label: keyLabel });
+    this.abilityButton?.label.setText(keyLabel);
     this.echoText.setText(this.echoView.text);
     const col = collapseHud(s.collapse, COLLAPSE_MAX);
     this.collapseText.setText(col.text);
@@ -169,7 +170,7 @@ export class UIScene extends Phaser.Scene {
     const rx = 276;
     const btns = [
       ['調查', 'investigate', 498],
-      ['殘響', 'echo', 552],
+      ['殘響', 'echo', 552], // 調查鍵：名稱由 refreshHud 依 echoAvailable 換（殘響／回溯／目前譜系的名稱）
       ['選單', 'menu', 606],
     ];
     for (const [label, action, y] of btns) {

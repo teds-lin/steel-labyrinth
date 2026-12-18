@@ -1,5 +1,6 @@
 // 能力值與技能（DATA-FORMAT「戰鬥與隊伍」的「能力值」「characters.json」）。
 // 能力值＝characters.base＋該角色譜系「已達到的所有階位」的 stats 加總＋裝備（M2 沒有裝備）。已達到的階位見 reachedRanksOf（主角交織過時依 learned）。
+// 主角讀到有 hero_stats 的階位時改用 hero_stats（隊友也走的譜系，主角另有自己的曲線）；隊友一律讀 stats（rankStatsFor）。
 // 存檔不存能力值；一律由這裡算出。純函式，不修改輸入。
 import { fill } from './name.js';
 
@@ -31,16 +32,20 @@ export function characterLineage(charId, state, data) {
   return Number.isInteger(promoted) && promoted < def.lineage.rank ? { id: def.lineage.id, rank: promoted } : def.lineage;
 }
 
+/** 學過的區間：learned 本身（不是物件的段落由呼叫端略過）；沒有 learned 的舊狀態當成目前譜系 9～目前階位。reachedRanksOf 與畫面層共用。 */
+export function lineageSegments(lineage) {
+  if (!isObj(lineage)) return [];
+  return Array.isArray(lineage.learned) ? lineage.learned : [{ id: lineage.id, from: Infinity, to: lineage.rank }];
+}
+
 /**
  * 某個譜系狀態已達到的階位，依取得順序。
  * - 主角（存檔 v5）有 learned：依序取每一段譜系在 from～to 範圍內的階位（交織後保留舊譜系；新譜系只從交織的階位開始）。
  * - 隊友（characters.json 的 { id, rank }）或舊程式的 state（沒有 learned）：同一條譜系 rank 數字 ≥ 目前階位的所有階位。
  */
 export function reachedRanksOf(lineage, data) {
-  if (!isObj(lineage)) return [];
-  const segments = Array.isArray(lineage.learned) ? lineage.learned : [{ id: lineage.id, from: Infinity, to: lineage.rank }];
   const out = [];
-  for (const seg of segments) {
+  for (const seg of lineageSegments(lineage)) {
     const def = isObj(seg) ? findById(data?.lineages, seg.id) : undefined;
     if (!def || !Array.isArray(def.ranks)) continue;
     out.push(...def.ranks
@@ -50,14 +55,18 @@ export function reachedRanksOf(lineage, data) {
   return out;
 }
 
+/** 一個階位給這名角色的成長：主角有 hero_stats 就用它，否則 stats；隊友一律 stats。validate 共用。 */
+export const rankStatsFor = (rank, charId) => (charId === HERO_ID && isObj(rank?.hero_stats) ? rank.hero_stats : rank?.stats);
+
 /** 能力值：回傳 { hp, sp, atk, def, spd, will, eva } 的新物件。 */
 export function deriveStats(charId, state, data) {
   const def = requireChar(charId, data);
   const out = {};
   for (const k of STAT_KEYS) out[k] = isNum(def?.base?.[k]) ? def.base[k] : 0;
   for (const r of reachedRanksOf(characterLineage(charId, state, data), data)) {
-    if (!isObj(r.stats)) continue;
-    for (const k of STAT_KEYS) if (Object.hasOwn(r.stats, k) && isNum(r.stats[k])) out[k] += r.stats[k];
+    const st = rankStatsFor(r, charId);
+    if (!isObj(st)) continue;
+    for (const k of STAT_KEYS) if (Object.hasOwn(st, k) && isNum(st[k])) out[k] += st[k];
   }
   return out;
 }

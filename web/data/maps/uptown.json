@@ -69,7 +69,26 @@
       "solid": true,
       "look": "dlg_ch4_peter",
       "if": {
-        "not_flag": "ch4_night"
+        "all": [
+          {
+            "not_flag": "ch4_night"
+          },
+          {
+            "not": {
+              "all": [
+                {
+                  "lineage_start": "watch"
+                },
+                {
+                  "flag": "ch4_service"
+                },
+                {
+                  "flag": "ch4_peter_home"
+                }
+              ]
+            }
+          }
+        ]
       }
     },
     {

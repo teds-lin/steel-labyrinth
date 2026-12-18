@@ -1,12 +1,13 @@
 // M4：tools/upload-dream.mjs——把私有 repo 的人設與詞表、公開 story 的預寫台詞轉成 SQL（dream_personas、dream_lexicon）。
 // 測試只用 tests/worker/fixtures/dream/ 的假資料；不執行 wrangler。
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { spawnSync } from 'node:child_process';
-import { buildDreamSql, readPersonas, validatePersona, readScripted, readScriptedByChapter, readLexicon, readBlocklist } from '../../tools/upload-dream.mjs';
+import { buildDreamSql, statementSizeWarning, MAX_STATEMENT_BYTES, WARN_STATEMENT_BYTES, readPersonas, validatePersona, readScripted, readScriptedByChapter, slimScripted, readLexicon, readBlocklist } from '../../tools/upload-dream.mjs';
 import { startWorker, loadDreamFixtures, DREAM_FIXTURES, ROOT } from './helpers.js';
+import { scriptedLine } from '../../worker/src/dream.js';
 
 const PERSONAS = join(DREAM_FIXTURES, 'personas');
 const STORY = join(DREAM_FIXTURES, 'story');
@@ -155,6 +156,46 @@ describe('M5：每章各自的預寫台詞（scripted_by_chapter）', () => {
     writeFileSync(join(d, 'chapter3.json'), JSON.stringify(bad));
     expect(() => build({ storyDir: d, chapters: ['chapter2', 'chapter3'] })).toThrow(/chapter3.*quota|quota.*chapter3/);
   });
+  it('slimScripted：和前一份一樣的不存；換了再換回來、重設點之後的第一份都留著；算不準順序時原樣回傳', () => {
+    const A = { fallback: ['A'] };
+    const B = { fallback: ['B'] };
+    const order = ['c1', 'c2', 'c3', 'c4', 'c5', 'c6'];
+    const all = { c1: A, c2: { ...A }, c3: B, c4: A, c5: { ...A }, c6: { ...A } };
+    const keys = (o) => Object.keys(slimScripted(all, o));
+    expect(keys({ chapters: order })).toEqual(['c1', 'c3', 'c4']);
+    expect(keys({ chapters: order, resetAt: ['c5'] })).toEqual(['c1', 'c3', 'c4', 'c5']);
+    // 重設點那一章沒有台詞：之後的第一份照樣留著（Worker 不會跨過重設點往前找）
+    expect(Object.keys(slimScripted({ c1: A, c4: { ...A }, c5: { ...A } }, { chapters: order, resetAt: ['c3'] }))).toEqual(['c1', 'c4']);
+    for (const o of [{}, { chapters: null }, { chapters: order, resetAt: ['nope'] }]) expect(slimScripted(all, o)).toBe(all);
+    expect(Object.keys(slimScripted({ c1: A, zz: { ...A }, c2: { ...A } }, { chapters: order }))).toEqual(['c1', 'zz', 'c2']);
+  });
+  it('只留有變的之後，Worker 讀到的台詞不變：正式的 story × 每位夢客 × 每一章 × 每種原因 × 各種重設點，伺服器只開放到前面幾章時也一樣', () => {
+    const order = JSON.parse(readFileSync(join(ROOT, 'web', 'data', 'manifest.json'), 'utf8')).chapters;
+    const all = readScriptedByChapter(join(ROOT, 'web', 'data', 'story'));
+    const starts = order.filter((c) => /_prologue$/.test(c));
+    const mids = order.filter((c) => /_chapter5$/.test(c));
+    const lines = (p, reason, ch, chapters) => {
+      const seen = [];
+      for (let i = 0; i < 12; i++) { const spy = vi.spyOn(Math, 'random').mockReturnValue(i / 12); seen.push(scriptedLine(p, reason, ch, chapters)); spy.mockRestore(); }
+      return seen;
+    };
+    let dropped = 0;
+    let checked = 0;
+    for (const [id, full] of all) for (const resetAt of [[], starts, [...starts, ...mids]]) {
+      const slim = slimScripted(full, { chapters: order, resetAt });
+      dropped += Object.keys(full).length - Object.keys(slim).length;
+      const p = (scripted_by_chapter) => ({ knowledge_reset_at: resetAt, scripted: Object.values(full)[0], scripted_by_chapter });
+      for (const open of [order.length, order.indexOf(starts[1] ?? order[0]) + 2, order.indexOf(starts[0]) + 3]) {
+        const chapters = order.slice(0, open);
+        for (const ch of chapters) for (const reason of ['quota', 'budget', 'ai_error', 'filtered']) {
+          checked++;
+          expect(lines(p(slim), reason, ch, chapters), `${id} ${ch} ${reason}`).toEqual(lines(p(full), reason, ch, chapters));
+        }
+      }
+    }
+    expect(dropped).toBeGreaterThan(0);
+    expect(checked).toBeGreaterThan(1000);
+  });
   it('正式的 web/data/story（第三～七章都有 guests）可以整包上傳：三點、九點各帶 chapter3～chapter7 的台詞', () => {
     const d = scratchDir('personas-real-guests');
     for (const id of ['three', 'nine']) writeFileSync(join(d, `${id}.json`), JSON.stringify({ ...persona(), id, name: id }));
@@ -227,6 +268,27 @@ describe('產生的 SQL', () => {
     p.knowledge.chapter1 = Array.from({ length: 2000 }, (_, i) => `很長的知識卡第 ${i} 條，${'霧'.repeat(30)}`);
     writeFileSync(join(d, 'lamp.json'), JSON.stringify(p));
     expect(() => build({ personasDir: d })).toThrow(/100 KB/);
+  });
+  it('長度的邊界：上限 100,000、97,000 起提醒；算的是整條敘述的 UTF-8 bytes（中文一字 3 bytes、含換行）', () => {
+    expect([MAX_STATEMENT_BYTES, WARN_STATEMENT_BYTES]).toEqual([100_000, 97_000]);
+    expect(statementSizeWarning('a'.repeat(96_999), 'x')).toBe(null);
+    expect(statementSizeWarning('a'.repeat(97_000), 'x')).toMatch(/x 的 SQL 敘述 97,000 bytes/);
+    expect(statementSizeWarning('a'.repeat(100_000), 'x')).toMatch(/100,000/);
+    expect(() => statementSizeWarning('a'.repeat(100_001), 'x')).toThrow(/x 的 SQL 敘述 100,001 bytes.*100 KB/);
+    expect(statementSizeWarning('霧'.repeat(33_333), 'x')).toMatch(/99,999 bytes/); // 33,333 字
+    expect(() => statementSizeWarning('霧'.repeat(33_334), 'x')).toThrow(/100,002/);
+    expect(() => statementSizeWarning(`${'a'.repeat(50_000)}\n${'a'.repeat(50_000)}`, 'x')).toThrow(/100,001/); // 兩行都不長，整條超過
+  });
+  it('真的組出來的敘述：剛好 100,000 bytes 通過並提醒，多 1 byte 就報錯', () => {
+    const d = scratchDir('edge');
+    const at = (n) => { const p = persona(); p.persona += 'a'.repeat(n); writeFileSync(join(d, 'lamp.json'), JSON.stringify(p)); return build({ personasDir: d }); };
+    const size = (sql) => { const i = sql.indexOf('INSERT INTO dream_personas'); return Buffer.byteLength(sql.slice(i, sql.indexOf('\nDELETE FROM dream_personas')), 'utf8'); };
+    const base = size(at(0).sql);
+    expect(at(0).warnings).toEqual([]);
+    const full = at(MAX_STATEMENT_BYTES - base);
+    expect(size(full.sql)).toBe(MAX_STATEMENT_BYTES);
+    expect(full.warnings).toEqual([expect.stringMatching(/夢客 lamp 的 SQL 敘述 100,000 bytes/)]);
+    expect(() => at(MAX_STATEMENT_BYTES - base + 1)).toThrow(/夢客 lamp .*100,001 bytes/);
   });
 });
 

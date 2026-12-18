@@ -13,7 +13,7 @@ const fixture = () => ({
   items: [{ id: 'echo_moss', name: '回聲苔', desc: '會發出低語的苔。' }],
   lineages: [{ id: 'trace', source: 'mirror', nature: '看穿真相', ranks: [
     { rank: 9, name: '讀痕者', field: ['trace'] },
-    { rank: 8, name: '借聲者', field: ['voice'], field_labels: { voice: '借聲' }, potion: { materials: [{ item: 'echo_moss', count: 2 }], resonance: 12, forced_collapse: 40 } },
+    { rank: 8, name: '借聲者', field: ['voice'], field_labels: { voice: '借聲' }, field_empty: { voice: '你聽了一會兒，沒有回應' }, potion: { materials: [{ item: 'echo_moss', count: 2 }], resonance: 12, forced_collapse: 40 } },
   ] }],
   maps: [{ id: 'room', name: '房間', tiles: ['..'], legend: { '.': 'floor' }, spawns: [{ id: 'd', x: 0, y: 0, dir: 'down' }],
     objects: [{ id: 'bed', x: 1, y: 0, dream: { map: 'room', spawn: 'd', prompt: '睏了。', yes: '睡', no: '不睡' } }] }],
@@ -60,6 +60,7 @@ describe('collectStrings：M5 新欄位與 M4 待辦', () => {
     ['lineages/trace.json#ranks.9.name', '讀痕者'],
     ['lineages/trace.json#ranks.8.name', '借聲者'],
     ['lineages/trace.json#ranks.8.field_labels.voice', '借聲'],
+    ['lineages/trace.json#ranks.8.field_empty.voice', '你聽了一會兒，沒有回應'],
     ['story/finale.json#end_screen.credits[0]', '致謝'],
     ['story/finale.json#end_screen.credits[1]', '謝謝遊玩'],
     ['story/ch_b.json#revisit.label', '再聊一下'],
@@ -95,6 +96,7 @@ const VISIBLE = [
   /^characters\[\]\.name$/, /^skills\[\]\.(name|desc)$/, /^enemies\[\]\.(name|summon_text|defeat_text)$/,
   /^story\[\]\.title$/, /^story\[\]\.end_screen\.(title|subtitle)$/, /^story\[\]\.end_screen\.credits\[\]$/,
   /^lineages\[\]\.ranks\[\]\.field_labels\.[a-z_]+$/,
+  /^lineages\[\]\.ranks\[\]\.field_empty\.[a-z_]+$/, // 調查鍵沒找到東西的提示
   /^story\[\]\.guests\[\]\.name$/, /^story\[\]\.guests\[\]\.scripted\.[a-z_]+\[\]$/, /^story\[\]\.guests\[\]\.trades\[\]\.label$/,
   /^story\[\]\.endings\[\]\.title$/,
   /^story\[\]\.revisit\.label$/, // 通關後交談的按鈕文字

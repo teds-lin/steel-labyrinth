@@ -824,7 +824,7 @@
           "id": "g1",
           "speaker": null,
           "text": "醒來的傍晚，你站在窗邊。霧又慢慢從港口那邊回來了。",
-          "next": "g2"
+          "next": "g2sw"
         },
         {
           "id": "g2",
@@ -866,6 +866,103 @@
             }
           ],
           "next": "END"
+        },
+        {
+          "id": "g2sw",
+          "speaker": null,
+          "next": "g2b",
+          "branches": [
+            {
+              "if": {
+                "lineage": "trace"
+              },
+              "next": "g2"
+            },
+            {
+              "if": {
+                "lineage": "dream"
+              },
+              "next": "g2_dream"
+            },
+            {
+              "if": {
+                "lineage": "abacus"
+              },
+              "next": "g2_abacus"
+            },
+            {
+              "if": {
+                "lineage": "forge"
+              },
+              "next": "g2_forge"
+            },
+            {
+              "if": {
+                "lineage": "watch"
+              },
+              "next": "g2_watch"
+            },
+            {
+              "if": {
+                "lineage": "remedy"
+              },
+              "next": "g2_remedy"
+            },
+            {
+              "if": {
+                "lineage": "archive"
+              },
+              "next": "g2_archive"
+            },
+            {
+              "if": {
+                "lineage": "rites"
+              },
+              "next": "g2_rites"
+            }
+          ]
+        },
+        {
+          "id": "g2_dream",
+          "speaker": "{name}",
+          "text": "（今晚一定還有人不敢關燈。我先想好，要從哪一扇窗陪起。……艾妲在別人的夢裡倒下去的那一下，到現在想起來，手心還是會冒汗。）",
+          "next": "g2b"
+        },
+        {
+          "id": "g2_abacus",
+          "speaker": "{name}",
+          "text": "（這幾天的事，我分成兩邊放：算準的，還有碰巧對的。碰巧的那一邊，比我想的多。……卡爾那天的事，我哪一邊都沒有放。）",
+          "next": "g2b"
+        },
+        {
+          "id": "g2_forge",
+          "speaker": "{name}",
+          "text": "（鐘樓還立著，燈塔也還立著。明天要修的有兩樣：沉堤的鐵柵、辦公室的門。……那天在倉庫，我的工具袋裡，沒有一樣是卡爾用得上的。）",
+          "next": "g2b"
+        },
+        {
+          "id": "g2_watch",
+          "speaker": "{name}",
+          "text": "（旁邊就有椅子，我沒有坐。兩隻腳都踩實了，門和窗，我都看得見。……和卡爾交手的那天，艾妲就在我背後。我腳下踩的是哪幾塊地板，到現在都還記得。）",
+          "next": "g2b"
+        },
+        {
+          "id": "g2_remedy",
+          "speaker": "{name}",
+          "text": "（這幾天用剩的東西，我在心裡分了一遍：薑粉和鹽還能用，沾過血的布要另外放。……那天替卡爾擦過嘴角的袖口，我洗了三次，顏色還留著一點。）",
+          "next": "g2b"
+        },
+        {
+          "id": "g2_archive",
+          "speaker": "{name}",
+          "text": "（裝著布條的信封、詩班的名冊、牆上揭下來的那兩排尋人啟事，都還是原來的樣子。……卡爾那句話停了好幾次。記到那幾個停頓，我的筆也停過。）",
+          "next": "g2b"
+        },
+        {
+          "id": "g2_rites",
+          "speaker": "{name}",
+          "text": "（卡爾背心上的那顆扣子，是我扣好的。銅的，邊上缺了一小角。……那麼重的東西，他一個人在倉庫裡，扛了很久。）",
+          "next": "g2b"
         }
       ]
     },
@@ -897,7 +994,7 @@
               "next": "h1"
             }
           ],
-          "next": "h2"
+          "next": "h2sw"
         },
         {
           "id": "h1",
@@ -1122,6 +1219,103 @@
             }
           ],
           "next": "END"
+        },
+        {
+          "id": "h2sw",
+          "speaker": null,
+          "next": "b3a",
+          "branches": [
+            {
+              "if": {
+                "lineage": "trace"
+              },
+              "next": "h2"
+            },
+            {
+              "if": {
+                "lineage": "dream"
+              },
+              "next": "h2_dream"
+            },
+            {
+              "if": {
+                "lineage": "abacus"
+              },
+              "next": "h2_abacus"
+            },
+            {
+              "if": {
+                "lineage": "forge"
+              },
+              "next": "h2_forge"
+            },
+            {
+              "if": {
+                "lineage": "watch"
+              },
+              "next": "h2_watch"
+            },
+            {
+              "if": {
+                "lineage": "remedy"
+              },
+              "next": "h2_remedy"
+            },
+            {
+              "if": {
+                "lineage": "archive"
+              },
+              "next": "h2_archive"
+            },
+            {
+              "if": {
+                "lineage": "rites"
+              },
+              "next": "h2_rites"
+            }
+          ]
+        },
+        {
+          "id": "h2_dream",
+          "speaker": "{name}",
+          "text": "（兩劑都喝得太急了。我自己的夢先亂了，門關著，水還是從裡面漫出來。再待下去，我會把他們的夢也淹掉。）",
+          "next": "b3a"
+        },
+        {
+          "id": "h2_abacus",
+          "speaker": "{name}",
+          "text": "（兩劑都喝得太急了。腦子裡的數字一起在跳，每一個看起來都像對的。再待下去，我會替他們算錯一步。）",
+          "next": "b3a"
+        },
+        {
+          "id": "h2_forge",
+          "speaker": "{name}",
+          "text": "（兩劑都喝得太急了。手一直想動，碰到什麼，都想拆開來看。再待下去，我會把他們每天在用的東西，一樣一樣弄壞。）",
+          "next": "b3a"
+        },
+        {
+          "id": "h2_watch",
+          "speaker": "{name}",
+          "text": "（兩劑都喝得太急了。腳一直想往前站，替每一個人擋。再待下去，我會連他們也一起擋在外面。）",
+          "next": "b3a"
+        },
+        {
+          "id": "h2_remedy",
+          "speaker": "{name}",
+          "text": "（兩劑都喝得太急了。身體裡的東西一直在變，每一樣都像是我自己的。再待下去，我會把他們也一起調壞。）",
+          "next": "b3a"
+        },
+        {
+          "id": "h2_archive",
+          "speaker": "{name}",
+          "text": "（兩劑都喝得太急了。看見什麼都想收好，一下也不准它動。再待下去，我會連他們也收起來。）",
+          "next": "b3a"
+        },
+        {
+          "id": "h2_rites",
+          "speaker": "{name}",
+          "text": "（兩劑都喝得太急了。手一直想伸出去，理平別人的衣領，闔上別人的眼睛。再待下去，我會把還醒著的人，也當成要料理的事。）",
+          "next": "b3a"
         }
       ]
     }

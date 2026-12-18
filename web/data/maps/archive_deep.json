@@ -197,13 +197,17 @@
         "solvable_by": [
           "alias",
           "mass_sleep",
-          "engine"
+          "engine",
+          "drone",
+          "vault"
         ],
         "fallback": "item:sealed_cabinet_key",
         "on_tag": {
           "alias": "dlg_p3c6_sealed_alias",
           "mass_sleep": "dlg_p3c6_sealed_sleep",
-          "engine": "dlg_p3c6_sealed_engine"
+          "engine": "dlg_p3c6_sealed_engine",
+          "drone": "dlg_p3c6_sealed_drone",
+          "vault": "dlg_p3c6_sealed_vault"
         },
         "on_item": "dlg_p3c6_sealed_key",
         "locked": "dlg_p3c6_sealed_locked"

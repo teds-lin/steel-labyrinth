@@ -189,7 +189,17 @@
           },
           {
             "not": {
-              "lineage": "dream"
+              "any": [
+                {
+                  "lineage": "dream"
+                },
+                {
+                  "lineage": "forge"
+                },
+                {
+                  "lineage": "rites"
+                }
+              ]
             }
           }
         ]

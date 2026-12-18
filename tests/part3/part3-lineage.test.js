@@ -97,7 +97,7 @@ test('第六章隊友的階位、西奧的資料', () => {
   const lin = (id) => data.lineages.find((l) => l.id === id);
   assert.ok(lin('watch').ranks.some((r) => r.rank === 5 && r.name === '城牆'));
   assert.ok(lin('archive').ranks.some((r) => r.rank === 7 && r.name === '標本師'));
-  assert.ok(lin('forge').ranks.some((r) => r.rank === 6 && r.name === '蒸汽術士'));
+  assert.ok(lin('forge').ranks.some((r) => r.rank === 6 && r.name === '鍋爐師'));
   const theo = data.characters.find((c) => c.id === 'theo');
   assert.deepEqual(theo.lineage, { id: 'trace', rank: 5 });
   for (const sk of ['stop_hand', 'retime']) assert.ok(theo.skills.includes(sk));
@@ -150,7 +150,7 @@ test('新階位的名稱、探索標籤、技能、共鳴門檻、硬喝崩解�
       assert.deepEqual(r.potion.materials.map((m) => [m.item, m.count]).sort(), mats.map((m) => [m, 1]).sort(), `${lid} ${rank}`);
     }
   }
-  for (const [lid, rank, name, skill] of [['watch', 5, '城牆', 'guard_ward'], ['archive', 7, '標本師', 'freeze_frame'], ['forge', 6, '蒸汽術士', 'steam_burst']]) {
+  for (const [lid, rank, name, skill] of [['watch', 5, '城牆', 'guard_ward'], ['archive', 7, '標本師', 'freeze_frame'], ['forge', 6, '鍋爐師', 'steam_burst']]) {
     const r = data.lineages.find((l) => l.id === lid).ranks.find((x) => x.rank === rank);
     assert.equal(r.name, name); assert.deepEqual(r.skills, [skill]);
   }

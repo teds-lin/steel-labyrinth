@@ -13,7 +13,7 @@ import { ACTOR_ORIGIN_Y, actorDepth, faceToward, nextFoot, NPC_DEFAULT_DIR, STAN
 import { investigateFacing, echoFacing, loadNotice } from '../adapters.js';
 import { isDreamMap, enterDream, wakeUp, guestFor, dreamChoiceDialogue, notOpenDialogue } from '../core/dream.js';
 import { resolveEnding } from '../core/ending.js';
-import { promoteFailedDialogue, fieldTagLabel } from '../ui/m5-view.js';
+import { promoteFailedDialogue, heroTagLabel } from '../ui/m5-view.js';
 import { cloud } from '../cloud-client.js';
 
 const MOVE_MS = 150;
@@ -394,6 +394,7 @@ export class MapScene extends Phaser.Scene {
       this.ui.toast('這裡好像出了點問題');
       return;
     }
+    if (r.lookFirst) { this.lookThenUnlock(r.dialogues[0]); return; }
     // 用探索標籤（借聲、換影…）解開了鎖：先播標籤的提示與動畫，再播對話
     const target = r.unlock ? this.facingObject() : null;
     // 觸發原因交給探索音效判斷（audio/events.js）：面前有可互動的對象（hit）才響調查／殘響音
@@ -408,6 +409,22 @@ export class MapScene extends Phaser.Scene {
       const run = this.runDialogues(r.dialogues, r.battle ?? null, extra);
       if (npc) run.finally(() => this.resetNpcFacing(npc));
     } else if (r.message) this.ui.toast(r.message);
+  }
+
+  /**
+   * 【調查】這一次會解開的鎖：先在還沒開的狀態播 look（「鎖得很緊」），播完才開鎖、播標籤演出與開鎖對話。
+   * look 播完後用當下的狀態重新算一次開鎖，不沿用先前算好的 state。
+   */
+  async lookThenUnlock(look) {
+    await this.locked(async () => {
+      const target = this.facingObject(); // 標籤演出的目標：開鎖後物件可能換圖或消失，先記住
+      session.setState(session.state, { cause: 'investigate', hit: true }); // 調查音；開鎖音等真的開鎖那一刻
+      await this.runDialogue(look);
+      if (this.ended) return;
+      const r = investigateFacing(this.mapDef, session.state, session.data);
+      session.setState(r.state, { cause: 'investigate', hit: true });
+      await this.runDialogues(r.lookFirst ? r.dialogues.slice(1) : [], r.battle ?? null, { dream: r.dream ?? null, tagFx: r.unlock ? { tag: r.unlock.tag, obj: target } : null });
+    });
   }
 
   /** 面前那一格如果是有走路圖的 NPC，轉向主角；回傳它的 objSprites 項目（沒有就是 null）。 */
@@ -437,7 +454,7 @@ export class MapScene extends Phaser.Scene {
    * voice：聲波從主角擴散到門；shadow：主角的影子滑到門那裡、門閃一下；其他標籤：門的位置亮一下。
    */
   playTagFx(tag, obj) {
-    const label = fieldTagLabel(tag, session.data);
+    const label = heroTagLabel(tag, session.state, session.data); // 名稱用給這個標籤的那條譜系、已到達的那一階
     const toast = `【${label}】發動`;
     this.tagFxView = { tag, label, target: obj?.id ?? null, toast };
     this.ui?.toast(toast, 1400);

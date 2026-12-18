@@ -199,7 +199,7 @@ test(`第一章 Boss：實際存檔與主線 8 條 × 10 種組合，smart 勝�
 });
 
 const BASIC_ALWAYS = ['attack']; const BASIC_HARMLESS = ['guard'];
-const HURTS = new Set(['damage', 'delayed_damage']);
+const HURTS = new Set(['damage', 'delayed_damage', 'dot']);
 
 function enemySpIssues(d) {
   const out = [];

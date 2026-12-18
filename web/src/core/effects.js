@@ -30,6 +30,7 @@ const RULES = Object.freeze(Object.assign(Object.create(null), {
   chapter_end: isNonEmptyStr,
   collapse: (v) => Number.isInteger(v), // 必須是整數：存檔的 collapse 只接受 0～100 整數，小數會產生讀不回來的存檔
   use_echo: (v) => v === true,
+  clear_echo: (v) => v === true, // 清掉殘響次數（第一章喝下非讀痕者的靈劑時，序章的殘響熄滅）
   battle: isNonEmptyStr,
   set_lineage: (v) => isObj(v) && exactKeys(v, ['id', 'rank'], []) && isNonEmptyStr(v.id) && Number.isInteger(v.rank),
   join_party: isNonEmptyStr,
@@ -55,6 +56,8 @@ const RULES = Object.freeze(Object.assign(Object.create(null), {
   // 防禦性補階（M9）：保留 learned，只把最後一段的階位補到 v；只升不降；清空共鳴（DATA-FORMAT「跨部交接」）
   ensure_rank: (v) => Number.isInteger(v) && v >= 1 && v <= 9,
 }));
+/** 認得的效果寫法。新增效果時，validate.js 的 EFFECT_REPEAT 也要歸類（有測試對照）。 */
+export const EFFECT_NAMES = Object.freeze(Object.keys(RULES));
 /** begin_part 設的自動旗標（每一部只執行一次） */
 export const partBegunFlag = (id) => `part_begun:${id}`;
 /** 只讀自有屬性的計數（不吃原型鏈）；不是數字時當 0。 */
@@ -102,6 +105,8 @@ export function applyEffect(effect, state, data) {
       return { ...state, collapse: clampCollapse((state.collapse ?? 0) + v) };
     case 'use_echo':
       return spendEcho(state);
+    case 'clear_echo':
+      return { ...state, echo: { ...(isObj(state.echo) ? state.echo : {}), charges: 0 } };
     case 'chapter_end': {
       const done = state.chapter_done ?? [];
       return done.includes(v) ? { ...state, chapter_done: [...done] } : { ...state, chapter_done: [...done, v] };

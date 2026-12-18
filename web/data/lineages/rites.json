@@ -1,0 +1,321 @@
+{
+  "id": "rites",
+  "source": "tide",
+  "nature": "讓死者安息",
+  "show_resonance": true,
+  "resonance_events": [
+    "remains_tended",
+    "wish_carried"
+  ],
+  "ranks": [
+    {
+      "rank": 9,
+      "name": "送葬人",
+      "field": [
+        "autopsy"
+      ],
+      "skills": [
+        "rest_easy"
+      ],
+      "stats": {
+        "hp": 20,
+        "sp": 10,
+        "will": 4,
+        "eva": 23
+      },
+      "field_labels": {
+        "autopsy": "驗屍"
+      },
+      "field_empty": {
+        "autopsy": "你看了一會兒，沒有發現"
+      }
+    },
+    {
+      "rank": 8,
+      "name": "碑匠",
+      "field": [
+        "grave"
+      ],
+      "skills": [
+        "disperse"
+      ],
+      "stats": {
+        "hp": 12,
+        "sp": 6,
+        "will": 3
+      },
+      "potion": {
+        "materials": [
+          {
+            "item": "well_lime",
+            "count": 2
+          },
+          {
+            "item": "cloth_corsage",
+            "count": 1
+          }
+        ],
+        "resonance": 8,
+        "forced_collapse": 30
+      },
+      "field_labels": {
+        "grave": "墓園"
+      }
+    },
+    {
+      "rank": 7,
+      "name": "承願人",
+      "field": [
+        "last_wish"
+      ],
+      "skills": [
+        "take_over"
+      ],
+      "stats": {
+        "hp": 8,
+        "sp": 4,
+        "spd": 1,
+        "will": 3
+      },
+      "potion": {
+        "materials": [
+          {
+            "item": "set_resin",
+            "count": 2
+          },
+          {
+            "item": "polishing_cloth",
+            "count": 1
+          }
+        ],
+        "resonance": 12,
+        "forced_collapse": 35
+      },
+      "field_labels": {
+        "last_wish": "遺願"
+      }
+    },
+    {
+      "rank": 6,
+      "name": "闔眼人",
+      "field": [],
+      "skills": [
+        "see_out"
+      ],
+      "stats": {
+        "hp": 8,
+        "sp": 6,
+        "atk": 1,
+        "will": 3
+      },
+      "potion": {
+        "materials": [
+          {
+            "item": "quench_oil",
+            "count": 1
+          },
+          {
+            "item": "signal_glass",
+            "count": 1
+          },
+          {
+            "item": "off_shift_tag",
+            "count": 1
+          }
+        ],
+        "resonance": 16,
+        "forced_collapse": 40
+      }
+    },
+    {
+      "rank": 5,
+      "name": "歸途人",
+      "field": [
+        "cortege"
+      ],
+      "skills": [
+        "long_road"
+      ],
+      "stats": {
+        "hp": 10,
+        "sp": 6,
+        "spd": 1,
+        "will": 3
+      },
+      "potion": {
+        "materials": [
+          {
+            "item": "bell_shard",
+            "count": 1
+          },
+          {
+            "item": "night_wax",
+            "count": 1
+          },
+          {
+            "item": "worn_sole",
+            "count": 1
+          }
+        ],
+        "resonance": 13,
+        "forced_collapse": 45
+      },
+      "field_labels": {
+        "cortege": "讓路"
+      }
+    },
+    {
+      "rank": 4,
+      "name": "司儀",
+      "field": [],
+      "skills": [
+        "couplet"
+      ],
+      "stats": {
+        "hp": 10,
+        "sp": 6,
+        "atk": 1,
+        "will": 3
+      },
+      "potion": {
+        "materials": [
+          {
+            "item": "blank_draft",
+            "count": 1
+          },
+          {
+            "item": "lamp_wick",
+            "count": 1
+          },
+          {
+            "item": "dawn_oath",
+            "count": 1
+          },
+          {
+            "item": "coarse_towel",
+            "count": 1
+          }
+        ],
+        "resonance": 16,
+        "forced_collapse": 40
+      }
+    },
+    {
+      "rank": 3,
+      "name": "安息官",
+      "field": [],
+      "skills": [
+        "rites_verified"
+      ],
+      "stats": {
+        "hp": 12,
+        "sp": 8,
+        "spd": 1,
+        "will": 4
+      },
+      "potion": {
+        "materials": [
+          {
+            "item": "stone_dust",
+            "count": 1
+          },
+          {
+            "item": "bell_rope_fiber",
+            "count": 1
+          },
+          {
+            "item": "night_oath",
+            "count": 1
+          },
+          {
+            "item": "stele_shim",
+            "count": 1
+          }
+        ],
+        "resonance": 13,
+        "forced_collapse": 45
+      }
+    },
+    {
+      "rank": 2,
+      "name": "向晚",
+      "field": [
+        "whereabouts"
+      ],
+      "skills": [
+        "ease_off"
+      ],
+      "stats": {
+        "hp": 12,
+        "sp": 8,
+        "atk": 1,
+        "will": 4
+      },
+      "potion": {
+        "materials": [
+          {
+            "item": "black_lamp_dregs",
+            "count": 1
+          },
+          {
+            "item": "drowned_doorplate",
+            "count": 1
+          },
+          {
+            "item": "waterline_salt",
+            "count": 1
+          },
+          {
+            "item": "hand_wrap",
+            "count": 1
+          }
+        ],
+        "resonance": 16,
+        "forced_collapse": 40
+      },
+      "field_labels": {
+        "whereabouts": "去處"
+      }
+    },
+    {
+      "rank": 1,
+      "name": "人間",
+      "field": [],
+      "skills": [
+        "no_farewell"
+      ],
+      "stats": {
+        "hp": 14,
+        "sp": 8,
+        "spd": 1,
+        "will": 5
+      },
+      "potion": {
+        "materials": [
+          {
+            "item": "hook_rust",
+            "count": 1
+          },
+          {
+            "item": "beacon_chip",
+            "count": 1
+          },
+          {
+            "item": "unfinished_oath",
+            "count": 1
+          },
+          {
+            "item": "clothes_peg",
+            "count": 1
+          }
+        ],
+        "resonance": 13,
+        "forced_collapse": 45
+      }
+    }
+  ],
+  "weave_at": [
+    6,
+    3
+  ]
+}

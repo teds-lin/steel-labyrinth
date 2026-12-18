@@ -298,6 +298,29 @@ test.describe('M1 修正', () => {
     expect(dbg.chapterEnd.subtitle).toBe(story.end_screen?.subtitle ?? '');
   });
 
+  test('調查上鎖的抽屜：先播鎖著的描述，播完才開鎖、播開鎖對話；之後再看才是開著的描述', async ({ page }) => {
+    await seedSaves(page, { 1: makeSave({ schema_version: 4, lineage: { id: 'trace', rank: 8 }, chapter: 'chapter6', echo: { charges: 0 }, location: { map: 'office_ch6', x: 6, y: 8, dir: 'up' }, flags: { 'enter:office_ch6': true, ch6_marlo_missing: true },
+      party: [{ id: 'hero', hp: null, sp: null }], ammo: 0, pending: null, dream_return: null, promotions: [], ending: null }) });
+    const g = game(page);
+    await page.goto(TEST_URL);
+    await openLoadFromTitle(g);
+    await g.key('Enter');
+    await g.waitScene('Map');
+    await g.sleep(200);
+    const now = () => page.evaluate(() => ({ text: window.__SL.dialogue()?.text ?? '', open: window.__SL.getState().flags.ch6_drawer_open === true, fx: window.__SL.map()?.tagFx?.tag ?? null }));
+    await g.useOn('obj_ch6_drawer');
+    await page.waitForFunction(() => /上了鎖/.test(window.__SL.dialogue()?.text ?? ''), null, { timeout: 5_000 });
+    expect(await now()).toMatchObject({ open: false, fx: null }); // 描述播完之前：沒開鎖，也沒有標籤演出
+    await g.key('Space'); await g.sleep(100);
+    if (/上了鎖/.test((await now()).text)) await g.key('Space'); // 第一下可能只是把字跑完
+    await page.waitForFunction(() => window.__SL.getState().flags.ch6_drawer_open === true && !!window.__SL.dialogue() && !/上了鎖|開著一條縫/.test(window.__SL.dialogue().text ?? ''), null, { timeout: 5_000 });
+    expect((await now()).fx).toBe('trace');
+    await g.finishDialogue([1]); // 「要讀嗎？」選第二個
+    await g.act('investigate');
+    await page.waitForFunction(() => /開著一條縫/.test(window.__SL.dialogue()?.text ?? ''), null, { timeout: 5_000 });
+    await g.finishDialogue();
+  });
+
   test('#9 靜態伺服器：壞 URL 回 400 且不當機；不能讀到 web/ 以外的檔案', async ({ request }) => {
     test.skip(!!process.env.E2E_BASE_URL, '測的是本機 tools/serve.mjs，線上版本不適用');
     const bad = await request.get('/%E0%A4%A');

@@ -86,11 +86,13 @@
       "lock": {
         "flag": "ch5_sluice_open",
         "solvable_by": [
-          "voice"
+          "voice",
+          "cipher"
         ],
         "fallback": "item:sluice_handle",
         "on_tag": {
-          "voice": "dlg_ch5_sluice_voice"
+          "voice": "dlg_ch5_sluice_voice",
+          "cipher": "dlg_ch5_sluice_cipher"
         },
         "on_item": "dlg_ch5_sluice_handle",
         "locked": "dlg_ch5_sluice_locked"

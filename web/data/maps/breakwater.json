@@ -58,11 +58,19 @@
       "lock": {
         "flag": "ch7_outer_open",
         "solvable_by": [
-          "shadow"
+          "shadow",
+          "gamble",
+          "machine",
+          "force",
+          "dissolve"
         ],
         "fallback": "item:lighthouse_key",
         "on_tag": {
-          "shadow": "dlg_ch7_outer_shadow"
+          "shadow": "dlg_ch7_outer_shadow",
+          "gamble": "dlg_ch7_outer_gamble",
+          "machine": "dlg_ch7_outer_machine",
+          "force": "dlg_ch7_outer_force",
+          "dissolve": "dlg_ch7_outer_dissolve"
         },
         "on_item": "dlg_ch7_outer_key",
         "locked": "dlg_ch7_outer_locked"

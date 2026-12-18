@@ -427,6 +427,76 @@ describe('M2 內容：從新遊戲一路玩到第二章結束（不使用任何�
   });
 });
 
+// ───────────── 第一章的藥櫃：每一瓶都喝得到 ─────────────
+
+describe('第一章的藥櫃：每一瓶都喝得到', () => {
+  it('藥櫃裡每一條 set_lineage 各走一次：譜系、喝藥旗標、練習室的對練、艾妲入隊、第一章結束', () => {
+    const cab = dialogues.get('dlg_cabinet');
+    const ids = [...new Set(cab.nodes.flatMap((n) => [...(n.effects ?? []), ...(n.choices ?? []).flatMap((c) => c.effects ?? [])])
+      .filter((e) => e.set_lineage).map((e) => e.set_lineage.id))];
+    expect([...ids].sort()).toEqual(data.lineages.filter((l) => l.playable !== false).map((l) => l.id).sort());
+    for (const id of ids) {
+      const record = [];
+      const sim = new BaseSim(data, { battle: noItemResolver(record) });
+      playPrologue(sim, 'key');
+      sim.continueChapter();
+      playChapter1(sim, { lineage: id });
+      expect(sim.state.lineage.id, id).toBe(id);
+      expect(sim.state.flags.drank_potion, id).toBe(true);
+      expect(sim.dialoguesPlayed, id).toContain('dlg_training_enter');
+      expect(record.length, id).toBe(1);
+      expect(sim.state.flags.sparred, id).toBe(true);
+      expect(sim.state.party.map((m) => m.id), id).toEqual(['hero', 'ada']);
+      expect(sim.state.chapter_done, id).toEqual(['prologue', 'chapter1']);
+    }
+  });
+
+  it('先握別瓶、放回去，再握讀痕者那瓶：喝到讀痕者階 9，不經過「只有這一劑」那兩句（不設 ch1_cabinet_heard_one），照樣走到練習室', () => {
+    const cab = dialogues.get('dlg_cabinet');
+    const node = (id) => cab.nodes.find((n) => n.id === id);
+    // 讀痕者那瓶：第一排第 0 個（hold_trace）；別瓶：第二排第 0 個那一瓶（握住 → 封條 → 名字 → 「放回去」回到架子）
+    const shelf = node('shelf');
+    const [row1, row2] = shelf.choices.slice(0, 2).map((c) => node(c.next));
+    const other = node(row2.choices[0].next);
+    expect(row1.choices[0].next).toBe('hold_trace');
+    expect(other.id).not.toBe('hold_trace');
+    // 路線（依節點 id 選選項，不看文字）：架子 → 第二排 → 別瓶 … 放回去 → 架子 → 第一排 → 讀痕者那瓶 … 喝下
+    const plan = [['shelf', row2.id], [row2.id, other.id], ['shelf', row1.id], [row1.id, 'hold_trace']];
+    const record = [];
+    const sim = new BaseSim(data, { battle: noItemResolver(record) });
+    playPrologue(sim, 'key');
+    sim.continueChapter();
+    const base = sim.pick;
+    let putBack = false; let drank = false;
+    // 藥櫃的選項都沒有條件，可見選項的索引就是資料裡的索引
+    const choiceTo = (id, to) => { const list = node(id).choices; expect(list.every((c) => c.if === undefined), id).toBe(true); return list.findIndex((c) => c.next === to); };
+    sim.pick = (cur) => {
+      if (sim.dialoguesPlayed.at(-1) !== 'dlg_cabinet') return base.call(sim, cur);
+      const i = plan.findIndex(([from]) => from === cur.id);
+      if (i >= 0) { const [, to] = plan.splice(i, 1)[0]; const k = choiceTo(cur.id, to); expect(k, `${cur.id} → ${to}`).toBeGreaterThanOrEqual(0); return k; }
+      if (!putBack) { const k = choiceTo(cur.id, 'shelf'); if (k >= 0) { putBack = true; return k; } }
+      // 讀痕者的「要怎麼做？」：第 0 個是喝下（同 playChapter1 不給 lineage 時）
+      expect(cur.id).toBe('ask');
+      drank = true;
+      return 0;
+    };
+    try { sim.investigate('obj_cabinet'); } finally { sim.pick = base; }
+    expect(plan).toEqual([]);
+    expect(putBack && drank).toBe(true);
+    expect(sim.state.lineage.id).toBe('trace');
+    expect(sim.state.lineage.rank).toBe(9);
+    expect(sim.state.flags.ch1_cabinet_browsed).toBe(true);
+    expect(sim.state.flags.ch1_cabinet_heard_one).toBeUndefined();
+    expect(sim.state.flags.drank_potion).toBe(true);
+    sim.travelTo('training');
+    sim.investigate('obj_marlo_train');
+    expect(sim.dialoguesPlayed).toContain('dlg_training_enter');
+    expect(record.length).toBe(1);
+    expect(sim.state.flags.sparred).toBe(true);
+    expect(sim.state.chapter_done).toEqual(['prologue', 'chapter1']);
+  });
+});
+
 // ───────────── M2 修正輪（規格補充 2）：子彈一致、重新挑戰 ─────────────
 
 /** 記下每場戰鬥的戰前狀態，再交給 inner 解析。 */
@@ -765,6 +835,7 @@ function playChapters4ToEnd(sim, route = {}) {
   playChapter6(sim, route.ch6);
   sim.continueChapter();
   playChapter7(sim, route.ch7);
+  expect(sim.textsOf('dlg_ch7_gate_look')[0]).toMatch(/鐵柵後面/); // 開鎖那一次先播鎖著的描述，不是「夜閘開著」
   expect(sim.battles.length - fights).toBe(19); // 第四～七章的戰鬥都打過（不用道具：解析器禁止）
   return playFinale(sim);
 }

@@ -825,9 +825,9 @@ const ICONS = {
   patrolman: [ // 巡警霍布斯：歪掉的帽子、快撐不住的扣子
     '.....CCCC...', '...CCCCCCCC.', '...pppppp...', '..ppkppkpp..', '..pppppppp..', '.CCCCCCCCCC.',
     'CCCCCoCCCCCC', 'pCCCCCCCCCCp', 'CCCCCoCCCCCC', '.CCCCCCCCCC.', '..CCC..CCC..', '..kkk..kkk..'],
-  old_well: [ // 鐵柵蓋住的老井，井壁長滿回聲苔
-    '............', '.KKKKKKKKKK.', '.KkKkKkKkKK.', '.KKKKKKKKKK.', 'SSSSSSSSSSSS', 'SgGgegGgegGS',
-    'SGgeggGegggS', 'SgGgGgeggGgS', 'SGgeggGgegGS', 'SggGgegGggeS', 'SSSSSSSSSSSS', '............'],
+  old_well: [ // 鐵柵蓋住的老井：柵上架著轆轤（兩端是黃銅墊圈），井繩垂進井裡，井壁長滿回聲苔
+    '.M........M.', 'BMmmyqyqmmMB', 'BMMMyqyqMMMB', '.M...y....MS', '.MKkKyKkKkMS', '.KKKKyKKKKKh',
+    '.KkKkKkKkKK.', 'SSSSSSSSSSSS', 'SgGgegGgegGS', 'SGgeggGegggS', 'SggGgegGggeS', 'SSSSSSSSSSSS'],
   hymnal: [ // 封面有銀鐘的聖歌本，擱在長椅椅背上
     '............', '............', '..rrrrrrrr..', '..rwrrssrr..', '..rwrssssr..', '..rwrssssr..',
     '..rwrrssrr..', '..rrrrrrrr..', '..yyyyyyyy..', 'MMMMMMMMMMMM', 'mmmmmmmmmmmm', '.M........M.'],

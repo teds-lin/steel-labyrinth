@@ -61,11 +61,17 @@
       "lock": {
         "flag": "ch7_inner_open",
         "solvable_by": [
-          "shadow"
+          "shadow",
+          "machine",
+          "force",
+          "dissolve"
         ],
         "fallback": "item:lantern_key",
         "on_tag": {
-          "shadow": "dlg_ch7_inner_shadow"
+          "shadow": "dlg_ch7_inner_shadow",
+          "machine": "dlg_ch7_inner_machine",
+          "force": "dlg_ch7_inner_force",
+          "dissolve": "dlg_ch7_inner_dissolve"
         },
         "on_item": "dlg_ch7_inner_key",
         "locked": "dlg_ch7_inner_locked"

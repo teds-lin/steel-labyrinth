@@ -2,6 +2,11 @@
   "id": "archive",
   "source": "tide",
   "nature": "讓事物保持原樣",
+  "show_resonance": true,
+  "resonance_events": [
+    "record_kept",
+    "hazard_sealed"
+  ],
   "ranks": [
     {
       "rank": 9,
@@ -15,24 +20,18 @@
       "stats": {
         "sp": 6,
         "will": 2
-      }
-    },
-    {
-      "rank": 8,
-      "name": "封存者",
-      "field": [
-        "contain"
-      ],
-      "skills": [
-        "seal"
-      ],
-      "stats": {
-        "hp": 4,
-        "sp": 6,
-        "will": 2
+      },
+      "hero_stats": {
+        "hp": 15,
+        "sp": 10,
+        "will": 4,
+        "eva": 15
       },
       "field_labels": {
-        "contain": "封瓶"
+        "archive": "檔案"
+      },
+      "field_empty": {
+        "archive": "你翻了翻本子，沒記下什麼"
       }
     },
     {
@@ -49,6 +48,26 @@
         "sp": 6,
         "will": 3
       },
+      "hero_stats": {
+        "hp": 3,
+        "sp": 4,
+        "spd": 1,
+        "will": 3
+      },
+      "potion": {
+        "materials": [
+          {
+            "item": "set_resin",
+            "count": 2
+          },
+          {
+            "item": "camphor_block",
+            "count": 1
+          }
+        ],
+        "resonance": 12,
+        "forced_collapse": 35
+      },
       "field_labels": {
         "preserve": "保存"
       }
@@ -64,7 +83,286 @@
         "hp": 6,
         "sp": 6,
         "will": 3
+      },
+      "hero_stats": {
+        "hp": 8,
+        "sp": 6,
+        "atk": 1,
+        "will": 3
+      },
+      "potion": {
+        "materials": [
+          {
+            "item": "quench_oil",
+            "count": 1
+          },
+          {
+            "item": "signal_glass",
+            "count": 1
+          },
+          {
+            "item": "pigeon_band",
+            "count": 1
+          }
+        ],
+        "resonance": 16,
+        "forced_collapse": 40
+      }
+    },
+    {
+      "rank": 8,
+      "name": "封存者",
+      "field": [
+        "contain"
+      ],
+      "skills": [
+        "seal"
+      ],
+      "stats": {
+        "hp": 4,
+        "sp": 6,
+        "will": 2
+      },
+      "hero_stats": {
+        "hp": 13,
+        "sp": 6,
+        "atk": 1,
+        "will": 3
+      },
+      "potion": {
+        "materials": [
+          {
+            "item": "well_lime",
+            "count": 2
+          },
+          {
+            "item": "cloakroom_hanger",
+            "count": 1
+          }
+        ],
+        "resonance": 8,
+        "forced_collapse": 30
+      },
+      "field_labels": {
+        "contain": "封瓶"
+      }
+    },
+    {
+      "rank": 5,
+      "name": "禁庫看守",
+      "field": [
+        "vault"
+      ],
+      "skills": [
+        "confine"
+      ],
+      "stats": {
+        "hp": 10,
+        "sp": 6,
+        "will": 4
+      },
+      "hero_stats": {
+        "hp": 10,
+        "sp": 6,
+        "spd": 1,
+        "will": 3
+      },
+      "potion": {
+        "materials": [
+          {
+            "item": "bell_shard",
+            "count": 1
+          },
+          {
+            "item": "night_wax",
+            "count": 1
+          },
+          {
+            "item": "uncut_key",
+            "count": 1
+          }
+        ],
+        "resonance": 13,
+        "forced_collapse": 45
+      },
+      "field_labels": {
+        "vault": "禁庫"
+      }
+    },
+    {
+      "rank": 4,
+      "name": "封印師",
+      "field": [],
+      "skills": [
+        "grand_seal"
+      ],
+      "stats": {
+        "hp": 10,
+        "sp": 6,
+        "def": 1,
+        "will": 3
+      },
+      "hero_stats": {
+        "hp": 10,
+        "sp": 6,
+        "atk": 1,
+        "will": 3
+      },
+      "potion": {
+        "materials": [
+          {
+            "item": "blank_draft",
+            "count": 1
+          },
+          {
+            "item": "lamp_wick",
+            "count": 1
+          },
+          {
+            "item": "dawn_oath",
+            "count": 1
+          },
+          {
+            "item": "drawer_number",
+            "count": 1
+          }
+        ],
+        "resonance": 16,
+        "forced_collapse": 40
+      }
+    },
+    {
+      "rank": 3,
+      "name": "典獄長",
+      "field": [],
+      "skills": [
+        "warden_cage"
+      ],
+      "stats": {
+        "hp": 12,
+        "sp": 8,
+        "will": 5
+      },
+      "hero_stats": {
+        "hp": 12,
+        "sp": 8,
+        "atk": 5,
+        "spd": 1,
+        "will": 4
+      },
+      "potion": {
+        "materials": [
+          {
+            "item": "stone_dust",
+            "count": 1
+          },
+          {
+            "item": "bell_rope_fiber",
+            "count": 1
+          },
+          {
+            "item": "night_oath",
+            "count": 1
+          },
+          {
+            "item": "empty_key_ring",
+            "count": 1
+          }
+        ],
+        "resonance": 13,
+        "forced_collapse": 45
+      }
+    },
+    {
+      "rank": 2,
+      "name": "永恆之櫃",
+      "field": [
+        "shelf_index"
+      ],
+      "skills": [
+        "shelve"
+      ],
+      "stats": {
+        "hp": 12,
+        "sp": 8,
+        "will": 5
+      },
+      "hero_stats": {
+        "hp": 12,
+        "sp": 8,
+        "atk": 1,
+        "will": 4
+      },
+      "potion": {
+        "materials": [
+          {
+            "item": "black_lamp_dregs",
+            "count": 1
+          },
+          {
+            "item": "drowned_doorplate",
+            "count": 1
+          },
+          {
+            "item": "waterline_salt",
+            "count": 1
+          },
+          {
+            "item": "coat_button",
+            "count": 1
+          }
+        ],
+        "resonance": 16,
+        "forced_collapse": 40
+      },
+      "field_labels": {
+        "shelf_index": "索引"
+      }
+    },
+    {
+      "rank": 1,
+      "name": "終焉檔案",
+      "field": [],
+      "skills": [
+        "final_version"
+      ],
+      "stats": {
+        "hp": 14,
+        "sp": 8,
+        "will": 6
+      },
+      "hero_stats": {
+        "hp": 14,
+        "sp": 8,
+        "spd": 1,
+        "will": 5
+      },
+      "potion": {
+        "materials": [
+          {
+            "item": "hook_rust",
+            "count": 1
+          },
+          {
+            "item": "beacon_chip",
+            "count": 1
+          },
+          {
+            "item": "unfinished_oath",
+            "count": 1
+          },
+          {
+            "item": "logbook_clasp",
+            "count": 1
+          }
+        ],
+        "resonance": 13,
+        "forced_collapse": 45
       }
     }
+  ],
+  "weave_at": [
+    6,
+    3
   ]
 }

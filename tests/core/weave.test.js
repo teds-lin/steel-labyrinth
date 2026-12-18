@@ -58,8 +58,16 @@ describe('依 learned 合併計算：交織後保留舊譜系，新譜系只從�
     for (const id of ['omen', 'whisper', 'swap', 'skill_b6']) expect(sk).toContain(id);
     for (const id of ['hypno', 'soothe', 'heal', 'skill_a6']) expect(sk).not.toContain(id);
   });
-  it('探索標籤：lin_a、tag_a8、tag_a7、tag_b6（不含 tag_b9、tag_b8、tag_b7、tag_a6）', () => {
+  it('探索標籤：lin_a、tag_a8、tag_a7、tag_b6，加上入門感官的 tag_b9（起點不是讀痕者）；不含 tag_b8、tag_b7、tag_a6', () => {
     const tags = availableFieldTags(base({ lineage: WOVEN }), data());
+    for (const t of ['lin_a', 'tag_a8', 'tag_a7', 'tag_b6', 'tag_b9']) expect(tags).toContain(t);
+    for (const t of ['tag_b8', 'tag_b7', 'tag_a6']) expect(tags).not.toContain(t);
+  });
+  it('起點是讀痕者時沒有入門感官：交織進來的譜系只算交織的階位（不含 tag_b9）', () => {
+    const d = data();
+    d.lineages.find((l) => l.id === 'lin_a').id = 'trace';
+    const lineage = { id: 'lin_b', rank: 6, learned: [{ id: 'trace', from: 9, to: 7 }, { id: 'lin_b', from: 6, to: 6 }] };
+    const tags = availableFieldTags(base({ lineage }), d);
     for (const t of ['lin_a', 'tag_a8', 'tag_a7', 'tag_b6']) expect(tags).toContain(t);
     for (const t of ['tag_b9', 'tag_b8', 'tag_b7', 'tag_a6']) expect(tags).not.toContain(t);
   });

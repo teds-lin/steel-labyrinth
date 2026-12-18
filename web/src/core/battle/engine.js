@@ -11,7 +11,7 @@
 import { createRng, chance, nextInt } from '../rng.js';
 import { applyEffects as applyGameEffects } from '../effects.js';
 import { CT_THRESHOLD, nextActor, previewOrder } from './turnorder.js';
-import { applyEffectMut, hitChance, ONCE_PER_ACTION, defeat, checkPhases, settleDelayed, NIGHTMARE_PCT, NIGHTMARE_CAP } from './effects.js';
+import { applyEffectMut, hitChance, ONCE_PER_ACTION, defeat, checkPhases, settleDelayed, tickDots, NIGHTMARE_PCT, NIGHTMARE_CAP } from './effects.js';
 import { decideIntentMut, targetsFor, chooseTarget, redirectTarget, wakeIntentMut } from './ai.js';
 import { makePartyUnit, makeEnemyUnit } from './units.js';
 import { findIn, skillDef, enemyDef, unitOf, hasStatus, hpRatio, UNTIL_ACTION } from './statcalc.js';
@@ -83,6 +83,7 @@ function proceed(draft, log, data) {
     const before = u.intentCancelled === true ? { silenced: hasStatus(u, 'silence'), confused: hasStatus(u, 'confuse') } : null;
     tickDurations(u, log);
     settleDelayed(draft, u, data, log); // M9：延遲結算的傷害（睡眠、定身被跳過的回合也算）
+    if (u.alive) tickDots(draft, u, data, log); // 持續傷害：延遲傷害之後，先灼燒再中毒（睡眠、定身被跳過的回合也算）
     if (!u.alive) continue;
     if (asleep || bound) {
       log.push({ type: asleep ? 'sleep_skip' : 'bind_skip', uid: u.uid });
@@ -151,12 +152,31 @@ function performMut(draft, actor, skill, targetUid, data, log, extra = {}, opts 
   }
   // 規格補充 2 第 4 條：所有目標都閃避時，這次行動的 collapse 不生效。
   const allMissed = targets.length > 0 && targets.every((t) => missed.has(t.uid));
-  for (const e of Array.isArray(skill.effects) ? skill.effects : []) {
+  const effects = Array.isArray(skill.effects) ? skill.effects : [];
+  // 一招解除多種狀態（兩個以上的 cure）：只記真的解除的；一種都沒解除的目標，在最後一個 cure 之後只記一筆 cure_none，
+  // statuses 是實際作用在這個目標上的種類（on: self 和一般目標分開算）。只有一個 cure 的招式不走這裡，照舊逐一記「沒有○○」。
+  const cureAt = effects.flatMap((e, i) => (isObj(e) && e.type === 'cure' ? [i] : []));
+  const multiCure = cureAt.length >= 2;
+  const cured = new Map(); // uid → { tried: 作用在它身上的種類（Set）, ok: 有沒有解除任何一種 }
+  const apply = (e, tUid) => {
+    if (!(multiCure && e.type === 'cure')) { applyEffectMut(draft, e, actor.uid, tUid, data, log, opts); return; }
+    if (!unitOf(draft, tUid)?.alive) return; // 倒下的目標不受任何效果
+    const n = log.length;
+    applyEffectMut(draft, e, actor.uid, tUid, data, log, { ...opts, quietCureNone: true });
+    const rec = cured.get(tUid) ?? { tried: new Set(), ok: false };
+    rec.tried.add(e.status);
+    rec.ok = rec.ok || log.slice(n).some((ev) => ev.type === 'cure');
+    cured.set(tUid, rec);
+  };
+  for (const [i, e] of effects.entries()) {
     if (draft.outcome !== null) break;
-    if (e.on === 'self') applyEffectMut(draft, e, actor.uid, actor.uid, data, log, opts);
+    if (e.on === 'self') apply(e, actor.uid);
     else if (ONCE_PER_ACTION.includes(e.type)) {
       if (!(e.type === 'collapse' && allMissed)) applyEffectMut(draft, e, actor.uid, null, data, log, opts);
-    } else for (const t of targets) if (!missed.has(t.uid)) applyEffectMut(draft, e, actor.uid, t.uid, data, log, opts);
+    } else for (const t of targets) if (!missed.has(t.uid)) apply(e, t.uid);
+    if (multiCure && i === cureAt.at(-1)) {
+      for (const [uid, rec] of cured) if (!rec.ok && unitOf(draft, uid)?.alive) log.push({ type: 'cure_none', source: actor.uid, target: uid, statuses: [...rec.tried] });
+    }
   }
 }
 

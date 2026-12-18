@@ -139,11 +139,19 @@
       "lock": {
         "flag": "wh_door_open",
         "solvable_by": [
-          "trace"
+          "trace",
+          "cipher",
+          "dark",
+          "identify",
+          "autopsy"
         ],
         "fallback": "item:warehouse_key",
         "on_tag": {
-          "trace": "dlg_whdoor_trace"
+          "trace": "dlg_whdoor_trace",
+          "cipher": "dlg_whdoor_cipher",
+          "dark": "dlg_whdoor_dark",
+          "identify": "dlg_whdoor_identify",
+          "autopsy": "dlg_whdoor_autopsy"
         },
         "on_item": "dlg_whdoor_key",
         "locked": "dlg_whdoor_locked"

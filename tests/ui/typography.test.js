@@ -2,6 +2,7 @@
 import { describe, it, expect, beforeAll } from 'vitest';
 import { readdirSync, readFileSync, statSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
+import { brotliDecompressSync } from 'node:zlib';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
@@ -12,6 +13,63 @@ function walk(dir) {
     const p = join(dir, n);
     return statSync(p).isDirectory() ? walk(p) : p.endsWith('.js') ? [p] : [];
   });
+}
+
+/**
+ * woff2 字型的 cmap 收了哪些字（code point 的 Set）。只用 node 內建的 brotli，不靠套件：
+ * 讀表格目錄（WOFF2 規格 5.2：flags 的低 6 位元是已知表格的編號、63 表示後面接 4 個字元的 tag；長度是 UIntBase128；
+ * glyf、loca 的轉換版本 0 與其他表格的非 0 版本才有 transformLength），解開唯一的壓縮串流後照順序切出 cmap（cmap 不會被轉換），
+ * 再讀 format 4、12 的子表（glyph 0 不算收錄）。
+ */
+const WOFF2_KNOWN_TAGS = ['cmap', 'head', 'hhea', 'hmtx', 'maxp', 'name', 'OS/2', 'post', 'cvt ', 'fpgm', 'glyf', 'loca', 'prep', 'CFF ', 'VORG', 'EBDT',
+  'EBLC', 'gasp', 'hdmx', 'kern', 'LTSH', 'PCLT', 'VDMX', 'vhea', 'vmtx', 'BASE', 'GDEF', 'GPOS', 'GSUB', 'EBSC', 'JSTF', 'MATH',
+  'CBDT', 'CBLC', 'COLR', 'CPAL', 'SVG ', 'sbix', 'acnt', 'avar', 'bdat', 'bloc', 'bsln', 'cvar', 'fdsc', 'feat', 'fmtx', 'fvar',
+  'gvar', 'hsty', 'just', 'lcar', 'mort', 'morx', 'opbd', 'prop', 'trak', 'Zapf', 'Silf', 'Glat', 'Gloc', 'Feat', 'Sill'];
+function woff2Cmap(buf) {
+  if (buf.toString('latin1', 0, 4) !== 'wOF2') throw new Error('不是 woff2');
+  const numTables = buf.readUInt16BE(12);
+  const totalCompressed = buf.readUInt32BE(20);
+  let off = 48;
+  const base128 = () => { let r = 0; for (let i = 0; i < 5; i++) { const b = buf[off++]; r = r * 128 + (b & 0x7f); if (!(b & 0x80)) return r; } throw new Error('UIntBase128 太長'); };
+  const tables = [];
+  for (let i = 0; i < numTables; i++) {
+    const flags = buf[off++];
+    let tag;
+    if ((flags & 0x3f) === 0x3f) { tag = buf.toString('latin1', off, off + 4); off += 4; } else tag = WOFF2_KNOWN_TAGS[flags & 0x3f];
+    const version = (flags >> 6) & 3;
+    let length = base128();
+    const glyfLoca = tag === 'glyf' || tag === 'loca';
+    if ((glyfLoca && version === 0) || (!glyfLoca && version !== 0)) length = base128(); // transformLength
+    tables.push({ tag, length });
+  }
+  const data = brotliDecompressSync(buf.subarray(off, off + totalCompressed));
+  let pos = 0; let cmap = null;
+  for (const t of tables) { if (t.tag === 'cmap') cmap = data.subarray(pos, pos + t.length); pos += t.length; }
+  if (!cmap) throw new Error('woff2 沒有 cmap');
+  const cps = new Set();
+  for (let i = 0; i < cmap.readUInt16BE(2); i++) {
+    const o = cmap.readUInt32BE(8 + i * 8);
+    const format = cmap.readUInt16BE(o);
+    if (format === 4) {
+      const segX2 = cmap.readUInt16BE(o + 6);
+      const ends = o + 14; const starts = ends + segX2 + 2; const deltas = starts + segX2; const ranges = deltas + segX2;
+      for (let s = 0; s < segX2 / 2; s++) {
+        const end = cmap.readUInt16BE(ends + s * 2); const start = cmap.readUInt16BE(starts + s * 2);
+        const delta = cmap.readInt16BE(deltas + s * 2); const ro = cmap.readUInt16BE(ranges + s * 2);
+        for (let c = start; c <= end && c !== 0xffff; c++) {
+          let g = ro === 0 ? (c + delta) & 0xffff : cmap.readUInt16BE(ranges + s * 2 + ro + (c - start) * 2);
+          if (ro !== 0 && g) g = (g + delta) & 0xffff;
+          if (g) cps.add(c);
+        }
+      }
+    } else if (format === 12) {
+      for (let k = 0; k < cmap.readUInt32BE(o + 12); k++) {
+        const s = cmap.readUInt32BE(o + 16 + k * 12); const e = cmap.readUInt32BE(o + 20 + k * 12);
+        for (let c = s; c <= e; c++) cps.add(c);
+      }
+    }
+  }
+  return cps;
 }
 
 /** WCAG 相對亮度與對比。 */
@@ -105,6 +163,24 @@ describe('像素字型（標題用）', () => {
     const { createHash } = await import('node:crypto');
     expect(readFileSync(join(dir, 'sl-pixel.chars.sha256'), 'utf8').trim()).toBe(createHash('sha256').update(chars, 'utf8').digest('hex'));
     expect(strings.pixelCharset(ROOT)).toBe(chars); // 清單是最新的（資料或程式新增的字都已收錄）
+  });
+
+  it('字型檔真的收了清單上的每一個字，也沒有多收（讀 woff2 的 cmap；改了清單卻沒重新抽字時這裡會失敗）', () => {
+    const dir = join(ROOT, 'web', 'fonts');
+    const want = new Set([...readFileSync(join(dir, 'sl-pixel.chars.txt'), 'utf8').replace(/\n/g, '')].map((c) => c.codePointAt(0)));
+    const got = woff2Cmap(readFileSync(join(dir, 'sl-pixel.woff2')));
+    expect(want.size).toBeGreaterThan(1000);
+    expect([...want].filter((c) => !got.has(c)).map((c) => String.fromCodePoint(c)).join(''), '清單有、字型沒有').toBe('');
+    expect([...got].filter((c) => !want.has(c)).map((c) => String.fromCodePoint(c)).join(''), '字型有、清單沒有').toBe('');
+  });
+
+  it('譜系的 field_labels（調查鍵、解鎖提示的名稱）也收錄', () => {
+    const lineages = readdirSync(join(ROOT, 'web', 'data', 'lineages')).map((f) => JSON.parse(readFileSync(join(ROOT, 'web', 'data', 'lineages', f), 'utf8')));
+    const labels = lineages.flatMap((l) => l.ranks.flatMap((r) => Object.values(r.field_labels ?? {})));
+    expect(labels.length).toBeGreaterThan(10);
+    const all = strings.pixelStrings(ROOT);
+    for (const x of labels) expect(all, x).toContain(x);
+    for (const x of labels) expect(font.pixelCovers(x), x).toBe(true);
   });
 
   it('pixelCovers：只有全部的字都收錄時才用像素字型（玩家自取的名字常有缺字）', () => {

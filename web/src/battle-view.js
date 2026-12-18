@@ -1,14 +1,23 @@
 // 戰鬥畫面用的純函式：把 core 的戰鬥狀態與 log 事件轉成要顯示的文字。不修改輸入、不碰 Phaser。
 import { intentOf } from './core/battle/engine.js';
+import { DOT_KINDS } from './core/battle/effects.js';
 import { graphemes } from './core/name.js';
 
-export const STATUS_NAMES = Object.freeze({ sleep: '睡眠', confuse: '混亂', taunt: '嘲諷', guard: '防禦', bind: '定身', silence: '禁聲', deceived: '誤認', misdirect: '轉向', decoy: '分身', nightmare: '噩夢', stance: '定式' });
+export const STATUS_NAMES = Object.freeze({ sleep: '睡眠', confuse: '混亂', taunt: '嘲諷', guard: '防禦', bind: '定身', silence: '禁聲', deceived: '誤認', misdirect: '轉向', decoy: '分身', nightmare: '噩夢', stance: '定式', burn: '灼燒', poison: '中毒' }); // burn、poison：持續傷害（dot 積木，不是 status）
 export const STAT_NAMES = Object.freeze({ atk: '攻擊', def: '防禦', spd: '速度', will: '意志', eva: '閃避', hp: '生命', sp: '靈力' });
 /** M9 延遲結算的傷害：狀態列的「待結算 N」（N 是還沒結算的合計）；沒有時回 null。 */
 export function delayedPart(u) {
   const list = Array.isArray(u?.delayed) ? u.delayed : [];
   const sum = list.reduce((a, d) => a + (Number.isFinite(d?.amount) ? d.amount : 0), 0);
   return list.length ? `待結算${sum}` : null;
+}
+/** 持續傷害上身的說法（依種類換動詞）：「乙中毒了」「乙被灼燒」。 */
+const DOT_ONSET = Object.freeze({ burn: '被灼燒', poison: '中毒了' });
+/** 持續傷害：狀態列的「灼燒3」「中毒1」（剩下的回合數；依 DOT_KINDS 的固定順序）；沒有時空陣列。 */
+export function dotParts(u) {
+  const dot = u?.dot;
+  if (!dot || typeof dot !== 'object') return [];
+  return DOT_KINDS.filter((k) => Number.isFinite(dot[k]?.turns) && dot[k].turns > 0).map((k) => `${STATUS_NAMES[k]}${dot[k].turns}`);
 }
 /** 隊伍列的狀態放不下時分頁輪播：每頁盡量多放，結尾加「›」表示還有下一頁。fits(text) 回傳放不放得下。 */
 export const STATUS_MORE = ' ›';
@@ -204,7 +213,13 @@ export function describe(ev, labels, data) {
     case 'delayed_settled': return `${n(ev.uid)}的待結算全部結算，受到 ${ev.amount} 點傷害`;
     case 'delayed_none': return `${n(ev.target)}身上沒有待結算`;
     case 'cure': return `${n(ev.target)}的${STATUS_NAMES[ev.status] ?? ev.status}解除了`;
-    case 'cure_none': return `${n(ev.target)}沒有${STATUS_NAMES[ev.status] ?? ev.status}`;
+    case 'cure_none': // statuses：一招解除多種狀態、一種都沒解除（只有一行）
+      if (Array.isArray(ev.statuses)) return `${n(ev.target)}沒有這招能解除的狀態`;
+      return `${n(ev.target)}沒有${STATUS_NAMES[ev.status] ?? ev.status}`;
+    case 'dot': // 持續傷害
+      if (ev.kept) return `${n(ev.target)}身上已經有同等以上的${STATUS_NAMES[ev.kind] ?? ev.kind}`;
+      return `${n(ev.target)}${DOT_ONSET[ev.kind] ?? `陷入${ev.kind}`}，接下來 ${ev.turns} 回合每回合受到 ${ev.amount} 點傷害`;
+    case 'dot_hit': return `${n(ev.uid)}因${STATUS_NAMES[ev.kind] ?? ev.kind}受到 ${ev.amount} 點傷害`;
     case 'status_no_effect':
     case 'status_immune': return `對${n(ev.target)}沒有效果`; // status_immune：敵人的狀態回合上限 0
     case 'miss': return `${n(ev.target)}閃開了！`;
