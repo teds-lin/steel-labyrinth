@@ -2789,6 +2789,7 @@ function checkDialogue(dlg, file, ctx, story = null) {
     }
     if (n.text !== undefined && n.text !== null && typeof n.text !== 'string') errors.push(`${where}：text 必須是字串`);
     if (n.speaker !== undefined && n.speaker !== null && typeof n.speaker !== 'string') errors.push(`${where}：speaker 必須是字串或 null`);
+    if (n.screen !== undefined && n.screen !== 'dark') errors.push(`${where}：screen 只能是 "dark"`);
     checkEffects(n.effects, where, ctx, { story, node: true });
     if (usesEcho(n.effects)) {
       errors.push(`${where}：use_echo 只能放在選項上（並以 if 的 echo_gte ≥ 1 守門），不可放在節點的 effects`);

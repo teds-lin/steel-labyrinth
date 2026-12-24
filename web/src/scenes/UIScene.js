@@ -2,6 +2,7 @@
 import { WIDTH, HUD_H, PANEL_Y, HEIGHT, COLORS, TEST_MODE } from '../config.js';
 import { session, claimKey } from '../session.js';
 import { addText, Button, addPixelText, fitPixel } from '../ui/widgets.js';
+import { textWrap } from '../ui/line-break.js';
 import { DialogueBox } from '../ui/DialogueBox.js';
 import { COLLAPSE_MAX } from '../core/echo.js';
 import { echoAvailable } from '../core/interact.js';
@@ -21,6 +22,9 @@ const DIR_KEYS = {
 export class UIScene extends Phaser.Scene {
   constructor() { super('UI'); }
 
+  /** data.dark：進場第一個畫格就是黑幕（MapScene：第一段對話從黑幕開始）。 */
+  init(data) { this.startDark = data?.dark === true; }
+
   create() {
     this.buildHud();
     // 像素字型晚到時，地名換成像素字型後寬度會變：重新排版 HUD（重新 fit 地名、夢境標籤位置）
@@ -28,9 +32,12 @@ export class UIScene extends Phaser.Scene {
     this.events.once('shutdown', offFont);
     this.buildPanel();
     this.dialogue = new DialogueBox(this);
+    // 黑幕（對話節點的 screen: "dark"）：蓋住地圖、HUD 與觸控按鈕，在對話框（深度 20）後面；不接收點擊
+    this.dark = this.add.rectangle(0, 0, WIDTH, HEIGHT, 0x000000, 1).setOrigin(0).setDepth(17).setVisible(this.startDark);
+    this.darkTween = null;
     this.toastText = addText(this, WIDTH / 2, HUD_H + 8, '', {
       fontSize: '15px', color: '#ffe2b0', backgroundColor: '#1a1f28ee', padding: { x: 14, y: 8 },
-      align: 'center', wordWrap: { width: WIDTH - 60, useAdvancedWrap: true },
+      align: 'center', wordWrap: textWrap(WIDTH - 60),
     }).setOrigin(0.5, 0).setDepth(40).setVisible(false);
 
     this.input.keyboard.on('keydown', (ev) => this.onKey(ev));
@@ -203,7 +210,23 @@ export class UIScene extends Phaser.Scene {
       map: this.mapName.text,
       dream: this.dreamTag.visible ? this.dreamTag.text : null,
       veil: this.veil?.visible ? this.veil.alpha : 0,
+      dark: this.dark.visible ? this.dark.alpha : 0, // 黑幕（screen: "dark"）的不透明度
     };
+  }
+
+  // ---------- 黑幕（對話節點的 screen: "dark"） ----------
+  /** true：立刻全黑；false：淡出露出地圖（淡出中再叫一次不會重來，不擋對話）。 */
+  darkScreen(on) {
+    if (on) {
+      this.darkTween?.remove();
+      this.darkTween = null;
+      this.dark.setAlpha(1).setVisible(true);
+    } else if (this.dark.visible && !this.darkTween) {
+      this.darkTween = this.tweens.add({
+        targets: this.dark, alpha: 0, duration: TEST_MODE ? 60 : 600,
+        onComplete: () => { this.darkTween = null; this.dark.setVisible(false); },
+      });
+    }
   }
 
   // ---------- 入夢與醒來的過場 ----------

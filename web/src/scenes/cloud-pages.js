@@ -4,6 +4,7 @@
 import { WIDTH, COLORS } from '../config.js';
 import { session, formatPlaytime } from '../session.js';
 import { addText, fitText } from '../ui/widgets.js';
+import { textWrap } from '../ui/line-break.js';
 import { audio } from '../audio/index.js';
 import { cloud, formatStamp } from '../cloud-client.js';
 import { MSG, normalizeTransferCode } from '../cloud/sync.js';
@@ -313,7 +314,7 @@ export const cloudPages = {
       ? `新的轉移碼還沒有收到伺服器確認，請按「重試確認新轉移碼」。\n確認前請不要使用這組碼；原本的 ${confirmed ?? '—'} 可能仍然有效。`
       : '在新裝置的標題畫面選「用轉移碼接續」並輸入這組碼。\n接續後會換成新的轉移碼，這台裝置的雲端連結也會失效。';
     this.keep(addText(this, WIDTH / 2, 282, explain, {
-      fontSize: '13px', color: COLORS.textDim, align: 'center', wordWrap: { width: WIDTH - 72, useAdvancedWrap: true }, lineSpacing: 4,
+      fontSize: '13px', color: COLORS.textDim, align: 'center', wordWrap: textWrap(WIDTH - 72), lineSpacing: 4,
     }).setOrigin(0.5, 0));
     if (note) {
       const n = this.keep(addText(this, WIDTH / 2, 368, '', { fontSize: '13px', color: '#ffe2b0' }).setOrigin(0.5));
@@ -450,7 +451,7 @@ export const cloudPages = {
       this.input.keyboard.enableGlobalCapture();
     });
     this.codeError = this.keep(addText(this, WIDTH / 2, inputY + 46, '', {
-      fontSize: '13px', color: '#ffb08a', align: 'center', wordWrap: { width: WIDTH - 64, useAdvancedWrap: true },
+      fontSize: '13px', color: '#ffb08a', align: 'center', wordWrap: textWrap(WIDTH - 64),
     }).setOrigin(0.5, 0));
     this.codeError.setText(error ?? '');
     if (!this.sys.game.device.input.touch) setTimeout(() => { if (this.codeInput === input) input.focus(); }, 50);

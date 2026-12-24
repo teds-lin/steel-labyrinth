@@ -7,7 +7,30 @@ test.describe('序章', () => {
   test('(a) 不用殘響的通關路線 + 存檔 → 回標題 → 繼續讀檔', async ({ page }, testInfo) => {
     const g = game(page, { touch: isTouch(testInfo) });
     await page.goto(TEST_URL);
+    // 每畫完一格就記下黑幕：地圖場景的第一格就要是全黑，不可以先閃一下亮的地圖
+    await g.waitScene('Title', 15_000);
+    await page.evaluate(async () => {
+      const { game: phaser } = await window.__slImport('./src/main.js');
+      window.__darkFrames = [];
+      phaser.events.on('postrender', () => {
+        if (window.__darkFrames.length < 3 && phaser.scene.isActive('Map')) window.__darkFrames.push(phaser.scene.isActive('UI') ? window.__SL.hud().dark : 'no-ui');
+      });
+    });
     await g.newGame('艾琳');
+    await page.waitForFunction(() => window.__darkFrames.length >= 3);
+    expect(await page.evaluate(() => window.__darkFrames)).toEqual([1, 1, 1]);
+
+    // 開場從黑幕開始：介面一建好就是全黑；第一個沒有 screen 的句子淡出，之後不留黑幕
+    const dark = () => page.evaluate(() => window.__SL.hud().dark);
+    const nodes = await page.evaluate(() => fetch('data/story/prologue.json').then((r) => r.json()).then((d) => d.dialogues.find((x) => x.id === 'dlg_opening').nodes));
+    const darkLines = nodes.filter((n) => n.screen === 'dark').length;
+    expect(darkLines).toBeGreaterThan(0);
+    for (let i = 0; i < darkLines; i++) {
+      expect(await dark(), `第 ${i + 1} 句是黑幕`).toBe(1);
+      await g.act('investigate'); // 下一句
+      await page.waitForFunction((t) => window.__SL.dialogue()?.text !== t, nodes[i].text);
+    }
+    await page.waitForFunction(() => window.__SL.hud().dark === 0, null, { timeout: 3_000 });
 
     // 開場對話
     const opening = await g.finishDialogue();

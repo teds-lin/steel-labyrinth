@@ -182,6 +182,18 @@ describe('沒有副標（end_screen 不寫 subtitle；makeData 的 subtitle: nul
   });
 });
 
+describe('「感謝遊玩」', () => {
+  const thanks = () => h.texts.filter((t) => t.text === '感謝遊玩').length;
+  const plain = deepFreeze({ ...STATE(), ending: null, chapter_done: ['ch_a'] });
+  it('後面還有下一章（有「繼續」）時不顯示；沒有下一章時顯示', () => {
+    const { sc } = setup({ data: makeData({ revisit: false, cont: true }), state: plain });
+    expect(labels(sc)).toEqual(['繼續', '存檔', '回標題']);
+    expect(thanks()).toBe(0);
+    setup({ data: makeData({ revisit: false }), state: plain });
+    expect(thanks()).toBe(1);
+  });
+});
+
 describe('結局畫面：重訪的按鈕', () => {
   it('有 revisit 而且符合條件：按鈕列多一個 revisit.label（在「存檔」前）', () => {
     const { sc, reportClear } = setup();

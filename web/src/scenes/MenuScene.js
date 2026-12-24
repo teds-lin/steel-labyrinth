@@ -7,6 +7,7 @@
 import { WIDTH, HEIGHT, COLORS, GAME_VERSION } from '../config.js';
 import { session, claimKey, formatPlaytime } from '../session.js';
 import { addText, Button, ButtonList, panel, fitPart, fitText, addPixelText } from '../ui/widgets.js';
+import { textWrap } from '../ui/line-break.js';
 import { SETTINGS_LABEL, settingsRows, settingsNote, settingsAction, MUTED_MARK, soundStatus } from '../ui/audio-view.js';
 import { audio } from '../audio/index.js';
 import { fieldItems, useFieldItem } from '../core/items.js';
@@ -70,7 +71,7 @@ export class MenuScene extends Phaser.Scene {
     panel(this, 16, 70, WIDTH - 32, HEIGHT - 140);
     this.title = addPixelText(this, WIDTH / 2, 104, '', { n: 3, color: '#f0d2a0' }).setOrigin(0.5);
     this.note = addText(this, WIDTH / 2, 136, '', {
-      fontSize: '13px', color: COLORS.textDim, align: 'center', wordWrap: { width: WIDTH - 72, useAdvancedWrap: true },
+      fontSize: '13px', color: COLORS.textDim, align: 'center', wordWrap: textWrap(WIDTH - 72),
     }).setOrigin(0.5, 0);
     this.list = null;
     this.extra = [];
@@ -120,8 +121,8 @@ export class MenuScene extends Phaser.Scene {
     this.extra = [];
     this.title.setText(title);
     // 說明文字：一般置中；隊伍成員的詳細資料（多行清單）靠左
-    if (noteAlign === 'left') this.note.setAlign('left').setOrigin(0, 0).setX(32).setWordWrapWidth(WIDTH - 64, true);
-    else this.note.setAlign('center').setOrigin(0.5, 0).setX(WIDTH / 2).setWordWrapWidth(WIDTH - 72, true);
+    if (noteAlign === 'left') this.note.setAlign('left').setOrigin(0, 0).setX(32).setWordWrapWidth(WIDTH - 64);
+    else this.note.setAlign('center').setOrigin(0.5, 0).setX(WIDTH / 2).setWordWrapWidth(WIDTH - 72);
     this.note.setText(note ?? '');
     const top = this.note.text ? Math.max(y, 136 + this.note.height + 24) : y;
     if (maxBottom !== null && items.length > 0) {
@@ -316,7 +317,7 @@ export class MenuScene extends Phaser.Scene {
     const last = this.list.buttons.at(-1);
     let y = last.y + last.h / 2 + 10;
     this.reportStatus = addText(this, WIDTH / 2, y, copy ? (copy.kind === 'copied' ? REPORT_COPIED : REPORT_COPY_FAILED) : '', {
-      fontSize: '13px', color: COLORS.textGas, align: 'center', wordWrap: { width: WIDTH - 72, useAdvancedWrap: true },
+      fontSize: '13px', color: COLORS.textGas, align: 'center', wordWrap: textWrap(WIDTH - 72),
     }).setOrigin(0.5, 0);
     this.extra.push(this.reportStatus);
     // 隱私提示：固定在面板最下方

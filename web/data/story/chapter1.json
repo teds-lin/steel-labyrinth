@@ -252,13 +252,19 @@
         {
           "id": "a20",
           "speaker": "馬洛",
-          "text": "櫃子裡有一劑靈劑，和你身上的殘響相合。喝下它，殘響就會穩定下來。",
+          "text": "櫃子裡有幾劑正式的靈劑。喝下其中一劑，它會接住你，你就不會再一點一點忘掉自己。",
           "next": "a21"
         },
         {
           "id": "a21",
           "speaker": "馬洛",
           "text": "不過喝下去就回不了頭。你會走上一條「譜系」，從此不再是普通人。",
+          "next": "a21b"
+        },
+        {
+          "id": "a21b",
+          "speaker": "馬洛",
+          "text": "每一劑走的路不一樣，看得見的東西、動手的本事，也都不一樣。有一劑會留住你的殘響，別的會換成新的本事。沒有哪一劑是錯的。",
           "next": "a22"
         },
         {
@@ -270,7 +276,7 @@
         {
           "id": "a23",
           "speaker": null,
-          "text": "（可以和辦公室裡的人交談。準備好之後，調查右上角的藥櫃。）",
+          "text": "（可以和辦公室裡的人交談，也可以先從「選單」存檔。準備好之後，調查右上角的藥櫃。）",
           "effects": [
             {
               "set_flag": "ch1_briefed"
@@ -501,13 +507,8 @@
         {
           "id": "c3",
           "speaker": "老賀伯",
-          "text": "其他的跟你不相合，喝了只會更糟。接得住你那份殘響的，只有這一劑。",
-          "next": "c4",
-          "effects": [
-            {
-              "set_flag": "ch1_cabinet_heard_one"
-            }
-          ]
+          "text": "喝這一劑，你那份殘響會留下來。想換成別的本事，就放回去，看看別瓶。",
+          "next": "c4"
         },
         {
           "id": "c4",
@@ -518,15 +519,15 @@
         {
           "id": "ask",
           "speaker": null,
-          "text": "要怎麼做？",
+          "text": "讀痕者：看得見事物留下的痕跡。戰鬥時，能看穿敵人的下一步，更容易閃開。喝下去就不能反悔了，要喝嗎？",
           "choices": [
             {
               "text": "喝下讀痕者靈劑",
               "next": "k1"
             },
             {
-              "text": "再想想",
-              "next": "w1"
+              "text": "放回去",
+              "next": "shelf"
             }
           ]
         },
@@ -602,6 +603,12 @@
           "id": "k8",
           "speaker": "老賀伯",
           "text": "記住：照著譜系的本性做事，它就會安分。反著來，雜音只會越來越大。",
+          "next": "k8r"
+        },
+        {
+          "id": "k8r",
+          "speaker": "老賀伯",
+          "text": "階 9 是起點，數字越小，走得越遠。合著本性做事，會積下「共鳴」，積夠了，下一劑才喝得穩。",
           "next": "k9"
         },
         {
@@ -739,7 +746,7 @@
           "id": "hold_trace2",
           "speaker": null,
           "text": "你握住那一瓶。瓶身泛著一層淡淡的光，摸起來是溫的。",
-          "next": "c4"
+          "next": "c3"
         },
         {
           "id": "hold_dream",
@@ -773,7 +780,7 @@
         {
           "id": "ask_dream",
           "speaker": null,
-          "text": "要怎麼做？",
+          "text": "入夢者：走得進別人的夢。戰鬥時，能讓敵人睡著。喝下去就不能反悔了，要喝嗎？",
           "choices": [
             {
               "text": "喝下",
@@ -800,7 +807,7 @@
         {
           "id": "dream_k5",
           "speaker": null,
-          "text": "眼角的銀光閃了兩下，熄了。它沒有穩下來，是悄悄退了下去，像一盞被人吹熄的燈。",
+          "text": "眼角的銀光閃了兩下，熄了，悄悄退了下去，像一盞被人吹熄的燈。",
           "effects": [
             {
               "set_lineage": {
@@ -818,31 +825,18 @@
               "collapse": 5
             }
           ],
-          "next": "dream_hq"
-        },
-        {
-          "id": "dream_hq",
-          "speaker": null,
-          "branches": [
-            {
-              "if": {
-                "flag": "ch1_cabinet_heard_one"
-              },
-              "next": "dream_hb"
-            }
-          ],
-          "next": "dream_r"
+          "next": "dream_hb"
         },
         {
           "id": "dream_hb",
-          "speaker": null,
-          "text": "老賀伯看了你一眼，伸手把櫃門關上，什麼也沒說。",
+          "speaker": "老賀伯",
+          "text": "光熄了不要緊。接住你的，是別的本事。",
           "next": "dream_r"
         },
         {
           "id": "dream_r",
-          "speaker": "{name}",
-          "text": "（你慢慢吐了一口氣。艾妲一直攥著茶杯的手，也跟著鬆開了。……對上了。）",
+          "speaker": null,
+          "text": "你慢慢吐了一口氣。艾妲一直攥著茶杯的手，也跟著鬆開了。……對上了。",
           "effects": [
             {
               "resonance": "fear_soothed"
@@ -884,6 +878,12 @@
           "id": "dream_k8",
           "speaker": "老賀伯",
           "text": "記住：照著譜系的本性做事，它就會安分。反著來，對不上的地方會刮出聲音，越刮越響。",
+          "next": "dream_k8r"
+        },
+        {
+          "id": "dream_k8r",
+          "speaker": "老賀伯",
+          "text": "階 9 是起點，數字越小，走得越遠。合著本性做事，會積下「共鳴」，積夠了，下一劑才喝得穩。",
           "next": "dream_k9"
         },
         {
@@ -942,7 +942,7 @@
         {
           "id": "ask_abacus",
           "speaker": null,
-          "text": "要怎麼做？",
+          "text": "算籌師：算得出東西怎麼動。戰鬥時，能算出弱點，降低敵人的防禦。喝下去就不能反悔了，要喝嗎？",
           "choices": [
             {
               "text": "喝下",
@@ -969,7 +969,7 @@
         {
           "id": "abacus_k5",
           "speaker": null,
-          "text": "眼角的銀光跳了一下，熄了。它沒有穩下來，是悄悄退了下去，像算盤珠被撥回原位。",
+          "text": "眼角的銀光跳了一下，熄了，悄悄退了下去，像算盤珠被撥回原位。",
           "effects": [
             {
               "set_lineage": {
@@ -987,31 +987,18 @@
               "collapse": 5
             }
           ],
-          "next": "abacus_hq"
-        },
-        {
-          "id": "abacus_hq",
-          "speaker": null,
-          "branches": [
-            {
-              "if": {
-                "flag": "ch1_cabinet_heard_one"
-              },
-              "next": "abacus_hb"
-            }
-          ],
-          "next": "abacus_r"
+          "next": "abacus_hb"
         },
         {
           "id": "abacus_hb",
-          "speaker": null,
-          "text": "老賀伯看了你一眼，伸手把櫃門關上，什麼也沒說。",
+          "speaker": "老賀伯",
+          "text": "光熄了不要緊。接住你的，是別的本事。",
           "next": "abacus_r"
         },
         {
           "id": "abacus_r",
-          "speaker": "{name}",
-          "text": "（老賀伯撥算盤的拍子、暖氣管滴水的拍子，忽然在你腦中對齊了。……對上了。）",
+          "speaker": null,
+          "text": "老賀伯撥算盤的拍子、暖氣管滴水的拍子，忽然在你腦中對齊了。……對上了。",
           "effects": [
             {
               "resonance": "pattern_solved"
@@ -1035,6 +1022,12 @@
           "id": "abacus_k8",
           "speaker": "老賀伯",
           "text": "記住：照著譜系的本性做事，它就會安分。反著來，對不上的地方會刮出聲音，越刮越響。",
+          "next": "abacus_k8r"
+        },
+        {
+          "id": "abacus_k8r",
+          "speaker": "老賀伯",
+          "text": "階 9 是起點，數字越小，走得越遠。合著本性做事，會積下「共鳴」，積夠了，下一劑才喝得穩。",
           "next": "abacus_k9"
         },
         {
@@ -1093,7 +1086,7 @@
         {
           "id": "ask_forge",
           "speaker": null,
-          "text": "要怎麼做？",
+          "text": "鍛造者：修得好壞掉的東西。戰鬥時，能修好護具，提高防禦。喝下去就不能反悔了，要喝嗎？",
           "choices": [
             {
               "text": "喝下",
@@ -1120,7 +1113,7 @@
         {
           "id": "forge_k5",
           "speaker": null,
-          "text": "眼角的銀光閃了閃，熄了。它沒有穩下來，是悄悄退了下去，像爐火關小之後剩下的餘溫。",
+          "text": "眼角的銀光閃了閃，熄了，悄悄退了下去，像爐火關小之後剩下的餘溫。",
           "effects": [
             {
               "set_lineage": {
@@ -1138,31 +1131,18 @@
               "collapse": 5
             }
           ],
-          "next": "forge_hq"
-        },
-        {
-          "id": "forge_hq",
-          "speaker": null,
-          "branches": [
-            {
-              "if": {
-                "flag": "ch1_cabinet_heard_one"
-              },
-              "next": "forge_hb"
-            }
-          ],
-          "next": "forge_r"
+          "next": "forge_hb"
         },
         {
           "id": "forge_hb",
-          "speaker": null,
-          "text": "老賀伯看了你一眼，伸手把櫃門關上，什麼也沒說。",
+          "speaker": "老賀伯",
+          "text": "光熄了不要緊。接住你的，是別的本事。",
           "next": "forge_r"
         },
         {
           "id": "forge_r",
-          "speaker": "{name}",
-          "text": "（藥櫃玻璃門的門扣歪了一邊。你順手把它扳正，掩上門試了試，扣得嚴嚴實實。……對上了。）",
+          "speaker": null,
+          "text": "藥櫃玻璃門的門扣歪了一邊。你順手把它扳正，掩上門試了試，扣得嚴嚴實實。……對上了。",
           "effects": [
             {
               "resonance": "thing_mended"
@@ -1186,6 +1166,12 @@
           "id": "forge_k8",
           "speaker": "老賀伯",
           "text": "記住：照著譜系的本性做事，它就會安分。反著來，對不上的地方會刮出聲音，越刮越響。",
+          "next": "forge_k8r"
+        },
+        {
+          "id": "forge_k8r",
+          "speaker": "老賀伯",
+          "text": "階 9 是起點，數字越小，走得越遠。合著本性做事，會積下「共鳴」，積夠了，下一劑才喝得穩。",
           "next": "forge_k9"
         },
         {
@@ -1244,7 +1230,7 @@
         {
           "id": "ask_watch",
           "speaker": null,
-          "text": "要怎麼做？",
+          "text": "殿後者：看得見暗處的動靜。戰鬥時，動作更快，更難被打中。喝下去就不能反悔了，要喝嗎？",
           "choices": [
             {
               "text": "喝下",
@@ -1271,7 +1257,7 @@
         {
           "id": "watch_k5",
           "speaker": null,
-          "text": "眼角的銀光閃了一下，熄了。它沒有穩下來，是悄悄退了下去，像有人在你背後輕輕帶上了門。",
+          "text": "眼角的銀光閃了一下，熄了，悄悄退了下去，像有人在你背後輕輕帶上了門。",
           "effects": [
             {
               "set_lineage": {
@@ -1289,31 +1275,18 @@
               "collapse": 5
             }
           ],
-          "next": "watch_hq"
-        },
-        {
-          "id": "watch_hq",
-          "speaker": null,
-          "branches": [
-            {
-              "if": {
-                "flag": "ch1_cabinet_heard_one"
-              },
-              "next": "watch_hb"
-            }
-          ],
-          "next": "watch_r"
+          "next": "watch_hb"
         },
         {
           "id": "watch_hb",
-          "speaker": null,
-          "text": "老賀伯看了你一眼，伸手把櫃門關上，什麼也沒說。",
+          "speaker": "老賀伯",
+          "text": "光熄了不要緊。接住你的，是別的本事。",
           "next": "watch_r"
         },
         {
           "id": "watch_r",
-          "speaker": "{name}",
-          "text": "（你腳下一晃，手卻先伸了出去，把湊過來的艾妲擋在櫃角外面。……對上了。）",
+          "speaker": null,
+          "text": "你腳下一晃，手卻先伸了出去，把湊過來的艾妲擋在櫃角外面。……對上了。",
           "effects": [
             {
               "resonance": "someone_shielded"
@@ -1337,6 +1310,12 @@
           "id": "watch_k8",
           "speaker": "老賀伯",
           "text": "記住：照著譜系的本性做事，它就會安分。反著來，對不上的地方會刮出聲音，越刮越響。",
+          "next": "watch_k8r"
+        },
+        {
+          "id": "watch_k8r",
+          "speaker": "老賀伯",
+          "text": "階 9 是起點，數字越小，走得越遠。合著本性做事，會積下「共鳴」，積夠了，下一劑才喝得穩。",
           "next": "watch_k9"
         },
         {
@@ -1395,7 +1374,7 @@
         {
           "id": "ask_remedy",
           "speaker": null,
-          "text": "要怎麼做？",
+          "text": "調劑師：認得出東西是什麼做的。戰鬥時，能自己調藥，回復生命。喝下去就不能反悔了，要喝嗎？",
           "choices": [
             {
               "text": "喝下",
@@ -1422,7 +1401,7 @@
         {
           "id": "remedy_k5",
           "speaker": null,
-          "text": "眼角的銀光閃了兩下，熄了。它沒有穩下來，是悄悄退了下去，像一滴墨在水裡散開。",
+          "text": "眼角的銀光閃了兩下，熄了，悄悄退了下去，像一滴墨在水裡散開。",
           "effects": [
             {
               "set_lineage": {
@@ -1440,31 +1419,18 @@
               "collapse": 5
             }
           ],
-          "next": "remedy_hq"
-        },
-        {
-          "id": "remedy_hq",
-          "speaker": null,
-          "branches": [
-            {
-              "if": {
-                "flag": "ch1_cabinet_heard_one"
-              },
-              "next": "remedy_hb"
-            }
-          ],
-          "next": "remedy_r"
+          "next": "remedy_hb"
         },
         {
           "id": "remedy_hb",
-          "speaker": null,
-          "text": "老賀伯看了你一眼，伸手把櫃門關上，什麼也沒說。",
+          "speaker": "老賀伯",
+          "text": "光熄了不要緊。接住你的，是別的本事。",
           "next": "remedy_r"
         },
         {
           "id": "remedy_r",
-          "speaker": "{name}",
-          "text": "（舌根那股苦味轉了一圈，化成一點回甘。……對上了。）",
+          "speaker": null,
+          "text": "舌根那股苦味轉了一圈，化成一點回甘。……對上了。",
           "effects": [
             {
               "resonance": "matter_turned"
@@ -1488,6 +1454,12 @@
           "id": "remedy_k8",
           "speaker": "老賀伯",
           "text": "記住：照著譜系的本性做事，它就會安分。反著來，對不上的地方會刮出聲音，越刮越響。",
+          "next": "remedy_k8r"
+        },
+        {
+          "id": "remedy_k8r",
+          "speaker": "老賀伯",
+          "text": "階 9 是起點，數字越小，走得越遠。合著本性做事，會積下「共鳴」，積夠了，下一劑才喝得穩。",
           "next": "remedy_k9"
         },
         {
@@ -1546,7 +1518,7 @@
         {
           "id": "ask_archive",
           "speaker": null,
-          "text": "要怎麼做？",
+          "text": "封存者：找得到紙上留下的事。戰鬥時，能查出敵人的下一步和破綻。喝下去就不能反悔了，要喝嗎？",
           "choices": [
             {
               "text": "喝下",
@@ -1573,7 +1545,7 @@
         {
           "id": "archive_k5",
           "speaker": null,
-          "text": "眼角的銀光閃了一下，熄了。它沒有穩下來，是悄悄退了下去，像一頁紙被夾回書裡。",
+          "text": "眼角的銀光閃了一下，熄了，悄悄退了下去，像一頁紙被夾回書裡。",
           "effects": [
             {
               "set_lineage": {
@@ -1591,31 +1563,18 @@
               "collapse": 5
             }
           ],
-          "next": "archive_hq"
-        },
-        {
-          "id": "archive_hq",
-          "speaker": null,
-          "branches": [
-            {
-              "if": {
-                "flag": "ch1_cabinet_heard_one"
-              },
-              "next": "archive_hb"
-            }
-          ],
-          "next": "archive_r"
+          "next": "archive_hb"
         },
         {
           "id": "archive_hb",
-          "speaker": null,
-          "text": "老賀伯看了你一眼，伸手把櫃門關上，什麼也沒說。",
+          "speaker": "老賀伯",
+          "text": "光熄了不要緊。接住你的，是別的本事。",
           "next": "archive_r"
         },
         {
           "id": "archive_r",
-          "speaker": "{name}",
-          "text": "（藥櫃空出了一格。你找來一張空白標籤，寫上今天的日期，貼在玻璃門上、正對著那一格的位置。……對上了。）",
+          "speaker": null,
+          "text": "藥櫃空出了一格。你找來一張空白標籤，寫上今天的日期，貼在玻璃門上、正對著那一格的位置。……對上了。",
           "effects": [
             {
               "resonance": "record_kept"
@@ -1639,6 +1598,12 @@
           "id": "archive_k8",
           "speaker": "老賀伯",
           "text": "記住：照著譜系的本性做事，它就會安分。反著來，對不上的地方會刮出聲音，越刮越響。",
+          "next": "archive_k8r"
+        },
+        {
+          "id": "archive_k8r",
+          "speaker": "老賀伯",
+          "text": "階 9 是起點，數字越小，走得越遠。合著本性做事，會積下「共鳴」，積夠了，下一劑才喝得穩。",
           "next": "archive_k9"
         },
         {
@@ -1697,7 +1662,7 @@
         {
           "id": "ask_rites",
           "speaker": null,
-          "text": "要怎麼做？",
+          "text": "渡亡者：看得出人是怎麼走的。戰鬥時，能讓敵人下手變輕。喝下去就不能反悔了，要喝嗎？",
           "choices": [
             {
               "text": "喝下",
@@ -1724,7 +1689,7 @@
         {
           "id": "rites_k5",
           "speaker": null,
-          "text": "眼角的銀光閃了一下，熄了。它沒有穩下來，是悄悄退了下去，像一片葉子落在泥土上。",
+          "text": "眼角的銀光閃了一下，熄了，悄悄退了下去，像一片葉子落在泥土上。",
           "effects": [
             {
               "set_lineage": {
@@ -1742,31 +1707,18 @@
               "collapse": 5
             }
           ],
-          "next": "rites_hq"
-        },
-        {
-          "id": "rites_hq",
-          "speaker": null,
-          "branches": [
-            {
-              "if": {
-                "flag": "ch1_cabinet_heard_one"
-              },
-              "next": "rites_hb"
-            }
-          ],
-          "next": "rites_r"
+          "next": "rites_hb"
         },
         {
           "id": "rites_hb",
-          "speaker": null,
-          "text": "老賀伯看了你一眼，伸手把櫃門關上，什麼也沒說。",
+          "speaker": "老賀伯",
+          "text": "光熄了不要緊。接住你的，是別的本事。",
           "next": "rites_r"
         },
         {
           "id": "rites_r",
-          "speaker": "{name}",
-          "text": "（你把封條上那行字小心撕下來，折好，收進口袋。這句話，值得收著。……對上了。）",
+          "speaker": null,
+          "text": "你把封條上那行字小心撕下來，折好，收進口袋。這句話，值得收著。……對上了。",
           "effects": [
             {
               "resonance": "wish_carried"
@@ -1790,6 +1742,12 @@
           "id": "rites_k8",
           "speaker": "老賀伯",
           "text": "記住：照著譜系的本性做事，它就會安分。反著來，對不上的地方會刮出聲音，越刮越響。",
+          "next": "rites_k8r"
+        },
+        {
+          "id": "rites_k8r",
+          "speaker": "老賀伯",
+          "text": "階 9 是起點，數字越小，走得越遠。合著本性做事，會積下「共鳴」，積夠了，下一劑才喝得穩。",
           "next": "rites_k9"
         },
         {
@@ -2454,7 +2412,7 @@
         {
           "id": "t1",
           "speaker": "馬洛",
-          "text": "接下來我要認真一點了。用「預兆」看我的下一招——讀痕者看得見。",
+          "text": "接下來我要認真一點了。用「技能」裡的「預兆」看我的下一招——讀痕者看得見。",
           "next": "t2"
         },
         {
@@ -2472,7 +2430,7 @@
         {
           "id": "t1",
           "speaker": "馬洛",
-          "text": "我要認真了。你那一路的本事，是讓人睡著——在我出重手之前，用「催眠」讓我閉上眼。",
+          "text": "我要認真了。你那一路的本事，是讓人睡著——在我出重手之前，用「技能」裡的「催眠」讓我閉上眼。",
           "next": "t2"
         },
         {
@@ -2490,7 +2448,7 @@
         {
           "id": "t1",
           "speaker": "馬洛",
-          "text": "我把架子撐起來了，普通的拳頭打不痛我。用「弱點計算」算算看，哪裡最鬆。",
+          "text": "我把架子撐起來了，普通的拳頭打不痛我。用「技能」裡的「弱點計算」算算看，哪裡最鬆。",
           "next": "t2"
         },
         {
@@ -2508,7 +2466,7 @@
         {
           "id": "t1",
           "speaker": "馬洛",
-          "text": "接下來我會一直招呼你。用「修補」先把你身上鬆掉的地方弄牢，普通的拳頭就不痛了。",
+          "text": "接下來我會一直招呼你。用「技能」裡的「修補」先把你身上鬆掉的地方弄牢，普通的拳頭就不痛了。",
           "next": "t2"
         },
         {
@@ -2526,7 +2484,7 @@
         {
           "id": "t1",
           "speaker": "馬洛",
-          "text": "我會越來越快。你那一路先學的不是打，是站在原地不被打中——用「警戒」。",
+          "text": "我會越來越快。你那一路先學的不是打，是站在原地不被打中——用「技能」裡的「警戒」。",
           "next": "t2"
         },
         {
@@ -2544,7 +2502,7 @@
         {
           "id": "t1",
           "speaker": "馬洛",
-          "text": "受了傷，就自己調一劑。用「投藥」——你那一路，傷是自己治的。",
+          "text": "受了傷，就自己調一劑。用「技能」裡的「投藥」——你那一路，傷是自己治的。",
           "next": "t2"
         },
         {
@@ -2562,7 +2520,7 @@
         {
           "id": "t1",
           "speaker": "馬洛",
-          "text": "我出過的每一招，都有紀錄。用「查閱」翻翻看，我下一招是什麼。",
+          "text": "我出過的每一招，都有紀錄。用「技能」裡的「查閱」翻翻看，我下一招是什麼。",
           "next": "t2"
         },
         {
@@ -2580,7 +2538,7 @@
         {
           "id": "t1",
           "speaker": "馬洛",
-          "text": "我會越打越急。你那一路不慌——用「安息」，先把我的勁壓下去。",
+          "text": "我會越打越急。你那一路不慌——用「技能」裡的「安息」，先把我的勁壓下去。",
           "next": "t2"
         },
         {

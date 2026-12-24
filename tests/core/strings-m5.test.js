@@ -123,7 +123,7 @@ const HIDDEN = [
   /^story\[\]\.end_screen\.continue\./, /^story\[\]\.guests\[\]\.sprite$/,
   /^story\[\]\.guests\[\]\.trades\[\]\.(give|get)\[\]\.item$/, /^story\[\]\.endings\[\]\.dialogue$/,
   /^story\[\]\.revisit\.(chapter|guests\[\]|omit_flags\[\])$/,
-  /^story\[\]\.dialogues\[\]\.start$/, /^story\[\]\.dialogues\[\]\.nodes\[\]\.(next|branches\[\]\.next|choices\[\]\.next)$/,
+  /^story\[\]\.dialogues\[\]\.start$/, /^story\[\]\.dialogues\[\]\.nodes\[\]\.(next|screen|branches\[\]\.next|choices\[\]\.next)$/, // screen：黑幕（"dark"）
 ];
 
 function checkComplete(bundle, label) {

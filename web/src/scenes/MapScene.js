@@ -14,6 +14,7 @@ import { investigateFacing, echoFacing, loadNotice } from '../adapters.js';
 import { isDreamMap, enterDream, wakeUp, guestFor, dreamChoiceDialogue, notOpenDialogue } from '../core/dream.js';
 import { resolveEnding } from '../core/ending.js';
 import { promoteFailedDialogue, heroTagLabel } from '../ui/m5-view.js';
+import { screenOf } from '../ui/DialogueBox.js';
 import { cloud } from '../cloud-client.js';
 
 const MOVE_MS = 150;
@@ -60,7 +61,10 @@ export class MapScene extends Phaser.Scene {
     this.events.once('shutdown', () => this.signature.clear());
     this.buildMap();
 
-    if (!this.scene.isActive('UI')) this.scene.launch('UI');
+    // 第一段對話從黑幕開始（screen: "dark"）：介面一建好就是黑的，不會先閃一下亮的地圖
+    const dark = screenOf(session.dialogueById(this.intro[0])) === 'dark';
+    if (!this.scene.isActive('UI')) this.scene.launch('UI', { dark });
+    else if (dark) this.ui.darkScreen(true);
     this.scene.bringToTop('UI');
 
     const onState = () => {

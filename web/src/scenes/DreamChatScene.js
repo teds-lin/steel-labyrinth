@@ -13,6 +13,7 @@
 import { WIDTH, HEIGHT, TEST_MODE, COLORS } from '../config.js';
 import { session } from '../session.js';
 import { addText, Button, fitText, addPixelText } from '../ui/widgets.js';
+import { textWrap } from '../ui/line-break.js';
 import { audio } from '../audio/index.js';
 import { spriteKey } from '../textures.js';
 import { guestFor, pickScripted } from '../core/dream.js';
@@ -193,7 +194,7 @@ export class DreamChatScene extends Phaser.Scene {
 
   buildInput() {
     this.statusText = addText(this, 12, 506, '', {
-      fontSize: '13px', color: '#9fb0cf', wordWrap: { width: 250, useAdvancedWrap: true },
+      fontSize: '13px', color: '#9fb0cf', wordWrap: textWrap(250),
     }).setOrigin(0, 0.5);
     this.countText = addText(this, WIDTH - 12, 506, '', { fontSize: '13px', color: '#9fb0cf' }).setOrigin(1, 0.5);
     const input = document.createElement('input');
@@ -229,7 +230,7 @@ export class DreamChatScene extends Phaser.Scene {
     g.lineStyle(2, 0x6f86b8, 1).strokeRoundedRect(20, 200, WIDTH - 40, 220, 10);
     this.verifyTitle = addText(this, WIDTH / 2, 226, '人機驗證', { fontSize: '17px', fontStyle: 'bold', color: '#d8e4ff' }).setOrigin(0.5);
     this.verifyText = addText(this, WIDTH / 2, 252, '', {
-      fontSize: '13px', color: '#b8c4dc', align: 'center', wordWrap: { width: WIDTH - 72, useAdvancedWrap: true },
+      fontSize: '13px', color: '#b8c4dc', align: 'center', wordWrap: textWrap(WIDTH - 72),
     }).setOrigin(0.5, 0);
     c.add([g, this.verifyTitle, this.verifyText]);
     this.retryBtn = new Button(this, WIDTH / 2, 384, 180, 44, '再試一次', { fontSize: 16, onClick: () => this.startVerify() });
@@ -312,7 +313,12 @@ export class DreamChatScene extends Phaser.Scene {
     this.scrollLog();
     if (m.role !== 'guest' || TEST_MODE) return Promise.resolve();
     const chars = Array.from(shownText(m));
-    body.textContent = '';
+    // 還沒露出的字先佔位（看不見）：瀏覽器用整句排版，打到標點時前一個字不會跳到下一行
+    const seen = document.createElement('span');
+    const rest = document.createElement('span');
+    rest.style.visibility = 'hidden';
+    rest.textContent = chars.join('');
+    body.replaceChildren(seen, rest);
     let n = 0;
     return new Promise((res) => {
       this.stopTyping();
@@ -324,9 +330,10 @@ export class DreamChatScene extends Phaser.Scene {
           // （見 DialogueBox）：不是目前這支計時器就不理會，免得停掉下一則訊息的計時器。
           if (this.typing !== timer) return;
           n += 1;
-          body.textContent = chars.slice(0, n).join('');
+          seen.textContent = chars.slice(0, n).join('');
+          rest.textContent = chars.slice(n).join('');
           this.scrollLog();
-          if (n >= chars.length) this.stopTyping();
+          if (n >= chars.length) { body.textContent = chars.join(''); this.stopTyping(); }
         },
       });
       this.typing = timer;

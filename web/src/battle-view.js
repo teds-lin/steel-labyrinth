@@ -2,6 +2,7 @@
 import { intentOf } from './core/battle/engine.js';
 import { DOT_KINDS } from './core/battle/effects.js';
 import { graphemes } from './core/name.js';
+import { estimateLines } from './ui/line-break.js';
 
 export const STATUS_NAMES = Object.freeze({ sleep: '睡眠', confuse: '混亂', taunt: '嘲諷', guard: '防禦', bind: '定身', silence: '禁聲', deceived: '誤認', misdirect: '轉向', decoy: '分身', nightmare: '噩夢', stance: '定式', burn: '灼燒', poison: '中毒' }); // burn、poison：持續傷害（dot 積木，不是 status）
 export const STAT_NAMES = Object.freeze({ atk: '攻擊', def: '防禦', spd: '速度', will: '意志', eva: '閃避', hp: '生命', sp: '靈力' });
@@ -125,24 +126,8 @@ export function subWithHint(base, withHint) {
   return b ? `${b}｜${TAP_AGAIN_HINT}` : TAP_AGAIN_HINT;
 }
 
-/**
- * 估算說明文字換行後的行數（單元測試用；實機以 Phaser 量測為準，見 e2e）。
- * 依據：中文字與全形標點寬度 = 字級，半形英數約 0.56 倍字級；逐字換行（中文沒有空白可斷）。
- */
-export function estimateHelpLines(text, wrapWidth, fontSize = HELP_BOX.fontSize) {
-  let lines = 0;
-  for (const para of String(text ?? '').split('\n')) {
-    let used = 0;
-    let n = 1;
-    for (const ch of graphemes(para)) {
-      const w = /[\u0020-\u007e]/.test(ch) ? fontSize * 0.56 : fontSize;
-      if (used + w > wrapWidth) { n += 1; used = 0; }
-      used += w;
-    }
-    lines += n;
-  }
-  return lines;
-}
+/** 估算說明文字換行後的行數（單元測試用；實機以 Phaser 量測為準，見 e2e），和畫面用同一套斷行規則。 */
+export const estimateHelpLines = (text, wrapWidth, fontSize = HELP_BOX.fontSize) => estimateLines(text, wrapWidth, fontSize);
 
 /** 我方回合的提示；不能逃跑的戰鬥（canFlee === false）要明講，免得玩家以為「逃跑」鍵不見了。 */
 export const commandPrompt = (label, canFlee) => `${label}要怎麼做？${canFlee === false ? '（無法逃跑）' : ''}`;

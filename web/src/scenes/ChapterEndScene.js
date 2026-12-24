@@ -6,6 +6,7 @@ import { continueTarget, clearRecord } from '../core/chapter.js';
 import { WIDTH, HEIGHT, COLORS, TEST_MODE } from '../config.js';
 import { session, claimKey } from '../session.js';
 import { addText, ButtonList, addPixelText, fitPixel, panel } from '../ui/widgets.js';
+import { textWrap } from '../ui/line-break.js';
 import { enterMap } from '../core/grid.js';
 import { cloud } from '../cloud-client.js';
 import { endingScreen } from '../ui/m5-view.js';
@@ -132,7 +133,7 @@ export class ChapterEndScene extends Phaser.Scene {
     const t1 = addPixelText(this, WIDTH / 2, 230, this.texts.title, { n: 6, color: '#f0d2a0', outline: '#2a1a0c' }).setOrigin(0.5).setAlpha(0);
     fitPixel(t1, WIDTH - 32, { max: 6, min: 3 });
     const t2 = addText(this, WIDTH / 2, 290, this.texts.subtitle, {
-      fontSize: '18px', color: COLORS.textDim, align: 'center', wordWrap: { width: WIDTH - 48, useAdvancedWrap: true },
+      fontSize: '18px', color: COLORS.textDim, align: 'center', wordWrap: textWrap(WIDTH - 48),
     }).setOrigin(0.5).setAlpha(0);
     const prompt = this.texts.continue ? '要先存檔，再繼續下一章嗎？' : '要把目前的進度存檔嗎？';
     const t3 = addText(this, WIDTH / 2, 360, prompt, { fontSize: '15px', color: COLORS.text }).setOrigin(0.5).setAlpha(0);
@@ -166,13 +167,13 @@ export class ChapterEndScene extends Phaser.Scene {
     const part = addPixelText(this, WIDTH / 2, 214, t.title, { n: 3, color: '#e8e2d4' }).setOrigin(0.5).setAlpha(0);
     fitPixel(part, WIDTH - 32, { max: 3, min: 2 });
     const sub = addText(this, WIDTH / 2, 250, t.subtitle, {
-      fontSize: '14px', color: COLORS.textDim, align: 'center', wordWrap: { width: WIDTH - 48, useAdvancedWrap: true },
+      fontSize: '14px', color: COLORS.textDim, align: 'center', wordWrap: textWrap(WIDTH - 48),
     }).setOrigin(0.5, 0).setAlpha(0);
     const [head, ...rest] = t.credits;
     const credY = Math.max(318, sub.y + sub.height + 26);
     const ch = addText(this, WIDTH / 2, credY, head ?? '', { fontSize: '15px', fontStyle: 'bold', color: '#f0a848' }).setOrigin(0.5, 0).setAlpha(0);
     const cb = addText(this, WIDTH / 2, credY + 28, rest.join('\n'), {
-      fontSize: '13px', color: COLORS.text, align: 'center', lineSpacing: 6, wordWrap: { width: WIDTH - 48, useAdvancedWrap: true },
+      fontSize: '13px', color: COLORS.text, align: 'center', lineSpacing: 6, wordWrap: textWrap(WIDTH - 48),
     }).setOrigin(0.5, 0).setAlpha(0);
     this.creditsBottom = cb.y + cb.height;
     this.endingButtonsY = Math.max(this.creditsBottom + 40, 500);
@@ -223,7 +224,7 @@ export class ChapterEndScene extends Phaser.Scene {
     if (this.revisitLayer.length === 0) {
       const shade = this.add.rectangle(0, 0, WIDTH, HEIGHT, 0x07090c, 0.94).setOrigin(0).setDepth(20);
       const head = addText(this, WIDTH / 2, 120, this.revisit.label, {
-        fontSize: '18px', fontStyle: 'bold', color: '#f0d2a0', align: 'center', wordWrap: { width: WIDTH - 48, useAdvancedWrap: true },
+        fontSize: '18px', fontStyle: 'bold', color: '#f0d2a0', align: 'center', wordWrap: textWrap(WIDTH - 48),
       }).setOrigin(0.5).setDepth(21);
       this.revisitLayer = [shade, head];
     }
@@ -288,10 +289,10 @@ export class ChapterEndScene extends Phaser.Scene {
     const box = panel(this, 20, 170, WIDTH - 40, 300).setDepth(23);
     const name = addText(this, 40, 194, this.revisitMsg.name, { fontSize: '16px', fontStyle: 'bold', color: '#f0d2a0' }).setDepth(24);
     const line = addText(this, 40, 224, this.revisitMsg.line, {
-      fontSize: '15px', color: COLORS.text, lineSpacing: 6, wordWrap: { width: WIDTH - 80, useAdvancedWrap: true },
+      fontSize: '15px', color: COLORS.text, lineSpacing: 6, wordWrap: textWrap(WIDTH - 80),
     }).setDepth(24);
     const note = addText(this, 40, Math.max(290, line.y + line.height + 18), this.revisitMsg.note, {
-      fontSize: '13px', color: COLORS.textDim, lineSpacing: 4, wordWrap: { width: WIDTH - 80, useAdvancedWrap: true },
+      fontSize: '13px', color: COLORS.textDim, lineSpacing: 4, wordWrap: textWrap(WIDTH - 80),
     }).setDepth(24);
     this.revisitMsgLayer = [box, name, line, note];
     this.list = new ButtonList(this, { x: WIDTH / 2, y: 430, w: 180, h: 48, gap: 10, items: [{ label: '返回', sfx: 'cancel', onSelect: () => this.closeRevisitMessage() }] });
@@ -314,7 +315,8 @@ export class ChapterEndScene extends Phaser.Scene {
     items.push({ label: '存檔', onSelect: () => this.openSave() });
     items.push({ label: '回標題', onSelect: () => this.scene.start('Title') });
     this.list = new ButtonList(this, { x: WIDTH / 2, y: 418, w: 220, h: 52, gap: 12, items });
-    addText(this, WIDTH / 2, HEIGHT - 40, '感謝遊玩', { fontSize: '13px', color: COLORS.textDisabled }).setOrigin(0.5);
+    // 後面還有下一章時不寫，免得看起來像整個遊戲結束
+    if (!this.texts.continue) addText(this, WIDTH / 2, HEIGHT - 40, '感謝遊玩', { fontSize: '13px', color: COLORS.textDisabled }).setOrigin(0.5);
   }
 
   /** 進下一章：移到 continue 的地圖與 spawn（依條件分流 alt），章節改成 manifest 的下一章，播 on_enter 與 continue 的 dialogue。 */

@@ -451,7 +451,39 @@ describe('第一章的藥櫃：每一瓶都喝得到', () => {
     }
   });
 
-  it('先握別瓶、放回去，再握讀痕者那瓶：喝到讀痕者階 9，不經過「只有這一劑」那兩句（不設 ch1_cabinet_heard_one），照樣走到練習室', () => {
+  it('直接拿讀痕者那瓶：聽得到 c2、c3；已經拿掉的旗標 ch1_cabinet_heard_one 沒有任何資料再用到', () => {
+    const node = (id) => dialogues.get('dlg_cabinet').nodes.find((n) => n.id === id);
+    const sim = new BaseSim(data, { battle: noItemResolver([]) });
+    playPrologue(sim, 'key');
+    sim.continueChapter();
+    playChapter1(sim, { lineage: 'trace' });
+    const said = sim.log.filter((l) => l.dialogue === 'dlg_cabinet').map((l) => l.text);
+    for (const id of ['c2', 'c3', 'k8r']) expect(said, id).toContain(node(id).text);
+    expect(JSON.stringify(data)).not.toContain('ch1_cabinet_heard_one');
+  });
+
+  it('七條新起點：每次都聽到老賀伯那一句（*_hb），接著是「對上了」（*_r）；八條都有階位的說明（*k8r）', () => {
+    const cab = dialogues.get('dlg_cabinet');
+    const node = (id) => cab.nodes.find((n) => n.id === id);
+    const news = data.lineages.filter((l) => l.playable !== false && l.id !== 'trace').map((l) => l.id);
+    expect(news).toHaveLength(7);
+    expect(cab.nodes.filter((n) => n.id.endsWith('_hq'))).toEqual([]);
+    for (const id of news) {
+      const sim = new BaseSim(data, { battle: noItemResolver([]) });
+      playPrologue(sim, 'key');
+      sim.continueChapter();
+      playChapter1(sim, { lineage: id });
+      const log = sim.log.filter((l) => l.dialogue === 'dlg_cabinet');
+      const at = log.findIndex((l) => l.text === node(`${id}_hb`).text);
+      expect(at, id).toBeGreaterThan(0);
+      expect(log[at - 1].text, id).toBe(node(`${id}_k5`).text);
+      expect(log[at].speaker, id).toBe('老賀伯');
+      expect(log[at + 1], id).toMatchObject({ text: node(`${id}_r`).text, speaker: null });
+      expect(log.map((l) => l.text), id).toContain(node(`${id}_k8r`).text);
+    }
+  });
+
+  it('先握別瓶、放回去，再握讀痕者那瓶：喝到讀痕者階 9，開頭改說短的那一句（hold_trace2，不說 c2），老賀伯那句（c3）照樣聽得到，走到練習室', () => {
     const cab = dialogues.get('dlg_cabinet');
     const node = (id) => cab.nodes.find((n) => n.id === id);
     // 讀痕者那瓶：第一排第 0 個（hold_trace）；別瓶：第二排第 0 個那一瓶（握住 → 封條 → 名字 → 「放回去」回到架子）
@@ -475,7 +507,7 @@ describe('第一章的藥櫃：每一瓶都喝得到', () => {
       const i = plan.findIndex(([from]) => from === cur.id);
       if (i >= 0) { const [, to] = plan.splice(i, 1)[0]; const k = choiceTo(cur.id, to); expect(k, `${cur.id} → ${to}`).toBeGreaterThanOrEqual(0); return k; }
       if (!putBack) { const k = choiceTo(cur.id, 'shelf'); if (k >= 0) { putBack = true; return k; } }
-      // 讀痕者的「要怎麼做？」：第 0 個是喝下（同 playChapter1 不給 lineage 時）
+      // 讀痕者的確認句（ask）：第 0 個是喝下（同 playChapter1 不給 lineage 時）
       expect(cur.id).toBe('ask');
       drank = true;
       return 0;
@@ -486,7 +518,12 @@ describe('第一章的藥櫃：每一瓶都喝得到', () => {
     expect(sim.state.lineage.id).toBe('trace');
     expect(sim.state.lineage.rank).toBe(9);
     expect(sim.state.flags.ch1_cabinet_browsed).toBe(true);
-    expect(sim.state.flags.ch1_cabinet_heard_one).toBeUndefined();
+    const said = sim.log.filter((l) => l.dialogue === 'dlg_cabinet').map((l) => l.text);
+    expect(said).toContain(node('hold_trace2').text);
+    expect(said).not.toContain(node('c2').text);
+    const at = said.indexOf(node('hold_trace2').text);
+    expect(said.slice(at, at + 3)).toEqual(['hold_trace2', 'c3', 'c4'].map((id) => node(id).text)); // 先看過別瓶的人也要知道哪一瓶會留住殘響
+    expect(said.at(-1)).toBe(node('k13').text);
     expect(sim.state.flags.drank_potion).toBe(true);
     sim.travelTo('training');
     sim.investigate('obj_marlo_train');

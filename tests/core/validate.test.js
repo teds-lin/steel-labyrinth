@@ -216,6 +216,17 @@ describe('對話結構', () => {
   it('branches 必須搭配 next', () => {
     expectError(edit('dlg_vial_look', (d) => { delete d.nodes[0].next; }), /dlg_vial_look.*gate.*branches.*next/);
   });
+  it('screen 只接受 "dark"（一般節點、選項節點都可以帶）', () => {
+    const b = fixture();
+    dlgOf(b, 'dlg_opening').nodes[0].screen = 'dark';
+    for (const d of b.story.flatMap((s) => s.dialogues)) for (const n of d.nodes) if (n.choices) n.screen = 'dark';
+    expect(validateBundle(b)).toEqual([]);
+    for (const bad of ['light', '', null, true, ['dark']]) {
+      const b2 = fixture();
+      dlgOf(b2, 'dlg_opening').nodes[0].screen = bad;
+      expectError(b2, /對話「dlg_opening」 節點 n1：screen 只能是 "dark"/);
+    }
+  });
   it('branches 與 choices 不可並存', () => {
     expectError(edit('dlg_vial_echo', (d) => { d.nodes[0].branches = [{ if: { flag: 'x' }, next: 'n2' }]; }), /dlg_vial_echo.*n1.*branches.*choices/);
   });

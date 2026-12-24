@@ -8,6 +8,7 @@ import { shakeCamera } from '../render.js';
 import { WIDTH, HEIGHT, COLORS, TEST_MODE } from '../config.js';
 import { session, claimKey } from '../session.js';
 import { addText, Button, panel, fitText, addPixelText } from '../ui/widgets.js';
+import { textWrap } from '../ui/line-break.js';
 import { DialogueBox } from '../ui/DialogueBox.js';
 import { audio } from '../audio/index.js';
 import { battleEventKey } from '../audio/events.js';
@@ -157,7 +158,7 @@ export class BattleScene extends Phaser.Scene {
     g.lineBetween(0, lowTop + 0.5, WIDTH, lowTop + 0.5);
     g.lineBetween(0, CMD.top - 8.5, WIDTH, CMD.top - 8.5);
     this.msgText = addText(this, WIDTH / 2, MSG_Y, '', {
-      fontSize: '14px', color: '#f0d2a0', align: 'center', wordWrap: { width: WIDTH - 24, useAdvancedWrap: true },
+      fontSize: '14px', color: '#f0d2a0', align: 'center', wordWrap: textWrap(WIDTH - 24),
     }).setOrigin(0.5).setDepth(DEPTH.ui);
     this.orderObjs = [];
     this.resText = addText(this, 12, RES_Y, '', { fontSize: '13px', color: COLORS.text }).setOrigin(0, 0.5).setDepth(DEPTH.ui);
@@ -187,7 +188,7 @@ export class BattleScene extends Phaser.Scene {
     const bar = this.add.graphics();
     const status = addText(this, 0, size / 2 + 8, '', { fontSize: '13px', color: '#b4c8e0', stroke: '#0d1015', strokeThickness: 3 }).setOrigin(0.5);
     const intent = addText(this, 0, size / 2 + 24, '', {
-      fontSize: '13px', color: '#ffd08a', align: 'center', stroke: '#0d1015', strokeThickness: 3, wordWrap: { width: 112, useAdvancedWrap: true },
+      fontSize: '13px', color: '#ffd08a', align: 'center', stroke: '#0d1015', strokeThickness: 3, wordWrap: textWrap(112, { phrases: true }), // 名字、技能名盡量不斷成兩截
     }).setOrigin(0.5, 0);
     const cursor = addText(this, 0, -size / 2 - 42, '▼', { fontSize: '16px', color: '#ffd08a', stroke: '#0d1015', strokeThickness: 3 }).setOrigin(0.5).setVisible(false);
     const hitW = Math.max(size, 72);
@@ -433,7 +434,7 @@ export class BattleScene extends Phaser.Scene {
   makeHelpText() {
     return addText(this, HELP_BOX.padX + 4, 0, '', {
       fontSize: `${HELP_BOX.fontSize}px`, color: '#e8e2d4', lineSpacing: HELP_BOX.lineSpacing,
-      wordWrap: { width: WIDTH - 32, useAdvancedWrap: true },
+      wordWrap: textWrap(WIDTH - 32),
     }).setDepth(DEPTH.cmd).setVisible(false);
   }
 

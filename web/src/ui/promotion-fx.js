@@ -4,6 +4,7 @@
 import { shakeCamera } from '../render.js';
 import { WIDTH, HEIGHT, COLORS, TEST_MODE } from '../config.js';
 import { addText, addPixelText, fitPixel } from './widgets.js';
+import { textWrap } from './line-break.js';
 import { heroKey } from '../textures.js';
 
 const DEPTH = 70;
@@ -100,12 +101,12 @@ export class PromotionFx {
       fontSize: '14px', color: COLORS.textDim,
     }).setOrigin(0.5).setDepth(DEPTH + 6).setAlpha(0));
     const body = add(addText(scene, WIDTH / 2, 408, (view.lines ?? []).join('\n'), {
-      fontSize: '16px', color: COLORS.text, align: 'center', lineSpacing: 8, wordWrap: { width: WIDTH - 40, useAdvancedWrap: true },
+      fontSize: '16px', color: COLORS.text, align: 'center', lineSpacing: 8, wordWrap: textWrap(WIDTH - 40),
     }).setOrigin(0.5, 0).setDepth(DEPTH + 6).setAlpha(0));
     const texts = [head, name, rank, body];
     if (view.warning) {
       const warn = add(addText(scene, WIDTH / 2, body.y + body.height + 14, view.warning, {
-        fontSize: '14px', color: '#f08890', align: 'center', wordWrap: { width: WIDTH - 48, useAdvancedWrap: true },
+        fontSize: '14px', color: '#f08890', align: 'center', wordWrap: textWrap(WIDTH - 48),
       }).setOrigin(0.5, 0).setDepth(DEPTH + 6).setAlpha(0));
       texts.push(warn);
     }

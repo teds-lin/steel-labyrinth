@@ -4,6 +4,7 @@ import { session } from '../session.js';
 import { startDialogue } from '../core/dialogue.js';
 import { graphemes } from '../core/name.js';
 import { addText, ButtonList, fitText } from './widgets.js';
+import { DIALOGUE_TEXT, revealText, textWrap, wrapRanges } from './line-break.js';
 import { indexPortraits, portraitIdFor, portraitKey, portraitPosition, PORTRAIT_SCALE } from './portraits.js';
 import { audio } from '../audio/index.js';
 import { createTypingTicker } from '../audio/typing.js';
@@ -17,11 +18,15 @@ export const NAMEPLATE_MAX = 220;
 const DEPTH = { catcher: 15, box: 20, choices: 25 };
 const SPEAKER_STYLE = { fontSize: '15px', fontStyle: 'bold', color: '#1a1206' };
 
+/** 節點的 screen（"dark"＝對話框後面蓋成黑幕）；不給 id 時看起始節點。沒有就是 null。 */
+export const screenOf = (dlg, id = dlg?.start) => dlg?.nodes?.find((n) => n?.id === id)?.screen ?? null;
+
 export class DialogueBox {
   /** portraits：是否顯示對話頭像（戰鬥畫面關掉：頭像的位置會蓋住隊伍列的 HP／SP）。 */
   constructor(scene, { portraits = true } = {}) {
     this.scene = scene;
     this.runner = null;
+    this.dlg = null;
     this.resolve = null;
     this.typing = false;
     this.chars = [];
@@ -48,8 +53,8 @@ export class DialogueBox {
     // 量寬度用（不顯示）：讓 E2E 與排版共用同一套截斷邏輯
     this.measure = addText(scene, -1000, -1000, '', SPEAKER_STYLE).setVisible(false);
     this.text = addText(scene, BOX.x + 16, BOX.y + 20, '', {
-      fontSize: '17px', lineSpacing: 8, color: COLORS.text,
-      wordWrap: { width: BOX.w - 32, useAdvancedWrap: true },
+      fontSize: `${DIALOGUE_TEXT.fontSize}px`, lineSpacing: DIALOGUE_TEXT.lineSpacing, color: COLORS.text,
+      wordWrap: textWrap(DIALOGUE_TEXT.width), // BOX.w − 左右各 16
     });
     this.next = addText(scene, BOX.x + BOX.w - 22, BOX.y + BOX.h - 18, '▼', { fontSize: '13px', color: COLORS.textGas }).setOrigin(0.5);
     // M7 對話頭像：放在框的後面（先加入），底部被框的上緣蓋住，看起來像站在框後面
@@ -79,6 +84,7 @@ export class DialogueBox {
       const dlg = dialogueId !== null && typeof dialogueId === 'object' ? dialogueId : session.dialogueById(dialogueId);
       if (!dlg) {
         console.error(`找不到對話「${dialogueId}」`);
+        this.setDark(false); // 地圖一進場就先蓋上的黑幕（MapScene）也要收掉
         resolve();
         return;
       }
@@ -88,12 +94,14 @@ export class DialogueBox {
       } catch (e) {
         console.error(e);
         this.scene.toast('對話資料有問題，已略過');
+        this.setDark(false);
         resolve();
         return;
       }
       const before = session.state;
       this.resolve = resolve;
       this.runner = runner;
+      this.dlg = dlg;
       session.dialogueBusy = true;
       session.setState(runner.state);
       this.afterStep(before, true);
@@ -123,8 +131,12 @@ export class DialogueBox {
     });
   }
 
+  /** 黑幕由場景畫（UIScene）；沒有黑幕的場景（戰鬥）不理會。 */
+  setDark(on) { this.scene.darkScreen?.(on); }
+
   show() {
     const node = this.runner.current();
+    this.setDark(screenOf(this.dlg, node.id) === 'dark');
     session.dialogueSeq += 1;
     session.dialogueOpenAt = this.scene.game.loop.time;
     session.dialogueView = {
@@ -163,6 +175,7 @@ export class DialogueBox {
       this.typing = true;
       this.next.setVisible(false);
       this.typeTimer?.remove();
+      const ranges = wrapRanges(this.text, this.chars); // 先算好整句的斷行，打字途中字不會換行
       const tick = createTypingTicker(); // 對話送字音：每 3 個字響一次，空白與標點不響（M6）
       const timer = this.scene.time.addEvent({
         delay: CHAR_MS, loop: true,
@@ -173,7 +186,7 @@ export class DialogueBox {
           if (!this.typing || this.typeTimer !== timer) return;
           this.shown += 1;
           if (tick(this.chars[this.shown - 1])) audio.sfx('text_tick');
-          this.text.setText(this.chars.slice(0, this.shown).join(''));
+          this.text.setText(revealText(this.chars, ranges, this.shown));
           if (this.shown >= this.chars.length) this.finishTyping();
         },
       });
@@ -269,6 +282,8 @@ export class DialogueBox {
     this.clearChoices();
     if (this.runner) session.setState(this.runner.state);
     this.runner = null;
+    this.dlg = null;
+    this.setDark(false);
     session.dialogueSeq += 1;
     session.dialogueCloseSeq = session.dialogueSeq;
     session.dialogueCloseAt = this.scene.game.loop.time;

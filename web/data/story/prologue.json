@@ -19,31 +19,36 @@
           "id": "n1",
           "speaker": null,
           "text": "黑暗。什麼都看不見，只聽得見鐘聲。",
-          "next": "n2"
+          "next": "n2",
+          "screen": "dark"
         },
         {
           "id": "n2",
           "speaker": null,
           "text": "噹——噹——噹——聲音穿過濃霧，從很遠的地方，一下接著一下傳來。",
-          "next": "n3"
+          "next": "n3",
+          "screen": "dark"
         },
         {
           "id": "n3",
           "speaker": null,
           "text": "……十、十一、十二。",
-          "next": "n4"
+          "next": "n4",
+          "screen": "dark"
         },
         {
           "id": "n4",
           "speaker": null,
           "text": "第十三下。",
-          "next": "n5"
+          "next": "n5",
+          "screen": "dark"
         },
         {
           "id": "n5",
           "speaker": null,
           "text": "鐘聲停了。寂靜像一條濕冷的毯子，從頭頂蓋了下來。",
-          "next": "n6"
+          "next": "n6",
+          "screen": "dark"
         },
         {
           "id": "n6",

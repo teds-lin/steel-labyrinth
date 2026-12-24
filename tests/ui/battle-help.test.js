@@ -90,6 +90,17 @@ describe('玩家選單的描述都放得下預留行數', () => {
   });
 });
 
+describe('estimateHelpLines：和畫面用同一套斷行規則', () => {
+  it('標點放不下時把前一個字一起帶到下一行；原本的換行保留', () => {
+    expect(estimateHelpLines('字'.repeat(21), WRAP)).toBe(1); // 328 ÷ 15 ＝ 21.8 個字
+    expect(estimateHelpLines(`${'字'.repeat(42)}。`, WRAP)).toBe(3);
+    // 第一行只放得下 20 個字（第 21 個字後面是標點），第二行就多一個字：剛好多一行
+    expect(estimateHelpLines(`${'字'.repeat(21)}，${'字'.repeat(20)}`, WRAP)).toBe(3);
+    expect(estimateHelpLines('字\n字', WRAP)).toBe(2);
+    expect(estimateHelpLines('', WRAP)).toBe(1);
+  });
+});
+
 describe('menuTitle：子選單標題（行動者名字已在上方提示句，不重複）', () => {
   it('技能：技能　靈力 42/42', () => {
     expect(menuTitle('skills', { sp: 42, maxSp: 42 })).toBe('技能　靈力 42/42');
